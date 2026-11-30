@@ -348,6 +348,31 @@ void main() {
     });
   });
 
+  group('delete is retryable', () {
+    test('a failed delete is not cached; the next attempt runs again', () async {
+      var attempts = 0;
+      final container = ProviderContainer(
+        overrides: [
+          deleteScreenshotProvider.overrideWith((ref, id) async {
+            attempts++;
+            if (attempts == 1) throw StateError('isar write failed');
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await expectLater(
+        container.read(deleteScreenshotProvider(7).future),
+        throwsA(isA<StateError>()),
+      );
+      // Let the auto-dispose for the listenerless read run before retrying.
+      await pumpEventQueue();
+      await container.read(deleteScreenshotProvider(7).future);
+
+      expect(attempts, 2, reason: 'the failed attempt was served from cache');
+    });
+  });
+
   group('mutation cache invalidation', () {
     // Every provider whose data is computed from the screenshot/expense
     // tables must be invalidated after a scan or a delete. The category

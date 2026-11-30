@@ -79,6 +79,9 @@ class _ScreenshotDetailScreenState
       if (!mounted) return;
       context.pop();
     } catch (error, stack) {
+      // Drop the failed attempt so a second tap really retries instead of
+      // replaying the cached AsyncError.
+      ref.invalidate(deleteScreenshotProvider(_id));
       // Log the technical detail (repo-wide debugPrint pattern); show the user
       // a short, actionable message instead of an exception dump.
       debugPrint('[ScreenshotDetail] Delete failed: $error\n$stack');

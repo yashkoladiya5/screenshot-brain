@@ -488,15 +488,22 @@ final scanScreenshotsProvider =
       return ScanScreenshotsNotifier();
     });
 
-final deleteScreenshotProvider = FutureProvider.family<void, int>((
+/// Deletes one screenshot and its derived expense rows.
+///
+/// Auto-disposed on purpose: this is a mutation, and a cached `FutureProvider`
+/// would keep a failed attempt's [AsyncError] forever — the retry button on
+/// the detail/viewer screens would rethrow the first failure without ever
+/// touching the database again. It also keeps a cached success from
+/// masquerading as a second delete.
+///
+/// The repository owns the cascade in a single Isar transaction; the provider
+/// must not delete the expense rows itself first, or a failure between the two
+/// writes leaves the screenshot alive with its expenses already gone.
+final deleteScreenshotProvider = FutureProvider.autoDispose.family<void, int>((
   ref,
   id,
 ) async {
   final repo = ref.read(screenshotRepositoryProvider);
-  final db = DatabaseService.db;
-  await db.writeTxn(
-    () => db.expenseModels.filter().screenshotIdEqualTo(id).deleteAll(),
-  );
   await repo.deleteScreenshot(id);
   _invalidateMutationCaches(ref);
   debugPrint('[DeleteProvider] Deleted screenshot id=$id (caches invalidated)');

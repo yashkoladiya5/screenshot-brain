@@ -254,6 +254,9 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
       await ref.read(deleteScreenshotProvider(_item.id).future);
     } catch (error, stack) {
       _deleteRequested = false;
+      // Drop the failed attempt so a second tap really retries instead of
+      // replaying the cached AsyncError.
+      ref.invalidate(deleteScreenshotProvider(_item.id));
       // The stack is the only part that says WHY the delete failed (locked
       // database, missing row, cascade error), and every other catch site in
       // the repo logs it.
