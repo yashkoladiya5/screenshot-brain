@@ -7,7 +7,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/category_style.dart';
 
 class CategoryScreenshotsScreen extends ConsumerWidget {
   final String categoryName;
@@ -25,7 +25,7 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
     final screenshotsAsync = ref.watch(
       screenshotsByCategoryProvider(categoryName),
     );
-    final catColor = _categoryColor(categoryName);
+    final catColor = screenshotCategoryStyle(categoryName).color;
 
     return Scaffold(
       appBar: AppBar(
@@ -147,32 +147,5 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
         },
       ),
     );
-  }
-
-  Color _categoryColor(String category) {
-    switch (category) {
-      case 'Payments':
-        return AppColors.categoryPayments;
-      case 'UPI Receipts':
-        return AppColors.categoryUpi;
-      case 'Shopping':
-        return AppColors.categoryShopping;
-      case 'Travel Tickets':
-        return AppColors.categoryTravel;
-      case 'Bills':
-        return AppColors.categoryBills;
-      case 'Documents':
-        return AppColors.categoryDocuments;
-      case 'OTP Screenshots':
-        return AppColors.categoryOtp;
-      case 'Addresses':
-        return AppColors.categoryAddress;
-      case 'Notes':
-        return AppColors.categoryNotes;
-      case 'Social Media':
-        return AppColors.categorySocial;
-      default:
-        return AppColors.categoryOther;
-    }
   }
 }

@@ -11,7 +11,7 @@ import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/theme_extensions.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/category_style.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -217,7 +217,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             final dateStr = DateFormat(
               'dd MMM yyyy',
             ).format(screenshot.createdAt);
-            final catColor = _categoryColor(screenshot.category);
+            final catColor = screenshotCategoryStyle(screenshot.category).color;
 
             return Padding(
               padding: const EdgeInsets.only(bottom: SBSpacing.md),
@@ -318,33 +318,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         );
       },
     );
-  }
-
-  Color _categoryColor(String? category) {
-    switch (category) {
-      case 'Payments':
-        return AppColors.categoryPayments;
-      case 'UPI Receipts':
-        return AppColors.categoryUpi;
-      case 'Shopping':
-        return AppColors.categoryShopping;
-      case 'Travel Tickets':
-        return AppColors.categoryTravel;
-      case 'Bills':
-        return AppColors.categoryBills;
-      case 'Documents':
-        return AppColors.categoryDocuments;
-      case 'OTP Screenshots':
-        return AppColors.categoryOtp;
-      case 'Addresses':
-        return AppColors.categoryAddress;
-      case 'Notes':
-        return AppColors.categoryNotes;
-      case 'Social Media':
-        return AppColors.categorySocial;
-      default:
-        return AppColors.categoryOther;
-    }
   }
 }
 

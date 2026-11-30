@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+
+/// Colour + icon for one category label.
+///
+/// Kept in one place because the same switch was copy-pasted into the library,
+/// detail, search, category and expense screens; each copy could silently
+/// drift when the palette changed.
+@immutable
+class CategoryStyle {
+  final Color color;
+  final IconData icon;
+
+  const CategoryStyle(this.color, this.icon);
+}
+
+/// Screenshot taxonomy from `CategorizationService`.
+const Map<String, CategoryStyle> kScreenshotCategoryStyles = {
+  'Payments': CategoryStyle(AppColors.categoryPayments, Icons.payments_rounded),
+  'UPI Receipts': CategoryStyle(
+    AppColors.categoryUpi,
+    Icons.account_balance_rounded,
+  ),
+  'Shopping': CategoryStyle(
+    AppColors.categoryShopping,
+    Icons.shopping_bag_rounded,
+  ),
+  'Travel Tickets': CategoryStyle(
+    AppColors.categoryTravel,
+    Icons.flight_rounded,
+  ),
+  'Bills': CategoryStyle(AppColors.categoryBills, Icons.receipt_long_rounded),
+  'Documents': CategoryStyle(
+    AppColors.categoryDocuments,
+    Icons.description_rounded,
+  ),
+  'OTP Screenshots': CategoryStyle(AppColors.categoryOtp, Icons.sms_rounded),
+  'Addresses': CategoryStyle(
+    AppColors.categoryAddress,
+    Icons.location_on_rounded,
+  ),
+  'Notes': CategoryStyle(AppColors.categoryNotes, Icons.note_rounded),
+  'Social Media': CategoryStyle(AppColors.categorySocial, Icons.person_rounded),
+  'Other': CategoryStyle(AppColors.categoryOther, Icons.folder_rounded),
+};
+
+/// Expense sub-taxonomy from `ExpenseExtractionService`.
+///
+/// This is deliberately separate from the screenshot list: an expense
+/// "Shopping" row and a screenshot "Shopping" row are different buckets even
+/// when they share a colour.
+const Map<String, CategoryStyle> kExpenseCategoryStyles = {
+  'Food': CategoryStyle(AppColors.categoryPayments, Icons.restaurant_rounded),
+  'Travel': CategoryStyle(AppColors.categoryTravel, Icons.flight_rounded),
+  'Shopping': CategoryStyle(
+    AppColors.categoryShopping,
+    Icons.shopping_bag_rounded,
+  ),
+  'Bills': CategoryStyle(AppColors.categoryBills, Icons.receipt_long_rounded),
+  'Healthcare': CategoryStyle(
+    AppColors.categoryAddress,
+    Icons.medical_services_rounded,
+  ),
+  'Entertainment': CategoryStyle(AppColors.categorySocial, Icons.movie_rounded),
+  'Other': CategoryStyle(AppColors.categoryOther, Icons.receipt_rounded),
+};
+
+const CategoryStyle _fallback = CategoryStyle(
+  AppColors.categoryOther,
+  Icons.folder_rounded,
+);
+
+/// Style for a stored screenshot category. Padded/blank labels fall back to
+/// the `Other` style, matching `effectiveCategoryOf` bucketing.
+CategoryStyle screenshotCategoryStyle(String? category) {
+  return kScreenshotCategoryStyles[category?.trim()] ?? _fallback;
+}
+
+/// Style for an expense category label (trimmed).
+CategoryStyle expenseCategoryStyle(String? category) {
+  return kExpenseCategoryStyles[category?.trim()] ?? _fallback;
+}

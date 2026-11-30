@@ -8,6 +8,7 @@ import '../providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/category_style.dart';
 import '../../../core/utils/date_extensions.dart';
 import '../../../core/utils/file_extensions.dart';
 import '../../../core/widgets/empty_state_widget.dart';
@@ -185,7 +186,7 @@ class _DetailBody extends StatelessWidget {
     final text = screenshot.extractedText ?? '';
     final hasText = text.trim().isNotEmpty;
     final isLongText = hasText && text.length > 160;
-    final catColor = _categoryColor(screenshot.categoryDisplay);
+    final catColor = screenshotCategoryStyle(screenshot.categoryDisplay).color;
     final sizeLabel = screenshot.fileSize != null
         ? screenshot.fileSize!.toReadableFileSize()
         : 'Unknown';
@@ -392,32 +393,5 @@ class _InfoRow extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-Color _categoryColor(String? category) {
-  switch (category) {
-    case 'Payments':
-      return AppColors.categoryPayments;
-    case 'UPI Receipts':
-      return AppColors.categoryUpi;
-    case 'Shopping':
-      return AppColors.categoryShopping;
-    case 'Travel Tickets':
-      return AppColors.categoryTravel;
-    case 'Bills':
-      return AppColors.categoryBills;
-    case 'Documents':
-      return AppColors.categoryDocuments;
-    case 'OTP Screenshots':
-      return AppColors.categoryOtp;
-    case 'Addresses':
-      return AppColors.categoryAddress;
-    case 'Notes':
-      return AppColors.categoryNotes;
-    case 'Social Media':
-      return AppColors.categorySocial;
-    default:
-      return AppColors.categoryOther;
   }
 }

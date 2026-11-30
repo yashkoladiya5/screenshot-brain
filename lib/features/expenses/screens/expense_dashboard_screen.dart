@@ -11,6 +11,7 @@ import '../../../core/components/sb_card.dart';
 import '../../../core/components/sb_section_header.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/category_style.dart';
 import '../../../shared/models/expense_item.dart'
     show kExpenseCurrencyLocale, kExpenseCurrencySymbol;
 
@@ -201,7 +202,7 @@ class _ExpenseDashboardScreenState
           final percentage = snapshot.total > 0
               ? (entry.value / snapshot.total) * 100
               : 0.0;
-          final catColor = _categoryColor(entry.key);
+          final catColor = expenseCategoryStyle(entry.key).color;
           return Padding(
             padding: const EdgeInsets.only(bottom: SBSpacing.md),
             child: Column(
@@ -361,25 +362,6 @@ class _ExpenseDashboardScreenState
         ),
       ],
     );
-  }
-
-  Color _categoryColor(String? category) {
-    switch (category) {
-      case 'Food':
-        return AppColors.categoryPayments;
-      case 'Travel':
-        return AppColors.categoryTravel;
-      case 'Shopping':
-        return AppColors.categoryShopping;
-      case 'Bills':
-        return AppColors.categoryBills;
-      case 'Healthcare':
-        return AppColors.categoryAddress;
-      case 'Entertainment':
-        return AppColors.categorySocial;
-      default:
-        return AppColors.categoryOther;
-    }
   }
 }
 
