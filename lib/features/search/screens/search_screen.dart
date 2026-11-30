@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../providers/search_provider.dart';
+import '../../categories/providers/category_provider.dart';
 import '../../../shared/models/screenshot_model.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
@@ -12,6 +12,7 @@ import '../../../core/widgets/loading_widget.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/theme/category_style.dart';
+import '../../../core/utils/date_extensions.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -214,10 +215,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           itemBuilder: (context, index) {
             final screenshot = results[index];
             final textPreview = screenshot.extractedText ?? 'No text extracted';
-            final dateStr = DateFormat(
-              'dd MMM yyyy',
-            ).format(screenshot.createdAt);
-            final catColor = screenshotCategoryStyle(screenshot.category).color;
+            final dateStr = screenshot.createdAt.formatted;
+            final bucket = effectiveCategoryOf(screenshot.category);
+            final catColor = screenshotCategoryStyle(bucket).color;
 
             return Padding(
               padding: const EdgeInsets.only(bottom: SBSpacing.md),
@@ -234,8 +234,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                         child: SizedBox(
                           width: 88,
-                          child: Image.file(
-                            File(screenshot.filePath),
+                          child: Image(
+                            image: ResizeImage(
+                              FileImage(File(screenshot.filePath)),
+                              width: 176,
+                            ),
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => Container(
                               color: theme.colorScheme.surfaceContainerHighest,
@@ -273,7 +276,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                   // card edge on narrow screens.
                                   Expanded(
                                     child: Text(
-                                      screenshot.category ?? 'Uncategorized',
+                                      bucket,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.labelSmall

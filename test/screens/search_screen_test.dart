@@ -131,6 +131,20 @@ void main() {
       expect(find.byType(EmptyStateWidget), findsNothing);
     });
 
+    testWidgets('blank stored categories render as the Other bucket', (
+      tester,
+    ) async {
+      seed = [_make(text: 'Ticket booking confirmed', category: '   ')];
+      final container = makeContainer();
+      container.read(searchQueryProvider.notifier).state = 'ticket';
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text('Other'), findsOneWidget);
+      expect(find.text('Uncategorized'), findsNothing);
+    });
+
     testWidgets('multi-word queries highlight every token separately', (
       tester,
     ) async {
