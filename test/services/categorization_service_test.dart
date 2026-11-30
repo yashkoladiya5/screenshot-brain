@@ -250,6 +250,28 @@ void main() {
       expect(CategorizationService.isExpense('paid 250 € to Sita'), isTrue);
     });
 
+    test('incoming credits and balance screens are not spending', () {
+      // These used to cross the threshold through 'credit'/'balance' plus
+      // the currency bonus, so income and wallet balances inflated spend.
+      expect(
+        CategorizationService.isExpense('Credit of ₹500 received'),
+        isFalse,
+      );
+      expect(
+        CategorizationService.isExpense('Rs 25,000 credited to your account'),
+        isFalse,
+      );
+      expect(
+        CategorizationService.isExpense('Available balance: ₹5,000'),
+        isFalse,
+      );
+      // A real credit-card spend still has a payment verb.
+      expect(
+        CategorizationService.isExpense('Credit card bill payment ₹500'),
+        isTrue,
+      );
+    });
+
     test('false for non-payment text', () {
       expect(
         CategorizationService.isExpense('lorem ipsum dolor sit amet'),

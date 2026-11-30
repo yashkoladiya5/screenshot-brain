@@ -164,10 +164,12 @@ class CategorizationService {
     'upi': 3,
     'transaction': 2,
     'debit': 2,
-    // Outgoing-money alerts say "debited", not "debit" (see above); the
-    // credit form is income and deliberately stays out of the expense cues.
+    // Outgoing-money alerts say "debited", not "debit" (see above). "Credit"
+    // alerts are incoming money, so neither "credit" nor "balance" belongs
+    // here: with the currency bonus they used to carry a credit/balance
+    // screenshot over the threshold and inflate total spend. Genuine credit
+    // card spends still match via "payment", "purchase", "bill" and friends.
     'debited': 2,
-    'credit': 2,
     'purchase': 3,
     'bill': 3,
     'amount': 2,
@@ -177,7 +179,6 @@ class CategorizationService {
     'phonepe': 3,
     'paytm': 3,
     'bhim': 3,
-    'balance': 1,
     'paid to': 3,
   };
 
