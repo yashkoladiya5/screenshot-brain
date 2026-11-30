@@ -15,6 +15,7 @@ import '../repositories/screenshot_repository.dart';
 import '../../categories/providers/category_provider.dart';
 import '../../expenses/providers/expense_provider.dart';
 import '../../home/providers/home_provider.dart';
+import '../../search/providers/search_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 
 final screenshotRepositoryProvider = Provider<ScreenshotRepository>((ref) {
@@ -199,6 +200,10 @@ void _invalidateMutationCaches(Ref ref) {
   ref.invalidate(categoryCountsProvider);
   ref.invalidate(screenshotsByCategoryProvider);
   ref.invalidate(expenseListProvider);
+  // Search results are a non-autoDispose AsyncNotifier keyed only off the
+  // query text, so a scan/delete left the previous query serving deleted
+  // rows (which then opened as "not found") or missing new imports.
+  ref.invalidate(searchResultsProvider);
 }
 
 /// Imports new screenshots from the device gallery and runs OCR on them.

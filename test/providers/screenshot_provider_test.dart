@@ -8,6 +8,7 @@ import 'package:screenshot_brain/features/home/providers/home_provider.dart';
 import 'package:screenshot_brain/features/screenshots/models/screenshot_item.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
 import 'package:screenshot_brain/features/screenshots/repositories/screenshot_repository.dart';
+import 'package:screenshot_brain/features/search/providers/search_provider.dart';
 import 'package:screenshot_brain/shared/models/screenshot_model.dart';
 
 /// Test double for [ScreenshotRepository]: `implements` (never `extends`), so
@@ -362,10 +363,14 @@ void main() {
         var countsBuilds = 0;
         var byCategoryBuilds = 0;
         var expenseBuilds = 0;
+        var searchBuilds = 0;
 
         final container = ProviderContainer(
           overrides: [
             screenshotRepositoryProvider.overrideWithValue(_FakeRepo()),
+            searchResultsProvider.overrideWith(
+              () => _RecordingSearch(() => searchBuilds++),
+            ),
             screenshotListProvider.overrideWith((ref) async {
               listBuilds++;
               return const <ScreenshotItem>[];
@@ -402,6 +407,7 @@ void main() {
         container.listen(categoryCountsProvider, (_, _) {});
         container.listen(screenshotsByCategoryProvider('Bills'), (_, _) {});
         container.listen(expenseListProvider, (_, _) {});
+        container.listen(searchResultsProvider, (_, _) {});
         await pumpEventQueue();
         expect(
           [
@@ -410,8 +416,9 @@ void main() {
             countsBuilds,
             byCategoryBuilds,
             expenseBuilds,
+            searchBuilds,
           ],
-          [1, 1, 1, 1, 1],
+          [1, 1, 1, 1, 1, 1],
         );
 
         container
@@ -438,6 +445,13 @@ void main() {
               'scan writes expenses and delete removes them; the expense '
               'dashboard must not serve pre-mutation rows',
         );
+        expect(
+          searchBuilds,
+          2,
+          reason:
+              'cached search results kept serving deleted rows and missing '
+              'new imports after a scan/delete',
+        );
       },
     );
   });
@@ -452,4 +466,16 @@ class _RecordingScan extends ScanScreenshotsNotifier {
 
   @override
   Future<void> scan() async => onScan();
+}
+
+class _RecordingSearch extends SearchResultsNotifier {
+  _RecordingSearch(this.onBuild);
+
+  final void Function() onBuild;
+
+  @override
+  Future<List<ScreenshotModel>> build() async {
+    onBuild();
+    return const <ScreenshotModel>[];
+  }
 }
