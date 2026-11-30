@@ -1,0 +1,143 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screenshot_brain/core/theme/app_theme.dart';
+import 'package:screenshot_brain/core/widgets/error_widget.dart';
+import 'package:screenshot_brain/core/widgets/loading_widget.dart';
+import 'package:screenshot_brain/features/expenses/models/expense_item.dart';
+import 'package:screenshot_brain/features/expenses/providers/expense_provider.dart';
+import 'package:screenshot_brain/features/expenses/screens/expense_dashboard_screen.dart';
+import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
+
+Widget _wrap(List<Override> overrides) => ProviderScope(
+  overrides: overrides,
+  child: MaterialApp(
+    theme: ScreenshotBrainTheme.light,
+    home: const ExpenseDashboardScreen(),
+  ),
+);
+
+ExpenseItem _expense({
+  required int id,
+  required double amount,
+  required String merchant,
+  String category = 'Food',
+}) {
+  final now = DateTime.now();
+  return ExpenseItem(
+    id: id,
+    screenshotId: id,
+    amount: amount,
+    merchant: merchant,
+    expenseDate: now,
+    category: category,
+    description: '$merchant receipt',
+    createdAt: now,
+  );
+}
+
+class _RecordingScanNotifier extends ScanScreenshotsNotifier {
+  int scanCalls = 0;
+
+  @override
+  Future<void> scan() async => scanCalls++;
+}
+
+void main() {
+  group('ExpenseDashboardScreen', () {
+    testWidgets('shows the shared loading widget while the snapshot runs', (
+      tester,
+    ) async {
+      final gate = Completer<List<ExpenseItem>>();
+      await tester.pumpWidget(
+        _wrap([expenseListProvider.overrideWith((ref) => gate.future)]),
+      );
+
+      expect(find.byType(LoadingWidget), findsOneWidget);
+      expect(find.text('Loading expenses...'), findsOneWidget);
+
+      gate.complete(const []);
+      await tester.pumpAndSettle();
+      expect(find.byType(LoadingWidget), findsNothing);
+    });
+
+    testWidgets('surfaces repository failures with a working retry', (
+      tester,
+    ) async {
+      var attempts = 0;
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith((ref) async {
+            attempts++;
+            throw StateError('isar unavailable');
+          }),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppErrorWidget), findsOneWidget);
+      expect(
+        find.text("We couldn't load your expenses. Please try again."),
+        findsOneWidget,
+      );
+      expect(find.textContaining('isar unavailable'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('appErrorRetryButton')));
+      await tester.pumpAndSettle();
+      expect(attempts, greaterThan(1));
+    });
+
+    testWidgets('renders totals, insights and filters by merchant', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber',
+                category: 'Travel',
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Spending Trend'), findsOneWidget);
+      expect(find.text('Top Merchants'), findsOneWidget);
+      expect(find.text('Cafe Nero'), findsWidgets);
+      expect(find.text('Uber'), findsWidgets);
+
+      await tester.enterText(find.byType(TextField), 'cafe');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Search Results'), findsOneWidget);
+      expect(find.text('Cafe Nero'), findsWidgets);
+    });
+
+    testWidgets('empty library offers a scan action', (tester) async {
+      final scanner = _RecordingScanNotifier();
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith((ref) async => const []),
+          scanScreenshotsProvider.overrideWith(() => scanner),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No expenses recorded yet'), findsOneWidget);
+      expect(find.text('No Expenses Yet'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Scan Now').first);
+      await tester.tap(find.text('Scan Now').first);
+      await tester.pump();
+      expect(scanner.scanCalls, 1);
+    });
+  });
+}
