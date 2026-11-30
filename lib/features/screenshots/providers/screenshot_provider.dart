@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
 import '../../../services/categorization_service.dart';
+import '../../../services/connectivity_service.dart';
 import '../../../services/database_service.dart';
 import '../../../services/expense_extraction_service.dart';
 import '../../../services/ocr_service.dart';
@@ -133,6 +134,7 @@ class ScanOutcome {
     this.reprocessed = 0,
     this.duplicatesSkipped = 0,
     this.failures = 0,
+    this.deferred = 0,
   });
 
   /// Pass-through used by the ready guard so an aborted scan still returns a
@@ -143,7 +145,8 @@ class ScanOutcome {
       persisted = 0,
       reprocessed = 0,
       duplicatesSkipped = 0,
-      failures = 0;
+      failures = 0,
+      deferred = 0;
 
   /// False when the scan refused to run because Isar was never opened.
   final bool databaseReady;
@@ -163,6 +166,11 @@ class ScanOutcome {
   /// Files whose processing threw and were isolated from the rest of the run.
   final int failures;
 
+  /// Rows left unprocessed because "OCR on Wi-Fi only" is enabled and the
+  /// device is on a metered connection. They stay in the retry queue and are
+  /// enriched by the next scan that runs on Wi-Fi.
+  final int deferred;
+
   bool get wasAborted => !databaseReady;
 
   /// Whether stored data changed, i.e. whether cached lists and counts must
@@ -174,7 +182,8 @@ class ScanOutcome {
   String toString() =>
       'ScanOutcome(databaseReady: $databaseReady, discovered: $discovered, '
       'persisted: $persisted, reprocessed: $reprocessed, '
-      'duplicatesSkipped: $duplicatesSkipped, failures: $failures)';
+      'duplicatesSkipped: $duplicatesSkipped, failures: $failures, '
+      'deferred: $deferred)';
 }
 
 /// Invalidates every provider cache computed from the screenshot/expense
@@ -266,6 +275,7 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
     var reprocessed = 0;
     var duplicatesSkipped = 0;
     var failures = 0;
+    var deferred = 0;
     var outcome = const ScanOutcome();
     try {
       final repo = ref.read(screenshotRepositoryProvider);
@@ -286,7 +296,31 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
       discovered = files.length;
       debugPrint('[ScanNotifier] scanScreenshots returned $discovered files');
 
-      ocrService = OcrService();
+      // Honour "OCR on Wi-Fi only": persist discovered rows but leave their
+      // enrichment queued until a Wi-Fi scan. Unknown connectivity does not
+      // block work (see shouldDeferOcr), so a broken plugin cannot pause the
+      // pipeline forever.
+      final settings = ref.read(settingsProvider);
+      var deferOcr = false;
+      if (settings.ocrOnWifiOnly) {
+        bool? onWifi;
+        try {
+          onWifi = await ref.read(connectivityServiceProvider).isOnWifi();
+        } catch (error, stack) {
+          debugPrint(
+            '[ScanNotifier] Connectivity check failed (assuming online): '
+            '$error\n$stack',
+          );
+        }
+        deferOcr = shouldDeferOcr(wifiOnly: true, onWifi: onWifi);
+        if (deferOcr) {
+          debugPrint(
+            '[ScanNotifier] Wi-Fi-only OCR is on and the device is metered; '
+            'new and pending rows stay queued.',
+          );
+        }
+      }
+      ocrService = deferOcr ? null : OcrService();
 
       for (final file in filesNotIn(files, knownPaths)) {
         try {
@@ -297,7 +331,11 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
           }
 
           persisted++;
-          await _enrichWithOcr(repo, ocrService, file, id);
+          if (deferOcr) {
+            deferred++;
+            continue;
+          }
+          await _enrichWithOcr(repo, ocrService!, file, id);
         } catch (e, st) {
           // Per-file isolation: a broken/unreadable file must not stop the
           // remaining screenshots from being imported.
@@ -309,16 +347,20 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
       // Retry queue: enrichment failures from previous passes left these
       // rows isProcessed == false; their files are known now, so this is the
       // only path that ever processes them again.
-      for (final row in pending) {
-        try {
-          await _enrichWithOcr(repo, ocrService, File(row.filePath), row.id);
-          reprocessed++;
-        } catch (e, st) {
-          failures++;
-          debugPrint(
-            '[ScanNotifier] Retry error for id=${row.id} '
-            '(${row.filePath}): $e\n$st',
-          );
+      if (deferOcr) {
+        deferred += pending.length;
+      } else {
+        for (final row in pending) {
+          try {
+            await _enrichWithOcr(repo, ocrService!, File(row.filePath), row.id);
+            reprocessed++;
+          } catch (e, st) {
+            failures++;
+            debugPrint(
+              '[ScanNotifier] Retry error for id=${row.id} '
+              '(${row.filePath}): $e\n$st',
+            );
+          }
         }
       }
 
@@ -328,6 +370,7 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
         reprocessed: reprocessed,
         duplicatesSkipped: duplicatesSkipped,
         failures: failures,
+        deferred: deferred,
       );
       debugPrint('[ScanNotifier] Scan complete. $outcome');
       final totalInDb = await DatabaseService.db.screenshotModels.count();
@@ -350,6 +393,7 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
         reprocessed: reprocessed,
         duplicatesSkipped: duplicatesSkipped,
         failures: failures + 1,
+        deferred: deferred,
       );
       _publishState(AsyncError<void>(e, st));
     } finally {

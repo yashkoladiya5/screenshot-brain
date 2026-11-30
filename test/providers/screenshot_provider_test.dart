@@ -9,6 +9,7 @@ import 'package:screenshot_brain/features/screenshots/models/screenshot_item.dar
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
 import 'package:screenshot_brain/features/screenshots/repositories/screenshot_repository.dart';
 import 'package:screenshot_brain/features/search/providers/search_provider.dart';
+import 'package:screenshot_brain/services/connectivity_service.dart';
 import 'package:screenshot_brain/shared/models/screenshot_model.dart';
 
 /// Test double for [ScreenshotRepository]: `implements` (never `extends`), so
@@ -189,7 +190,7 @@ void main() {
       expect(
         outcome.toString(),
         'ScanOutcome(databaseReady: true, discovered: 0, persisted: 0, '
-        'reprocessed: 0, duplicatesSkipped: 0, failures: 0)',
+        'reprocessed: 0, duplicatesSkipped: 0, failures: 0, deferred: 0)',
       );
     });
 
@@ -345,6 +346,25 @@ void main() {
       await container.read(scanScreenshotsProvider.notifier).scan();
       await container.read(scanScreenshotsProvider.notifier).scan();
       expect(calls, 2);
+    });
+  });
+
+  group('Wi-Fi-only OCR gate', () {
+    test('only metered connections defer OCR when the setting is on', () {
+      expect(shouldDeferOcr(wifiOnly: true, onWifi: false), isTrue);
+      expect(shouldDeferOcr(wifiOnly: true, onWifi: true), isFalse);
+      expect(shouldDeferOcr(wifiOnly: false, onWifi: false), isFalse);
+    });
+
+    test('an unknown connectivity state never blocks OCR', () {
+      expect(shouldDeferOcr(wifiOnly: true, onWifi: null), isFalse);
+    });
+
+    test('deferred rows are reported in the scan outcome', () {
+      const outcome = ScanOutcome(deferred: 3);
+      expect(outcome.deferred, 3);
+      expect(outcome.changedAnything, isFalse);
+      expect(outcome.toString(), contains('deferred: 3'));
     });
   });
 
