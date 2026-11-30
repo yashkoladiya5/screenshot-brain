@@ -57,6 +57,24 @@ bool bucketQueryIncludesNulls(String bucket) => bucket == kUncategorizedBucket;
 bool screenshotMatchesBucket(String? storedCategory, String bucket) =>
     effectiveCategoryOf(storedCategory) == bucket;
 
+/// Rows belonging to [bucket], using the same normalisation as
+/// [countByBucket].
+///
+/// The old query compared raw stored strings against the bucket and only
+/// OR'd `categoryIsNull` for `Other`. That made padded labels (`' Bills '`)
+/// invisible in every listing even though they were counted in that bucket,
+/// and blank labels (`''`, `'  '`) missing from `Other` entirely. Filtering
+/// through [screenshotMatchesBucket] keeps the badge and the screen in sync.
+List<ScreenshotModel> screenshotsInBucket(
+  Iterable<ScreenshotModel> all,
+  String bucket,
+) {
+  return [
+    for (final screenshot in all)
+      if (screenshotMatchesBucket(screenshot.category, bucket)) screenshot,
+  ];
+}
+
 /// Orders raw category counts for display: most screenshots first, then by
 /// the canonical vocabulary order, then alphabetically for unknown extras.
 ///
@@ -108,14 +126,16 @@ final categoryCountsProvider = FutureProvider<Map<String, int>>((ref) async {
 });
 
 final screenshotsByCategoryProvider =
-    FutureProvider.family<List<ScreenshotModel>, String>((ref, category) {
-  final db = DatabaseService.db;
-  final filter = db.screenshotModels.filter().categoryEqualTo(category);
-  // Uncategorized rows are counted in the `Other` badge, so the `Other`
-  // listing must include them; otherwise the card promises screenshots
-  // the screen then fails to show.
-  final query = bucketQueryIncludesNulls(category)
-      ? filter.or().categoryIsNull()
-      : filter;
-  return query.sortByCreatedAtDesc().findAll();
-});
+    FutureProvider.family<List<ScreenshotModel>, String>((ref, category) async {
+      final db = DatabaseService.db;
+      // Read in the canonical display order, then bucket in memory with the
+      // exact predicate the badge counts use. Isar cannot express "trimmed
+      // and blank-folded", so a raw filter would keep the two surfaces
+      // disagreeing for padded/blank labels.
+      final all = await db.screenshotModels
+          .where()
+          .sortByCreatedAtDesc()
+          .thenByIdDesc()
+          .findAll();
+      return screenshotsInBucket(all, category);
+    });

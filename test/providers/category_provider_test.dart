@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/features/categories/providers/category_provider.dart';
+import 'package:screenshot_brain/shared/models/screenshot_model.dart';
 
 void main() {
   group('kCategoryList', () {
@@ -99,17 +100,60 @@ void main() {
     test('membership predicate mirrors the query semantics for every bucket',
         () {
       for (final bucket in kCategoryList) {
-        for (final stored in <String?>[null, ...kCategoryList]) {
+        for (final stored in <String?>[
+          null,
+          '',
+          '   ',
+          ...kCategoryList,
+          for (final category in kCategoryList) ' $category ',
+        ]) {
           final returnedByQuery =
               stored == bucket || (stored == null && bucketQueryIncludesNulls(bucket));
+          // Padded labels are normalised by the in-memory listing path, so
+          // they match their trimmed bucket. The raw query cannot express
+          // that; this loop pins the normalised semantics used everywhere.
+          final normalised = effectiveCategoryOf(stored) == bucket;
           expect(
-            returnedByQuery,
+            normalised,
             equals(screenshotMatchesBucket(stored, bucket)),
             reason: 'row($stored) counted in bucket($bucket) but not '
-                'returned by its query (or the reverse)',
+                'returned by its listing (or the reverse)',
           );
+          if (stored == null) {
+            // The legacy raw-query contract stays true for nulls only.
+            expect(returnedByQuery, normalised);
+          }
         }
       }
+    });
+
+    test('blank and padded labels resolve to their normalised buckets', () {
+      expect(screenshotMatchesBucket('', 'Other'), isTrue);
+      expect(screenshotMatchesBucket('   ', 'Other'), isTrue);
+      expect(screenshotMatchesBucket(' Bills ', 'Bills'), isTrue);
+      expect(screenshotMatchesBucket(' Bills ', 'Other'), isFalse);
+    });
+
+    test('screenshotsInBucket mirrors countByBucket for dirty labels', () {
+      final rows = <ScreenshotModel>[
+        ScreenshotModel()..category = null,
+        ScreenshotModel()..category = '',
+        ScreenshotModel()..category = '   ',
+        ScreenshotModel()..category = ' Bills ',
+        ScreenshotModel()..category = 'Bills',
+        ScreenshotModel()..category = 'Payments',
+      ];
+
+      final counts = countByBucket(rows.map((row) => row.category));
+      expect(counts['Other'], 3);
+      expect(counts['Bills'], 2);
+      expect(counts['Payments'], 1);
+
+      expect(screenshotsInBucket(rows, 'Other'), hasLength(3));
+      expect(screenshotsInBucket(rows, 'Bills'), hasLength(2));
+      expect(screenshotsInBucket(rows, 'Payments'), hasLength(1));
+      // Naming a bucket that is not present must not leak every row.
+      expect(screenshotsInBucket(rows, 'Notes'), isEmpty);
     });
 
     test('a category whose only rows are uncategorized still resolves', () {
