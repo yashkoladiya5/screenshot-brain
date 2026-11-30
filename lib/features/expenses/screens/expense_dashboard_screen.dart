@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../models/expense_item.dart';
 import '../providers/expense_provider.dart';
+import '../services/expense_csv_export.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -44,6 +49,33 @@ class _ExpenseDashboardScreenState
     super.dispose();
   }
 
+  Future<void> _exportExpenses(ExpenseSnapshot snapshot) async {
+    if (snapshot.expenses.isEmpty) {
+      _showMessage('There are no expenses to export yet.');
+      return;
+    }
+    try {
+      final directory = await getTemporaryDirectory();
+      final file = File(
+        '${directory.path}/${expenseCsvFileName(DateTime.now())}',
+      );
+      await file.writeAsString(buildExpenseCsv(snapshot.expenses), flush: true);
+      await Share.shareXFiles([
+        XFile(file.path),
+      ], subject: 'Screenshot Brain expenses');
+    } catch (error, stack) {
+      debugPrint('[Expenses] CSV export failed: $error\n$stack');
+      if (!mounted) return;
+      _showMessage('Could not export expenses.');
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -56,7 +88,20 @@ class _ExpenseDashboardScreenState
     final searchQuery = ref.watch(expenseSearchQueryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Expenses')),
+      appBar: AppBar(
+        title: const Text('Expenses'),
+        actions: [
+          IconButton(
+            key: const Key('expenseExportButton'),
+            tooltip: 'Export CSV',
+            icon: const Icon(Icons.ios_share_rounded),
+            onPressed: () {
+              final snapshot = snapshotAsync.valueOrNull;
+              if (snapshot != null) _exportExpenses(snapshot);
+            },
+          ),
+        ],
+      ),
       body: snapshotAsync.when(
         loading: () => const LoadingWidget(
           message: 'Loading expenses...',

@@ -1,0 +1,74 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screenshot_brain/features/expenses/models/expense_item.dart';
+import 'package:screenshot_brain/features/expenses/services/expense_csv_export.dart';
+
+ExpenseItem _expense({
+  int id = 1,
+  int screenshotId = 7,
+  double? amount = 1234.5,
+  String? merchant = 'Cafe',
+  DateTime? date,
+  String? category = 'Food',
+  String? description = 'Lunch',
+}) {
+  return ExpenseItem(
+    id: id,
+    screenshotId: screenshotId,
+    amount: amount,
+    merchant: merchant,
+    expenseDate: date,
+    category: category,
+    description: description,
+    createdAt: DateTime(2026, 11, 30, 12),
+  );
+}
+
+void main() {
+  group('buildExpenseCsv', () {
+    test('writes the header even with no expenses', () {
+      expect(
+        buildExpenseCsv(const []),
+        'Date,Merchant,Amount,Category,'
+        'Description,Screenshot ID',
+      );
+    });
+
+    test('writes one normalized row per expense', () {
+      final csv = buildExpenseCsv([
+        _expense(
+          date: DateTime(2026, 1, 5),
+          description: '  Lunch\n with tea ',
+        ),
+      ]);
+      final lines = csv.split('\r\n');
+      expect(lines, hasLength(2));
+      expect(lines[1], '2026-01-05,Cafe,1234.50,Food,Lunch with tea,7');
+    });
+
+    test('falls back to createdAt when the receipt date was not parsed', () {
+      final csv = buildExpenseCsv([_expense(date: null, amount: null)]);
+      expect(csv, contains('2026-11-30,Cafe,,Food,Lunch,7'));
+    });
+
+    test('quotes commas, quotes and newlines and doubles embedded quotes', () {
+      final csv = buildExpenseCsv([
+        _expense(
+          merchant: 'Smith, "Bob" & Co',
+          category: 'Food\nDrink',
+          description: 'Note, with "quotes"',
+        ),
+      ]);
+      final row = csv.split('\r\n').last;
+      expect(row, contains('"Smith, ""Bob"" & Co"'));
+      expect(row, contains('"Food\nDrink"'));
+      expect(row, contains('"Note, with ""quotes"""'));
+    });
+
+    test('file name is stable and date-stamped', () {
+      expect(
+        expenseCsvFileName(DateTime(2026, 3, 9)),
+        'expenses-2026-03-09.csv',
+      );
+    });
+  });
+}
