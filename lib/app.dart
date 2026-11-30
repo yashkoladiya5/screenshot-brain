@@ -41,10 +41,28 @@ class FileSettingsPersistence implements SettingsPersistence {
     }
   }
 
+  /// Serializes writes: two quick toggles used to start two async
+  /// `writeAsString` calls, and whichever finished last won the file — so a
+  /// stale snapshot could overwrite the newer one and be restored on launch.
+  Future<void> _tail = Future<void>.value();
+
   @override
-  Future<void> save(AppSettings settings) async {
+  Future<void> save(AppSettings settings) {
+    final write = _tail.then((_) => _write(settings));
+    // Keep the queue alive even after a failed write; the failure is already
+    // logged by [_write] and must not poison every later save.
+    _tail = write.catchError((Object _) {});
+    return write;
+  }
+
+  Future<void> _write(AppSettings settings) async {
     try {
-      await _file.writeAsString(encodeAppSettings(settings));
+      // Temp file + rename: a crash mid-write must never leave the settings
+      // file truncated (the next launch would silently reset every setting).
+      final temp = File('${_file.path}.tmp');
+      await temp.parent.create(recursive: true);
+      await temp.writeAsString(encodeAppSettings(settings), flush: true);
+      await temp.rename(_file.path);
     } catch (error, stack) {
       // Seam contract: persistence failures never reach the caller.
       debugPrint('[SettingsStore] save failed (ignored): $error');

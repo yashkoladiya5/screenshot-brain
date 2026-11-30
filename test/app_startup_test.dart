@@ -606,5 +606,31 @@ void main() {
         expect(await store.load(), settings);
       },
     );
+
+    test('rapid saves are serialized and the last snapshot wins', () async {
+      final docsDir = Directory.systemTemp.createTempSync('sb-store-race');
+      addTearDown(() => docsDir.deleteSync(recursive: true));
+      final store = FileSettingsPersistence(settingsFileFor(docsDir));
+
+      const first = AppSettings(autoScanEnabled: false);
+      const second = AppSettings(
+        autoScanEnabled: true,
+        scanIntervalHours: 6,
+        themeMode: ThemeMode.dark,
+      );
+
+      // Fire both without awaiting the first: the queue must apply them in
+      // order so the newer snapshot is the one on disk.
+      final a = store.save(first);
+      final b = store.save(second);
+      await Future.wait([a, b]);
+
+      expect(await store.load(), second);
+      expect(
+        File('${settingsFileFor(docsDir).path}.tmp').existsSync(),
+        isFalse,
+        reason: 'the atomic temp file must be renamed away',
+      );
+    });
   });
 }
