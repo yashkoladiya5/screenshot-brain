@@ -149,6 +149,18 @@ class SettingsScreen extends ConsumerWidget {
                       ? null
                       : () => _confirmCleanup(context, ref),
                 ),
+                const Divider(height: 1, indent: 52),
+                _SettingTile(
+                  key: const Key('clearLibrary'),
+                  icon: Icons.delete_forever_rounded,
+                  title: 'Clear Library',
+                  subtitle: 'Delete every screenshot and expense from the app',
+                  iconColor: Theme.of(context).colorScheme.error,
+                  titleColor: Theme.of(context).colorScheme.error,
+                  onTap: isScanning
+                      ? null
+                      : () => _confirmClearLibrary(context, ref),
+                ),
               ],
             ),
           ),
@@ -206,6 +218,80 @@ class SettingsScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not clean up missing screenshots.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _confirmClearLibrary(BuildContext context, WidgetRef ref) async {
+    final first = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clear Library?'),
+        content: const Text(
+          'This removes every screenshot entry and every extracted expense '
+          'from the app. Your original screenshot files are not touched.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            key: const Key('clearLibraryStepOne'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'Continue',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (first != true || !context.mounted) return;
+
+    final second = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Everything?'),
+        content: const Text(
+          'This cannot be undone. You will need to run a scan again to '
+          'rebuild the library.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep My Data'),
+          ),
+          FilledButton(
+            key: const Key('clearLibraryConfirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Clear Library'),
+          ),
+        ],
+      ),
+    );
+    if (second != true || !context.mounted) return;
+
+    try {
+      await ref.read(clearLibraryProvider)();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Library cleared.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (error, stack) {
+      debugPrint('[Settings] Clear library failed: $error\n$stack');
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not clear the library.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -387,6 +473,8 @@ class _SettingTile extends StatelessWidget {
   final String subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final Color? iconColor;
+  final Color? titleColor;
 
   const _SettingTile({
     super.key,
@@ -395,6 +483,8 @@ class _SettingTile extends StatelessWidget {
     required this.subtitle,
     this.trailing,
     this.onTap,
+    this.iconColor,
+    this.titleColor,
   });
 
   @override
@@ -413,13 +503,15 @@ class _SettingTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(SBSpacing.sm),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                color: (iconColor ?? theme.colorScheme.primary).withValues(
+                  alpha: 0.1,
+                ),
                 borderRadius: BorderRadius.circular(SBRadius.sm),
               ),
               child: Icon(
                 icon,
                 size: SBSizes.iconMd,
-                color: theme.colorScheme.primary,
+                color: iconColor ?? theme.colorScheme.primary,
               ),
             ),
             const SizedBox(width: SBSpacing.md),
@@ -431,6 +523,7 @@ class _SettingTile extends StatelessWidget {
                     title,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
+                      color: titleColor,
                     ),
                   ),
                   const SizedBox(height: SBSpacing.xxs),

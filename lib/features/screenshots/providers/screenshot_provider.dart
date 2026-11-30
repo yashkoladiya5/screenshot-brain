@@ -543,6 +543,22 @@ final cleanupMissingFilesProvider = Provider<Future<int> Function()>((ref) {
   };
 });
 
+/// Wipes both collections. Kept as a function provider for the same reason as
+/// [cleanupMissingFilesProvider]: an action must never replay a cached result.
+final clearLibraryProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    final db = DatabaseService.db;
+    await db.writeTxn(() async {
+      // Expenses first: a crash between the two clears only leaves expense
+      // rows pointing at missing screenshots, which the next cleanup drops.
+      await db.expenseModels.clear();
+      await db.screenshotModels.clear();
+    });
+    _invalidateMutationCaches(ref);
+    debugPrint('[ClearLibrary] Removed every screenshot and expense row');
+  };
+});
+
 final deleteScreenshotProvider = FutureProvider.autoDispose.family<void, int>((
   ref,
   id,

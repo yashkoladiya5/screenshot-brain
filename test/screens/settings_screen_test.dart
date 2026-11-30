@@ -5,6 +5,7 @@ import 'package:screenshot_brain/core/theme/app_theme.dart';
 import 'package:screenshot_brain/features/permissions/screens/permission_screen.dart';
 import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 import 'package:screenshot_brain/features/settings/screens/settings_screen.dart';
+import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
 import 'package:screenshot_brain/services/permission_service.dart';
 
 /// Minimal in-memory fake behind the [SettingsPersistence] seam (no plugins,
@@ -29,11 +30,10 @@ class _FakeSettingsPersistence implements SettingsPersistence {
 Future<void> _settle(WidgetTester tester) =>
     tester.pumpAndSettle(const Duration(milliseconds: 800));
 
-Widget _wrapSettings(Widget child, List<Override> overrides) =>
-    ProviderScope(
-      overrides: overrides,
-      child: MaterialApp(theme: ScreenshotBrainTheme.light, home: child),
-    );
+Widget _wrapSettings(Widget child, List<Override> overrides) => ProviderScope(
+  overrides: overrides,
+  child: MaterialApp(theme: ScreenshotBrainTheme.light, home: child),
+);
 
 /// Selected value of the theme radios currently rendered: the ancestor
 /// RadioGroup holds the group value, and a tile is selected when its own
@@ -56,6 +56,51 @@ ThemeMode? _selectedTheme(WidgetTester tester) {
 }
 
 void main() {
+  group('SettingsScreen data maintenance', () {
+    testWidgets('clear library requires both confirmations and then runs', (
+      tester,
+    ) async {
+      var clears = 0;
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        _wrapSettings(const SettingsScreen(), [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: _FakeSettingsPersistence()),
+          ),
+          clearLibraryProvider.overrideWithValue(() async {
+            clears++;
+          }),
+        ]),
+      );
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('clearLibrary')));
+      await tester.pumpAndSettle();
+      expect(find.text('Clear Library?'), findsOneWidget);
+
+      // Cancelling the first dialog leaves everything untouched.
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+      expect(clears, 0);
+
+      await tester.tap(find.byKey(const Key('clearLibrary')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('clearLibraryStepOne')));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Everything?'), findsOneWidget);
+      expect(clears, 0, reason: 'the second confirmation must gate the wipe');
+
+      await tester.tap(find.byKey(const Key('clearLibraryConfirm')));
+      await tester.pumpAndSettle();
+
+      expect(clears, 1);
+      expect(find.text('Library cleared.'), findsOneWidget);
+    });
+  });
+
   group('SettingsScreen persistence', () {
     testWidgets('auto-scan switch persists through the notifier seam', (
       tester,
@@ -98,55 +143,59 @@ void main() {
       expect(fake.saves.single.ocrOnWifiOnly, isTrue);
     });
 
-    testWidgets('theme radio writes the ThemeMode enum, kept across navigation', (
-      tester,
-    ) async {
-      final fake = _FakeSettingsPersistence();
-      await tester.pumpWidget(
-        _wrapSettings(const SettingsScreen(), [
-          settingsProvider.overrideWith(
-            (ref) => SettingsNotifier(persistence: fake),
-          ),
-        ]),
-      );
-      await _settle(tester);
+    testWidgets(
+      'theme radio writes the ThemeMode enum, kept across navigation',
+      (tester) async {
+        final fake = _FakeSettingsPersistence();
+        await tester.pumpWidget(
+          _wrapSettings(const SettingsScreen(), [
+            settingsProvider.overrideWith(
+              (ref) => SettingsNotifier(persistence: fake),
+            ),
+          ]),
+        );
+        await _settle(tester);
 
-      final darkTile = find.byWidgetPredicate(
-        (w) => w is RadioListTile<ThemeMode> && w.value == ThemeMode.dark,
-      );
-      await tester.ensureVisible(darkTile);
-      await tester.tap(darkTile);
-      await _settle(tester);
+        final darkTile = find.byWidgetPredicate(
+          (w) => w is RadioListTile<ThemeMode> && w.value == ThemeMode.dark,
+        );
+        await tester.ensureVisible(darkTile);
+        await tester.tap(darkTile);
+        await _settle(tester);
 
-      expect(fake.stored!.themeMode, ThemeMode.dark);
+        expect(fake.stored!.themeMode, ThemeMode.dark);
 
-      // Navigate away and back: the selection is still dark (same store),
-      // i.e. the change really persisted, not just repainted.
-      await tester.pumpWidget(
-        _wrapSettings(const Scaffold(body: Text('elsewhere')), [
-          settingsProvider.overrideWith(
-            (ref) => SettingsNotifier(persistence: fake),
-          ),
-        ]),
-      );
-      await _settle(tester);
-      await tester.pumpWidget(
-        _wrapSettings(const SettingsScreen(), [
-          settingsProvider.overrideWith(
-            (ref) => SettingsNotifier(persistence: fake),
-          ),
-        ]),
-      );
-      await _settle(tester);
+        // Navigate away and back: the selection is still dark (same store),
+        // i.e. the change really persisted, not just repainted.
+        await tester.pumpWidget(
+          _wrapSettings(const Scaffold(body: Text('elsewhere')), [
+            settingsProvider.overrideWith(
+              (ref) => SettingsNotifier(persistence: fake),
+            ),
+          ]),
+        );
+        await _settle(tester);
+        await tester.pumpWidget(
+          _wrapSettings(const SettingsScreen(), [
+            settingsProvider.overrideWith(
+              (ref) => SettingsNotifier(persistence: fake),
+            ),
+          ]),
+        );
+        await _settle(tester);
 
-      // The Appearance radios live below the fold in the lazy ListView.
-      final darkAgain = find.byWidgetPredicate(
-        (w) => w is RadioListTile<ThemeMode> && w.value == ThemeMode.dark,
-      );
-      await tester.scrollUntilVisible(darkAgain, 300,
-          scrollable: find.byType(Scrollable).first);
-      expect(_selectedTheme(tester), ThemeMode.dark);
-    });
+        // The Appearance radios live below the fold in the lazy ListView.
+        final darkAgain = find.byWidgetPredicate(
+          (w) => w is RadioListTile<ThemeMode> && w.value == ThemeMode.dark,
+        );
+        await tester.scrollUntilVisible(
+          darkAgain,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(_selectedTheme(tester), ThemeMode.dark);
+      },
+    );
 
     testWidgets('interval picker writes whole hours that reach the store', (
       tester,
@@ -172,32 +221,33 @@ void main() {
       expect(find.text('Every 48 hours'), findsOneWidget);
     });
 
-    testWidgets('restart over a seeded store shows the stored settings, not defaults', (
-      tester,
-    ) async {
-      // A previous session saved dark theme, 6h cadence, auto-scan off.
-      // The screen must render THAT state after a restart.
-      final fake = _FakeSettingsPersistence(
-        stored: const AppSettings(
-          autoScanEnabled: false,
-          scanIntervalHours: 6,
-          themeMode: ThemeMode.dark,
-        ),
-      );
-      await tester.pumpWidget(
-        _wrapSettings(const SettingsScreen(), [
-          settingsProvider.overrideWith(
-            (ref) => SettingsNotifier(persistence: fake),
+    testWidgets(
+      'restart over a seeded store shows the stored settings, not defaults',
+      (tester) async {
+        // A previous session saved dark theme, 6h cadence, auto-scan off.
+        // The screen must render THAT state after a restart.
+        final fake = _FakeSettingsPersistence(
+          stored: const AppSettings(
+            autoScanEnabled: false,
+            scanIntervalHours: 6,
+            themeMode: ThemeMode.dark,
           ),
-        ]),
-      );
-      await _settle(tester);
+        );
+        await tester.pumpWidget(
+          _wrapSettings(const SettingsScreen(), [
+            settingsProvider.overrideWith(
+              (ref) => SettingsNotifier(persistence: fake),
+            ),
+          ]),
+        );
+        await _settle(tester);
 
-      expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
-      expect(find.text('Every 6 hours'), findsOneWidget);
-      await tester.ensureVisible(find.text('Always use the dark theme'));
-      expect(_selectedTheme(tester), ThemeMode.dark);
-    });
+        expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+        expect(find.text('Every 6 hours'), findsOneWidget);
+        await tester.ensureVisible(find.text('Always use the dark theme'));
+        expect(_selectedTheme(tester), ThemeMode.dark);
+      },
+    );
 
     testWidgets('rescan dialog dismisses without mutating settings', (
       tester,
@@ -213,8 +263,11 @@ void main() {
       await _settle(tester);
 
       final rescanTile = find.text('Rescan All Screenshots');
-      await tester.scrollUntilVisible(rescanTile, 300,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        rescanTile,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(rescanTile);
       await _settle(tester);
       expect(find.text('Rescan All?'), findsOneWidget);
