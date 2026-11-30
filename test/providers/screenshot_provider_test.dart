@@ -348,29 +348,52 @@ void main() {
     });
   });
 
+  group('existingScreenshotPaths', () {
+    test(
+      'keeps present files, drops blank paths and tolerates probe errors',
+      () async {
+        final items = [
+          item(id: 1, filePath: '/a.png'),
+          item(id: 2, filePath: '/missing.png'),
+          item(id: 3, filePath: ''),
+          item(id: 4, filePath: '/unreadable.png'),
+        ];
+        final existing = await existingScreenshotPaths(items, (path) async {
+          if (path == '/unreadable.png') throw StateError('permission race');
+          return path == '/a.png';
+        });
+
+        expect(existing, {'/a.png', '/unreadable.png'});
+      },
+    );
+  });
+
   group('delete is retryable', () {
-    test('a failed delete is not cached; the next attempt runs again', () async {
-      var attempts = 0;
-      final container = ProviderContainer(
-        overrides: [
-          deleteScreenshotProvider.overrideWith((ref, id) async {
-            attempts++;
-            if (attempts == 1) throw StateError('isar write failed');
-          }),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'a failed delete is not cached; the next attempt runs again',
+      () async {
+        var attempts = 0;
+        final container = ProviderContainer(
+          overrides: [
+            deleteScreenshotProvider.overrideWith((ref, id) async {
+              attempts++;
+              if (attempts == 1) throw StateError('isar write failed');
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      await expectLater(
-        container.read(deleteScreenshotProvider(7).future),
-        throwsA(isA<StateError>()),
-      );
-      // Let the auto-dispose for the listenerless read run before retrying.
-      await pumpEventQueue();
-      await container.read(deleteScreenshotProvider(7).future);
+        await expectLater(
+          container.read(deleteScreenshotProvider(7).future),
+          throwsA(isA<StateError>()),
+        );
+        // Let the auto-dispose for the listenerless read run before retrying.
+        await pumpEventQueue();
+        await container.read(deleteScreenshotProvider(7).future);
 
-      expect(attempts, 2, reason: 'the failed attempt was served from cache');
-    });
+        expect(attempts, 2, reason: 'the failed attempt was served from cache');
+      },
+    );
   });
 
   group('mutation cache invalidation', () {

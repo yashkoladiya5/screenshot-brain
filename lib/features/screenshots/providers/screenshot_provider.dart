@@ -499,6 +499,50 @@ final scanScreenshotsProvider =
 /// The repository owns the cascade in a single Isar transaction; the provider
 /// must not delete the expense rows itself first, or a failure between the two
 /// writes leaves the screenshot alive with its expenses already gone.
+/// Paths from [items] that still exist according to [exists].
+///
+/// A path that is blank is always stale. A path whose existence check throws
+/// (permission race, cloud-offloaded file) is treated as present: deleting a
+/// row because the probe failed would lose data permanently.
+@visibleForTesting
+Future<Set<String>> existingScreenshotPaths(
+  Iterable<ScreenshotItem> items,
+  Future<bool> Function(String path) exists,
+) async {
+  final existing = <String>{};
+  for (final item in items) {
+    if (item.filePath.isEmpty) continue;
+    try {
+      if (await exists(item.filePath)) existing.add(item.filePath);
+    } catch (error) {
+      debugPrint(
+        '[Cleanup] Existence check failed for ${item.filePath}: $error',
+      );
+      existing.add(item.filePath);
+    }
+  }
+  return existing;
+}
+
+/// Removes library rows (and their expense rows) whose backing file has left
+/// the gallery. Returns the number of screenshot rows removed.
+///
+/// A function provider rather than a FutureProvider: this is an action, and a
+/// cached future would replay a previous failure/success on the next call.
+final cleanupMissingFilesProvider = Provider<Future<int> Function()>((ref) {
+  return () async {
+    final repo = ref.read(screenshotRepositoryProvider);
+    final items = await repo.getAllScreenshots();
+    final existing = await existingScreenshotPaths(
+      items,
+      (path) => File(path).exists(),
+    );
+    final removed = await repo.deleteOrphanedScreenshots(existing);
+    if (removed > 0) _invalidateMutationCaches(ref);
+    return removed;
+  };
+});
+
 final deleteScreenshotProvider = FutureProvider.autoDispose.family<void, int>((
   ref,
   id,

@@ -116,20 +116,40 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: SBSpacing.xxl),
           _Section(title: 'Data'),
           SbCard(
-            child: _SettingTile(
-              icon: Icons.refresh_rounded,
-              title: 'Rescan All Screenshots',
-              subtitle: isScanning
-                  ? 'A scan is already running'
-                  : 'Look for screenshots missing from the library',
-              trailing: Icon(
-                Icons.chevron_right_rounded,
-                color: sb.textTertiary,
-                size: SBSizes.iconMd,
-              ),
-              // Same re-entrancy guard the library FAB uses: two overlapping
-              // passes would double the OCR load and fight over the same rows.
-              onTap: isScanning ? null : () => _confirmRescan(context, ref),
+            child: Column(
+              children: [
+                _SettingTile(
+                  icon: Icons.refresh_rounded,
+                  title: 'Rescan All Screenshots',
+                  subtitle: isScanning
+                      ? 'A scan is already running'
+                      : 'Look for screenshots missing from the library',
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: sb.textTertiary,
+                    size: SBSizes.iconMd,
+                  ),
+                  // Same re-entrancy guard the library FAB uses: two overlapping
+                  // passes would double the OCR load and fight over the same rows.
+                  onTap: isScanning ? null : () => _confirmRescan(context, ref),
+                ),
+                const Divider(height: 1, indent: 52),
+                _SettingTile(
+                  key: const Key('cleanupMissingFiles'),
+                  icon: Icons.cleaning_services_rounded,
+                  title: 'Remove Missing Screenshots',
+                  subtitle:
+                      'Drop entries whose files were deleted outside the app',
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: sb.textTertiary,
+                    size: SBSizes.iconMd,
+                  ),
+                  onTap: isScanning
+                      ? null
+                      : () => _confirmCleanup(context, ref),
+                ),
+              ],
             ),
           ),
 
@@ -137,6 +157,59 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmCleanup(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove Missing Screenshots?'),
+        content: const Text(
+          'Entries whose image files no longer exist will be removed from the '
+          'library, along with any expenses extracted from them. This cannot '
+          'be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            key: const Key('confirmCleanup'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'Remove',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      final removed = await ref.read(cleanupMissingFilesProvider)();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            removed == 0
+                ? 'No missing screenshots were found.'
+                : 'Removed $removed missing screenshot'
+                      '${removed == 1 ? '' : 's'}.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (error, stack) {
+      debugPrint('[Settings] Cleanup failed: $error\n$stack');
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not clean up missing screenshots.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _showIntervalPicker(BuildContext context, WidgetRef ref, int current) {
@@ -316,6 +389,7 @@ class _SettingTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _SettingTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
