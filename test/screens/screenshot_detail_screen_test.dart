@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -168,10 +169,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Friendly action...
-      expect(
-        find.text('Could not delete this screenshot.'),
-        findsOneWidget,
-      );
+      expect(find.text('Could not delete this screenshot.'), findsOneWidget);
       // ...and no raw `Delete failed: <error>` dump in the tree.
       expect(find.textContaining('isar write failed'), findsNothing);
       // A failed delete must not pop the screen.
@@ -198,6 +196,52 @@ void main() {
       expect(find.text('Show less'), findsOneWidget);
       expect(find.byKey(const Key('extractedTextScroller')), findsOneWidget);
       expect(find.byType(SelectableText), findsOneWidget);
+    });
+
+    testWidgets('copy action puts the extracted text on the clipboard', (
+      tester,
+    ) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith(
+          (ref, id) async => _item(text: 'Bill total Rs 1,200'),
+        ),
+      ]);
+
+      await tester.tap(find.byKey(const Key('copyTextButton')));
+      await tester.pumpAndSettle();
+
+      expect(copied, 'Bill total Rs 1,200');
+      expect(find.text('Extracted text copied.'), findsOneWidget);
+    });
+
+    testWidgets('copy action explains when there is no OCR text', (
+      tester,
+    ) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+      ]);
+
+      await tester.tap(find.byKey(const Key('copyTextButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No extracted text to copy.'), findsOneWidget);
     });
 
     testWidgets('delete confirmation awaits the provider, then pops back '

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -46,6 +47,29 @@ class _ScreenshotDetailScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not share this screenshot.')),
       );
+    }
+  }
+
+  Future<void> _copyText(ScreenshotItem screenshot) async {
+    final text = screenshot.extractedText ?? '';
+    if (text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No extracted text to copy.')),
+      );
+      return;
+    }
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Extracted text copied.')));
+    } catch (error, stack) {
+      debugPrint('[ScreenshotDetail] Copy failed: $error\n$stack');
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Could not copy the text.')));
     }
   }
 
@@ -101,6 +125,17 @@ class _ScreenshotDetailScreenState
       appBar: AppBar(
         title: const Text('Details'),
         actions: [
+          IconButton(
+            key: const Key('copyTextButton'),
+            icon: const Icon(Icons.copy_all_rounded),
+            tooltip: 'Copy text',
+            onPressed: () {
+              final screenshot = ref
+                  .read(screenshotDetailProvider(_id))
+                  .valueOrNull;
+              if (screenshot != null) _copyText(screenshot);
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.share_rounded),
             tooltip: 'Share',
