@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:screenshot_brain/core/widgets/empty_state_widget.dart';
 import 'package:screenshot_brain/core/widgets/error_widget.dart';
 import 'package:screenshot_brain/core/widgets/loading_widget.dart';
@@ -82,6 +83,38 @@ void main() {
         expect(scanNotifier.scanCalls, 1);
       },
     );
+
+    testWidgets('the Screenshots stat opens the library route', (tester) async {
+      const stats = HomeStats(
+        screenshotCount: 3,
+        expenseCount: 0,
+        unprocessedCount: 0,
+        totalExpenses: 0,
+        recentExpenses: [],
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomeDashboardScreen()),
+          GoRoute(
+            path: '/screenshots',
+            builder: (_, _) =>
+                const Scaffold(body: Center(child: Text('LIBRARY'))),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [homeStatsProvider.overrideWith((ref) async => stats)],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('homeScreenshotsStat')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('LIBRARY'), findsOneWidget);
+    });
 
     testWidgets('surfaces errors through AppErrorWidget with a working retry', (
       tester,
