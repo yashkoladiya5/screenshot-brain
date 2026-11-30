@@ -202,10 +202,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       },
       data: (results) {
         if (results.isEmpty) {
-          return const EmptyStateWidget(
+          return EmptyStateWidget(
             icon: Icons.search_off_rounded,
             title: 'No Results Found',
             subtitle: 'Try a different search term or browse categories',
+            actionLabel: 'Browse Categories',
+            onAction: () => context.go('/categories'),
           );
         }
         return ListView.builder(

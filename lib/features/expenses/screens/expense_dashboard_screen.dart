@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/expense_item.dart';
 import '../providers/expense_provider.dart';
 import '../services/expense_csv_export.dart';
+import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -381,11 +382,13 @@ class _ExpenseDashboardScreenState
   ) {
     final categories = snapshot.byCategory;
     if (categories.isEmpty) {
-      return const EmptyStateWidget(
+      return EmptyStateWidget(
         icon: Icons.category_outlined,
         title: 'No expenses recorded yet',
         subtitle: 'Detected expenses from your screenshots will appear here',
         iconSize: 32,
+        actionLabel: 'Scan Now',
+        onAction: () => ref.read(scanScreenshotsProvider.notifier).scan(),
       );
     }
     final sorted = categories.entries.toList()
@@ -542,11 +545,13 @@ class _ExpenseDashboardScreenState
   Widget _buildRecentExpenses(ExpenseSnapshot snapshot) {
     final recent = snapshot.recent;
     if (recent.isEmpty) {
-      return const EmptyStateWidget(
+      return EmptyStateWidget(
         icon: Icons.receipt_long_rounded,
         title: 'No Expenses Yet',
         subtitle: 'Scan screenshots to detect expenses automatically',
         iconSize: 32,
+        actionLabel: 'Scan Now',
+        onAction: () => ref.read(scanScreenshotsProvider.notifier).scan(),
       );
     }
     return Column(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/category_provider.dart';
+import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -81,6 +82,8 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
               icon: Icons.photo_library_outlined,
               title: 'No $categoryName Screenshots',
               subtitle: 'Screenshots in this category will appear here',
+              actionLabel: 'Scan Now',
+              onAction: () => ref.read(scanScreenshotsProvider.notifier).scan(),
             );
           }
           // Same gap the categories grid had: this list is a FutureProvider

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/category_provider.dart';
+import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -38,11 +39,13 @@ class CategoriesScreen extends ConsumerWidget {
         data: (counts) {
           final totalScreenshots = counts.values.fold(0, (a, b) => a + b);
           if (totalScreenshots == 0) {
-            return const EmptyStateWidget(
+            return EmptyStateWidget(
               icon: Icons.folder_open_rounded,
               title: 'No categorized screenshots yet',
               subtitle:
                   'Scan your screenshots and they will be grouped here automatically',
+              actionLabel: 'Scan Now',
+              onAction: () => ref.read(scanScreenshotsProvider.notifier).scan(),
             );
           }
           // Render in the provider's deterministic order (count desc, then
