@@ -167,6 +167,41 @@ void main() {
       expect(h.requestCalls, 0);
     });
 
+    testWidgets('denied users can continue into the app without access', (
+      tester,
+    ) async {
+      final h = _Harness(initialStatus: GalleryPermissionStatus.denied);
+      await tester.pumpWidget(h.build());
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('permissionSkip')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('permissionSkip')));
+      await tester.pumpAndSettle();
+
+      expect(h.grantedNavigations, 1);
+      expect(h.requestCalls, 0);
+    });
+
+    testWidgets('a throwing permission check recovers to the denied state '
+        'instead of spinning forever', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PermissionScreen(
+            checkPermission: () async => throw StateError('channel missing'),
+            requestPermission: () async =>
+                const GalleryPermissionResult(GalleryPermissionStatus.denied),
+            openSettingsAction: () async => false,
+            purposeExplainer: PermissionService.purposeExplanationFor,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Access Your Screenshots'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
     testWidgets('restricted: policy copy, re-check-only action, settings '
         'button hidden, request never fires', (tester) async {
       final h = _Harness(initialStatus: GalleryPermissionStatus.restricted);

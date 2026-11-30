@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/design/tokens.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../../../services/permission_service.dart';
 
@@ -109,7 +108,14 @@ class _PermissionScreenState extends State<PermissionScreen>
   /// [navigateWhenReadable] is true, full access leaves the screen; limited
   /// access still shows the partial-access note so the user can act on it.
   Future<void> _recheck({bool navigateWhenReadable = false}) async {
-    final result = await _check();
+    GalleryPermissionResult result;
+    try {
+      result = await _check();
+    } catch (error, stack) {
+      // A throwing permission channel used to leave the spinner up forever.
+      debugPrint('[PermissionScreen] Check failed: $error\n$stack');
+      result = const GalleryPermissionResult(GalleryPermissionStatus.denied);
+    }
     if (!mounted) return;
     setState(() {
       _status = result.status;
@@ -125,7 +131,16 @@ class _PermissionScreenState extends State<PermissionScreen>
   Future<void> _requestPermission() async {
     if (_isBusy) return;
     setState(() => _isBusy = true);
-    final result = await _request();
+    GalleryPermissionResult result;
+    try {
+      result = await _request();
+    } catch (error, stack) {
+      debugPrint('[PermissionScreen] Request failed: $error\n$stack');
+      if (!mounted) return;
+      setState(() => _isBusy = false);
+      _showFeedback('Could not request photo access. Please try again.');
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _status = result.status;
@@ -243,6 +258,16 @@ class _PermissionScreenState extends State<PermissionScreen>
         status != GalleryPermissionStatus.granted;
   }
 
+  /// A denied/restricted user can still open the app: the library renders
+  /// its empty state and Settings offers a way back to this screen.
+  bool get _canContinueWithoutAccess {
+    final status = _status;
+    return status == GalleryPermissionStatus.denied ||
+        status == GalleryPermissionStatus.permanentlyDenied ||
+        status == GalleryPermissionStatus.restricted ||
+        status == GalleryPermissionStatus.unsupported;
+  }
+
   IconData get _icon {
     final status = _status;
     if (status == null) return Icons.photo_library_outlined;
@@ -274,13 +299,21 @@ class _PermissionScreenState extends State<PermissionScreen>
                       Container(
                         padding: const EdgeInsets.all(SBSpacing.xxl),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.1,
+                          ),
                           borderRadius: BorderRadius.circular(SBRadius.xxl),
                           border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.2),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.2,
+                            ),
                           ),
                         ),
-                        child: Icon(_icon, size: 64, color: AppColors.primary),
+                        child: Icon(
+                          _icon,
+                          size: 64,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                       const SizedBox(height: SBSpacing.xxxl),
                       Text(
@@ -294,7 +327,7 @@ class _PermissionScreenState extends State<PermissionScreen>
                         _explain(_status ?? GalleryPermissionStatus.denied),
                         key: const Key('permissionPurpose'),
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -315,13 +348,13 @@ class _PermissionScreenState extends State<PermissionScreen>
                                   height: SBSizes.iconMd,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: AppColors.onPrimary,
+                                    color: theme.colorScheme.onPrimary,
                                   ),
                                 )
                               : Text(
                                   _primaryLabel,
                                   style: theme.textTheme.titleSmall?.copyWith(
-                                    color: AppColors.onPrimary,
+                                    color: theme.colorScheme.onPrimary,
                                   ),
                                 ),
                         ),
@@ -332,6 +365,14 @@ class _PermissionScreenState extends State<PermissionScreen>
                           key: const Key('permissionOpenSettings'),
                           onPressed: _isBusy ? null : _openSettingsAndRecheck,
                           child: const Text('Open Settings'),
+                        ),
+                      ],
+                      if (_canContinueWithoutAccess) ...[
+                        const SizedBox(height: SBSpacing.sm),
+                        TextButton(
+                          key: const Key('permissionSkip'),
+                          onPressed: _isBusy ? null : _navigateOnGranted,
+                          child: const Text('Continue without scanning'),
                         ),
                       ],
                     ],

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../services/permission_service.dart';
 import '../../../core/design/tokens.dart';
-import '../../../core/theme/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -73,6 +72,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: Center(
         child: FadeTransition(
@@ -86,16 +86,16 @@ class _SplashScreenState extends State<SplashScreen>
                   width: 88,
                   height: 88,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
+                    color: scheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(SBRadius.xxl),
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.2),
+                      color: scheme.primary.withValues(alpha: 0.2),
                       width: 1,
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_awesome_rounded,
-                    color: AppColors.primary,
+                    color: scheme.primary,
                     size: 40,
                   ),
                 ),
@@ -103,7 +103,7 @@ class _SplashScreenState extends State<SplashScreen>
                 Text(
                   'Screenshot Brain',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: scheme.onSurface,
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -111,7 +111,7 @@ class _SplashScreenState extends State<SplashScreen>
                 Text(
                   'Your intelligent screenshot assistant',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: SBSpacing.massive),
@@ -120,7 +120,7 @@ class _SplashScreenState extends State<SplashScreen>
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: AppColors.primary,
+                    color: scheme.primary,
                   ),
                 ),
               ],
