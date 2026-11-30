@@ -241,9 +241,11 @@ class _StatsGrid extends StatelessWidget {
           children: [
             Expanded(
               child: SbStatCard(
+                key: const Key('homeScreenshotsStat'),
                 icon: Icons.photo_library_rounded,
                 label: 'Screenshots',
                 value: '${stats.screenshotCount}',
+                onTap: () => context.push('/screenshots'),
               ),
             ),
             const SizedBox(width: SBSpacing.md),
