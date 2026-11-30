@@ -26,17 +26,26 @@ and test it.
   `Other`) with a confidence threshold and a fixed tie-break priority.
 - **Expense tracking** — expense cues decide whether a screenshot is a payment;
   amount (multi-currency token aware), merchant and date are extracted into an
-  `ExpenseModel`. The dashboard shows totals, month series, category shares,
-  top merchants and spending streaks.
+  `ExpenseModel`. The dashboard shows totals, a zero-filled six-month spending
+  trend, category shares and a top-merchants ranking, and exports the full
+  ledger as a shareable CSV. Incoming credits and bare balance screens are not
+  counted as spend.
+- **Library maintenance** — settings can remove entries whose image files have
+  left the gallery (with their dependent expenses) or wipe the local library
+  behind a two-step confirmation. Original screenshot files are never touched.
+- **Copy & share** — the detail screen copies extracted OCR text, and both
+  detail and viewer share the original image.
 - **Search** — debounced full-text search over extracted text, category and
   file path, with suggestion chips.
 - **Browse** — home dashboard, screenshot grid with category filter chips,
   detail view with expandable OCR text, full-screen viewer, category buckets.
-- **Settings** — theme mode, auto-scan toggle, Wi-Fi-only OCR flag, scan
-  interval (6/12/24/48/72 hours).
+- **Settings** — theme mode, auto-scan toggle, Wi-Fi-only OCR (enforced by the
+  scan pipeline: metered connections persist rows and defer OCR until Wi-Fi),
+  scan interval (6/12/24/48/72 hours), missing-file cleanup and Clear Library.
 - **Permissions** — explicit gallery permission state machine
   (`granted`/`limited`/`denied`/`permanentlyDenied`/`error`) with per-state
-  purpose copy and an "open system settings" escape hatch.
+  purpose copy, an "open system settings" escape hatch, plugin-failure
+  recovery and a "continue without scanning" path into the existing library.
 
 ## Tech stack
 
