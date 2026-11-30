@@ -112,6 +112,103 @@ class ExpenseSnapshot {
 /// concurrent watchers never cause duplicate scans).
 /// Errors from the repository propagate as AsyncError instead of being
 /// swallowed.
+/// One calendar month of spend in the dashboard trend.
+class MonthlySpend {
+  final DateTime month;
+  final double total;
+
+  const MonthlySpend({required this.month, required this.total});
+}
+
+/// One merchant's aggregate over every stored expense.
+class MerchantSpend {
+  final String merchant;
+  final double total;
+  final int count;
+
+  const MerchantSpend({
+    required this.merchant,
+    required this.total,
+    required this.count,
+  });
+}
+
+/// Dashboard-only aggregates derived from the one expense snapshot.
+class ExpenseInsights {
+  final List<MonthlySpend> monthly;
+  final List<MerchantSpend> topMerchants;
+  final double averageMonthly;
+
+  const ExpenseInsights({
+    required this.monthly,
+    required this.topMerchants,
+    required this.averageMonthly,
+  });
+}
+
+/// Builds the monthly trend (last [months] calendar months, zero-filled) and
+/// the top merchants from [expenses].
+///
+/// Merchant grouping is case/whitespace insensitive so OCR variants of the
+/// same payee collapse into one row; the first spelling seen is displayed.
+ExpenseInsights buildExpenseInsights(
+  Iterable<ExpenseItem> expenses, {
+  DateTime? now,
+  int months = 6,
+  int topMerchants = 5,
+}) {
+  final reference = now ?? DateTime.now();
+  final safeMonths = months < 1 ? 1 : months;
+  final currentMonth = DateTime(reference.year, reference.month);
+
+  final monthTotals = <DateTime, double>{};
+  for (var i = safeMonths - 1; i >= 0; i--) {
+    monthTotals[DateTime(currentMonth.year, currentMonth.month - i)] = 0;
+  }
+
+  final merchantTotals = <String, MerchantSpend>{};
+  for (final expense in expenses) {
+    final amount = expense.amount ?? 0;
+    final date = expense.expenseDate ?? expense.createdAt;
+    final month = DateTime(date.year, date.month);
+    if (monthTotals.containsKey(month)) {
+      monthTotals[month] = (monthTotals[month] ?? 0) + amount;
+    }
+
+    final rawMerchant = (expense.merchant ?? '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (rawMerchant.isEmpty) continue;
+    final key = rawMerchant.toLowerCase();
+    final existing = merchantTotals[key];
+    merchantTotals[key] = MerchantSpend(
+      merchant: existing?.merchant ?? rawMerchant,
+      total: (existing?.total ?? 0) + amount,
+      count: (existing?.count ?? 0) + 1,
+    );
+  }
+
+  final monthly = [
+    for (final entry in monthTotals.entries)
+      MonthlySpend(month: entry.key, total: entry.value.roundTo(2)),
+  ]..sort((a, b) => a.month.compareTo(b.month));
+
+  final merchants = merchantTotals.values.toList()
+    ..sort((a, b) {
+      final byTotal = b.total.compareTo(a.total);
+      return byTotal != 0 ? byTotal : a.merchant.compareTo(b.merchant);
+    });
+  final limit = topMerchants < 0 ? 0 : topMerchants;
+  final total = monthly.fold<double>(0, (sum, bucket) => sum + bucket.total);
+  final average = monthly.isEmpty ? 0.0 : total / monthly.length;
+
+  return ExpenseInsights(
+    monthly: List<MonthlySpend>.unmodifiable(monthly),
+    topMerchants: List<MerchantSpend>.unmodifiable(merchants.take(limit)),
+    averageMonthly: average.roundTo(2),
+  );
+}
+
 final expenseListProvider = FutureProvider<List<ExpenseItem>>((ref) async {
   final repo = ref.read(expenseRepositoryProvider);
   return repo.getAllExpenses();
@@ -120,6 +217,12 @@ final expenseListProvider = FutureProvider<List<ExpenseItem>>((ref) async {
 final expenseSnapshotProvider = FutureProvider<ExpenseSnapshot>((ref) async {
   final expenses = await ref.watch(expenseListProvider.future);
   return ExpenseSnapshot.from(expenses);
+});
+
+/// Monthly trend + top merchants, derived from the same single scan.
+final expenseInsightsProvider = FutureProvider<ExpenseInsights>((ref) async {
+  final snapshot = await ref.watch(expenseSnapshotProvider.future);
+  return buildExpenseInsights(snapshot.expenses);
 });
 
 final expenseTotalProvider = FutureProvider<double>((ref) async {

@@ -31,6 +31,15 @@ final NumberFormat _rupeeFormat = NumberFormat.currency(
   decimalDigits: 2,
 );
 
+/// Compact money for the trend bars (`₹12.5K`), same locale as the dashboard.
+final NumberFormat _rupeeCompactFormat = NumberFormat.compactCurrency(
+  locale: kExpenseCurrencyLocale,
+  symbol: kExpenseCurrencySymbol,
+  decimalDigits: 1,
+);
+
+final DateFormat _monthAbbreviation = DateFormat('MMM');
+
 class ExpenseDashboardScreen extends ConsumerStatefulWidget {
   const ExpenseDashboardScreen({super.key});
 
@@ -85,6 +94,7 @@ class _ExpenseDashboardScreenState
     // category breakdown, recent expenses and in-memory search all derive
     // from it — no per-section provider fan-out or extra table scans.
     final snapshotAsync = ref.watch(expenseSnapshotProvider);
+    final insights = ref.watch(expenseInsightsProvider).valueOrNull;
     final searchQuery = ref.watch(expenseSearchQueryProvider);
 
     return Scaffold(
@@ -138,6 +148,18 @@ class _ExpenseDashboardScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSummary(theme, snapshot),
+                if (insights != null && insights.monthly.isNotEmpty) ...[
+                  const SizedBox(height: SBSpacing.xxl),
+                  const SbSectionHeader(title: 'Spending Trend'),
+                  const SizedBox(height: SBSpacing.md),
+                  _buildSpendingTrend(theme, sb, insights),
+                ],
+                if (insights != null && insights.topMerchants.isNotEmpty) ...[
+                  const SizedBox(height: SBSpacing.xxl),
+                  const SbSectionHeader(title: 'Top Merchants'),
+                  const SizedBox(height: SBSpacing.md),
+                  _buildTopMerchants(theme, insights),
+                ],
                 const SizedBox(height: SBSpacing.xxl),
                 const SbSectionHeader(title: 'Categories'),
                 const SizedBox(height: SBSpacing.md),
@@ -214,6 +236,139 @@ class _ExpenseDashboardScreenState
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSpendingTrend(
+    ThemeData theme,
+    ScreenshotBrainThemeExtension sb,
+    ExpenseInsights insights,
+  ) {
+    final maxTotal = insights.monthly.fold<double>(
+      0,
+      (max, bucket) => bucket.total > max ? bucket.total : max,
+    );
+    return SbCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Average ${_rupeeFormat.format(insights.averageMonthly)} / month',
+            style: theme.textTheme.bodySmall?.copyWith(color: sb.textSecondary),
+          ),
+          const SizedBox(height: SBSpacing.lg),
+          SizedBox(
+            height: 132,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final bucket in insights.monthly)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SBSpacing.xxs,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            bucket.total <= 0
+                                ? ''
+                                : _rupeeCompactFormat.format(bucket.total),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall,
+                          ),
+                          const SizedBox(height: SBSpacing.xs),
+                          Container(
+                            width: 22,
+                            height: maxTotal <= 0
+                                ? 4
+                                : 6 + (76 * (bucket.total / maxTotal)),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: bucket.total <= 0 ? 0.2 : 0.85,
+                              ),
+                              borderRadius: BorderRadius.circular(SBRadius.xs),
+                            ),
+                          ),
+                          const SizedBox(height: SBSpacing.xs),
+                          Text(
+                            _monthAbbreviation.format(bucket.month),
+                            maxLines: 1,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: sb.textTertiary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopMerchants(ThemeData theme, ExpenseInsights insights) {
+    return SbCard(
+      child: Column(
+        children: [
+          for (var i = 0; i < insights.topMerchants.length; i++) ...[
+            if (i > 0) const Divider(height: SBSpacing.xl),
+            Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(SBRadius.sm),
+                  ),
+                  child: Text(
+                    '${i + 1}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: SBSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        insights.topMerchants[i].merchant,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        '${insights.topMerchants[i].count} '
+                        'payment${insights.topMerchants[i].count == 1 ? '' : 's'}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: SBSpacing.sm),
+                Text(
+                  _rupeeFormat.format(insights.topMerchants[i].total),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
