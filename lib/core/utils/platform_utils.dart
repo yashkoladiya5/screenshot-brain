@@ -67,6 +67,33 @@ class PlatformUtils {
     return 'Unknown';
   }
 
+  /// True when the platform ships a native share sheet the app can rely on
+  /// (`share_plus` supports iOS, Android, macOS and Windows).
+  static bool get supportsNativeShare =>
+      isIOS || isAndroid || isMacOS || isWindows;
+
+  /// True when the platform can request gallery access through
+  /// `permission_handler` (mobile only; desktop reads the file system).
+  static bool get supportsGalleryPermission => isMobile;
+
+  /// True when the platform renders a system status bar the app can tint.
+  static bool get hasSystemStatusBar => isMobile;
+
+  /// True when the platform is a narrow, single-window form factor where
+  /// bottom navigation is preferred over a side rail.
+  static bool get prefersBottomNavigation => isMobile;
+
+  /// True when the platform can run background work while the app is
+  /// backgrounded (mobile only; desktop and web are suspended or closed).
+  static bool get supportsBackgroundWork => isMobile;
+
+  /// True when the platform's file picker returns real paths rather than
+  /// in-memory bytes, so thumbnails can be cached on disk.
+  static bool get hasStableFilePaths => supportsFileSystem && !isWeb;
+
+  /// A short "shared from" footer label, e.g. `Shared from Android`.
+  static String get shareFooterLabel => 'Shared from $platformLabel';
+
   static bool _check(bool Function() test) {
     if (kIsWeb) return false;
     try {

@@ -109,6 +109,53 @@ extension StringExtensions on String {
     return picked.join(separator);
   }
 
+  /// The string with [prefix] prepended only when it is not already there.
+  ///
+  /// Keeps `'₹' + amount` style formatting idempotent when a value is
+  /// re-formatted after a round trip through storage.
+  String ensurePrefix(String prefix) =>
+      prefix.isEmpty || startsWith(prefix) ? this : '$prefix$this';
+
+  /// The string with [suffix] appended only when it is not already there.
+  String ensureSuffix(String suffix) =>
+      suffix.isEmpty || endsWith(suffix) ? this : '$this$suffix';
+
+  /// The substring between [start] and [end] markers, or null when either
+  /// marker is missing or they appear out of order.
+  ///
+  /// Used to pull the amount out of OCR lines such as
+  /// `'Total: ₹1,299 (incl. tax)'` without a bespoke regex per receipt.
+  String? between(String start, String end) {
+    final from = indexOf(start);
+    if (from < 0) return null;
+    final begin = from + start.length;
+    final to = indexOf(end, begin);
+    if (to < 0) return null;
+    return substring(begin, to);
+  }
+
+  /// Splits on [separator] and trims each part, dropping empty parts.
+  ///
+  /// `'a, ,b'` -> `['a', 'b']`. Handy for comma-separated tags typed by a
+  /// user, where stray spaces and trailing commas are common.
+  List<String> splitTrimmed(String separator) {
+    if (isEmpty) return const [];
+    return split(separator)
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  /// True when the string contains [other] ignoring case.
+  bool containsIgnoreCase(String other) =>
+      other.isEmpty || toLowerCase().contains(other.toLowerCase());
+
+  /// The string repeated [count] times, or '' when [count] is not positive.
+  ///
+  /// Guards against the negative-count `RangeError` that `List.filled`
+  /// based repetition throws when a computed count goes below zero.
+  String repeat(int count) => count <= 0 ? '' : this * count;
+
   /// URL-safe ASCII slug: lowercased, alphanumeric runs joined by
   /// [separator], leading/trailing separators trimmed.
   ///
