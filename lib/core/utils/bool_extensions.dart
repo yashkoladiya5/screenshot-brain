@@ -48,6 +48,19 @@ extension BoolExtensions on bool {
   /// Useful for validation rules such as
   /// `hasReceipt.implies(receiptPath != null)`.
   bool implies(bool other) => !this || other;
+
+  /// Returns [value] when true, otherwise [fallback].
+  ///
+  /// Unlike [thenV] this never throws: a missing fallback simply yields null
+  /// for nullable call sites.
+  T? select<T>(T value, {T? fallback}) => this ? value : fallback;
+
+  /// True when both this and [other] are true (readability alias for `&&`
+  /// in long validation chains).
+  bool and(bool other) => this && other;
+
+  /// True when either this or [other] is true.
+  bool or(bool other) => this || other;
 }
 
 extension NullableBoolExtensions on bool? {

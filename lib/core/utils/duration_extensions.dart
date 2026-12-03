@@ -71,4 +71,40 @@ extension DurationExtensions on Duration {
     if (this > hi) return hi;
     return this;
   }
+
+  /// True when the duration is strictly positive (time still remaining).
+  bool get isRemaining => this > Duration.zero;
+
+  /// This duration rounded down to whole [unit]s.
+  ///
+  /// `Duration(minutes: 90).floorTo(Duration(hours: 1))` -> 1 hour. A
+  /// non-positive [unit] returns the duration unchanged.
+  Duration floorTo(Duration unit) {
+    final unitMs = unit.inMilliseconds;
+    if (unitMs <= 0) return this;
+    final ms = inMilliseconds;
+    final floored = (ms / unitMs).floor() * unitMs;
+    return Duration(milliseconds: floored);
+  }
+
+  /// This duration rounded up to whole [unit]s.
+  ///
+  /// `Duration(minutes: 90).ceilTo(Duration(hours: 1))` -> 2 hours. Used for
+  /// "expires in" labels that must never under-report the remaining time.
+  Duration ceilTo(Duration unit) {
+    final unitMs = unit.inMilliseconds;
+    if (unitMs <= 0) return this;
+    final ms = inMilliseconds;
+    final ceiled = (ms / unitMs).ceil() * unitMs;
+    return Duration(milliseconds: ceiled);
+  }
+
+  /// Countdown label: `mm:ss` under an hour, `h:mm:ss` above it.
+  ///
+  /// Picks the shorter form so a 45-second resend timer does not render as
+  /// `00:00:45` in a narrow chip.
+  String toCountdownLabel() {
+    if (inHours.abs() >= 1) return toHhMmSs();
+    return toMmSs();
+  }
 }

@@ -70,6 +70,49 @@ extension MapExtensions<K, V> on Map<K, V> {
   /// The value for [key], or [fallback] when the key is absent or null.
   V orElse(K key, V fallback) => this[key] ?? fallback;
 
+  /// Entries whose value satisfies [test].
+  ///
+  /// Unlike [filterValues] this keeps the original value type, so it can be
+  /// chained into `sortByValue` or `invert` without a cast.
+  Map<K, V> entriesWhere(bool Function(K key, V value) test) {
+    final result = <K, V>{};
+    forEach((key, value) {
+      if (test(key, value)) result[key] = value;
+    });
+    return result;
+  }
+
+  /// How many entries satisfy [test].
+  int countWhere(bool Function(K key, V value) test) {
+    var count = 0;
+    forEach((key, value) {
+      if (test(key, value)) count++;
+    });
+    return count;
+  }
+
+  /// The first key whose value satisfies [test], or null when none does.
+  ///
+  /// Useful for reverse lookups such as "which category owns this colour".
+  K? keyForValue(bool Function(V value) test) {
+    for (final entry in entries) {
+      if (test(entry.value)) return entry.key;
+    }
+    return null;
+  }
+
+  /// A copy of this map with [key] set to [value], or removed when [value]
+  /// is null. Handy for immutable state updates in providers.
+  Map<K, V> withEntry(K key, V? value) {
+    final result = Map<K, V>.of(this);
+    if (value == null) {
+      result.remove(key);
+    } else {
+      result[key] = value;
+    }
+    return result;
+  }
+
   /// Swaps keys and values.
   ///
   /// Duplicate values collapse into one key; the last entry wins unless

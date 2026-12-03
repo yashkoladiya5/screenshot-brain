@@ -40,4 +40,57 @@ extension IntExtensions on int {
   /// `5000.toIndianRupees(decimals: 2)` -> `'₹5,000.00'`.
   String toIndianRupees({String symbol = '₹', int decimals = 0}) =>
       formatIndianNumber(this, symbol: symbol, decimals: decimals);
+
+  /// This count as a 0..1 fraction of [total] (0 when [total] is not
+  /// positive). Convenience for `LinearProgressIndicator.value`.
+  ///
+  /// Named `fractionOfTotal` rather than `fractionOf` because
+  /// `num_extensions.dart` already defines `fractionOf` on `num`, and an
+  /// `int` receiver would otherwise be ambiguous.
+  double fractionOfTotal(int total) {
+    if (total <= 0 || this <= 0) return 0;
+    return (this / total).clamp(0.0, 1.0);
+  }
+
+  /// Rounds this value up to the next multiple of [step].
+  ///
+  /// `7.roundUpTo(5)` -> `10`, `10.roundUpTo(5)` -> `10`. A non-positive
+  /// [step] returns the value unchanged rather than looping forever.
+  int roundUpTo(int step) {
+    if (step <= 0) return this;
+    final remainder = this % step;
+    return remainder == 0 ? this : this + (step - remainder);
+  }
+
+  /// Rounds this value down to the previous multiple of [step].
+  ///
+  /// `7.roundDownTo(5)` -> `5`. A non-positive [step] returns the value
+  /// unchanged.
+  int roundDownTo(int step) {
+    if (step <= 0) return this;
+    final remainder = this % step;
+    return this - remainder;
+  }
+
+  /// Compact count label: `999`, `1.2k`, `3.4M`.
+  ///
+  /// Used for badges where the exact figure does not fit; values below 1000
+  /// are rendered verbatim so small counts stay precise.
+  String toCompactCount() {
+    final value = abs();
+    final sign = this < 0 ? '-' : '';
+    if (value < 1000) return '$this';
+    if (value < 1000000) {
+      final thousands = value / 1000;
+      final text = thousands >= 100
+          ? thousands.toStringAsFixed(0)
+          : thousands.toStringAsFixed(1);
+      return '$sign${text.replaceAll(RegExp(r'\.0$'), '')}k';
+    }
+    final millions = value / 1000000;
+    final text = millions >= 100
+        ? millions.toStringAsFixed(0)
+        : millions.toStringAsFixed(1);
+    return '$sign${text.replaceAll(RegExp(r'\.0$'), '')}M';
+  }
 }
