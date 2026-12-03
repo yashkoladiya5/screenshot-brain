@@ -149,13 +149,13 @@ class _ExpenseDashboardScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSummary(theme, snapshot),
-                if (insights != null && insights.monthly.isNotEmpty) ...[
+                if (insights != null && insights.hasTrend) ...[
                   const SizedBox(height: SBSpacing.xxl),
                   const SbSectionHeader(title: 'Spending Trend'),
                   const SizedBox(height: SBSpacing.md),
                   _buildSpendingTrend(theme, sb, insights),
                 ],
-                if (insights != null && insights.topMerchants.isNotEmpty) ...[
+                if (insights != null && insights.hasMerchants) ...[
                   const SizedBox(height: SBSpacing.xxl),
                   const SbSectionHeader(title: 'Top Merchants'),
                   const SizedBox(height: SBSpacing.md),
@@ -169,7 +169,7 @@ class _ExpenseDashboardScreenState
                 _buildSearchField(sb),
                 const SizedBox(height: SBSpacing.lg),
                 if (searchQuery.isNotEmpty)
-                  _buildSearchResults(snapshot)
+                  _buildSearchResults(theme, snapshot)
                 else
                   _buildRecentExpenses(snapshot),
               ],
@@ -208,7 +208,15 @@ class _ExpenseDashboardScreenState
                   ),
                 ),
                 const SizedBox(height: SBSpacing.xxs),
-                Text('Total Expenses', style: theme.textTheme.bodySmall),
+                Text(
+                  snapshot.isEmpty
+                      ? 'Total Expenses'
+                      : 'Total Expenses \u2022 ${snapshot.count} '
+                            '${snapshot.count == 1 ? 'entry' : 'entries'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),
@@ -247,17 +255,31 @@ class _ExpenseDashboardScreenState
     ScreenshotBrainThemeExtension sb,
     ExpenseInsights insights,
   ) {
-    final maxTotal = insights.monthly.fold<double>(
-      0,
-      (max, bucket) => bucket.total > max ? bucket.total : max,
-    );
+    final maxTotal = insights.peakMonthly;
     return SbCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Average ${_rupeeFormat.format(insights.averageMonthly)} / month',
-            style: theme.textTheme.bodySmall?.copyWith(color: sb.textSecondary),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Average ${_rupeeFormat.format(insights.averageMonthly)} / month',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: sb.textSecondary,
+                  ),
+                ),
+              ),
+              Text(
+                '${_rupeeCompactFormat.format(insights.trendTotal)} total',
+                key: const Key('expenseTrendTotal'),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: sb.textTertiary,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: SBSpacing.lg),
           SizedBox(
@@ -514,7 +536,7 @@ class _ExpenseDashboardScreenState
     );
   }
 
-  Widget _buildSearchResults(ExpenseSnapshot snapshot) {
+  Widget _buildSearchResults(ThemeData theme, ExpenseSnapshot snapshot) {
     // Filtering the in-memory snapshot: keystrokes never hit the database.
     final results = snapshot.search(
       normalizeExpenseQuery(ref.watch(expenseSearchQueryProvider)),
@@ -530,7 +552,18 @@ class _ExpenseDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SbSectionHeader(title: 'Search Results'),
+        Row(
+          children: [
+            const Expanded(child: SbSectionHeader(title: 'Search Results')),
+            Text(
+              '${results.length} found',
+              key: const Key('expenseSearchResultCount'),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: SBSpacing.md),
         ...results.map(
           (e) => Padding(

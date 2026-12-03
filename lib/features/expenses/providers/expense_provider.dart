@@ -90,6 +90,37 @@ class ExpenseSnapshot {
     );
   }
 
+  /// True when no expense row is stored.
+  bool get isEmpty => expenses.isEmpty;
+
+  /// True when at least one expense row is stored.
+  bool get isNotEmpty => expenses.isNotEmpty;
+
+  /// Number of stored expense rows.
+  int get count => expenses.length;
+
+  /// Average amount per stored expense; 0 when there are none.
+  double get averageAmount {
+    if (expenses.isEmpty) return 0;
+    return (total / expenses.length).roundTo(2);
+  }
+
+  /// Share of the all-time total spent in the current month (0..1).
+  double get monthlyShare {
+    if (total <= 0) return 0;
+    return (monthlyTotal / total).clamp(0.0, 1.0);
+  }
+
+  /// True when the current month has any spend recorded.
+  bool get hasMonthlySpend => monthlyTotal > 0;
+
+  /// The largest single category total, or null when nothing is recorded.
+  MapEntry<String, double>? get topCategory =>
+      byCategory.isEmpty ? null : byCategory.entries.first;
+
+  /// The most recent expense, or null when the list is empty.
+  ExpenseItem? get latest => recent.isEmpty ? null : recent.first;
+
   /// Case-insensitive substring search over merchant / category / description.
   ///
   /// The item side is whitespace-collapsed the same way the query is: OCR
@@ -144,6 +175,33 @@ class ExpenseInsights {
     required this.topMerchants,
     required this.averageMonthly,
   });
+
+  /// True when the trend has at least one month bucket to draw.
+  bool get hasTrend => monthly.isNotEmpty;
+
+  /// True when at least one merchant aggregate is available.
+  bool get hasMerchants => topMerchants.isNotEmpty;
+
+  /// Highest monthly total in the trend, or 0 when there is no data.
+  ///
+  /// The dashboard scales its bars against this; computing it here keeps the
+  /// fold out of the widget build.
+  double get peakMonthly {
+    var peak = 0.0;
+    for (final bucket in monthly) {
+      if (bucket.total > peak) peak = bucket.total;
+    }
+    return peak;
+  }
+
+  /// Total spend across every month in the trend.
+  double get trendTotal {
+    var sum = 0.0;
+    for (final bucket in monthly) {
+      sum += bucket.total;
+    }
+    return sum.roundTo(2);
+  }
 }
 
 /// Builds the monthly trend (last [months] calendar months, zero-filled) and
