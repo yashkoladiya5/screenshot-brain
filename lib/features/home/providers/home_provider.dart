@@ -67,6 +67,38 @@ class HomeStats {
   /// The single largest category spend, or null when there is no data.
   MapEntry<String, double>? get topCategory =>
       topCategories.isEmpty ? null : topCategories.first;
+
+  /// Number of screenshots already processed (never negative).
+  int get processedCount {
+    final processed = screenshotCount - unprocessedCount;
+    return processed < 0 ? 0 : processed;
+  }
+
+  /// True when every stored screenshot has been processed.
+  bool get isFullyProcessed => screenshotCount > 0 && unprocessedCount == 0;
+
+  /// True when there is spend recorded for the current month.
+  bool get hasMonthlySpend => monthlyExpenses > 0;
+
+  /// True when at least one expense row is available for the recent list.
+  bool get hasRecentExpenses => recentExpenses.isNotEmpty;
+
+  /// True when the category breakdown has anything to render.
+  bool get hasCategoryBreakdown => expensesByCategory.isNotEmpty;
+
+  /// Spend per category as a percentage of the all-time total, in the same
+  /// order as [topCategories]. Empty when nothing has been spent.
+  Map<String, double> get categoryShares {
+    if (totalExpenses <= 0) return const {};
+    return {
+      for (final entry in topCategories)
+        entry.key: (entry.value / totalExpenses) * 100,
+    };
+  }
+
+  /// The most recent expense, or null when none is recorded.
+  ExpenseItem? get latestExpense =>
+      recentExpenses.isEmpty ? null : recentExpenses.first;
 }
 
 /// Number of stored screenshots without pulling every row into memory.

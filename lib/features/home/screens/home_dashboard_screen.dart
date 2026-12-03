@@ -78,7 +78,18 @@ class HomeDashboardScreen extends ConsumerWidget {
                   ),
                   sliver: SliverToBoxAdapter(child: _StatsGrid(stats: stats)),
                 ),
-                if (stats.expensesByCategory.isNotEmpty) ...[
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SBSpacing.lg,
+                    SBSpacing.md,
+                    SBSpacing.lg,
+                    0,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _ProcessingProgress(stats: stats),
+                  ),
+                ),
+                if (stats.hasCategoryBreakdown) ...[
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       SBSpacing.lg,
@@ -127,7 +138,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                if (stats.recentExpenses.isNotEmpty) ...[
+                if (stats.hasRecentExpenses) ...[
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       SBSpacing.lg,
@@ -312,45 +323,122 @@ class _CategoryBreakdown extends StatelessWidget {
         return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
       });
     final top = sorted.take(3).toList();
+    final hidden = sorted.length - top.length;
 
     return SbCard(
       child: Column(
-        children: top.map((entry) {
-          final percentage = total > 0 ? (entry.value / total) * 100 : 0.0;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: SBSpacing.sm),
-            child: Row(
-              children: [
-                Expanded(
-                  // Long/uncategorised labels must not wrap into a second
-                  // line and outgrow the fixed-width amount column.
-                  child: Text(
-                    entry.key,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium,
+        children: [
+          ...top.map((entry) {
+            final percentage = total > 0 ? (entry.value / total) * 100 : 0.0;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: SBSpacing.sm),
+              child: Row(
+                children: [
+                  Expanded(
+                    // Long/uncategorised labels must not wrap into a second
+                    // line and outgrow the fixed-width amount column.
+                    child: Text(
+                      entry.key,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                  Text(
+                    entry.value.toIndianRupees(),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: SBSpacing.sm),
+                  SizedBox(
+                    width: 44,
+                    child: Text(
+                      '${percentage.toStringAsFixed(0)}%',
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+          if (hidden > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: SBSpacing.xs),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '+$hidden more ${hidden == 1 ? 'category' : 'categories'}',
+                  key: const Key('homeHiddenCategories'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                Text(
-                  entry.value.toIndianRupees(),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(width: SBSpacing.sm),
-                SizedBox(
-                  width: 44,
-                  child: Text(
-                    '${percentage.toStringAsFixed(0)}%',
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.labelSmall,
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-        }).toList(),
+        ],
       ),
+    );
+  }
+}
+
+/// Thin progress line showing how much of the library has been processed.
+///
+/// The dashboard previously only showed a raw "Unprocessed" count; a bar
+/// makes the remaining work legible at a glance and disappears once the
+/// library is fully processed.
+class _ProcessingProgress extends StatelessWidget {
+  final HomeStats stats;
+
+  const _ProcessingProgress({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (stats.screenshotCount == 0) return const SizedBox.shrink();
+    final ratio = stats.processedRatio;
+    final done = stats.isFullyProcessed;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                done
+                    ? 'All screenshots processed'
+                    : '${stats.processedCount} of ${stats.screenshotCount} processed',
+                key: const Key('homeProcessingLabel'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Text(
+              '${(ratio * 100).round()}%',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: done
+                    ? AppColors.success
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: SBSpacing.xs),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(SBRadius.full),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 6,
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            color: done ? AppColors.success : theme.colorScheme.primary,
+          ),
+        ),
+      ],
     );
   }
 }
