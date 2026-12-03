@@ -25,9 +25,12 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingSwitch(
+                  key: const Key('autoScanSwitch'),
                   icon: Icons.sync_rounded,
                   title: 'Auto-scan screenshots',
-                  subtitle: 'Automatically scan for new screenshots',
+                  subtitle: settings.autoScanEnabled
+                      ? 'New screenshots are picked up ${settings.scanIntervalLabel.toLowerCase()}'
+                      : 'Automatically scan for new screenshots',
                   value: settings.autoScanEnabled,
                   onChanged: (_) =>
                       ref.read(settingsProvider.notifier).toggleAutoScan(),
@@ -43,9 +46,17 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1, indent: 52),
                 _SettingTile(
+                  key: const Key('scanIntervalTile'),
                   icon: Icons.timer_rounded,
                   title: 'Scan Interval',
-                  subtitle: 'Every ${settings.scanIntervalHours} hours',
+                  subtitle: settings.isAutoScanEffective
+                      ? settings.scanIntervalLabel
+                      : '${settings.scanIntervalLabel} (auto-scan off)',
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: sb.textTertiary,
+                    size: SBSizes.iconMd,
+                  ),
                   onTap: () => _showIntervalPicker(
                     context,
                     ref,
@@ -92,6 +103,22 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+
+          if (settings.isCustomized) ...[
+            const SizedBox(height: SBSpacing.md),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                key: const Key('resetSettings'),
+                onPressed: () => _confirmReset(context, ref),
+                icon: const Icon(
+                  Icons.restart_alt_rounded,
+                  size: SBSizes.iconSm,
+                ),
+                label: const Text('Reset to defaults'),
+              ),
+            ),
+          ],
 
           const SizedBox(height: SBSpacing.xxl),
           _Section(title: 'About'),
@@ -167,6 +194,38 @@ class SettingsScreen extends ConsumerWidget {
 
           const SizedBox(height: SBSpacing.xxxl),
         ],
+      ),
+    );
+  }
+
+  Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset Settings?'),
+        content: const Text(
+          'Scanning and appearance options return to their defaults. Your '
+          'screenshots and expenses are not affected.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            key: const Key('confirmResetSettings'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    ref.read(settingsProvider.notifier).resetToDefaults();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Settings restored to defaults.'),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
@@ -315,7 +374,12 @@ class SettingsScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final hours in const <int>[6, 12, 24, 48, 72])
-                RadioListTile<int>(title: Text('$hours hours'), value: hours),
+                RadioListTile<int>(
+                  key: Key('scanInterval_$hours'),
+                  title: Text('$hours hours'),
+                  subtitle: hours == 24 ? const Text('Recommended') : null,
+                  value: hours,
+                ),
             ],
           ),
         ),
@@ -415,6 +479,7 @@ class _SettingSwitch extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   const _SettingSwitch({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,

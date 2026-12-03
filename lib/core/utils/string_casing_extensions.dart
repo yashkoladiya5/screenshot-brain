@@ -54,6 +54,22 @@ extension StringCasingExtensions on String {
     return '${pascal[0].toLowerCase()}${pascal.substring(1)}';
   }
 
+  /// Collapses every whitespace run (newlines included) into a single space
+  /// and trims the ends — the shape list previews need for OCR text.
+  String get singleLine {
+    if (isEmpty) return this;
+    return replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  /// First [wordCount] words of the string, joined by single spaces.
+  /// `'a b c d'.firstWords(2)` -> `'a b'`.
+  String firstWords(int wordCount) {
+    if (wordCount <= 0) return '';
+    final words = singleLine.split(' ').where((w) => w.isNotEmpty).toList();
+    if (words.length <= wordCount) return words.join(' ');
+    return words.take(wordCount).join(' ');
+  }
+
   /// Converts to `PascalCase`.
   /// Example: `'http server'` -> `'HttpServer'`.
   String toPascalCase() {

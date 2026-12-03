@@ -218,7 +218,7 @@ void main() {
       // Same unit on both sides of the seam: the picker writes hours and the
       // store holds hours (the scanner gate consumes Duration(hours: ...)).
       expect(fake.stored!.scanIntervalHours, 48);
-      expect(find.text('Every 48 hours'), findsOneWidget);
+      expect(find.text('Every 2 days'), findsOneWidget);
     });
 
     testWidgets(
@@ -243,7 +243,8 @@ void main() {
         await _settle(tester);
 
         expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
-        expect(find.text('Every 6 hours'), findsOneWidget);
+        // Auto-scan is off, so the interval row says so next to the cadence.
+        expect(find.text('Every 6 hours (auto-scan off)'), findsOneWidget);
         await tester.ensureVisible(find.text('Always use the dark theme'));
         expect(_selectedTheme(tester), ThemeMode.dark);
       },

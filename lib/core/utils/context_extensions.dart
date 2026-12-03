@@ -39,4 +39,33 @@ extension BuildContextExtensions on BuildContext {
 
   /// Removes current focus (closes keyboard).
   void unfocus() => FocusScope.of(this).unfocus();
+
+  /// Bottom inset the keyboard currently occupies (0 when closed).
+  double get keyboardHeight => MediaQuery.viewInsetsOf(this).bottom;
+
+  /// True on narrow phones where two-column layouts should collapse.
+  bool get isCompactWidth => screenWidth < 600;
+
+  /// True on tablets/desktop widths where side-by-side layouts fit.
+  bool get isExpandedWidth => screenWidth >= 840;
+
+  /// Horizontal page padding that grows with the viewport, so content does
+  /// not hug the edges on tablets.
+  double get pagePadding => isExpandedWidth ? 32 : (isCompactWidth ? 16 : 24);
+
+  /// Shows a floating snackbar, replacing any snackbar already on screen so
+  /// rapid actions do not queue up behind each other.
+  void showSnack(String message, {bool isError = false}) {
+    final messenger = ScaffoldMessenger.maybeOf(this);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: isError ? colorScheme.error : null,
+        ),
+      );
+  }
 }
