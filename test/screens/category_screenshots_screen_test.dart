@@ -33,7 +33,7 @@ ScreenshotModel _model({
 /// Category names in the order their cards appear in the grid.
 List<String> _renderedCardNames(WidgetTester tester) => tester
     .widgetList<Text>(
-      find.descendant(of: find.byType(GridView), matching: find.byType(Text)),
+      find.descendant(of: find.byType(SliverGrid), matching: find.byType(Text)),
     )
     .map((text) => text.data)
     .whereType<String>()

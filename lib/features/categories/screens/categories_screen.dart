@@ -37,7 +37,7 @@ class CategoriesScreen extends ConsumerWidget {
           );
         },
         data: (counts) {
-          final totalScreenshots = counts.values.fold(0, (a, b) => a + b);
+          final totalScreenshots = totalCategoryCount(counts);
           if (totalScreenshots == 0) {
             return EmptyStateWidget(
               icon: Icons.folder_open_rounded,
@@ -53,6 +53,9 @@ class CategoriesScreen extends ConsumerWidget {
           // canonical categories on screen and surfacing unknown labels.
           final ordered = orderCategoryCounts(counts, includeEmpty: true);
           final entries = ordered.entries.toList();
+          // Categories that actually hold screenshots, used for the summary
+          // line above the grid ("3 of 11 categories in use").
+          final usedCategories = nonEmptyCategories(counts).length;
           // Every other list in the app pulls to refresh; the counts are a
           // FutureProvider that only re-reads on invalidate, so without this
           // the grid had no way to pick up a scan finished in the background.
@@ -67,27 +70,58 @@ class CategoriesScreen extends ConsumerWidget {
                 );
               }
             },
-            child: GridView.builder(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(SBSpacing.lg),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: SBSpacing.md,
-                mainAxisSpacing: SBSpacing.md,
-                childAspectRatio: 1.3,
-              ),
-              itemCount: entries.length,
-              itemBuilder: (context, index) {
-                final name = entries[index].key;
-                final count = entries[index].value;
-                final style = screenshotCategoryStyle(name);
-                return _CategoryCard(
-                  name: name,
-                  icon: style.icon,
-                  color: style.color,
-                  count: count,
-                );
-              },
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      SBSpacing.lg,
+                      SBSpacing.lg,
+                      SBSpacing.lg,
+                      SBSpacing.sm,
+                    ),
+                    child: Text(
+                      '$totalScreenshots screenshot'
+                      '${totalScreenshots == 1 ? '' : 's'} across '
+                      '$usedCategories of ${entries.length} categories',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.sb.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SBSpacing.lg,
+                    0,
+                    SBSpacing.lg,
+                    SBSpacing.lg,
+                  ),
+                  sliver: SliverGrid.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: SBSpacing.md,
+                          mainAxisSpacing: SBSpacing.md,
+                          childAspectRatio: 1.3,
+                        ),
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) {
+                      final name = entries[index].key;
+                      final count = entries[index].value;
+                      final style = screenshotCategoryStyle(name);
+                      return _CategoryCard(
+                        name: name,
+                        icon: style.icon,
+                        color: style.color,
+                        count: count,
+                        share: categoryShare(counts, name),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           );
         },
@@ -102,11 +136,15 @@ class _CategoryCard extends StatelessWidget {
   final Color color;
   final int count;
 
+  /// Fraction of the whole library in this category (0..1).
+  final double share;
+
   const _CategoryCard({
     required this.name,
     required this.icon,
     required this.color,
     required this.count,
+    required this.share,
   });
 
   @override
@@ -148,6 +186,23 @@ class _CategoryCard extends StatelessWidget {
                   '$count screenshot${count == 1 ? '' : 's'}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: context.sb.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: SBSpacing.xs),
+                // Thin share bar: makes the relative size of each bucket
+                // readable at a glance without a separate chart screen.
+                // Wrapped in Flexible because the tile height is fixed by
+                // childAspectRatio; an unconstrained bar overflowed the card
+                // by ~2px on narrow phones.
+                Flexible(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                    child: LinearProgressIndicator(
+                      value: share,
+                      minHeight: 3,
+                      backgroundColor: color.withValues(alpha: 0.12),
+                      valueColor: AlwaysStoppedAnimation<Color>(color),
+                    ),
                   ),
                 ),
               ],

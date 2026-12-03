@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../../../core/theme/category_style.dart';
+import '../../../core/theme/theme_extensions.dart';
 
 class CategoryScreenshotsScreen extends ConsumerWidget {
   final String categoryName;
@@ -26,7 +27,8 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
     final screenshotsAsync = ref.watch(
       screenshotsByCategoryProvider(categoryName),
     );
-    final catColor = screenshotCategoryStyle(categoryName).color;
+    final style = screenshotCategoryStyle(categoryName);
+    final catColor = style.color;
 
     return Scaffold(
       appBar: AppBar(
@@ -51,13 +53,27 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            // Count badge: the grid itself gives no sense of how many items
+            // the category holds until the user scrolls to the end.
+            screenshotsAsync.maybeWhen(
+              data: (items) => Padding(
+                padding: const EdgeInsets.only(left: SBSpacing.sm),
+                child: Text(
+                  '${items.length}',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: context.sb.textSecondary,
+                  ),
+                ),
+              ),
+              orElse: () => const SizedBox.shrink(),
+            ),
           ],
         ),
       ),
       body: screenshotsAsync.when(
         loading: () => LoadingWidget(
           message: 'Loading $categoryName screenshots...',
-          icon: Icons.photo_library_rounded,
+          icon: style.icon,
         ),
         error: (error, stack) {
           // Technical detail stays in the logs (repo-wide debugPrint pattern);
@@ -79,9 +95,11 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
         data: (screenshots) {
           if (screenshots.isEmpty) {
             return EmptyStateWidget(
-              icon: Icons.photo_library_outlined,
+              icon: style.icon,
               title: 'No $categoryName Screenshots',
-              subtitle: 'Screenshots in this category will appear here',
+              subtitle:
+                  'Screenshots that look like $categoryName will be grouped '
+                  'here after a scan',
               actionLabel: 'Scan Now',
               onAction: () => ref.read(scanScreenshotsProvider.notifier).scan(),
             );
@@ -135,9 +153,11 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
                           color: Theme.of(
                             context,
                           ).colorScheme.surfaceContainerHighest,
-                          child: const Icon(
+                          alignment: Alignment.center,
+                          child: Icon(
                             Icons.broken_image_rounded,
                             size: 24,
+                            color: context.sb.textTertiary,
                           ),
                         ),
                       ),
