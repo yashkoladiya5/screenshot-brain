@@ -106,8 +106,7 @@ Map<String, int> orderCategoryCounts(
     ..sort((a, b) {
       final byCount = b.value.compareTo(a.value);
       if (byCount != 0) return byCount;
-      final byCanonical =
-          canonicalRank(a.key).compareTo(canonicalRank(b.key));
+      final byCanonical = canonicalRank(a.key).compareTo(canonicalRank(b.key));
       if (byCanonical != 0) return byCanonical;
       return a.key.compareTo(b.key);
     });
@@ -117,6 +116,28 @@ Map<String, int> orderCategoryCounts(
 final categoryListProvider = Provider<List<String>>((ref) {
   return kCategoryList;
 });
+
+/// Total screenshots across every bucket.
+int totalCategoryCount(Map<String, int> counts) =>
+    counts.values.fold(0, (sum, value) => sum + value);
+
+/// Share of all screenshots in [category] as a 0..1 fraction; 0 when the
+/// library is empty so progress bars never divide by zero.
+double categoryShare(Map<String, int> counts, String category) {
+  final total = totalCategoryCount(counts);
+  if (total <= 0) return 0;
+  return ((counts[category] ?? 0) / total).clamp(0.0, 1.0);
+}
+
+/// Buckets that actually contain screenshots, in display order.
+List<String> nonEmptyCategories(Map<String, int> counts) => [
+  for (final entry in counts.entries)
+    if (entry.value > 0) entry.key,
+];
+
+/// True when [category] is part of the canonical vocabulary (so the UI can
+/// distinguish a known category from an OCR-invented one).
+bool isCanonicalCategory(String category) => kCategoryList.contains(category);
 
 final categoryCountsProvider = FutureProvider<Map<String, int>>((ref) async {
   final db = DatabaseService.db;

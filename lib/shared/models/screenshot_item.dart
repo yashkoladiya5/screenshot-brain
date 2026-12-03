@@ -183,6 +183,45 @@ class ScreenshotItem {
   bool get hasExtractedText =>
       (extractedText ?? '').replaceAll(RegExp(r'\s+'), '').isNotEmpty;
 
+  /// True when the row has a thumbnail that can be rendered.
+  bool get hasThumbnail => (thumbnailPath ?? '').trim().isNotEmpty;
+
+  /// Path to render in a list tile: the thumbnail when present, otherwise
+  /// the full-size file. Never null, so tiles need no fallback branch.
+  String get displayPath => hasThumbnail ? thumbnailPath! : filePath;
+
+  /// Aspect ratio of the capture, or null when unmeasured. Guards against
+  /// zero/negative dimensions that would make `AspectRatio` throw.
+  double? get aspectRatio {
+    final w = width;
+    final h = height;
+    if (w == null || h == null || w <= 0 || h <= 0) return null;
+    return w / h;
+  }
+
+  /// True when the capture is taller than it is wide (phone screenshot).
+  bool get isPortrait {
+    final ratio = aspectRatio;
+    return ratio != null && ratio < 1;
+  }
+
+  /// True when the screenshot was captured on the same calendar day as
+  /// [reference] (defaults to now).
+  bool isFromDay(DateTime reference) =>
+      createdAt.year == reference.year &&
+      createdAt.month == reference.month &&
+      createdAt.day == reference.day;
+
+  /// True when the screenshot was captured in the same calendar month as
+  /// [reference] (defaults to now).
+  bool isFromMonth(DateTime reference) =>
+      createdAt.year == reference.year && createdAt.month == reference.month;
+
+  /// Search haystack for this row: OCR text, file name and category joined
+  /// and lowercased once, so callers do not rebuild it per keystroke.
+  String get searchHaystack =>
+      [extractedText ?? '', fileName, category ?? ''].join(' ').toLowerCase();
+
   ScreenshotItem copyWith({
     int? id,
     String? filePath,
