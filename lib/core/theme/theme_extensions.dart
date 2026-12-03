@@ -124,6 +124,54 @@ class ScreenshotBrainThemeExtension
       )!,
     );
   }
+
+  /// True when [other] carries the same palette. Used by tests and by
+  /// widgets that cache a palette across rebuilds.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ScreenshotBrainThemeExtension &&
+        other.background == background &&
+        other.surface == surface &&
+        other.card == card &&
+        other.elevated == elevated &&
+        other.border == border &&
+        other.borderLight == borderLight &&
+        other.success == success &&
+        other.successContainer == successContainer &&
+        other.warning == warning &&
+        other.warningContainer == warningContainer &&
+        other.textPrimary == textPrimary &&
+        other.textSecondary == textSecondary &&
+        other.textTertiary == textTertiary &&
+        other.textInverse == textInverse &&
+        other.primaryDim == primaryDim &&
+        other.secondaryDim == secondaryDim &&
+        other.shimmerBase == shimmerBase &&
+        other.shimmerHighlight == shimmerHighlight;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    background,
+    surface,
+    card,
+    elevated,
+    border,
+    borderLight,
+    success,
+    successContainer,
+    warning,
+    warningContainer,
+    textPrimary,
+    textSecondary,
+    textTertiary,
+    textInverse,
+    primaryDim,
+    secondaryDim,
+    shimmerBase,
+    shimmerHighlight,
+  ]);
 }
 
 extension SbTheme on BuildContext {

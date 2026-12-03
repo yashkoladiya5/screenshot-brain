@@ -17,6 +17,36 @@ class SBSpacing {
   /// Completes the scale past [massive] for section-level gaps on the
   /// dashboard and category grids.
   static const double colossal = 64;
+
+  /// All steps in ascending order, for tests and spacing audits.
+  static const List<double> scale = [
+    xxs,
+    xs,
+    sm,
+    md,
+    lg,
+    xl,
+    xxl,
+    xxxl,
+    huge,
+    massive,
+    colossal,
+  ];
+
+  /// Snaps an arbitrary gap to the nearest step on the scale so ad-hoc
+  /// paddings stay visually consistent with the rest of the app.
+  static double snap(double value) {
+    var best = scale.first;
+    var bestDelta = (value - best).abs();
+    for (final step in scale) {
+      final delta = (value - step).abs();
+      if (delta < bestDelta) {
+        best = step;
+        bestDelta = delta;
+      }
+    }
+    return best;
+  }
 }
 
 class SBRadius {
@@ -32,6 +62,17 @@ class SBRadius {
   /// Continues the radius scale past [xxl] (24) for larger sheets/cards.
   static const double xxxl = 24;
   static const double full = 999;
+
+  /// Radius for a pill-shaped control of the given [height].
+  static double pill(double height) => height / 2;
+
+  /// Clamps a radius so it never exceeds half the shortest side, which is
+  /// what Flutter does internally but silently distorts gradients.
+  static double clampToSize(double radius, double shortestSide) {
+    final limit = shortestSide / 2;
+    if (limit <= 0) return 0;
+    return radius > limit ? limit : radius;
+  }
 }
 
 class SBSizes {
@@ -54,6 +95,15 @@ class SBSizes {
 
   static const double dividerThickness = 1;
   static const double borderWidth = 1;
+
+  /// Height of a single-line list row in the screenshot library.
+  static const double listRowHeight = 72;
+
+  /// Height of the sticky search field above the library list.
+  static const double searchBarHeight = 44;
+
+  /// Maximum width of the content column on tablets and desktop windows.
+  static const double contentMaxWidth = 720;
 }
 
 /// Typographic scale consumed by [ScreenshotBrainTheme] when building the
@@ -113,4 +163,11 @@ class SBAnimations {
   static const Curve emphasized = Curves.fastOutSlowIn;
 
   static const double staggerDelay = 40;
+
+  /// Delay for the nth item of a staggered list entrance, capped so long
+  /// lists do not keep animating after the user has scrolled past them.
+  static Duration staggerFor(int index, {int maxSteps = 8}) {
+    final step = index < 0 ? 0 : (index > maxSteps ? maxSteps : index);
+    return Duration(milliseconds: (staggerDelay * step).round());
+  }
 }

@@ -77,6 +77,14 @@ CategoryStyle screenshotCategoryStyle(String? category) {
   return kScreenshotCategoryStyles[category?.trim()] ?? _fallback;
 }
 
+/// Every screenshot category label in display order.
+List<String> get screenshotCategoryLabels =>
+    kScreenshotCategoryStyles.keys.toList(growable: false);
+
+/// Every expense category label in display order.
+List<String> get expenseCategoryLabels =>
+    kExpenseCategoryStyles.keys.toList(growable: false);
+
 /// Style for an expense category label (trimmed).
 CategoryStyle expenseCategoryStyle(String? category) {
   return kExpenseCategoryStyles[category?.trim()] ?? _fallback;
