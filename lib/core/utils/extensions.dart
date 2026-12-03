@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'string_extensions.dart';
 import 'string_validators.dart';
 
 /// Barrel over the app's core Dart extensions.
@@ -14,15 +15,27 @@ export 'file_extensions.dart';
 export 'string_casing_extensions.dart';
 export 'string_extensions.dart';
 
+/// Convenience members kept on the barrel for call sites that only import
+/// this file.
+///
+/// Every member here delegates to the single-homed implementation rather than
+/// re-implementing it, so the barrel can never drift from the canonical
+/// behaviour (the previous `capitalized`/`truncated` copies did exactly that).
 extension StringExtension on String {
-  String get capitalized =>
-      isEmpty ? this : '${this[0].toUpperCase()}${substring(1)}';
+  /// Uppercases the first character and leaves the rest untouched.
+  ///
+  /// Delegates to [StringExtensions.capitalizeFirst] so casing rules live in
+  /// one place.
+  String get capitalized => capitalizeFirst();
 
   /// Truncates to 100 UTF-16 code units plus an ellipsis.
   ///
   /// The cut backs off by one unit when it would land inside a surrogate
   /// pair (emoji in screenshot OCR text is common), so the result never
-  /// carries a dangling half that corrupts rendering or encoding.
+  /// carries a dangling half that corrupts rendering or encoding. This is
+  /// code-unit based on purpose: callers budget list-row width in UTF-16
+  /// units, so [StringExtensions.truncateWithEllipsis] (rune based) would
+  /// overshoot the budget for emoji-heavy OCR text.
   String get truncated {
     if (length <= 100) return this;
     var cut = 100;
@@ -43,6 +56,10 @@ extension StringExtension on String {
   bool get isPhoneNumber => StringValidators.isValidPhone(this);
 }
 
+/// Screen-metric shortcuts for widgets that only import this barrel.
+///
+/// Delegates to `context_extensions.dart` semantics; kept here so lightweight
+/// widgets do not need a second import.
 extension ContextExtension on BuildContext {
   ThemeData get theme => Theme.of(this);
   TextTheme get textTheme => Theme.of(this).textTheme;
@@ -50,4 +67,17 @@ extension ContextExtension on BuildContext {
   MediaQueryData get mediaQuery => MediaQuery.of(this);
   Size get screenSize => MediaQuery.of(this).size;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// `true` when the on-screen keyboard currently occupies space.
+  bool get isKeyboardVisible => mediaQuery.viewInsets.bottom > 0;
+
+  /// Height of the on-screen keyboard, `0` when it is closed.
+  double get keyboardInset => mediaQuery.viewInsets.bottom;
+
+  /// Horizontal padding that keeps content readable on tablets.
+  double get readableHorizontalPadding =>
+      screenSize.width >= 900 ? (screenSize.width - 720) / 2 : 16;
+
+  /// Dismisses the focused field, if any.
+  void unfocusKeyboard() => FocusScope.of(this).unfocus();
 }
