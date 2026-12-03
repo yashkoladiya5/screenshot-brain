@@ -123,4 +123,53 @@ class AppColors {
   static const categoryNotes = Color(0xFF6366F1);
   static const categorySocial = Color(0xFF06B6D4);
   static const categoryOther = Color(0xFF64748B);
+
+  /// Every category color keyed by the canonical category name.
+  ///
+  /// Kept in sync with `CategorizationService.knownCategories`; screens use
+  /// this map so a new category only needs one entry here.
+  static const Map<String, Color> categoryColors = {
+    'OTP Screenshots': categoryOtp,
+    'UPI Receipts': categoryUpi,
+    'Travel Tickets': categoryTravel,
+    'Documents': categoryDocuments,
+    'Bills': categoryBills,
+    'Shopping': categoryShopping,
+    'Payments': categoryPayments,
+    'Social Media': categorySocial,
+    'Addresses': categoryAddress,
+    'Notes': categoryNotes,
+    'Other': categoryOther,
+  };
+
+  /// Color for [category], falling back to [categoryOther] for unknown names.
+  static Color forCategory(String? category) =>
+      categoryColors[category] ?? categoryOther;
+
+  /// The semantic status color for a 0..1 [ratio] of a budget or quota.
+  ///
+  /// Green under 70%, amber up to 90%, red beyond — the same thresholds the
+  /// dashboard uses for its progress bars.
+  static Color forRatio(double ratio) {
+    if (ratio >= 0.9) return error;
+    if (ratio >= 0.7) return warning;
+    return success;
+  }
+
+  /// The dark-mode surface stack, from the page background up to the most
+  /// elevated card. Index 0 is the page, the last entry the highest layer.
+  static const List<Color> darkSurfaceStack = [
+    background,
+    surface,
+    card,
+    elevated,
+  ];
+
+  /// The light-mode counterpart of [darkSurfaceStack].
+  static const List<Color> lightSurfaceStack = [
+    lightBackground,
+    lightSurface,
+    lightCard,
+    lightElevated,
+  ];
 }

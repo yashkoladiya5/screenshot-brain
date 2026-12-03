@@ -34,6 +34,15 @@ class LoadingWidget extends StatelessWidget {
   /// the full-screen treatment would dominate the surface.
   final bool compact;
 
+  /// Optional progress in `0..1`. When set, a determinate indicator is drawn
+  /// instead of the indeterminate spinner, so long OCR batches can report how
+  /// far along they are without a second widget.
+  final double? progress;
+
+  /// Optional caption rendered under [message] in a smaller, dimmer style.
+  /// Used for secondary detail such as "12 of 48 screenshots".
+  final String? detail;
+
   const LoadingWidget({
     super.key,
     this.message,
@@ -42,6 +51,8 @@ class LoadingWidget extends StatelessWidget {
     this.strokeWidth = 3,
     this.semanticsLabel,
     this.compact = false,
+    this.progress,
+    this.detail,
   });
 
   /// A single-line inline spinner for buttons and list rows.
@@ -50,13 +61,19 @@ class LoadingWidget extends StatelessWidget {
       indicatorSize = 16,
       strokeWidth = 2,
       semanticsLabel = null,
-      compact = true;
+      compact = true,
+      progress = null,
+      detail = null;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final textTheme = context.textTheme;
     final effectiveIcon = compact ? null : icon;
+    final clampedProgress = progress?.clamp(0.0, 1.0);
+    final percentLabel = clampedProgress == null
+        ? null
+        : '${(clampedProgress * 100).round()}%';
     final padding = compact
         ? const EdgeInsets.symmetric(
             horizontal: SBSpacing.lg,
@@ -70,7 +87,12 @@ class LoadingWidget extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          semanticsLabel ?? (message == null ? 'Loading' : 'Loading. $message'),
+          semanticsLabel ??
+          (message == null
+              ? 'Loading'
+              : percentLabel == null
+              ? 'Loading. $message'
+              : 'Loading. $message. $percentLabel complete'),
       child: Center(
         child: SingleChildScrollView(
           padding: padding,
@@ -91,6 +113,7 @@ class LoadingWidget extends StatelessWidget {
                 child: CircularProgressIndicator(
                   strokeWidth: strokeWidth,
                   color: colorScheme.primary,
+                  value: clampedProgress,
                 ),
               ),
               if (message != null) ...[
@@ -102,6 +125,18 @@ class LoadingWidget extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: compact ? 1 : null,
                   overflow: compact ? TextOverflow.ellipsis : null,
+                ),
+              ],
+              if (detail != null) ...[
+                const SizedBox(height: SBSpacing.xxs),
+                Text(
+                  detail!,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ],

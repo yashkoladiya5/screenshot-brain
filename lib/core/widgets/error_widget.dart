@@ -41,6 +41,15 @@ class AppErrorWidget extends StatelessWidget {
   /// "Report" or "Open settings".
   final Widget? secondaryAction;
 
+  /// Optional technical detail (exception text, status code) shown under the
+  /// message in a monospace-ish caption. Kept separate from [message] so the
+  /// user-facing copy stays short while the detail remains available.
+  final String? details;
+
+  /// When true the [details] block is collapsed behind a "Show details"
+  /// toggle, which keeps the default state calm for non-technical users.
+  final bool collapsibleDetails;
+
   const AppErrorWidget({
     super.key,
     required this.message,
@@ -52,6 +61,8 @@ class AppErrorWidget extends StatelessWidget {
     this.semanticsLabel,
     this.compact = false,
     this.secondaryAction,
+    this.details,
+    this.collapsibleDetails = true,
   });
 
   @override
@@ -68,6 +79,8 @@ class AppErrorWidget extends StatelessWidget {
             horizontal: SBSpacing.xxxl,
             vertical: SBSpacing.xxl,
           );
+
+    final hasDetails = details != null && details!.trim().isNotEmpty;
 
     return Semantics(
       container: true,
@@ -108,6 +121,32 @@ class AppErrorWidget extends StatelessWidget {
                 maxLines: compact ? 3 : null,
                 overflow: compact ? TextOverflow.ellipsis : null,
               ),
+              if (hasDetails) ...[
+                SizedBox(height: compact ? SBSpacing.sm : SBSpacing.md),
+                if (collapsibleDetails)
+                  Theme(
+                    data: Theme.of(
+                      context,
+                    ).copyWith(dividerColor: Colors.transparent),
+                    child: ExpansionTile(
+                      key: const Key('appErrorDetails'),
+                      tilePadding: EdgeInsets.zero,
+                      childrenPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text(
+                        'Show details',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      children: [
+                        _detailsBlock(context, textTheme, colorScheme),
+                      ],
+                    ),
+                  )
+                else
+                  _detailsBlock(context, textTheme, colorScheme),
+              ],
               if (onRetry != null || secondaryAction != null) ...[
                 SizedBox(height: compact ? SBSpacing.md : SBSpacing.xxl),
                 Wrap(
@@ -141,6 +180,28 @@ class AppErrorWidget extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _detailsBlock(
+    BuildContext context,
+    TextTheme textTheme,
+    ColorScheme colorScheme,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(SBSpacing.sm),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(SBRadius.sm),
+      ),
+      child: SelectableText(
+        details!.trim(),
+        style: textTheme.bodySmall?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+          fontFamily: 'monospace',
         ),
       ),
     );

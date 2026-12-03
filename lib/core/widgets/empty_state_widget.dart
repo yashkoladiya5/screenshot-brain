@@ -36,6 +36,11 @@ class EmptyStateWidget extends StatelessWidget {
   /// Overrides the badge icon colour; defaults to a muted on-surface tone.
   final Color? iconColor;
 
+  /// Optional hint list rendered under the subtitle, e.g. the three things a
+  /// user can do to get their first screenshot indexed. Each entry gets a
+  /// leading check icon so the list reads as guidance, not prose.
+  final List<String> hints;
+
   const EmptyStateWidget({
     super.key,
     required this.icon,
@@ -48,6 +53,7 @@ class EmptyStateWidget extends StatelessWidget {
     this.semanticsLabel,
     this.compact = false,
     this.iconColor,
+    this.hints = const <String>[],
   });
 
   @override
@@ -77,7 +83,7 @@ class EmptyStateWidget extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: semanticsLabel ?? (subtitle == null ? title : '$title. $subtitle'),
+      label: semanticsLabel ?? [title, ?subtitle, ...hints].join('. '),
       child: Center(
         child: SingleChildScrollView(
           padding: padding,
@@ -112,6 +118,39 @@ class EmptyStateWidget extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
                   textAlign: TextAlign.center,
+                ),
+              ],
+              if (hints.isNotEmpty) ...[
+                SizedBox(height: compact ? SBSpacing.sm : SBSpacing.lg),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final hint in hints)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: SBSpacing.xs),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.check_circle_outline_rounded,
+                              size: SBSizes.iconSm,
+                              color: colorScheme.primary.withValues(alpha: 0.8),
+                            ),
+                            const SizedBox(width: SBSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                hint,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
               ],
               if (effectiveAction != null) ...[
