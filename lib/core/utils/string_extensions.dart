@@ -48,6 +48,24 @@ extension StringExtensions on String {
   /// `'  hello \t\n world ' -> 'hello world'`.
   String collapseWhitespace() => trim().replaceAll(RegExp(r'\s+'), ' ');
 
+  /// True when the string is null, empty or only whitespace.
+  bool get isBlank => trim().isEmpty;
+
+  /// True when the string carries at least one non-whitespace character.
+  bool get isNotBlank => !isBlank;
+
+  /// The string, or [fallback] when it is blank. Keeps call sites free of
+  /// `(value ?? '').trim().isEmpty ? ... : value` chains.
+  String orFallback(String fallback) => isBlank ? fallback : this;
+
+  /// First line of a multi-line string, trimmed. OCR text often starts with
+  /// a header line that makes a good list title.
+  String get firstLine {
+    if (isEmpty) return this;
+    final index = indexOf('\n');
+    return (index < 0 ? this : substring(0, index)).trim();
+  }
+
   /// Truncates to at most [maxRunes] code points and appends [ellipsis].
   ///
   /// Counting by runes (code points) instead of UTF-16 code units means an

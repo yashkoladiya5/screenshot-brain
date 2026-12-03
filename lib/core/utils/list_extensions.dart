@@ -121,4 +121,51 @@ extension NumListExtensions<T extends num> on List<T> {
     }
     return result;
   }
+
+  /// Largest value, or `null` when the list is empty.
+  T? get maxOrNull {
+    if (isEmpty) return null;
+    var best = first;
+    for (var i = 1; i < length; i++) {
+      if (this[i] > best) best = this[i];
+    }
+    return best;
+  }
+
+  /// Smallest value, or `null` when the list is empty.
+  T? get minOrNull {
+    if (isEmpty) return null;
+    var best = first;
+    for (var i = 1; i < length; i++) {
+      if (this[i] < best) best = this[i];
+    }
+    return best;
+  }
+
+  /// Sum of all values; `0` when empty.
+  ///
+  /// Accumulates as `num` so a `List<int>` still returns an `int` total.
+  num get total {
+    num sum = 0;
+    for (final value in this) {
+      sum += value;
+    }
+    return sum;
+  }
+
+  /// Average of all values; `0` when empty.
+  double get average => isEmpty ? 0 : total / length;
+
+  /// Normalises every value into `0..1` relative to the list's own range.
+  ///
+  /// Returns all zeros when every value is identical, which keeps chart
+  /// bars flat instead of dividing by zero.
+  List<double> normalized() {
+    final low = minOrNull;
+    final high = maxOrNull;
+    if (low == null || high == null) return const <double>[];
+    final span = high - low;
+    if (span == 0) return List<double>.filled(length, 0);
+    return [for (final value in this) (value - low) / span];
+  }
 }

@@ -100,4 +100,41 @@ extension IterableExtensions<T> on Iterable<T> {
     }
     return result;
   }
+
+  /// Number of elements matching [test]; `0` when empty.
+  int countWhere(bool Function(T element) test) {
+    var count = 0;
+    for (final element in this) {
+      if (test(element)) count++;
+    }
+    return count;
+  }
+
+  /// `true` when at least one element matches [test].
+  ///
+  /// Unlike `any`, this never short-circuits on a lazy iterable that has
+  /// already been partially consumed by a previous operation.
+  bool anyMatch(bool Function(T element) test) => countWhere(test) > 0;
+
+  /// Groups by [keySelector] and keeps the first element per group.
+  ///
+  /// Useful for de-duplicating a feed while preserving its original order.
+  Map<K, T> associateBy<K>(K Function(T element) keySelector) {
+    final result = <K, T>{};
+    for (final element in this) {
+      result.putIfAbsent(keySelector(element), () => element);
+    }
+    return result;
+  }
+
+  /// Average of [selector] over all elements; `0` when empty.
+  double averageBy(num Function(T element) selector) {
+    var total = 0.0;
+    var count = 0;
+    for (final element in this) {
+      total += selector(element);
+      count++;
+    }
+    return count == 0 ? 0 : total / count;
+  }
 }

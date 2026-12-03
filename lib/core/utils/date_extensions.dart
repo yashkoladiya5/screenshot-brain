@@ -124,6 +124,41 @@ extension DateTimeExtensions on DateTime {
   bool isSameMonthAs(DateTime other) =>
       year == other.year && month == other.month;
 
+  /// First day of this date's week (Monday-based, matching the app's
+  /// weekly analytics buckets).
+  DateTime get startOfWeek {
+    final day = startOfDay;
+    return day.subtract(Duration(days: day.weekday - DateTime.monday));
+  }
+
+  /// Last instant of this date's week (Sunday 23:59:59.999).
+  DateTime get endOfWeek => startOfWeek
+      .add(const Duration(days: 7))
+      .subtract(const Duration(milliseconds: 1));
+
+  /// Number of days in this date's month (28..31).
+  int get daysInMonth => DateTime(year, month + 1, 0).day;
+
+  /// True when this date is the last day of its month.
+  bool get isLastDayOfMonth => day == daysInMonth;
+
+  /// This date shifted by [months], clamped to the target month's length so
+  /// `Jan 31 + 1 month` lands on Feb 28/29 instead of overflowing into March.
+  DateTime addMonths(int months) {
+    final target = DateTime(year, month + months);
+    final lastDay = DateTime(target.year, target.month + 1, 0).day;
+    return DateTime(
+      target.year,
+      target.month,
+      day > lastDay ? lastDay : day,
+      hour,
+      minute,
+      second,
+      millisecond,
+      microsecond,
+    );
+  }
+
   /// Relative date without the clock part ('Today', 'Yesterday', 'Tomorrow',
   /// otherwise the [toStandardFormat] rendering).
   String toRelativeDateString({DateTime? reference}) {
