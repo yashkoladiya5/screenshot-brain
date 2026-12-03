@@ -165,6 +165,57 @@ class ExpenseRepository {
     return AnalyticsService.topMerchants(models, limit: limit);
   }
 
+  /// Expenses whose effective date falls on the calendar day of [day],
+  /// newest first.
+  ///
+  /// Reuses [periodQueryWindow] so the day window matches every other query
+  /// in this repository (inclusive last microsecond, undated rows matched on
+  /// `createdAt`).
+  Future<List<ExpenseItem>> getExpensesForDay(DateTime day) async {
+    final (windowStart, windowEnd) = periodQueryWindow(day, day);
+    final models = await _modelsWithEffectiveDateBetween(
+      windowStart,
+      windowEnd,
+    );
+    models.sort((a, b) {
+      final byNewest = b.createdAt.compareTo(a.createdAt);
+      return byNewest != 0 ? byNewest : b.id.compareTo(a.id);
+    });
+    return models.map(_toItem).toList();
+  }
+
+  /// Largest single expense in the table, or `null` when there are none.
+  ///
+  /// Ties break on the newer row so the result is stable across refreshes
+  /// (Isar returns rows in primary-key order, which is not meaningful here).
+  Future<ExpenseItem?> getLargestExpense() async {
+    final models = await db.expenseModels.where().findAll();
+    ExpenseModel? best;
+    for (final model in models) {
+      final amount = model.amount;
+      if (amount == null || amount <= 0) continue;
+      if (best == null ||
+          amount > (best.amount ?? 0) ||
+          (amount == best.amount && model.createdAt.isAfter(best.createdAt))) {
+        best = model;
+      }
+    }
+    return best == null ? null : _toItem(best);
+  }
+
+  /// Number of rows whose effective date falls inside `[start, end]`.
+  ///
+  /// Cheaper than [getExpensesForDay] when only a count is needed (e.g. a
+  /// badge), and it shares the same window so the two never disagree.
+  Future<int> countForPeriod(DateTime start, DateTime end) async {
+    final (windowStart, windowEnd) = periodQueryWindow(start, end);
+    final models = await _modelsWithEffectiveDateBetween(
+      windowStart,
+      windowEnd,
+    );
+    return models.length;
+  }
+
   /// Removes every expense extracted from the given screenshot.
   /// Returns the number of rows deleted.
   Future<int> deleteByScreenshotId(int screenshotId) async {

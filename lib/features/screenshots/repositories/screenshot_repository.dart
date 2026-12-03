@@ -236,6 +236,49 @@ class ScreenshotRepository {
     return orphanIds.length;
   }
 
+  /// Screenshots captured on the calendar day of [day], newest first.
+  ///
+  /// The window is widened to the last microsecond of the day: Isar's
+  /// `between` is inclusive on both ends, so a `23:59:59` bound would drop
+  /// anything captured in the final second.
+  Future<List<ScreenshotItem>> getScreenshotsForDay(DateTime day) async {
+    final start = DateTime(day.year, day.month, day.day);
+    final end = DateTime(day.year, day.month, day.day, 23, 59, 59, 999, 999);
+    final models = await db.screenshotModels
+        .filter()
+        .createdAtBetween(start, end)
+        .sortByCreatedAtDesc()
+        .thenByIdDesc()
+        .findAll();
+    return models.map(_toItem).toList();
+  }
+
+  /// Number of screenshots that still need OCR/categorization processing.
+  ///
+  /// Mirrors [getUnprocessedScreenshots]'s filter without materialising the
+  /// rows, so a badge can poll it cheaply.
+  Future<int> getUnprocessedCount() async {
+    return db.screenshotModels.filter().isProcessedEqualTo(false).count();
+  }
+
+  /// Screenshots that carry extracted text, newest first.
+  ///
+  /// `extractedTextIsNull()` is checked explicitly because Isar's
+  /// `isNotEmpty` on a nullable string does not exclude NULL rows on every
+  /// platform; the two filters together keep the result to rows that would
+  /// actually render a preview.
+  Future<List<ScreenshotItem>> getScreenshotsWithText() async {
+    final models = await db.screenshotModels
+        .filter()
+        .extractedTextIsNotNull()
+        .and()
+        .extractedTextIsNotEmpty()
+        .sortByCreatedAtDesc()
+        .thenByIdDesc()
+        .findAll();
+    return models.map(_toItem).toList();
+  }
+
   ScreenshotItem _toItem(ScreenshotModel model) {
     return ScreenshotItem(
       id: model.id,
