@@ -137,6 +137,20 @@ class DatabaseService {
   /// The open database, or null when not initialized (no throwing path).
   static Isar? get maybeDb => _instance;
 
+  /// True while an open is in flight (used by splash to keep its spinner
+  /// visible instead of flashing the permission screen).
+  static bool get isOpening => _opening != null && _instance == null;
+
+  /// Runs [action] against the open database, opening it first when needed.
+  ///
+  /// Centralises the "init then use" dance so repositories cannot forget the
+  /// init call and hit the [db] StateError. The error is rethrown unchanged
+  /// so callers keep their existing failure handling.
+  static Future<T> withDb<T>(Future<T> Function(Isar isar) action) async {
+    await init();
+    return action(db);
+  }
+
   /// Completes once the database is open; equivalent to awaiting [init]
   /// and reading [db].
   static Future<Isar> ready() async {
