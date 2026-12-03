@@ -139,17 +139,46 @@ final searchResultsProvider =
       SearchResultsNotifier.new,
     );
 
-final searchSuggestionsProvider = Provider<List<String>>((ref) {
-  return [
-    'Amazon order',
-    'Train ticket',
-    'Phone number',
-    'Electricity bill',
-    'UPI payment',
-    'GPAY',
-    'Address',
-    'OTP',
-    'Invoice',
-    'Receipt',
-  ];
-});
+/// Default suggestion chips shown before the user has typed anything.
+const List<String> defaultSearchSuggestions = [
+  'Amazon order',
+  'Train ticket',
+  'Phone number',
+  'Electricity bill',
+  'UPI payment',
+  'GPAY',
+  'Address',
+  'OTP',
+  'Invoice',
+  'Receipt',
+];
+
+final searchSuggestionsProvider = Provider<List<String>>(
+  (ref) => defaultSearchSuggestions,
+);
+
+/// Suggestions narrowed to the current query: case-insensitive prefix match
+/// first, then substring matches, capped at [limit]. An empty query returns
+/// the first [limit] defaults so the chip row is never blank.
+List<String> filterSuggestions(
+  String rawQuery,
+  List<String> suggestions, {
+  int limit = 6,
+}) {
+  final query = normalizeSearchQuery(rawQuery);
+  if (query.isEmpty) return suggestions.take(limit).toList();
+  final prefix = <String>[];
+  final contains = <String>[];
+  for (final suggestion in suggestions) {
+    final lower = suggestion.toLowerCase();
+    if (lower.startsWith(query)) {
+      prefix.add(suggestion);
+    } else if (lower.contains(query)) {
+      contains.add(suggestion);
+    }
+  }
+  return [...prefix, ...contains].take(limit).toList();
+}
+
+/// True when [query] is long enough to run a search (one non-space char).
+bool isSearchableQuery(String query) => normalizeSearchQuery(query).isNotEmpty;

@@ -49,6 +49,35 @@ class AppSettings {
   int get hashCode =>
       Object.hash(autoScanEnabled, ocrOnWifiOnly, scanIntervalHours, themeMode);
 
+  /// Scan interval as a [Duration], for schedulers and countdown labels.
+  Duration get scanInterval => Duration(hours: scanIntervalHours);
+
+  /// True when automatic scanning is on and the interval is sane. Guards the
+  /// scheduler against a corrupted persisted value.
+  bool get isAutoScanEffective =>
+      autoScanEnabled && scanIntervalHours >= 1 && scanIntervalHours <= 168;
+
+  /// Human label for the scan interval, e.g. `Every 6 hours`, `Daily`,
+  /// `Weekly`.
+  String get scanIntervalLabel {
+    if (scanIntervalHours <= 1) return 'Hourly';
+    if (scanIntervalHours < 24) return 'Every $scanIntervalHours hours';
+    if (scanIntervalHours == 24) return 'Daily';
+    if (scanIntervalHours == 168) return 'Weekly';
+    final days = scanIntervalHours ~/ 24;
+    return 'Every $days days';
+  }
+
+  /// Human label for the selected theme mode.
+  String get themeModeLabel => switch (themeMode) {
+    ThemeMode.system => 'System',
+    ThemeMode.light => 'Light',
+    ThemeMode.dark => 'Dark',
+  };
+
+  /// True when the user has changed anything from the shipped defaults.
+  bool get isCustomized => this != const AppSettings();
+
   @override
   String toString() =>
       'AppSettings(autoScan: $autoScanEnabled, wifiOnlyOcr: $ocrOnWifiOnly, '
@@ -163,10 +192,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   void toggleOcrWifiOnly() =>
       _commit(state.copyWith(ocrOnWifiOnly: !state.ocrOnWifiOnly));
 
+  /// Minimum and maximum accepted scan interval, in hours.
+  static const int minScanIntervalHours = 1;
+  static const int maxScanIntervalHours = 24 * 7;
+
   void setScanInterval(int hours) {
-    final clamped = hours.clamp(1, 24 * 7);
+    final clamped = hours.clamp(minScanIntervalHours, maxScanIntervalHours);
     _commit(state.copyWith(scanIntervalHours: clamped));
   }
+
+  /// Restores every preference to its shipped default.
+  void resetToDefaults() => _commit(const AppSettings());
 
   void setThemeMode(ThemeMode mode) => _commit(state.copyWith(themeMode: mode));
 
