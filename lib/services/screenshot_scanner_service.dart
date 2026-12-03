@@ -23,6 +23,12 @@ class ScannedAsset {
   /// Last-known modification time (asset create date).
   final DateTime modified;
 
+  /// File name of [path] without directories.
+  String get fileName => path.split(RegExp(r'[/\\]')).last;
+
+  /// True when the asset was modified at or after [instant].
+  bool isNewerThan(DateTime instant) => !modified.isBefore(instant);
+
   @override
   String toString() =>
       'ScannedAsset(id: $id, path: $path, modified: $modified)';
@@ -486,6 +492,39 @@ class ScreenshotScannerService {
     if (notBefore != null && value.isBefore(notBefore)) return false;
     if (notAfter != null && value.isAfter(notAfter)) return false;
     return true;
+  }
+
+  /// Splits [assets] into the ones already known and the ones that are new,
+  /// preserving the input order in both buckets. Cheaper than calling
+  /// [selectNewAssets] when the caller also needs the known count for a
+  /// progress label.
+  static ({List<ScannedAsset> fresh, int known}) partitionKnown({
+    required Iterable<ScannedAsset> assets,
+    required Set<String> knownPaths,
+  }) {
+    final knownKeys = knownPaths.map(pathDedupeKey).toSet();
+    final fresh = <ScannedAsset>[];
+    var known = 0;
+    for (final asset in assets) {
+      if (knownKeys.contains(pathDedupeKey(asset.path))) {
+        known++;
+      } else {
+        fresh.add(asset);
+      }
+    }
+    return (fresh: fresh, known: known);
+  }
+
+  /// Newest modification time in [assets], or `null` for an empty list.
+  /// Used to advance the incremental scan watermark.
+  static DateTime? latestModified(Iterable<ScannedAsset> assets) {
+    DateTime? latest;
+    for (final asset in assets) {
+      if (latest == null || asset.modified.isAfter(latest)) {
+        latest = asset.modified;
+      }
+    }
+    return latest;
   }
 
   /// Drops assets outside the given date window.

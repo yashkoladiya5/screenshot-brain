@@ -96,6 +96,30 @@ class ExpenseExtractionService {
     return null;
   }
 
+  /// True when [text] contains at least one currency marker, i.e. the OCR
+  /// text is likely a receipt rather than a chat or article.
+  static bool looksLikeReceipt(String text) {
+    if (text.trim().isEmpty) return false;
+    return _currencyAmountRe.hasMatch(text) || _totalLineRe.hasMatch(text);
+  }
+
+  /// Amounts found on total/amount lines, largest first. Unlike
+  /// [extractAmount] this keeps every candidate so a UI can show a short
+  /// "did you mean" list when the top guess is wrong.
+  static List<double> amountCandidates(String text, {int limit = 3}) {
+    if (text.trim().isEmpty || limit <= 0) return const [];
+    final found = <double>[];
+    for (final line in text.split('\n')) {
+      if (!_totalLineRe.hasMatch(line)) continue;
+      for (final match in _numberRe.allMatches(line)) {
+        final value = _validatedNumber(line, match.start, match[0]!);
+        if (value != null && !found.contains(value)) found.add(value);
+      }
+    }
+    found.sort((a, b) => b.compareTo(a));
+    return found.length <= limit ? found : found.sublist(0, limit);
+  }
+
   /// Parses [raw] into a positive amount, rejecting fragments of longer digit
   /// runs, dates/phones (digit adjacent to `/`, `-` or another digit outside
   /// the match), whitespace-split phone/card clusters and implausibly long
