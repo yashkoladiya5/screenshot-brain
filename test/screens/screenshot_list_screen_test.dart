@@ -140,7 +140,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('categoryFilterChips')), findsOneWidget);
-      expect(find.text('All'), findsOneWidget);
+      expect(find.text('All (3)'), findsOneWidget);
       expect(find.text('Bills (2)'), findsOneWidget);
       expect(find.text('Travel Tickets (1)'), findsOneWidget);
       // Tiles render the raw category labels (chips carry the counts, so the
@@ -166,12 +166,12 @@ void main() {
       expect(find.text('Travel Tickets'), findsOneWidget);
       expect(find.text('Bills'), findsNothing);
 
-      await tester.tap(find.text('All'));
+      await tester.tap(find.text('All (3)'));
       await tester.pumpAndSettle();
       expect(find.text('Bills'), findsNWidgets(2));
       expect(
         tester
-            .widget<FilterChip>(find.widgetWithText(FilterChip, 'All'))
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'All (3)'))
             .selected,
         isTrue,
       );
@@ -244,7 +244,9 @@ void main() {
       expect(find.text('Uncategorized'), findsOneWidget);
       expect(find.text('Bills'), findsNothing);
 
-      await tester.tap(find.text('All'));
+      // The All chip counts the repository buckets it filters over (2 here),
+      // not the raw row count.
+      await tester.tap(find.text('All (2)'));
       await tester.pumpAndSettle();
       expect(find.text('Uncategorized'), findsOneWidget);
       expect(find.text('Bills'), findsOneWidget);

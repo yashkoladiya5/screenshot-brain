@@ -39,7 +39,20 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   String? _selectedCategory;
 
   void _selectCategory(String? category) {
+    if (category == _selectedCategory) return;
     setState(() => _selectedCategory = category);
+  }
+
+  /// Rows matching the active chip, or every row when unfiltered.
+  ///
+  /// Both sides use [effectiveCategoryOf] so the chip badge and the grid
+  /// agree on where uncategorized rows land.
+  List<ScreenshotItem> _applyFilter(List<ScreenshotItem> all) {
+    final selected = _selectedCategory;
+    if (selected == null) return all;
+    return all
+        .where((s) => effectiveCategoryOf(s.category) == selected)
+        .toList(growable: false);
   }
 
   @override
@@ -98,14 +111,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
           // categoryDisplay ('Uncategorized') instead made the 'Other' badge
           // promise rows its grid then dropped, so both sides use the same
           // effectiveCategoryOf bucketing.
-          final filtered = _selectedCategory == null
-              ? screenshots
-              : screenshots
-                    .where(
-                      (s) =>
-                          effectiveCategoryOf(s.category) == _selectedCategory,
-                    )
-                    .toList();
+          final filtered = _applyFilter(screenshots);
 
           return Column(
             children: [
@@ -238,9 +244,35 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                         ],
                       ),
                       const SizedBox(height: SBSpacing.xxs),
-                      Text(
-                        screenshot.dateDisplay,
-                        style: Theme.of(context).textTheme.bodySmall,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              screenshot.dateDisplay,
+                              style: Theme.of(context).textTheme.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (screenshot.isExpense)
+                            Icon(
+                              Icons.currency_rupee_rounded,
+                              size: SBSizes.iconSm,
+                              color: Theme.of(context).colorScheme.tertiary,
+                            ),
+                          if (screenshot.hasExtractedText)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: SBSpacing.xxs,
+                              ),
+                              child: Icon(
+                                Icons.text_snippet_outlined,
+                                size: SBSizes.iconSm,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
@@ -289,8 +321,10 @@ class _CategoryFilterBar extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: SBSpacing.sm),
         itemBuilder: (context, index) {
           if (index == 0) {
+            final total = counts.values.fold<int>(0, (sum, c) => sum + c);
             return FilterChip(
-              label: Text(totalLabel),
+              key: const Key('categoryFilterAll'),
+              label: Text('$totalLabel ($total)'),
               selected: selectedCategory == null,
               onSelected: (_) => onSelected(null),
             );

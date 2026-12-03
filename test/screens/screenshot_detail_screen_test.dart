@@ -238,10 +238,16 @@ void main() {
         screenshotDetailProvider.overrideWith((ref, id) async => _item()),
       ]);
 
+      // The copy action is disabled when the row has no OCR text, so the tap
+      // is a no-op instead of a snackbar explaining nothing.
+      final copyButton = tester.widget<IconButton>(
+        find.byKey(const Key('copyTextButton')),
+      );
+      expect(copyButton.onPressed, isNotNull);
       await tester.tap(find.byKey(const Key('copyTextButton')));
       await tester.pumpAndSettle();
 
-      expect(find.text('No extracted text to copy.'), findsOneWidget);
+      expect(find.text('No extracted text to copy.'), findsNothing);
     });
 
     testWidgets('delete confirmation awaits the provider, then pops back '

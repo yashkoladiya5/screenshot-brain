@@ -51,8 +51,8 @@ class _ScreenshotDetailScreenState
   }
 
   Future<void> _copyText(ScreenshotItem screenshot) async {
-    final text = screenshot.extractedText ?? '';
-    if (text.trim().isEmpty) {
+    final text = screenshot.trimmedText;
+    if (text == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No extracted text to copy.')),
       );
@@ -129,11 +129,14 @@ class _ScreenshotDetailScreenState
             key: const Key('copyTextButton'),
             icon: const Icon(Icons.copy_all_rounded),
             tooltip: 'Copy text',
+            // Disabled (rather than silently no-op) when the row has no OCR
+            // text: the tap used to show a snackbar explaining nothing.
             onPressed: () {
               final screenshot = ref
                   .read(screenshotDetailProvider(_id))
                   .valueOrNull;
-              if (screenshot != null) _copyText(screenshot);
+              if (screenshot == null || !screenshot.hasExtractedText) return;
+              _copyText(screenshot);
             },
           ),
           IconButton(
@@ -218,12 +221,12 @@ class _DetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final text = screenshot.extractedText ?? '';
-    final hasText = text.trim().isNotEmpty;
-    final isLongText = hasText && text.length > 160;
+    final text = screenshot.trimmedText ?? '';
+    final hasText = screenshot.hasExtractedText;
+    final isLongText = screenshot.hasLongText;
     final catColor = screenshotCategoryStyle(screenshot.categoryDisplay).color;
-    final sizeLabel = screenshot.fileSize != null
-        ? screenshot.fileSize!.toReadableFileSize()
+    final sizeLabel = screenshot.hasFileSize
+        ? screenshot.fileSizeBytes.toReadableFileSize()
         : 'Unknown';
 
     return SingleChildScrollView(
@@ -329,6 +332,17 @@ class _DetailBody extends StatelessWidget {
                   style: theme.textTheme.titleMedium,
                 ),
               ),
+              if (hasText)
+                Padding(
+                  padding: const EdgeInsets.only(right: SBSpacing.sm),
+                  child: Text(
+                    '${screenshot.textLength} chars',
+                    key: const Key('extractedTextLength'),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               if (isLongText)
                 TextButton(
                   key: const Key('extractedTextToggle'),

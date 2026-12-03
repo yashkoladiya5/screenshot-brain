@@ -32,6 +32,31 @@ class ScreenshotItem {
     return trimmed.isEmpty ? 'Uncategorized' : trimmed;
   }
 
+  /// True when the row carries OCR text worth showing or copying.
+  ///
+  /// Whitespace-only extractions are common (a screenshot of a photo, a
+  /// blank chat) and used to render an empty "Extracted Text" card.
+  bool get hasExtractedText => (extractedText ?? '').trim().isNotEmpty;
+
+  /// Extracted text with surrounding whitespace removed, or null when empty.
+  String? get trimmedText {
+    final trimmed = (extractedText ?? '').trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// Number of characters of extracted text, ignoring surrounding blanks.
+  int get textLength => trimmedText?.length ?? 0;
+
+  /// True when the text is long enough to be worth collapsing behind a
+  /// "Show more" toggle.
+  bool get hasLongText => textLength > 160;
+
+  /// File size in bytes, or 0 when the scan never recorded one.
+  int get fileSizeBytes => fileSize ?? 0;
+
+  /// True when the file size is known and non-zero.
+  bool get hasFileSize => fileSizeBytes > 0;
+
   /// Whole calendar days before now, as 'Today' / 'Yesterday' / 'N days ago',
   /// falling back to the numeric date past a week.
   ///
@@ -47,4 +72,43 @@ class ScreenshotItem {
     if (daysAgo < 7) return '$daysAgo days ago';
     return '${createdAt.day}/${createdAt.month}/${createdAt.year}';
   }
+
+  /// Copy with selected fields replaced; used by optimistic list updates.
+  ScreenshotItem copyWith({
+    String? filePath,
+    String? thumbnailPath,
+    String? extractedText,
+    String? category,
+    DateTime? createdAt,
+    int? fileSize,
+    bool? isProcessed,
+    bool? isExpense,
+  }) {
+    return ScreenshotItem(
+      id: id,
+      filePath: filePath ?? this.filePath,
+      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
+      extractedText: extractedText ?? this.extractedText,
+      category: category ?? this.category,
+      createdAt: createdAt ?? this.createdAt,
+      fileSize: fileSize ?? this.fileSize,
+      isProcessed: isProcessed ?? this.isProcessed,
+      isExpense: isExpense ?? this.isExpense,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScreenshotItem &&
+          other.id == id &&
+          other.filePath == filePath &&
+          other.category == category &&
+          other.createdAt == createdAt &&
+          other.isProcessed == isProcessed &&
+          other.isExpense == isExpense;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, filePath, category, createdAt, isProcessed, isExpense);
 }

@@ -506,27 +506,43 @@ class _ZoomableImageState extends State<_ZoomableImage> {
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
     setState(() {
-      _scale = (_previousScale * details.scale).clamp(1.0, 4.0);
+      _scale = (_previousScale * details.scale).clamp(_minScale, _maxScale);
       _offset = _previousOffset + details.focalPointDelta;
     });
   }
 
+  /// Below this the image is considered "at rest" and the pan offset is
+  /// dropped, so a pinch back to 1x never leaves the image half off-screen.
+  static const double _minScale = 1.0;
+  static const double _maxScale = 4.0;
+  static const double _doubleTapScale = 2.5;
+
+  bool get _isZoomed => _scale > _minScale + 0.01;
+
   void _onScaleEnd(ScaleEndDetails details) {
-    if (_scale <= 1.0) {
+    if (_scale <= _minScale) {
       setState(() {
-        _scale = 1.0;
+        _scale = _minScale;
         _offset = Offset.zero;
       });
     }
   }
 
+  /// Resets zoom and pan; wired to the "reset" affordance shown while zoomed.
+  void _resetZoom() {
+    setState(() {
+      _scale = _minScale;
+      _offset = Offset.zero;
+    });
+  }
+
   void _onDoubleTap() {
     setState(() {
-      if (_scale > 1.0) {
-        _scale = 1.0;
+      if (_isZoomed) {
+        _scale = _minScale;
         _offset = Offset.zero;
       } else {
-        _scale = 2.5;
+        _scale = _doubleTapScale;
       }
     });
   }
@@ -538,25 +554,41 @@ class _ZoomableImageState extends State<_ZoomableImage> {
       onScaleUpdate: _onScaleUpdate,
       onScaleEnd: _onScaleEnd,
       onDoubleTap: _onDoubleTap,
-      child: Center(
-        child: Hero(
-          tag: widget.heroTag,
-          child: Transform(
-            transform: Matrix4.identity()
-              ..translateByDouble(_offset.dx, _offset.dy, 0.0, 1.0)
-              ..scaleByDouble(_scale, _scale, 1.0, 1.0),
-            alignment: Alignment.center,
-            child: Image.file(
-              File(widget.filePath),
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const Icon(
-                Icons.broken_image_rounded,
-                color: Colors.white54,
-                size: 64,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Center(
+            child: Hero(
+              tag: widget.heroTag,
+              child: Transform(
+                transform: Matrix4.identity()
+                  ..translateByDouble(_offset.dx, _offset.dy, 0.0, 1.0)
+                  ..scaleByDouble(_scale, _scale, 1.0, 1.0),
+                alignment: Alignment.center,
+                child: Image.file(
+                  File(widget.filePath),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.broken_image_rounded,
+                    color: Colors.white54,
+                    size: 64,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+          if (_isZoomed)
+            Positioned(
+              right: SBSpacing.md,
+              bottom: SBSpacing.xxl,
+              child: IconButton.filledTonal(
+                key: const Key('resetZoomButton'),
+                icon: const Icon(Icons.zoom_out_map_rounded),
+                tooltip: 'Reset zoom',
+                onPressed: _resetZoom,
+              ),
+            ),
+        ],
       ),
     );
   }
