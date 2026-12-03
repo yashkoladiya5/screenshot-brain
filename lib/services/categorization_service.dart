@@ -204,10 +204,7 @@ class CategorizationService {
   ///
   /// Compiled once: [tokenize] runs for every keyword of every category on
   /// every screenshot, and a per-call pattern compile dominated that loop.
-  static final RegExp _tokenRe = RegExp(
-    r"[\p{L}\p{N}']+",
-    unicode: true,
-  );
+  static final RegExp _tokenRe = RegExp(r"[\p{L}\p{N}']+", unicode: true);
 
   /// Splitter for multi-word keywords in [weightedScore].
   static final RegExp _phraseSpaceRe = RegExp(r'\s+');
@@ -303,6 +300,30 @@ class CategorizationService {
     }
     if (best == null || bestScore < threshold) return fallback;
     return best;
+  }
+
+  /// Every category this service can return, in tie-break priority order,
+  /// followed by the `Other` fallback. Screens use it to build filter chips
+  /// without duplicating the vocabulary.
+  static List<String> get knownCategories => [..._categoryPriority, 'Other'];
+
+  /// True when [category] is one this service can produce (trimmed match).
+  static bool isKnownCategory(String? category) {
+    final value = category?.trim();
+    if (value == null || value.isEmpty) return false;
+    return value == 'Other' || _categoryPriority.contains(value);
+  }
+
+  /// Confidence of [text] for [category] as a 0..1 fraction of the strongest
+  /// possible single-keyword score. Returns 0 for unknown categories or
+  /// blank text, so callers can rank "how sure" without re-scoring.
+  static double confidenceFor(String text, String category) {
+    final keywords = _weightedKeywords[category];
+    if (keywords == null || text.trim().isEmpty) return 0;
+    final maxWeight = keywords.values.fold<int>(0, (a, b) => a > b ? a : b);
+    if (maxWeight <= 0) return 0;
+    final score = weightedScore(text, keywords);
+    return (score / maxWeight).clamp(0.0, 1.0);
   }
 
   /// Categorizes OCR [text] into one of the known categories or `Other`.
