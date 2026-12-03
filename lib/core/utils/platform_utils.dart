@@ -45,6 +45,28 @@ class PlatformUtils {
     }
   }
 
+  /// True when the app runs on a touch-first platform (mobile or web).
+  ///
+  /// Web is treated as touch-capable because the same build also serves
+  /// tablets; hover-only affordances should still be reachable by tap.
+  static bool get isTouchFirst => isMobile || isWeb;
+
+  /// True when the platform supports a persistent file system path for
+  /// cached thumbnails. Web has no such path, so callers must fall back to
+  /// in-memory bytes there.
+  static bool get supportsFileSystem => !isWeb;
+
+  /// Short platform label for diagnostics and "shared from" footers.
+  static String get platformLabel {
+    if (isWeb) return 'Web';
+    if (isIOS) return 'iOS';
+    if (isAndroid) return 'Android';
+    if (isMacOS) return 'macOS';
+    if (isWindows) return 'Windows';
+    if (isLinux) return 'Linux';
+    return 'Unknown';
+  }
+
   static bool _check(bool Function() test) {
     if (kIsWeb) return false;
     try {

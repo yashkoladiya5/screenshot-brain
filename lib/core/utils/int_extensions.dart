@@ -25,6 +25,15 @@ extension IntExtensions on int {
     return this;
   }
 
+  /// True when the integer is a positive, non-zero count.
+  bool get isPositive => this > 0;
+
+  /// True when the integer is zero or negative.
+  bool get isNonPositive => this <= 0;
+
+  /// Returns this value capped at [max] (never below zero).
+  int cappedAt(int max) => this < 0 ? 0 : (this > max ? max : this);
+
   /// Formats this integer with Indian digit grouping and a currency symbol.
   ///
   /// Example: `129900.toIndianRupees()` -> `'₹1,29,900'`,

@@ -51,6 +51,17 @@ extension DurationExtensions on Duration {
     );
   }
 
+  /// True when the duration is zero or negative.
+  bool get isElapsed => this <= Duration.zero;
+
+  /// Remaining time as a 0..1 fraction of [total], clamped so a finished
+  /// countdown reports 0 and an overrun never exceeds 1.
+  double progressOf(Duration total) {
+    final totalMs = total.inMilliseconds;
+    if (totalMs <= 0) return 0;
+    return (inMilliseconds / totalMs).clamp(0.0, 1.0);
+  }
+
   /// Constrains this duration to the inclusive range [lower]..[upper].
   /// Assumes [lower] <= [upper]; swaps defensively otherwise.
   Duration clamp(Duration lower, Duration upper) {

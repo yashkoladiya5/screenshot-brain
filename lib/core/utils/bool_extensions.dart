@@ -36,6 +36,13 @@ extension BoolExtensions on bool {
   /// `visible = visible.flipIf(userCanToggle)`.
   bool flipIf(bool condition) => condition ? !this : this;
 
+  /// Returns [value] when true, otherwise null. Lets callers build optional
+  /// widget arguments without an `if` in the argument list.
+  T? whenTrue<T>(T value) => this ? value : null;
+
+  /// Returns [value] when false, otherwise null.
+  T? whenFalse<T>(T value) => this ? null : value;
+
   /// Logical implication: `a.implies(b)` is equivalent to `!a || b`.
   ///
   /// Useful for validation rules such as
@@ -49,4 +56,7 @@ extension NullableBoolExtensions on bool? {
 
   /// Safely returns true if the boolean is null.
   bool get orTrue => this ?? true;
+
+  /// Returns [fallback] when null, otherwise the wrapped value.
+  bool or(bool fallback) => this ?? fallback;
 }
