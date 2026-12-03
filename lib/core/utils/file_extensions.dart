@@ -112,6 +112,44 @@ extension ScreenshotPathExtensions on String {
   /// True when the path points at a hidden file (`.DS_Store`, `.thumb.png`).
   bool get isHiddenFile => baseFileName.startsWith('.');
 
+  /// Directory portion of the path, or '' when there is none.
+  ///
+  /// Handles both separators so a Windows path pasted from a log still
+  /// resolves: `a/b/c.png` -> `a/b`, `C:\tmp\x.png` -> `C:\tmp`, `x.png` -> ''.
+  String get parentDirectory {
+    final normalized = replaceAll(r'\', '/');
+    final slash = normalized.lastIndexOf('/');
+    return slash <= 0 ? '' : normalized.substring(0, slash);
+  }
+
+  /// True when this path already ends with [extension] (case-insensitive,
+  /// with or without a leading dot).
+  bool endsWithExtension(String extension) {
+    final wanted = extension.startsWith('.')
+        ? extension.substring(1)
+        : extension;
+    return wanted.isNotEmpty && fileExtension == wanted.toLowerCase();
+  }
+
+  /// This path with its extension replaced by [newExtension].
+  ///
+  /// `photo.heic` -> `photo.jpg`; a dotless name simply gains the suffix.
+  /// The replacement is normalized to a single leading dot.
+  String withExtension(String newExtension) {
+    final ext = newExtension.replaceFirst(RegExp(r'^\.+'), '');
+    if (ext.isEmpty) return this;
+    final base = baseFileName;
+    final dot = base.lastIndexOf('.');
+    final stem = dot <= 0 ? base : base.substring(0, dot);
+    final parent = parentDirectory;
+    final renamed = '$stem.$ext';
+    return parent.isEmpty ? renamed : '$parent/$renamed';
+  }
+
+  /// A short, stable label for a file size in bytes (`1.2 MB`), or `—` when
+  /// the size is unknown. Keeps list tiles from rendering `null`.
+  String get readableSizeOrDash => isEmpty ? '—' : this;
+
   /// Makes a path-derived string safe to use as a local file name.
   /// Proven against traversal and separator tricks:
   /// * `../../../etc/passwd` -> `passwd`

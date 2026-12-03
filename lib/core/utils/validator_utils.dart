@@ -151,4 +151,57 @@ class ValidatorUtils {
     }
     return null;
   }
+
+  /// Validates an amount and rejects values outside [min]..[max].
+  ///
+  /// The range check runs on the parsed number, not the string, so
+  /// `₹1,29,900` is compared as 129900. A zero or negative amount is
+  /// rejected unless [allowZero] is set — an expense of 0 is almost always
+  /// an OCR miss rather than a real entry.
+  static String? validateAmountInRange(
+    String? value, {
+    double min = 0,
+    double max = 100000000,
+    bool allowZero = false,
+    bool required = true,
+  }) {
+    final base = validateAmount(value, required: required);
+    if (base != null) return base;
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = StringValidators.parseAmount(value);
+    if (parsed == null) return 'Enter a valid amount';
+    if (!allowZero && parsed <= 0) return 'Amount must be greater than zero';
+    if (parsed < min) return 'Amount must be at least ${min.toStringAsFixed(0)}';
+    if (parsed > max) return 'Amount must be at most ${max.toStringAsFixed(0)}';
+    return null;
+  }
+
+  /// Validates a search query: optional, but must be at least [minLength]
+  /// characters once the user has typed something.
+  ///
+  /// Returns null for an empty query so the search field can be cleared
+  /// without showing an error.
+  static String? validateSearchQuery(String? value, {int minLength = 2}) {
+    final query = value?.trim() ?? '';
+    if (query.isEmpty) return null;
+    if (query.length < minLength) {
+      return 'Type at least $minLength characters';
+    }
+    return null;
+  }
+
+  /// Runs [validators] in order and returns the first error message.
+  ///
+  /// Lets a field compose rules (`required`, then `range`) without nesting
+  /// ternaries at the call site.
+  static String? firstError(
+    String? value,
+    List<String? Function(String?)> validators,
+  ) {
+    for (final validator in validators) {
+      final error = validator(value);
+      if (error != null) return error;
+    }
+    return null;
+  }
 }

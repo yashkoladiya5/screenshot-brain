@@ -179,6 +179,62 @@ class ColorUtils {
   static Color withOpacity(Color color, double opacity) =>
       color.withValues(alpha: opacity.clamp(0.0, 1.0));
 
+  /// [color] desaturated toward its own grey by [amount] (0..1).
+  ///
+  /// Used for "inactive" chips and disabled category dots: the hue is kept
+  /// so the item stays recognisable, but the saturation drop reads as muted
+  /// without changing the perceived lightness.
+  static Color desaturate(Color color, [double amount = .3]) {
+    final factor = 1 - amount.clamp(0.0, 1.0);
+    final grey = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
+    return Color.from(
+      alpha: color.a,
+      red: grey + (color.r - grey) * factor,
+      green: grey + (color.g - grey) * factor,
+      blue: grey + (color.b - grey) * factor,
+    );
+  }
+
+  /// A soft tint of [color] suitable for card and chip backgrounds.
+  ///
+  /// Blends [color] into [surface] at [strength] (default 12%) so the result
+  /// inherits the surface's lightness — a tinted card stays legible in both
+  /// light and dark themes instead of glowing on one of them.
+  static Color tint(
+    Color color,
+    Color surface, {
+    double strength = .12,
+  }) => mix(surface, color, strength.clamp(0.0, 1.0));
+
+  /// True when [color] is close enough to [other] to be considered the same
+  /// swatch by eye (per-channel distance under [tolerance], 0..1).
+  ///
+  /// Lets category colours be de-duplicated without exact float equality.
+  static bool isSimilar(Color color, Color other, {double tolerance = .04}) {
+    return (color.r - other.r).abs() <= tolerance &&
+        (color.g - other.g).abs() <= tolerance &&
+        (color.b - other.b).abs() <= tolerance;
+  }
+
+  /// The first colour in [palette] that is not visually similar to any
+  /// colour already in [used], falling back to [palette]'s first entry.
+  ///
+  /// Keeps auto-assigned category colours distinguishable as the list grows.
+  static Color firstDistinct(
+    List<Color> palette,
+    List<Color> used, {
+    double tolerance = .04,
+  }) {
+    if (palette.isEmpty) return Colors.transparent;
+    for (final candidate in palette) {
+      final clashes = used.any(
+        (existing) => isSimilar(candidate, existing, tolerance: tolerance),
+      );
+      if (!clashes) return candidate;
+    }
+    return palette.first;
+  }
+
   static double _pow(double base, double exponent) =>
       math.pow(base, exponent).toDouble();
 }

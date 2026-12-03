@@ -214,4 +214,59 @@ class DateUtils {
 
   /// Compact day label for chart axes (`1`, `15`, `31`).
   static String dayLabel(DateTime date) => '${date.day}';
+
+  /// Inclusive list of the calendar days from [start] to [end].
+  ///
+  /// Returns an empty list when [end] precedes [start] rather than throwing,
+  /// so a reversed range in a chart config renders nothing instead of
+  /// crashing the dashboard. Times are normalized to midnight.
+  static List<DateTime> daysBetweenInclusive(DateTime start, DateTime end) {
+    final first = startOfDay(start);
+    final last = startOfDay(end);
+    if (last.isBefore(first)) return const [];
+    final days = <DateTime>[];
+    for (
+      var day = first;
+      !day.isAfter(last);
+      day = DateTime(day.year, day.month, day.day + 1)
+    ) {
+      days.add(day);
+    }
+    return days;
+  }
+
+  /// Whole calendar days from [from] to [to]; negative when [to] is earlier.
+  ///
+  /// Unlike `Duration.inDays` this is DST-safe: it compares normalized
+  /// midnights, so a spring-forward day still counts as one day.
+  static int signedDaysBetween(DateTime from, DateTime to) =>
+      daysBetween(from, to);
+
+  /// True when [date] is today's calendar day.
+  static bool isToday(DateTime date) => isSameDay(date, DateTime.now());
+
+  /// True when [date] falls on a Saturday or Sunday.
+  static bool isWeekend(DateTime date) =>
+      date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
+
+  /// The most recent [count] month starts, newest first, ending with the
+  /// month containing [anchor]. Used to seed month-picker chips.
+  static List<DateTime> recentMonths(DateTime anchor, {int count = 6}) {
+    if (count <= 0) return const [];
+    return List<DateTime>.generate(
+      count,
+      (index) => startOfMonth(subtractMonths(anchor, index)),
+    );
+  }
+
+  /// Human label for the span between two dates (`Today`, `Yesterday`,
+  /// `3 days ago`, `12 Jan 2025`), for timeline group headers.
+  static String relativeDayLabel(DateTime date, {DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    final delta = signedDaysBetween(date, reference);
+    if (delta == 0) return 'Today';
+    if (delta == 1) return 'Yesterday';
+    if (delta > 1 && delta < 7) return '$delta days ago';
+    return DateFormat('d MMM yyyy', _labelLocale).format(date);
+  }
 }
