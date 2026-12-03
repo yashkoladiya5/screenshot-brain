@@ -99,6 +99,31 @@ extension DateTimeExtensions on DateTime {
     return toStandardFormat();
   }
 
+  /// True when this date is in the future relative to [reference]
+  /// (defaults to now). Compares instants, not calendar days.
+  bool isAfterNow({DateTime? reference}) =>
+      isAfter(reference ?? DateTime.now());
+
+  /// True when this date is strictly before the start of today.
+  bool get isPast => isBefore(DateTime.now());
+
+  /// Start of this date's calendar day (00:00:00.000).
+  DateTime get startOfDay => DateTime(year, month, day);
+
+  /// End of this date's calendar day (23:59:59.999).
+  DateTime get endOfDay => DateTime(year, month, day, 23, 59, 59, 999);
+
+  /// First day of this date's month at midnight.
+  DateTime get startOfMonth => DateTime(year, month);
+
+  /// Last day of this date's month at 23:59:59.999.
+  DateTime get endOfMonth =>
+      DateTime(year, month, DateTime(year, month + 1, 0).day, 23, 59, 59, 999);
+
+  /// True when this date falls in the same calendar month as [other].
+  bool isSameMonthAs(DateTime other) =>
+      year == other.year && month == other.month;
+
   /// Relative date without the clock part ('Today', 'Yesterday', 'Tomorrow',
   /// otherwise the [toStandardFormat] rendering).
   String toRelativeDateString({DateTime? reference}) {

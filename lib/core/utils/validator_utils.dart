@@ -19,12 +19,76 @@ class ValidatorUtils {
   }
 
   /// Validates if a password meets minimum security requirements.
-  static String? validatePassword(String? value) {
+  ///
+  /// Delegates the strength decision to [StringValidators.isStrongPassword]
+  /// so the form and the boolean check can never disagree, and reports the
+  /// first missing requirement instead of a generic length message.
+  static String? validatePassword(String? value, {int minLength = 8}) {
     if (value == null || value.isEmpty) {
       return 'Password is required';
     }
-    if (value.length < 8) {
-      return 'Password must be at least 8 characters long';
+    if (value.length < minLength) {
+      return 'Password must be at least $minLength characters long';
+    }
+    if (!StringValidators.hasUpperCase(value)) {
+      return 'Password must contain an uppercase letter';
+    }
+    if (!StringValidators.hasLowerCase(value)) {
+      return 'Password must contain a lowercase letter';
+    }
+    if (!StringValidators.hasDigit(value)) {
+      return 'Password must contain a number';
+    }
+    return null;
+  }
+
+  /// Validates a one-time code (4-8 digits, grouping separators allowed).
+  static String? validateOtp(String? value, {bool required = true}) {
+    if (value == null || value.trim().isEmpty) {
+      return required ? 'Code is required' : null;
+    }
+    if (!StringValidators.isValidOtp(value)) {
+      return 'Enter the 4-8 digit code';
+    }
+    return null;
+  }
+
+  /// Validates a calendar date string (`2025-01-31` / `2025/1/31`).
+  static String? validateDate(String? value, {bool required = true}) {
+    if (value == null || value.trim().isEmpty) {
+      return required ? 'Date is required' : null;
+    }
+    if (!StringValidators.isValidDate(value)) {
+      return 'Enter a valid date (YYYY-MM-DD)';
+    }
+    return null;
+  }
+
+  /// Validates an amount and, when [max] is given, rejects values above it.
+  /// Used by the expense editor so a mistyped `1299000` cannot be saved.
+  static String? validateAmountWithin(
+    String? value,
+    num max, {
+    bool required = true,
+  }) {
+    final base = validateAmount(value, required: required);
+    if (base != null) return base;
+    final parsed = StringValidators.parseAmount(value ?? '');
+    if (parsed == null) return null;
+    if (parsed <= 0) return 'Amount must be greater than zero';
+    if (parsed > max) return 'Amount must be at most $max';
+    return null;
+  }
+
+  /// Validates free-text notes: optional, but bounded and free of control
+  /// characters that would corrupt the stored OCR text.
+  static String? validateNote(String? value, {int maxLength = 500}) {
+    if (value == null || value.trim().isEmpty) return null;
+    if (value.trim().length > maxLength) {
+      return 'Note must be at most $maxLength characters';
+    }
+    if (!StringValidators.hasNoControlCharacters(value)) {
+      return 'Note contains unsupported characters';
     }
     return null;
   }

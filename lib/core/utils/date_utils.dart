@@ -25,12 +25,16 @@ class DateUtils {
     // read as "0 months" against a 31-day one.
     final days = daysBetween(date, DateTime.now());
 
-    if (days > 365) {
-      final years = (days / 365).floor();
+    // `>=` rather than `>`: exactly 365 days is "1 year ago", not
+    // "12 months ago", and exactly 30 days is "1 month ago", not "30 days
+    // ago". The old strict comparison pushed both boundaries into the
+    // smaller unit and produced "12 months ago" for a one-year-old entry.
+    if (days >= 365) {
+      final years = days ~/ 365;
       return '$years ${years == 1 ? 'year' : 'years'} ago';
     }
-    if (days > 30) {
-      final months = (days / 30).floor();
+    if (days >= 30) {
+      final months = days ~/ 30;
       return '$months ${months == 1 ? 'month' : 'months'} ago';
     }
     if (days > 0) {
@@ -172,4 +176,42 @@ class DateUtils {
   /// Subtracts [months] calendar months with end-of-month clamping.
   static DateTime subtractMonths(DateTime date, int months) =>
       addMonths(date, -months);
+
+  /// Start of the calendar day (00:00:00.000) containing [date].
+  static DateTime startOfDay(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
+  /// End of the calendar day (23:59:59.999) containing [date].
+  static DateTime endOfDay(DateTime date) =>
+      DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
+
+  /// Start of the calendar month (day 1, 00:00) containing [date].
+  static DateTime startOfMonth(DateTime date) =>
+      DateTime(date.year, date.month);
+
+  /// End of the calendar month (last day, 23:59:59.999) containing [date].
+  static DateTime endOfMonth(DateTime date) => DateTime(
+    date.year,
+    date.month,
+    daysInMonth(date.year, date.month),
+    23,
+    59,
+    59,
+    999,
+  );
+
+  /// True when [date] falls inside the inclusive range [start]..[end].
+  static bool isWithin(DateTime date, DateTime start, DateTime end) =>
+      !date.isBefore(start) && !date.isAfter(end);
+
+  /// Inclusive day count of the month containing [date] (28-31).
+  static int daysInMonthOf(DateTime date) => daysInMonth(date.year, date.month);
+
+  /// Short weekday label for [date] (`Mon`, `Tue`, ...), English-only for
+  /// the same locale-stability reason as [monthLabel].
+  static String weekdayLabel(DateTime date) =>
+      DateFormat('EEE', _labelLocale).format(date);
+
+  /// Compact day label for chart axes (`1`, `15`, `31`).
+  static String dayLabel(DateTime date) => '${date.day}';
 }

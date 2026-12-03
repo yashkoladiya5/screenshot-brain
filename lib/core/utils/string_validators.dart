@@ -194,4 +194,55 @@ class StringValidators {
         hasLowerCase(value) &&
         hasDigit(value);
   }
+
+  /// Number of distinct character classes present in [value] (lowercase,
+  /// uppercase, digit, special). Used to score password strength.
+  static int characterClassCount(String value) {
+    var count = 0;
+    if (hasLowerCase(value)) count++;
+    if (hasUpperCase(value)) count++;
+    if (hasDigit(value)) count++;
+    if (hasSpecialCharacter(value)) count++;
+    return count;
+  }
+
+  /// Strength score in `0..4` for [value]: 0 empty, 1 weak, 2 fair,
+  /// 3 good, 4 strong. Length dominates (a 12-character passphrase beats a
+  /// short symbol soup), character variety adds the rest.
+  static int passwordStrength(String value) {
+    if (value.isEmpty) return 0;
+    var score = 0;
+    if (value.length >= 8) score++;
+    if (value.length >= 12) score++;
+    if (characterClassCount(value) >= 3) score++;
+    if (characterClassCount(value) == 4 && value.length >= 10) score++;
+    return score > 4 ? 4 : score;
+  }
+
+  /// True when [value] is a plausible ISO-8601-ish date (`2025-01-31`,
+  /// `2025/1/31`) that also exists on the calendar — `2025-02-30` is
+  /// rejected rather than silently rolled over to March 2.
+  static bool isValidDate(String value) {
+    final match = RegExp(
+      r'^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$',
+    ).firstMatch(value.trim());
+    if (match == null) return false;
+    final year = int.parse(match.group(1)!);
+    final month = int.parse(match.group(2)!);
+    final day = int.parse(match.group(3)!);
+    if (month < 1 || month > 12 || day < 1) return false;
+    return day <= DateTime(year, month + 1, 0).day;
+  }
+
+  /// True when [value] is a 4-8 digit one-time code (spaces and hyphens are
+  /// treated as cosmetic grouping, as OCR and SMS autofill both emit them).
+  static bool isValidOtp(String value) {
+    final digits = value.replaceAll(RegExp(r'[\s-]'), '');
+    return RegExp(r'^\d{4,8}$').hasMatch(digits);
+  }
+
+  /// True when [value] contains no control characters other than tab and
+  /// newline — the usual guard before persisting OCR text or user notes.
+  static bool hasNoControlCharacters(String value) =>
+      !RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]').hasMatch(value);
 }
