@@ -18,6 +18,12 @@ class MonthlyBucket {
     this.total = 0.0,
   });
 
+  /// True when the bucket has no expenses/screenshots.
+  bool get isEmpty => count == 0 && total == 0;
+
+  /// Average amount per entry in this month (0.0 when empty).
+  double get average => count == 0 ? 0.0 : total / count;
+
   String get monthKey =>
       '${month.year.toString().padLeft(4, '0')}-'
       '${month.month.toString().padLeft(2, '0')}';
@@ -43,6 +49,18 @@ class CategoryBucket {
     required this.count,
     required this.percentage,
   });
+
+  /// Average amount per expense in this category (0.0 when empty).
+  double get average => count == 0 ? 0.0 : total / count;
+
+  /// Share formatted for a donut legend, e.g. `12.5%`.
+  String get percentageLabel {
+    final rounded = (percentage * 10).roundToDouble() / 10;
+    final text = rounded == rounded.roundToDouble()
+        ? rounded.toStringAsFixed(0)
+        : rounded.toStringAsFixed(1);
+    return '$text%';
+  }
 
   @override
   String toString() =>
@@ -93,6 +111,12 @@ class StreakStats {
     required this.averagePerSpendingDay,
     required this.averagePerCalendarDay,
   });
+
+  /// True when the user has spent on at least one day.
+  bool get hasSpending => spendingDays > 0;
+
+  /// True when today (or yesterday) continues a spending run.
+  bool get isStreakActive => currentStreak > 0;
 
   @override
   String toString() =>
@@ -203,11 +227,7 @@ class AnalyticsService {
       // Round once when emitting the bucket so summed float artifacts
       // (e.g. 0.1 + 0.2) never reach chart tooltips or display totals.
       result.add(
-        MonthlyBucket(
-          month: m,
-          count: counts[m]!,
-          total: roundTo2(totals[m]!),
-        ),
+        MonthlyBucket(month: m, count: counts[m]!, total: roundTo2(totals[m]!)),
       );
     }
     return result;
@@ -282,6 +302,46 @@ class AnalyticsService {
           return byTotal != 0 ? byTotal : a.category.compareTo(b.category);
         });
     return buckets;
+  }
+
+  /// Largest single expense, or null when the list is empty. Ties resolve
+  /// to the earliest effective date so the result is deterministic.
+  static ExpenseModel? largestExpense(List<ExpenseModel> expenses) {
+    ExpenseModel? best;
+    for (final e in expenses) {
+      if (best == null) {
+        best = e;
+        continue;
+      }
+      final amount = expenseAmountOf(e);
+      final bestAmount = expenseAmountOf(best);
+      if (amount > bestAmount) {
+        best = e;
+      } else if (amount == bestAmount &&
+          expenseDateOf(e).isBefore(expenseDateOf(best))) {
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  /// Number of expenses whose effective date falls inside `[start, end]`
+  /// (inclusive, day granularity). Null bounds are unbounded.
+  static int countInRange(
+    List<ExpenseModel> expenses, {
+    DateTime? start,
+    DateTime? end,
+  }) {
+    final startDay = start == null ? null : dateOnly(start);
+    final endDay = end == null ? null : dateOnly(end);
+    var count = 0;
+    for (final e in expenses) {
+      final day = dateOnly(expenseDateOf(e));
+      if (startDay != null && day.isBefore(startDay)) continue;
+      if (endDay != null && day.isAfter(endDay)) continue;
+      count++;
+    }
+    return count;
   }
 
   /// Merchant totals sorted by amount descending, capped at [limit].
