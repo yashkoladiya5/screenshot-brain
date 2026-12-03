@@ -29,6 +29,11 @@ class LoadingWidget extends StatelessWidget {
   /// Accessibility announcement; defaults to `Loading` (+ message).
   final String? semanticsLabel;
 
+  /// Dense layout for inline/list placeholders: no icon, tighter padding and
+  /// a smaller default indicator. Useful inside cards and list tiles where
+  /// the full-screen treatment would dominate the surface.
+  final bool compact;
+
   const LoadingWidget({
     super.key,
     this.message,
@@ -36,12 +41,31 @@ class LoadingWidget extends StatelessWidget {
     this.indicatorSize = 32,
     this.strokeWidth = 3,
     this.semanticsLabel,
+    this.compact = false,
   });
+
+  /// A single-line inline spinner for buttons and list rows.
+  const LoadingWidget.inline({super.key, this.message})
+    : icon = null,
+      indicatorSize = 16,
+      strokeWidth = 2,
+      semanticsLabel = null,
+      compact = true;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final textTheme = context.textTheme;
+    final effectiveIcon = compact ? null : icon;
+    final padding = compact
+        ? const EdgeInsets.symmetric(
+            horizontal: SBSpacing.lg,
+            vertical: SBSpacing.md,
+          )
+        : const EdgeInsets.symmetric(
+            horizontal: SBSpacing.xxxl,
+            vertical: SBSpacing.xxl,
+          );
 
     return Semantics(
       container: true,
@@ -49,16 +73,13 @@ class LoadingWidget extends StatelessWidget {
           semanticsLabel ?? (message == null ? 'Loading' : 'Loading. $message'),
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SBSpacing.xxxl,
-            vertical: SBSpacing.xxl,
-          ),
+          padding: padding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[
+              if (effectiveIcon != null) ...[
                 Icon(
-                  icon,
+                  effectiveIcon,
                   size: SBSizes.iconXl,
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
                 ),
@@ -73,13 +94,14 @@ class LoadingWidget extends StatelessWidget {
                 ),
               ),
               if (message != null) ...[
-                const SizedBox(height: SBSpacing.lg),
+                SizedBox(height: compact ? SBSpacing.sm : SBSpacing.lg),
                 Text(
                   message!,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: (compact ? textTheme.bodySmall : textTheme.bodyMedium)
+                      ?.copyWith(color: colorScheme.onSurfaceVariant),
                   textAlign: TextAlign.center,
+                  maxLines: compact ? 1 : null,
+                  overflow: compact ? TextOverflow.ellipsis : null,
                 ),
               ],
             ],

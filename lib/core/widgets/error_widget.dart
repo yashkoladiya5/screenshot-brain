@@ -32,6 +32,15 @@ class AppErrorWidget extends StatelessWidget {
   /// Accessibility announcement; defaults to the [message].
   final String? semanticsLabel;
 
+  /// Dense layout for inline failures (a failed card, a list footer): the
+  /// icon badge shrinks and the retry button becomes a text button so the
+  /// widget does not dominate the surrounding content.
+  final bool compact;
+
+  /// Optional secondary action rendered next to the retry button, e.g.
+  /// "Report" or "Open settings".
+  final Widget? secondaryAction;
+
   const AppErrorWidget({
     super.key,
     required this.message,
@@ -41,58 +50,93 @@ class AppErrorWidget extends StatelessWidget {
     this.iconSize,
     this.retryLabel,
     this.semanticsLabel,
+    this.compact = false,
+    this.secondaryAction,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final textTheme = context.textTheme;
+    final badgeSize = compact ? SBSpacing.xxl : SBSpacing.xxxl;
+    final padding = compact
+        ? const EdgeInsets.symmetric(
+            horizontal: SBSpacing.lg,
+            vertical: SBSpacing.md,
+          )
+        : const EdgeInsets.symmetric(
+            horizontal: SBSpacing.xxxl,
+            vertical: SBSpacing.xxl,
+          );
 
     return Semantics(
       container: true,
       label: semanticsLabel ?? message,
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SBSpacing.xxxl,
-            vertical: SBSpacing.xxl,
-          ),
+          padding: padding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(SBSpacing.xl),
+                padding: EdgeInsets.all(compact ? SBSpacing.sm : SBSpacing.xl),
                 decoration: BoxDecoration(
                   color: colorScheme.errorContainer.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(SBRadius.xxl),
                 ),
                 child: Icon(
                   icon,
-                  size: iconSize ?? 40,
+                  size: iconSize ?? (compact ? badgeSize / 2 : 40),
                   color: colorScheme.error,
                 ),
               ),
               if (title != null) ...[
-                const SizedBox(height: SBSpacing.xl),
+                SizedBox(height: compact ? SBSpacing.sm : SBSpacing.xl),
                 Text(
                   title!,
-                  style: textTheme.headlineSmall,
+                  style: compact
+                      ? textTheme.titleMedium
+                      : textTheme.headlineSmall,
                   textAlign: TextAlign.center,
                 ),
               ],
-              const SizedBox(height: SBSpacing.lg),
+              SizedBox(height: compact ? SBSpacing.xs : SBSpacing.lg),
               Text(
                 message,
-                style: textTheme.bodyLarge,
+                style: compact ? textTheme.bodyMedium : textTheme.bodyLarge,
                 textAlign: TextAlign.center,
+                maxLines: compact ? 3 : null,
+                overflow: compact ? TextOverflow.ellipsis : null,
               ),
-              if (onRetry != null) ...[
-                const SizedBox(height: SBSpacing.xxl),
-                FilledButton.icon(
-                  key: const Key('appErrorRetryButton'),
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh_rounded, size: SBSizes.iconMd),
-                  label: Text(retryLabel ?? 'Try Again'),
+              if (onRetry != null || secondaryAction != null) ...[
+                SizedBox(height: compact ? SBSpacing.md : SBSpacing.xxl),
+                Wrap(
+                  spacing: SBSpacing.sm,
+                  runSpacing: SBSpacing.sm,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (onRetry != null)
+                      compact
+                          ? TextButton.icon(
+                              key: const Key('appErrorRetryButton'),
+                              onPressed: onRetry,
+                              icon: const Icon(
+                                Icons.refresh_rounded,
+                                size: SBSizes.iconSm,
+                              ),
+                              label: Text(retryLabel ?? 'Try Again'),
+                            )
+                          : FilledButton.icon(
+                              key: const Key('appErrorRetryButton'),
+                              onPressed: onRetry,
+                              icon: const Icon(
+                                Icons.refresh_rounded,
+                                size: SBSizes.iconMd,
+                              ),
+                              label: Text(retryLabel ?? 'Try Again'),
+                            ),
+                    ?secondaryAction,
+                  ],
                 ),
               ],
             ],

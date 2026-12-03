@@ -29,6 +29,13 @@ class EmptyStateWidget extends StatelessWidget {
   /// Accessibility announcement; defaults to `title (+ subtitle)`.
   final String? semanticsLabel;
 
+  /// Dense layout for empty sections inside a populated screen (e.g. "no
+  /// expenses this month" under a chart): smaller badge, tighter copy.
+  final bool compact;
+
+  /// Overrides the badge icon colour; defaults to a muted on-surface tone.
+  final Color? iconColor;
+
   const EmptyStateWidget({
     super.key,
     required this.icon,
@@ -39,6 +46,8 @@ class EmptyStateWidget extends StatelessWidget {
     this.action,
     this.iconSize,
     this.semanticsLabel,
+    this.compact = false,
+    this.iconColor,
   });
 
   @override
@@ -49,37 +58,50 @@ class EmptyStateWidget extends StatelessWidget {
     final effectiveAction =
         action ??
         ((actionLabel != null && onAction != null)
-            ? FilledButton(onPressed: onAction, child: Text(actionLabel!))
+            ? (compact
+                  ? TextButton(onPressed: onAction, child: Text(actionLabel!))
+                  : FilledButton(
+                      onPressed: onAction,
+                      child: Text(actionLabel!),
+                    ))
             : null);
+    final padding = compact
+        ? const EdgeInsets.symmetric(
+            horizontal: SBSpacing.lg,
+            vertical: SBSpacing.md,
+          )
+        : const EdgeInsets.symmetric(
+            horizontal: SBSpacing.xxxl,
+            vertical: SBSpacing.xxl,
+          );
 
     return Semantics(
       container: true,
       label: semanticsLabel ?? (subtitle == null ? title : '$title. $subtitle'),
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SBSpacing.xxxl,
-            vertical: SBSpacing.xxl,
-          ),
+          padding: padding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(SBSpacing.xl),
+                padding: EdgeInsets.all(compact ? SBSpacing.sm : SBSpacing.xl),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(SBRadius.xxl),
                 ),
                 child: Icon(
                   icon,
-                  size: iconSize ?? 40,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                  size: iconSize ?? (compact ? 24 : 40),
+                  color:
+                      iconColor ??
+                      colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
                 ),
               ),
-              const SizedBox(height: SBSpacing.xl),
+              SizedBox(height: compact ? SBSpacing.sm : SBSpacing.xl),
               Text(
                 title,
-                style: textTheme.headlineSmall,
+                style: compact ? textTheme.titleSmall : textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
               if (subtitle != null) ...[
@@ -93,7 +115,7 @@ class EmptyStateWidget extends StatelessWidget {
                 ),
               ],
               if (effectiveAction != null) ...[
-                const SizedBox(height: SBSpacing.xxl),
+                SizedBox(height: compact ? SBSpacing.sm : SBSpacing.xxl),
                 effectiveAction,
               ],
             ],
