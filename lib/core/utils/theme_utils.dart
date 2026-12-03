@@ -53,4 +53,40 @@ class ThemeUtils {
     final theme = context.theme;
     return theme.cardTheme.color ?? theme.colorScheme.surface;
   }
+
+  /// The color a divider should use on the current surface.
+  ///
+  /// Falls back to a low-alpha outline when the theme leaves
+  /// `dividerColor` at its default, which is invisible on some surfaces.
+  static Color dividerColor(BuildContext context) {
+    final theme = context.theme;
+    final divider = theme.dividerTheme.color ?? theme.dividerColor;
+    return divider.isTransparent ? theme.colorScheme.outlineVariant : divider;
+  }
+
+  /// A tinted container/background pair for a status [color].
+  ///
+  /// Returns the fill first and the matching ink second, so callers can do
+  /// `final (fill, ink) = ThemeUtils.statusPair(context, color);` and get a
+  /// chip that always meets contrast on both themes.
+  static (Color fill, Color ink) statusPair(
+    BuildContext context,
+    Color color, {
+    double opacity = 0.14,
+  }) {
+    final fill = tint(color, opacity: opacity);
+    return (fill, color.readableInk);
+  }
+
+  /// True when the current theme is light.
+  static bool isLightMode(BuildContext context) => !isDarkMode(context);
+
+  /// The elevation a card should use, clamped to the theme's own maximum.
+  ///
+  /// Material 3 surfaces are tinted by elevation, so an out-of-range value
+  /// silently produces a flat card; clamping keeps the intent visible.
+  static double cardElevation(BuildContext context, {double preferred = 1}) {
+    final theme = context.theme;
+    return preferred.clamp(0.0, theme.cardTheme.elevation ?? 3.0);
+  }
 }

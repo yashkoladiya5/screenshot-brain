@@ -44,4 +44,24 @@ extension NullableObjectExtensions<T extends Object> on T? {
 
   /// True when this value is not null.
   bool get isNotNull => this != null;
+
+  /// Maps the value when present, otherwise returns [fallback].
+  ///
+  /// Saves the `x == null ? fallback : f(x)` dance at call sites that need a
+  /// non-null result, e.g. `expense?.merchant.mapOr('Unknown')`.
+  R mapOr<R>(R Function(T value) transform, R fallback) {
+    final value = this;
+    return value == null ? fallback : transform(value);
+  }
+
+  /// Runs [block] when the value is null, then returns the value unchanged.
+  ///
+  /// Handy for logging a missing record without breaking a chain.
+  T? onNull(void Function() block) {
+    if (this == null) block();
+    return this;
+  }
+
+  /// The value cast to [R] when it is an instance of [R], else `null`.
+  R? asOrNull<R>() => this is R ? this as R : null;
 }
