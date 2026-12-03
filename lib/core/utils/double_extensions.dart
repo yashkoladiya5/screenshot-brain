@@ -44,6 +44,34 @@ extension DoubleExtensions on double {
   /// Returns true if the double is between [min] and [max] (inclusive).
   bool isBetween(double min, double max) => this >= min && this <= max;
 
+  /// Clamps into the inclusive [min]..[max] range, tolerating a reversed
+  /// pair by swapping the bounds first.
+  double clampedBetween(double min, double max) {
+    final low = min <= max ? min : max;
+    final high = min <= max ? max : min;
+    if (this < low) return low;
+    if (this > high) return high;
+    return this;
+  }
+
+  /// Rounds to the nearest [step] (e.g. 0.25 for quarter steps). A
+  /// non-positive step returns the value unchanged instead of dividing by 0.
+  double roundToStep(double step) {
+    if (step <= 0 || !isFinite) return this;
+    return (this / step).round() * step;
+  }
+
+  /// Percentage of [total] in the 0..100 range, 0 when [total] is not
+  /// positive. NaN/infinite inputs collapse to 0 so labels never print `NaN%`.
+  double percentOf(double total) {
+    if (total <= 0 || !isFinite) return 0;
+    return (this / total * 100).clampedBetween(0, 100);
+  }
+
+  /// `0.256` -> `'26%'`; used for share labels in the dashboards.
+  String toPercentLabel({int decimals = 0}) =>
+      '${percentOf(1).toStringAsFixed(decimals)}%';
+
   /// Formats with Indian digit grouping; doubles keep two decimals by
   /// default: `1299.5.toIndianRupees()` -> `'₹1,299.50'`.
   String toIndianRupees({String symbol = '₹', int decimals = 2}) =>

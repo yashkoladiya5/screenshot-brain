@@ -54,6 +54,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final query = normalizeSearchQuery(rawQuery);
     final resultsAsync = ref.watch(searchResultsProvider);
     final suggestions = ref.watch(searchSuggestionsProvider);
+    // Narrow the chip row to what the user has typed so far; the full list
+    // stays available when the field is empty.
+    final visibleSuggestions = filterSuggestions(rawQuery, suggestions);
 
     return Scaffold(
       body: SafeArea(
@@ -132,7 +135,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
             Expanded(
               child: query.isEmpty
-                  ? _buildSuggestions(theme, sb, suggestions)
+                  ? _buildSuggestions(theme, sb, visibleSuggestions)
                   : _buildResults(theme, sb, resultsAsync, query),
             ),
           ],
@@ -151,11 +154,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Suggestions',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: sb.textSecondary,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Suggestions',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: sb.textSecondary,
+                  ),
+                ),
+              ),
+              if (suggestions.isEmpty)
+                Text(
+                  'No matches',
+                  key: const Key('searchNoSuggestions'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: sb.textTertiary,
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: SBSpacing.md),
           Wrap(
@@ -163,9 +180,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             runSpacing: SBSpacing.sm,
             children: suggestions.map((suggestion) {
               return ActionChip(
+                key: Key('searchSuggestion_$suggestion'),
                 label: Text(suggestion),
                 onPressed: () {
                   _searchController.text = suggestion;
+                  // Move the caret to the end so the keyboard keeps editing
+                  // the suggestion instead of inserting before it.
+                  _searchController.selection = TextSelection.collapsed(
+                    offset: suggestion.length,
+                  );
                   ref.read(searchQueryProvider.notifier).state = suggestion;
                 },
               );
@@ -210,116 +233,152 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             onAction: () => context.go('/categories'),
           );
         }
-        return ListView.builder(
-          key: const Key('searchResultsList'),
-          padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg),
-          itemCount: results.length,
-          itemBuilder: (context, index) {
-            final screenshot = results[index];
-            final textPreview = screenshot.extractedText ?? 'No text extracted';
-            final dateStr = screenshot.createdAt.formatted;
-            final bucket = effectiveCategoryOf(screenshot.category);
-            final catColor = screenshotCategoryStyle(bucket).color;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SBSpacing.lg,
+                0,
+                SBSpacing.lg,
+                SBSpacing.sm,
+              ),
+              child: Text(
+                '${results.length} '
+                '${results.length == 1 ? 'result' : 'results'} for "$query"',
+                key: const Key('searchResultCount'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: sb.textTertiary,
+                ),
+              ),
+            ),
+            Expanded(child: _buildResultList(theme, sb, results, query)),
+          ],
+        );
+      },
+    );
+  }
 
-            return Padding(
-              padding: const EdgeInsets.only(bottom: SBSpacing.md),
-              child: SbCard(
-                padding: EdgeInsets.zero,
-                onTap: () => context.push('/screenshots/${screenshot.id}'),
-                child: IntrinsicHeight(
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(SBRadius.xl),
-                          bottomLeft: Radius.circular(SBRadius.xl),
+  Widget _buildResultList(
+    ThemeData theme,
+    ScreenshotBrainThemeExtension sb,
+    List<ScreenshotModel> results,
+    String query,
+  ) {
+    return ListView.builder(
+      key: const Key('searchResultsList'),
+      padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg),
+      itemCount: results.length,
+      itemBuilder: (context, index) {
+        final screenshot = results[index];
+        final trimmedText = (screenshot.extractedText ?? '').trim();
+        final textPreview = trimmedText.isEmpty
+            ? 'No text extracted'
+            : trimmedText;
+        final dateStr = screenshot.createdAt.formatted;
+        final bucket = effectiveCategoryOf(screenshot.category);
+        final catColor = screenshotCategoryStyle(bucket).color;
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: SBSpacing.md),
+          child: SbCard(
+            padding: EdgeInsets.zero,
+            onTap: () => context.push('/screenshots/${screenshot.id}'),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(SBRadius.xl),
+                      bottomLeft: Radius.circular(SBRadius.xl),
+                    ),
+                    child: SizedBox(
+                      width: 88,
+                      child: Image(
+                        image: ResizeImage(
+                          FileImage(File(screenshot.filePath)),
+                          width: 176,
                         ),
-                        child: SizedBox(
-                          width: 88,
-                          child: Image(
-                            image: ResizeImage(
-                              FileImage(File(screenshot.filePath)),
-                              width: 176,
-                            ),
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: const Icon(Icons.broken_image_rounded),
-                            ),
-                          ),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          child: const Icon(Icons.broken_image_rounded),
                         ),
                       ),
-                      const SizedBox(width: SBSpacing.md),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: SBSpacing.md,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
+                    ),
+                  ),
+                  const SizedBox(width: SBSpacing.md),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: SBSpacing.md,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(
                             children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: catColor,
-                                      borderRadius: BorderRadius.circular(
-                                        SBRadius.full,
-                                      ),
-                                    ),
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: catColor,
+                                  borderRadius: BorderRadius.circular(
+                                    SBRadius.full,
                                   ),
-                                  const SizedBox(width: SBSpacing.xs),
-                                  // Category labels are OCR output, not the
-                                  // canonical vocabulary: an unbounded Text
-                                  // here pushed the fixed-width row past the
-                                  // card edge on narrow screens.
-                                  Expanded(
-                                    child: Text(
-                                      bucket,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(color: catColor),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: SBSpacing.sm),
-                              _HighlightedText(
-                                text: textPreview,
-                                query: query,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  height: 1.4,
                                 ),
                               ),
-                              const SizedBox(height: SBSpacing.xs),
-                              Text(
-                                dateStr,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: sb.textTertiary,
+                              const SizedBox(width: SBSpacing.xs),
+                              // Category labels are OCR output, not the
+                              // canonical vocabulary: an unbounded Text
+                              // here pushed the fixed-width row past the
+                              // card edge on narrow screens.
+                              Expanded(
+                                child: Text(
+                                  bucket,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: catColor,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
+                          const SizedBox(height: SBSpacing.sm),
+                          _HighlightedText(
+                            text: textPreview,
+                            query: query,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: SBSpacing.xs),
+                          Text(
+                            dateStr,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: sb.textTertiary,
+                            ),
+                          ),
+                        ],
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: SBSpacing.sm),
-                        child: Icon(
-                          Icons.chevron_right_rounded,
-                          color: sb.textTertiary,
-                          size: SBSizes.iconMd,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: SBSpacing.sm),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      color: sb.textTertiary,
+                      size: SBSizes.iconMd,
+                    ),
+                  ),
+                ],
               ),
-            );
-          },
+            ),
+          ),
         );
       },
     );

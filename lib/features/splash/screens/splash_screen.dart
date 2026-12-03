@@ -14,11 +14,15 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   static const _splashDelay = Duration(seconds: 2);
+  static const _logoSize = 88.0;
+  static const _logoIconSize = 40.0;
+  static const _spinnerSize = 24.0;
 
   late AnimationController _animController;
   late Animation<double> _fadeIn;
   late Animation<double> _scale;
   Timer? _navigationTimer;
+  bool _navigated = false;
 
   @override
   void initState() {
@@ -51,6 +55,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _navigate() async {
+    // Guard against a double navigation if the timer fires while a rebuild is
+    // already routing (e.g. hot reload re-running initState).
+    if (_navigated) return;
+    _navigated = true;
     bool hasPermission;
     try {
       hasPermission = await PermissionService.hasGalleryPermission();
@@ -63,16 +71,13 @@ class _SplashScreenState extends State<SplashScreen>
       hasPermission = false;
     }
     if (!mounted) return;
-    if (hasPermission) {
-      context.go('/home');
-    } else {
-      context.go('/permissions');
-    }
+    context.go(hasPermission ? '/home' : '/permissions');
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
       body: Center(
         child: FadeTransition(
@@ -83,8 +88,9 @@ class _SplashScreenState extends State<SplashScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 88,
-                  height: 88,
+                  key: const Key('splashLogo'),
+                  width: _logoSize,
+                  height: _logoSize,
                   decoration: BoxDecoration(
                     color: scheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(SBRadius.xxl),
@@ -96,13 +102,13 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Icon(
                     Icons.auto_awesome_rounded,
                     color: scheme.primary,
-                    size: 40,
+                    size: _logoIconSize,
                   ),
                 ),
                 const SizedBox(height: SBSpacing.xxl),
                 Text(
                   'Screenshot Brain',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  style: theme.textTheme.headlineMedium?.copyWith(
                     color: scheme.onSurface,
                     letterSpacing: -0.5,
                   ),
@@ -110,17 +116,19 @@ class _SplashScreenState extends State<SplashScreen>
                 const SizedBox(height: SBSpacing.sm),
                 Text(
                   'Your intelligent screenshot assistant',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: SBSpacing.massive),
                 SizedBox(
-                  width: 24,
-                  height: 24,
+                  width: _spinnerSize,
+                  height: _spinnerSize,
                   child: CircularProgressIndicator(
+                    key: const Key('splashProgress'),
                     strokeWidth: 2.5,
                     color: scheme.primary,
+                    semanticsLabel: 'Loading Screenshot Brain',
                   ),
                 ),
               ],

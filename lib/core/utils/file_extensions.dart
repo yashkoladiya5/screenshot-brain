@@ -68,6 +68,20 @@ extension FileSizeExtensions on int {
   }
 }
 
+extension FileSizeExtensionsInt on int {
+  /// True when the byte count is a plausible image size for OCR work.
+  /// Guards against 0-byte placeholders and absurd values from a bad stat.
+  bool get isPlausibleImageSize => this > 0 && this <= 512 * 1024 * 1024;
+
+  /// Bytes as a fraction of [total] in the 0..1 range, clamped so a caller
+  /// can feed it straight into a progress indicator.
+  double fractionOf(int total) {
+    if (total <= 0 || this <= 0) return 0;
+    final ratio = this / total;
+    return ratio > 1 ? 1 : ratio;
+  }
+}
+
 extension ScreenshotPathExtensions on String {
   /// Lower-cased file extension without the dot ('' when there is none).
   String get fileExtension {
@@ -81,6 +95,22 @@ extension ScreenshotPathExtensions on String {
   /// [kAllowedImageExtensions] (case-insensitive).
   bool get isAllowedImageExtension =>
       kAllowedImageExtensions.contains(fileExtension);
+
+  /// File name without directories, or '' for an empty path.
+  String get baseFileName {
+    final base = split('/').last.split(r'\').last;
+    return base == '.' || base == '..' ? '' : base;
+  }
+
+  /// File name with the extension removed (`a/b/c.png` -> `c`).
+  String get fileNameWithoutExtension {
+    final base = baseFileName;
+    final dot = base.lastIndexOf('.');
+    return dot <= 0 ? base : base.substring(0, dot);
+  }
+
+  /// True when the path points at a hidden file (`.DS_Store`, `.thumb.png`).
+  bool get isHiddenFile => baseFileName.startsWith('.');
 
   /// Makes a path-derived string safe to use as a local file name.
   /// Proven against traversal and separator tricks:

@@ -277,8 +277,42 @@ class _PermissionScreenState extends State<PermissionScreen>
         return Icons.lock_outline_rounded;
       case GalleryPermissionStatus.limited:
         return Icons.photo_library_outlined;
+      case GalleryPermissionStatus.granted:
+        return Icons.check_circle_outline_rounded;
       default:
         return Icons.photo_library_outlined;
+    }
+  }
+
+  /// Short status pill shown under the title so the user can tell a fresh
+  /// denial apart from a permanent one without reading the body copy.
+  String? get _statusBadge {
+    switch (_status) {
+      case GalleryPermissionStatus.granted:
+        return 'Granted';
+      case GalleryPermissionStatus.limited:
+        return 'Limited';
+      case GalleryPermissionStatus.permanentlyDenied:
+        return 'Blocked';
+      case GalleryPermissionStatus.restricted:
+        return 'Restricted';
+      case GalleryPermissionStatus.denied:
+      case GalleryPermissionStatus.unsupported:
+      case null:
+        return null;
+    }
+  }
+
+  Color _badgeColor(ColorScheme scheme) {
+    switch (_status) {
+      case GalleryPermissionStatus.granted:
+      case GalleryPermissionStatus.limited:
+        return scheme.primary;
+      case GalleryPermissionStatus.permanentlyDenied:
+      case GalleryPermissionStatus.restricted:
+        return scheme.error;
+      default:
+        return scheme.onSurfaceVariant;
     }
   }
 
@@ -295,7 +329,7 @@ class _PermissionScreenState extends State<PermissionScreen>
                   padding: const EdgeInsets.all(SBSpacing.xxxl),
                   child: Column(
                     children: [
-                      const SizedBox(height: SBSpacing.massive),
+                      const SizedBox(height: SBSpacing.xl),
                       Container(
                         padding: const EdgeInsets.all(SBSpacing.xxl),
                         decoration: BoxDecoration(
@@ -311,18 +345,42 @@ class _PermissionScreenState extends State<PermissionScreen>
                         ),
                         child: Icon(
                           _icon,
+                          key: const Key('permissionIcon'),
                           size: 64,
                           color: theme.colorScheme.primary,
                         ),
                       ),
-                      const SizedBox(height: SBSpacing.xxxl),
+                      const SizedBox(height: SBSpacing.xxl),
                       Text(
                         _titleFor(_status ?? GalleryPermissionStatus.denied),
                         key: const Key('permissionTitle'),
                         style: theme.textTheme.headlineMedium,
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: SBSpacing.lg),
+                      if (_statusBadge != null) ...[
+                        const SizedBox(height: SBSpacing.sm),
+                        Container(
+                          key: const Key('permissionStatusBadge'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SBSpacing.sm,
+                            vertical: SBSpacing.xxs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _badgeColor(
+                              theme.colorScheme,
+                            ).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(SBRadius.full),
+                          ),
+                          child: Text(
+                            _statusBadge!,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: _badgeColor(theme.colorScheme),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: SBSpacing.md),
                       Text(
                         _explain(_status ?? GalleryPermissionStatus.denied),
                         key: const Key('permissionPurpose'),
@@ -331,7 +389,7 @@ class _PermissionScreenState extends State<PermissionScreen>
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: SBSpacing.massive),
+                      const SizedBox(height: SBSpacing.xxl),
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton(
