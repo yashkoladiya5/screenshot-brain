@@ -139,6 +139,52 @@ List<String> nonEmptyCategories(Map<String, int> counts) => [
 /// distinguish a known category from an OCR-invented one).
 bool isCanonicalCategory(String category) => kCategoryList.contains(category);
 
+/// The bucket with the most screenshots, or null when the library is empty.
+///
+/// Ties resolve to the earlier entry in [counts], which is already in
+/// canonical display order, so the "top category" chip never flickers between
+/// equally sized buckets.
+String? topCategory(Map<String, int> counts) {
+  String? best;
+  var bestCount = 0;
+  for (final entry in counts.entries) {
+    if (entry.value > bestCount) {
+      best = entry.key;
+      bestCount = entry.value;
+    }
+  }
+  return best;
+}
+
+/// Number of buckets that contain at least one screenshot.
+int occupiedCategoryCount(Map<String, int> counts) =>
+    counts.values.where((value) => value > 0).length;
+
+/// Percentage of the library in [category], rounded for display (`0..100`).
+int categoryPercent(Map<String, int> counts, String category) =>
+    (categoryShare(counts, category) * 100).round();
+
+/// The [limit] fullest buckets, highest count first.
+///
+/// Used by the categories screen summary so it can show a short "top
+/// categories" strip without re-sorting the whole map in the widget.
+List<MapEntry<String, int>> topCategoriesByCount(
+  Map<String, int> counts, {
+  int limit = 3,
+}) {
+  if (limit <= 0) return const <MapEntry<String, int>>[];
+  final entries = counts.entries.where((entry) => entry.value > 0).toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  return entries.take(limit).toList(growable: false);
+}
+
+/// True when every screenshot lives in a single bucket.
+///
+/// The categories screen uses this to skip the share bars, which carry no
+/// information when one bucket holds 100% of the library.
+bool hasSingleCategory(Map<String, int> counts) =>
+    occupiedCategoryCount(counts) == 1;
+
 final categoryCountsProvider = FutureProvider<Map<String, int>>((ref) async {
   final db = DatabaseService.db;
   final all = await db.screenshotModels.where().findAll();

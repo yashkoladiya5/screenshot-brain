@@ -178,6 +178,41 @@ class ScanOutcome {
   /// expense rows even though no file was persisted.
   bool get changedAnything => persisted > 0 || reprocessed > 0;
 
+  /// Total files the scan touched, including duplicates and failures.
+  int get accounted => persisted + reprocessed + duplicatesSkipped + failures;
+
+  /// Files that still need work after this run (failures plus deferred).
+  int get pending => failures + deferred;
+
+  /// True when the run finished with nothing left to retry.
+  bool get isClean => databaseReady && pending == 0;
+
+  /// Share of discovered files that ended up stored, in `0..1`.
+  ///
+  /// Returns `0` when nothing was discovered so callers can feed this
+  /// straight into a progress bar without a divide-by-zero guard.
+  double get successRate {
+    if (discovered <= 0) return 0;
+    final stored = persisted + reprocessed;
+    return (stored / discovered).clamp(0.0, 1.0);
+  }
+
+  /// One-line summary suitable for a snackbar after a manual scan.
+  String get summary {
+    if (wasAborted) return 'Scan skipped: database not ready.';
+    if (discovered == 0) return 'No new screenshots found.';
+    final parts = <String>[
+      if (persisted > 0) '$persisted new',
+      if (reprocessed > 0) '$reprocessed updated',
+      if (duplicatesSkipped > 0) '$duplicatesSkipped already indexed',
+      if (deferred > 0) '$deferred waiting for Wi-Fi',
+      if (failures > 0) '$failures failed',
+    ];
+    return parts.isEmpty
+        ? 'Scan finished.'
+        : 'Scan finished: ${parts.join(', ')}.';
+  }
+
   @override
   String toString() =>
       'ScanOutcome(databaseReady: $databaseReady, discovered: $discovered, '

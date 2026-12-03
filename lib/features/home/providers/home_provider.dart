@@ -99,6 +99,51 @@ class HomeStats {
   /// The most recent expense, or null when none is recorded.
   ExpenseItem? get latestExpense =>
       recentExpenses.isEmpty ? null : recentExpenses.first;
+
+  /// Number of screenshots still waiting for OCR.
+  int get pendingCount => unprocessedCount < 0 ? 0 : unprocessedCount;
+
+  /// True when a scan is worth offering: there is work left to do.
+  bool get hasPendingWork => pendingCount > 0;
+
+  /// Percentage of screenshots processed, rounded for display (`0..100`).
+  int get processedPercent => (processedRatio * 100).round();
+
+  /// Spend per category as a fraction of the all-time total (`0..1`).
+  ///
+  /// Unlike [categoryShares] (percentages for labels) this is the raw ratio
+  /// a progress bar or pie slice expects.
+  Map<String, double> get categoryRatios {
+    if (totalExpenses <= 0) return const {};
+    return {
+      for (final entry in topCategories)
+        entry.key: (entry.value / totalExpenses).clamp(0.0, 1.0),
+    };
+  }
+
+  /// The [limit] highest-spend categories, for a compact breakdown card.
+  List<MapEntry<String, double>> topCategoriesLimited([int limit = 3]) {
+    if (limit <= 0) return const <MapEntry<String, double>>[];
+    return topCategories.take(limit).toList(growable: false);
+  }
+
+  /// How many categories are hidden by [topCategoriesLimited].
+  int hiddenCategoryCount([int limit = 3]) {
+    final hidden = expensesByCategory.length - limit;
+    return hidden < 0 ? 0 : hidden;
+  }
+
+  /// A short status line for the dashboard header.
+  ///
+  /// Keeps the copy logic out of the widget so it can be unit tested and
+  /// reused by the home screen's semantics label.
+  String get statusLine {
+    if (isEmpty) return 'No screenshots indexed yet';
+    if (hasPendingWork) {
+      return '$pendingCount of $screenshotCount screenshots still processing';
+    }
+    return '$screenshotCount screenshots indexed';
+  }
 }
 
 /// Number of stored screenshots without pulling every row into memory.
