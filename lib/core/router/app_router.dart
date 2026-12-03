@@ -47,6 +47,36 @@ class _AppNavigationLogObserver extends NavigatorObserver {
   }
 }
 
+/// Canonical route paths. Screens and widgets should navigate through these
+/// constants (and the helpers on [AppRouter]) instead of re-typing string
+/// literals, so a path change is a single edit and typos fail at compile time.
+class AppRoutes {
+  AppRoutes._();
+
+  static const splash = '/';
+  static const permissions = '/permissions';
+  static const home = '/home';
+  static const screenshots = '/screenshots';
+  static const search = '/search';
+  static const categories = '/categories';
+  static const expenses = '/expenses';
+  static const settings = '/settings';
+
+  /// Detail route for a screenshot id.
+  static String screenshotDetail(String id) => '$screenshots/$id';
+
+  /// Full-screen viewer for a screenshot id, optionally scoped to a category.
+  static String viewer(String id, {String? category}) {
+    final base = '/viewer/$id';
+    if (category == null || category.isEmpty) return base;
+    return '$base?category=${Uri.encodeQueryComponent(category)}';
+  }
+
+  /// Screenshot list filtered to a category name.
+  static String category(String name) =>
+      '$categories/${Uri.encodeComponent(name)}';
+}
+
 class AppRouter {
   AppRouter._();
 
@@ -70,18 +100,21 @@ class AppRouter {
       return const HomeDashboardScreen();
     },
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
-        path: '/permissions',
+        path: AppRoutes.permissions,
         builder: (_, _) => const PermissionScreen(),
       ),
-      GoRoute(path: '/home', builder: (_, _) => const HomeDashboardScreen()),
       GoRoute(
-        path: '/screenshots',
+        path: AppRoutes.home,
+        builder: (_, _) => const HomeDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.screenshots,
         builder: (_, _) => const ScreenshotListScreen(),
       ),
       GoRoute(
-        path: '/screenshots/:id',
+        path: '${AppRoutes.screenshots}/:id',
         builder: (_, state) =>
             ScreenshotDetailScreen(screenshotId: state.pathParameters['id']!),
       ),
@@ -92,19 +125,52 @@ class AppRouter {
           categoryName: state.uri.queryParameters['category'],
         ),
       ),
-      GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+      GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
       GoRoute(
-        path: '/categories/:name',
+        path: '${AppRoutes.categories}/:name',
         builder: (_, state) => CategoryScreenshotsScreen(
           categoryName: state.pathParameters['name']!,
         ),
       ),
-      GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(
-        path: '/expenses',
+        path: AppRoutes.categories,
+        builder: (_, _) => const CategoriesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.expenses,
         builder: (_, _) => const ExpenseDashboardScreen(),
       ),
-      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const SettingsScreen(),
+      ),
     ],
   );
+
+  /// Pushes [location], ignoring the request when it is already the current
+  /// location — prevents duplicate screens from double taps.
+  static void push(BuildContext context, String location) {
+    if (GoRouterState.of(context).uri.toString() == location) return;
+    context.push(location);
+  }
+
+  /// Replaces the current location, ignoring a no-op replacement.
+  static void replace(BuildContext context, String location) {
+    if (GoRouterState.of(context).uri.toString() == location) return;
+    context.pushReplacement(location);
+  }
+
+  /// Pops when possible, otherwise falls back to [fallback] (home by
+  /// default) so a deep-linked screen never leaves the user on a blank stack.
+  static void popOrGoHome(
+    BuildContext context, {
+    String fallback = AppRoutes.home,
+  }) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      context.go(fallback);
+    }
+  }
 }
