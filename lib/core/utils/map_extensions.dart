@@ -49,6 +49,27 @@ extension MapExtensions<K, V> on Map<K, V> {
     return result;
   }
 
+  /// Entries whose value satisfies [test].
+  Map<K, V> filterValues(bool Function(K key, V value) test) {
+    final result = <K, V>{};
+    forEach((key, value) {
+      if (test(key, value)) result[key] = value;
+    });
+    return result;
+  }
+
+  /// Entries whose key satisfies [test].
+  Map<K, V> filterKeys(bool Function(K key) test) {
+    final result = <K, V>{};
+    forEach((key, value) {
+      if (test(key)) result[key] = value;
+    });
+    return result;
+  }
+
+  /// The value for [key], or [fallback] when the key is absent or null.
+  V orElse(K key, V fallback) => this[key] ?? fallback;
+
   /// Swaps keys and values.
   ///
   /// Duplicate values collapse into one key; the last entry wins unless

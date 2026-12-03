@@ -17,8 +17,9 @@ String formatIndianNumber(num value, {String symbol = '₹', int decimals = 0}) 
   assert(decimals >= 0 && decimals <= 15, 'decimals must be between 0 and 15');
   // NaN/infinity leak in from OCR results and ratio math; `toStringAsFixed`
   // throws on them, which crashed money labels. They render as zero.
-  final sanitized =
-      value is double && (value.isNaN || value.isInfinite) ? 0.0 : value;
+  final sanitized = value is double && (value.isNaN || value.isInfinite)
+      ? 0.0
+      : value;
   final negative = sanitized < 0;
   final abs = sanitized.abs();
   final String text;
@@ -134,6 +135,21 @@ extension NumExtensions on num {
   double percentOf(num total, {double orElse = 0}) {
     if (total == 0) return orElse;
     return (this / total * 100).toDouble();
+  }
+
+  /// True when the value is finite (not NaN and not infinite). OCR and
+  /// ratio math both produce non-finite values that must not reach labels.
+  bool get isFiniteNumber => isFinite;
+
+  /// This value rounded to the nearest whole number as an `int`, with
+  /// non-finite input resolving to `0` instead of throwing.
+  int toSafeInt() => isFinite ? round() : 0;
+
+  /// Formats as a percentage with [decimals] places, e.g. `0.256` ->
+  /// `'25.6%'`. Non-finite values render as `'0%'`.
+  String toPercentString({int decimals = 0}) {
+    if (!isFinite) return '0%';
+    return '${(this * 100).toStringAsFixed(decimals)}%';
   }
 
   /// Formats using Indian digit grouping with a currency symbol.

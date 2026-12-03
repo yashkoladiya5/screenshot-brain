@@ -70,6 +70,29 @@ extension ListExtensions<T> on List<T> {
     return copy;
   }
 
+  /// The last [count] elements, or the whole list when it is shorter.
+  /// Returns an empty list for a non-positive [count].
+  List<T> takeLast(int count) {
+    if (count <= 0) return <T>[];
+    if (count >= length) return List<T>.of(this);
+    return sublist(length - count);
+  }
+
+  /// A copy with [element] appended, leaving the original untouched.
+  List<T> plus(T element) => <T>[...this, element];
+
+  /// A copy with every occurrence of [element] removed.
+  List<T> minus(T element) => where((e) => e != element).toList();
+
+  /// A copy with [element] at [index] replaced; out-of-range indexes return
+  /// an unchanged copy instead of throwing.
+  List<T> replacedAt(int index, T element) {
+    if (index < 0 || index >= length) return List<T>.of(this);
+    final copy = List<T>.of(this);
+    copy[index] = element;
+    return copy;
+  }
+
   /// Pairs elements with [other], stopping at the shorter of the two lists.
   Iterable<R> zip<U, R>(List<U> other, R Function(T a, U b) transform) sync* {
     final left = iterator;
