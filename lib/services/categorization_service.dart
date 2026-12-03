@@ -326,6 +326,49 @@ class CategorizationService {
     return (score / maxWeight).clamp(0.0, 1.0);
   }
 
+  /// Confidence of [text] for the category [categorize] would return.
+  ///
+  /// `Other` is the fallback rather than a scored match, so it always reports
+  /// 0 — a caller showing a "confidence" badge should not claim certainty
+  /// about a bucket that means "we could not tell".
+  static double confidenceOf(String text) {
+    final category = categorize(text);
+    if (category == 'Other') return 0;
+    return confidenceFor(text, category);
+  }
+
+  /// Human-readable confidence band for a 0..1 [confidence] value.
+  ///
+  /// Bands are deliberately coarse: the keyword scorer is a heuristic, and
+  /// showing "73%" implied a precision it does not have.
+  static String confidenceLabel(double confidence) {
+    if (confidence >= 0.75) return 'High';
+    if (confidence >= 0.4) return 'Medium';
+    if (confidence > 0) return 'Low';
+    return 'Unknown';
+  }
+
+  /// Categories whose keyword table matches [text] at all, strongest first.
+  ///
+  /// Unlike [categorize] this does not apply the confidence threshold, so a
+  /// UI can offer "did you mean…" alternatives for a low-confidence result.
+  static List<String> matchingCategories(String text) {
+    if (text.trim().isEmpty) return const [];
+    final scored = <(String, int)>[];
+    for (final category in _categoryPriority) {
+      final score = weightedScore(text, _weightedKeywords[category]!);
+      if (score > 0) scored.add((category, score));
+    }
+    scored.sort((a, b) {
+      final byScore = b.$2.compareTo(a.$2);
+      if (byScore != 0) return byScore;
+      return _categoryPriority
+          .indexOf(a.$1)
+          .compareTo(_categoryPriority.indexOf(b.$1));
+    });
+    return [for (final entry in scored) entry.$1];
+  }
+
   /// Categorizes OCR [text] into one of the known categories or `Other`.
   static String categorize(String text) {
     return scoreCategories(

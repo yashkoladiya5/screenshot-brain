@@ -102,4 +102,69 @@ class ExpenseItem {
   /// Short one-line summary for list tiles: merchant plus amount.
   String get summaryLine =>
       hasAmount ? '$merchantDisplay · $amountDisplay' : merchantDisplay;
+
+  /// Description with surrounding whitespace removed, or null when blank.
+  ///
+  /// The extractor writes `description: ''` for receipts it could not read,
+  /// which rendered as an empty subtitle line under the merchant.
+  String? get trimmedDescription {
+    final trimmed = (description ?? '').trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  /// True when the row has a description worth rendering.
+  bool get hasDescription => trimmedDescription != null;
+
+  /// Amount as a plain two-decimal string without the currency symbol, for
+  /// CSV cells and clipboard copies where the symbol would break parsing.
+  String get amountPlain => hasAmount ? amount!.toStringAsFixed(2) : '';
+
+  /// True when the expense is dated (an extracted date, not the fallback
+  /// creation date). Callers use this to mark inferred dates in the UI.
+  bool get hasExplicitDate => expenseDate != null;
+
+  /// Copy with selected fields replaced; used by optimistic list updates.
+  ExpenseItem copyWith({
+    double? amount,
+    String? merchant,
+    DateTime? expenseDate,
+    String? category,
+    String? description,
+  }) {
+    return ExpenseItem(
+      id: id,
+      screenshotId: screenshotId,
+      amount: amount ?? this.amount,
+      merchant: merchant ?? this.merchant,
+      expenseDate: expenseDate ?? this.expenseDate,
+      category: category ?? this.category,
+      description: description ?? this.description,
+      createdAt: createdAt,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExpenseItem &&
+          other.id == id &&
+          other.screenshotId == screenshotId &&
+          other.amount == amount &&
+          other.merchant == merchant &&
+          other.expenseDate == expenseDate &&
+          other.category == category &&
+          other.description == description &&
+          other.createdAt == createdAt;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    screenshotId,
+    amount,
+    merchant,
+    expenseDate,
+    category,
+    description,
+    createdAt,
+  );
 }

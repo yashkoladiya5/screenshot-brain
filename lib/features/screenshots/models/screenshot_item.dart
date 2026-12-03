@@ -73,6 +73,24 @@ class ScreenshotItem {
     return '${createdAt.day}/${createdAt.month}/${createdAt.year}';
   }
 
+  /// True when the row is still waiting for OCR/categorization.
+  bool get isPending => !isProcessed;
+
+  /// True when the row is processed and carries no expense.
+  ///
+  /// The two flags are independent columns, so a processed non-expense row is
+  /// the ordinary "nothing to extract here" outcome and should not be
+  /// presented as a failure.
+  bool get isProcessedNonExpense => isProcessed && !isExpense;
+
+  /// File size rendered for a detail row, or null when unknown.
+  String? get fileSizeDisplay {
+    if (!hasFileSize) return null;
+    final kb = fileSizeBytes / 1024;
+    if (kb < 1024) return '${kb.toStringAsFixed(0)} KB';
+    return '${(kb / 1024).toStringAsFixed(1)} MB';
+  }
+
   /// Copy with selected fields replaced; used by optimistic list updates.
   ScreenshotItem copyWith({
     String? filePath,
