@@ -45,6 +45,27 @@ class GalleryPermissionResult {
   bool get shouldOpenSettings =>
       status == GalleryPermissionStatus.permanentlyDenied;
 
+  /// Short label for chips/badges in the permission screen.
+  String get label {
+    switch (status) {
+      case GalleryPermissionStatus.granted:
+        return 'Granted';
+      case GalleryPermissionStatus.limited:
+        return 'Limited access';
+      case GalleryPermissionStatus.denied:
+        return 'Not granted';
+      case GalleryPermissionStatus.permanentlyDenied:
+        return 'Blocked';
+      case GalleryPermissionStatus.restricted:
+        return 'Restricted';
+      case GalleryPermissionStatus.unsupported:
+        return 'Unsupported';
+    }
+  }
+
+  /// True when the user must leave the app to change the outcome.
+  bool get requiresSettings => shouldOpenSettings;
+
   /// Whether asking the system for permission again would surface a dialog.
   /// False for permanent denial/restriction — this is what prevents the
   /// double-prompt loop.
@@ -246,6 +267,25 @@ class PermissionService {
     // stuck-at-denied photos axis, or the check reports a retryable state
     // forever (same promotion the request path applies).
     return resolveBlockedGalleryStatus(status, storageStatus);
+  }
+
+  /// One-line next step for the permission screen's primary button, or null
+  /// when no action is needed (access already granted).
+  static String? nextStepLabelFor(GalleryPermissionStatus status) {
+    switch (status) {
+      case GalleryPermissionStatus.granted:
+        return null;
+      case GalleryPermissionStatus.limited:
+        return 'Allow all photos';
+      case GalleryPermissionStatus.denied:
+        return 'Allow access';
+      case GalleryPermissionStatus.permanentlyDenied:
+        return 'Open settings';
+      case GalleryPermissionStatus.restricted:
+        return 'Learn more';
+      case GalleryPermissionStatus.unsupported:
+        return 'Continue without photos';
+    }
   }
 
   static Future<bool> openSettings() async {
