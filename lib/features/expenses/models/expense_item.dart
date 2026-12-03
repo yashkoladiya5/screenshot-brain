@@ -72,4 +72,34 @@ class ExpenseItem {
     if (date == null) return '';
     return date.monthYear;
   }
+
+  /// True when the row carries a usable positive amount.
+  bool get hasAmount => amount != null && amount! > 0;
+
+  /// Amount rounded to whole currency units, or null when absent. Used by
+  /// chart labels that must not show paise.
+  int? get roundedAmount => hasAmount ? amount!.round() : null;
+
+  /// The date the expense should be bucketed under: the extracted expense
+  /// date when present, otherwise the row's creation date. Never null, so
+  /// grouping code does not need a fallback branch.
+  DateTime get effectiveDate => expenseDate ?? createdAt;
+
+  /// True when the expense falls in the same calendar month as [reference].
+  bool isInMonthOf(DateTime reference) {
+    final date = effectiveDate;
+    return date.year == reference.year && date.month == reference.month;
+  }
+
+  /// True when the expense falls on the same calendar day as [reference].
+  bool isOnDayOf(DateTime reference) {
+    final date = effectiveDate;
+    return date.year == reference.year &&
+        date.month == reference.month &&
+        date.day == reference.day;
+  }
+
+  /// Short one-line summary for list tiles: merchant plus amount.
+  String get summaryLine =>
+      hasAmount ? '$merchantDisplay · $amountDisplay' : merchantDisplay;
 }

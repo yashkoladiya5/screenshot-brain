@@ -28,6 +28,45 @@ class HomeStats {
     this.monthlyExpenses = 0,
     this.expensesByCategory = const {},
   });
+
+  /// True when there is nothing to show yet (fresh install or a scan that
+  /// found no expenses). Drives the dashboard's empty state.
+  bool get isEmpty => screenshotCount == 0 && expenseCount == 0;
+
+  /// True when screenshots exist but none has been processed yet, so the
+  /// dashboard can prompt the user to run the first scan.
+  bool get needsFirstScan => screenshotCount > 0 && unprocessedCount > 0;
+
+  /// Fraction (0..1) of screenshots already processed; 0 when there are
+  /// none, so progress bars never divide by zero.
+  double get processedRatio {
+    if (screenshotCount <= 0) return 0;
+    final processed = screenshotCount - unprocessedCount;
+    return (processed / screenshotCount).clamp(0.0, 1.0);
+  }
+
+  /// Average spend per recorded expense; 0 when there are none.
+  double get averageExpense {
+    if (expenseCount <= 0) return 0;
+    return totalExpenses / expenseCount;
+  }
+
+  /// Share of this month's spend against the all-time total (0..1).
+  double get monthlyShare {
+    if (totalExpenses <= 0) return 0;
+    return (monthlyExpenses / totalExpenses).clamp(0.0, 1.0);
+  }
+
+  /// Categories ordered by spend, highest first.
+  List<MapEntry<String, double>> get topCategories {
+    final entries = expensesByCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return entries;
+  }
+
+  /// The single largest category spend, or null when there is no data.
+  MapEntry<String, double>? get topCategory =>
+      topCategories.isEmpty ? null : topCategories.first;
 }
 
 /// Number of stored screenshots without pulling every row into memory.
