@@ -12,6 +12,17 @@ class SbInputField extends StatelessWidget {
   final String? errorText;
   final ValueChanged<String>? onChanged;
 
+  /// Hidden helper text shown under the field even without an error, e.g.
+  /// "We never share this". Ignored while [errorText] is set.
+  final String? helperText;
+
+  /// Text shown when the field is empty and unfocused, in addition to
+  /// [hintText].
+  final String? helperTextMaxLines;
+
+  /// Whether the label is required and marked with an asterisk.
+  final bool isRequired;
+
   const SbInputField({
     super.key,
     required this.label,
@@ -23,6 +34,9 @@ class SbInputField extends StatelessWidget {
     this.suffixIcon,
     this.errorText,
     this.onChanged,
+    this.helperText,
+    this.helperTextMaxLines,
+    this.isRequired = false,
   });
 
   @override
@@ -35,12 +49,24 @@ class SbInputField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colorScheme.onSurface,
-          ),
+        Row(
+          children: [
+            Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            if (isRequired)
+              Text(
+                ' *',
+                style: textTheme.labelMedium?.copyWith(
+                  color: colorScheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+          ],
         ),
         const SizedBox(height: SBSpacing.xs),
         TextField(
@@ -55,11 +81,18 @@ class SbInputField extends StatelessWidget {
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
             ),
             errorText: errorText,
+            helperText: errorText == null ? helperText : null,
+            helperMaxLines: 2,
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             filled: true,
-            fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            contentPadding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.md),
+            fillColor: colorScheme.surfaceContainerHighest.withValues(
+              alpha: 0.5,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: SBSpacing.md,
+              vertical: SBSpacing.md,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(SBRadius.md),
               borderSide: BorderSide.none,

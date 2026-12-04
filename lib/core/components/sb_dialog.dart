@@ -12,10 +12,11 @@ class SbDialog {
     String? cancelText,
     VoidCallback? onCancel,
     bool barrierDismissible = true,
+    bool isDestructiveConfirm = false,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     return showDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
@@ -40,9 +41,15 @@ class SbDialog {
                   ),
                 ),
                 const SizedBox(height: SBSpacing.md),
-                DefaultTextStyle(
-                  style: theme.textTheme.bodyMedium!.copyWith(color: colorScheme.onSurfaceVariant),
-                  child: content,
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: DefaultTextStyle(
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      child: content,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: SBSpacing.xl),
                 Row(
@@ -50,10 +57,14 @@ class SbDialog {
                   children: [
                     if (cancelText != null) ...[
                       TextButton(
-                        onPressed: onCancel ?? () => Navigator.of(context).pop(),
+                        onPressed:
+                            onCancel ?? () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
                           foregroundColor: colorScheme.onSurfaceVariant,
-                          padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.sm),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SBSpacing.md,
+                            vertical: SBSpacing.sm,
+                          ),
                         ),
                         child: Text(cancelText),
                       ),
@@ -63,7 +74,16 @@ class SbDialog {
                       FilledButton(
                         onPressed: onConfirm,
                         style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg, vertical: SBSpacing.sm),
+                          backgroundColor: isDestructiveConfirm
+                              ? colorScheme.error
+                              : null,
+                          foregroundColor: isDestructiveConfirm
+                              ? colorScheme.onError
+                              : null,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SBSpacing.lg,
+                            vertical: SBSpacing.sm,
+                          ),
                         ),
                         child: Text(confirmText),
                       ),
