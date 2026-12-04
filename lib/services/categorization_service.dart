@@ -432,3 +432,16 @@ extension CategoryVocabulary on List<String> {
   /// True when [category] belongs to this vocabulary (trimmed comparison).
   bool includesCategory(String category) => contains(category.trim());
 }
+
+/// Confidence-band colour hints, decoupled from the theme so callers can map
+/// a band to their own semantic colour.
+enum ConfidenceTone { high, medium, low, unknown }
+
+/// Maps a 0..1 confidence to a coarse tone, matching
+/// [CategorizationService.confidenceLabel]'s bands.
+ConfidenceTone confidenceToneOf(double confidence) {
+  if (confidence >= 0.75) return ConfidenceTone.high;
+  if (confidence >= 0.4) return ConfidenceTone.medium;
+  if (confidence > 0) return ConfidenceTone.low;
+  return ConfidenceTone.unknown;
+}

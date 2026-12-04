@@ -342,3 +342,22 @@ extension GalleryPermissionStatusCodes on GalleryPermissionStatus {
     GalleryPermissionStatus.unsupported => 'unsupported',
   };
 }
+
+/// Badge presentation for the permission status, used by the settings row.
+extension PermissionStatusBadge on GalleryPermissionStatus {
+  /// True when the status should be rendered in the error/success tone.
+  bool get isBlocking =>
+      this == GalleryPermissionStatus.denied ||
+      this == GalleryPermissionStatus.permanentlyDenied ||
+      this == GalleryPermissionStatus.restricted;
+
+  /// A short badge text (`Allowed`, `Partial`, `Blocked`, `N/A`).
+  String get badgeText => switch (this) {
+    GalleryPermissionStatus.granted => 'Allowed',
+    GalleryPermissionStatus.limited => 'Partial',
+    GalleryPermissionStatus.denied => 'Blocked',
+    GalleryPermissionStatus.permanentlyDenied => 'Blocked',
+    GalleryPermissionStatus.restricted => 'Restricted',
+    GalleryPermissionStatus.unsupported => 'N/A',
+  };
+}

@@ -113,3 +113,19 @@ bool connectionBlocksWifiOnlyScan({
   required bool? onWifi,
   required bool online,
 }) => ocrOnWifiOnly && (onWifi == false || !online);
+
+/// Icon-name pairs for the connection banner, kept as data so widgets can map
+/// them to their own icon sets.
+extension ConnectionSeverityPresentation on ConnectionSeverity {
+  /// A short label for status chips.
+  String get chipLabel => switch (this) {
+    ConnectionSeverity.unknown => 'Checking…',
+    ConnectionSeverity.offline => 'Offline',
+    ConnectionSeverity.metered => 'Mobile data',
+    ConnectionSeverity.unmetered => 'Wi-Fi',
+  };
+
+  /// True when scanning that respects "Wi-Fi only" should be paused.
+  bool get pausesWifiOnlyScan =>
+      this == ConnectionSeverity.offline || this == ConnectionSeverity.metered;
+}
