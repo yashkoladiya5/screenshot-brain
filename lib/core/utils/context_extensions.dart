@@ -53,6 +53,33 @@ extension BuildContextExtensions on BuildContext {
   /// not hug the edges on tablets.
   double get pagePadding => isExpandedWidth ? 32 : (isCompactWidth ? 16 : 24);
 
+  /// True on landscape phones, where vertical space is the scarce axis.
+  bool get isLandscape => screenWidth > screenHeight;
+
+  /// True when the viewport is short (e.g. landscape phone or split screen),
+  /// so tall hero headers should shrink.
+  bool get isShortViewport => screenHeight < 500;
+
+  /// The content column width used by scrollable tab bodies: the viewport
+  /// width minus the responsive [pagePadding] on both sides, capped at
+  /// [SBSizes.contentMaxWidth] so wide windows keep a readable measure.
+  double get contentMaxWidth {
+    final available = screenWidth - pagePadding * 2;
+    if (available < 0) return 0;
+    return available > SBSizes.contentMaxWidth
+        ? SBSizes.contentMaxWidth
+        : available;
+  }
+
+  /// Safe-area-aware padding that also reserves the keyboard inset, for
+  /// screens where the focused field would otherwise sit under the keyboard.
+  EdgeInsets get insetsWithKeyboard => EdgeInsets.fromLTRB(
+    viewPadding.left,
+    viewPadding.top,
+    viewPadding.right,
+    viewPadding.bottom + keyboardHeight,
+  );
+
   /// Shows a floating snackbar, replacing any snackbar already on screen so
   /// rapid actions do not queue up behind each other.
   void showSnack(String message, {bool isError = false}) {
@@ -65,6 +92,43 @@ extension BuildContextExtensions on BuildContext {
           content: Text(message),
           behavior: SnackBarBehavior.floating,
           backgroundColor: isError ? colorScheme.error : null,
+          // The `isError` flag should also flip the content to the on-error
+          // tone; without it, error text kept the default on-inverse colour
+          // and failed contrast on the red surface.
+          // ignore: deprecated_member_use
+          textColor: isError ? colorScheme.onError : null,
+          duration: isError
+              ? const Duration(seconds: 4)
+              : const Duration(seconds: 3),
+        ),
+      );
+  }
+
+  /// Shows an error-toned floating snackbar with a retry action that runs
+  /// [onRetry]. Errors benefit from a way out rather than a timed dismiss.
+  void showErrorSnack(String message, {VoidCallback? onRetry}) {
+    final messenger = ScaffoldMessenger.maybeOf(this);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: colorScheme.error,
+          // ignore: deprecated_member_use
+          textColor: colorScheme.onError,
+          duration: onRetry == null
+              ? const Duration(seconds: 4)
+              : const Duration(seconds: 6),
+          action: onRetry == null
+              ? null
+              : SnackBarAction(
+                  label: 'Retry',
+                  // ignore: deprecated_member_use
+                  textColor: colorScheme.onError,
+                  onPressed: onRetry,
+                ),
         ),
       );
   }

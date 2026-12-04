@@ -8,7 +8,11 @@ class OcrService {
 
   Future<String> extractText(String imagePath) async {
     try {
-      return await _processImage(InputImage.fromFilePath(imagePath));
+      final inputImage = InputImage.fromFilePath(imagePath);
+      final RecognizedText recognisedText = await _recognizer.processImage(
+        inputImage,
+      );
+      return recognisedText.text;
     } catch (e) {
       throw Exception('OCR failed: $e');
     }
@@ -16,16 +20,14 @@ class OcrService {
 
   Future<String> extractTextFromFile(File imageFile) async {
     try {
-      return await _processImage(InputImage.fromFile(imageFile));
+      final inputImage = InputImage.fromFile(imageFile);
+      final RecognizedText recognisedText = await _recognizer.processImage(
+        inputImage,
+      );
+      return recognisedText.text;
     } catch (e) {
       throw Exception('OCR failed: $e');
     }
-  }
-
-  Future<String> _processImage(InputImage inputImage) async {
-    final RecognizedText recognisedText =
-        await _recognizer.processImage(inputImage);
-    return recognisedText.text;
   }
 
   void dispose() {
