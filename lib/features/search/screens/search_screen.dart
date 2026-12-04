@@ -228,9 +228,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           return EmptyStateWidget(
             icon: Icons.search_off_rounded,
             title: 'No Results Found',
-            subtitle: 'Try a different search term or browse categories',
+            subtitle:
+                'Nothing matched "$query". Try fewer words, a merchant name, '
+                'or browse categories instead.',
             actionLabel: 'Browse Categories',
             onAction: () => context.go('/categories'),
+            secondaryActionLabel: 'Clear search',
+            onSecondaryAction: () {
+              _searchController.clear();
+              ref.read(searchQueryProvider.notifier).state = '';
+            },
           );
         }
         return Column(

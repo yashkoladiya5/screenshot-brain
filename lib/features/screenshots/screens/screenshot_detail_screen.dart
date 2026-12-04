@@ -44,26 +44,46 @@ class _ScreenshotDetailScreenState
       // async error with the user seeing nothing happen.
       debugPrint('[ScreenshotDetail] Share failed: $error\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not share this screenshot.')),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Could not share this screenshot.'),
+            behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => _share(screenshot),
+            ),
+          ),
+        );
     }
   }
 
   Future<void> _copyText(ScreenshotItem screenshot) async {
     final text = screenshot.trimmedText;
     if (text == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No extracted text to copy.')),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('No extracted text to copy.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       return;
     }
     try {
       await Clipboard.setData(ClipboardData(text: text));
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Extracted text copied.')));
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Extracted text copied.'),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
     } catch (error, stack) {
       debugPrint('[ScreenshotDetail] Copy failed: $error\n$stack');
       if (!mounted) return;
@@ -111,9 +131,15 @@ class _ScreenshotDetailScreenState
       // a short, actionable message instead of an exception dump.
       debugPrint('[ScreenshotDetail] Delete failed: $error\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not delete this screenshot.')),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Could not delete this screenshot.'),
+            behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(label: 'Retry', onPressed: _delete),
+          ),
+        );
     }
   }
 

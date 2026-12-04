@@ -23,6 +23,11 @@ class EmptyStateWidget extends StatelessWidget {
   /// filled button rendered from [actionLabel] + [onAction].
   final Widget? action;
 
+  /// Optional quieter secondary action rendered under the primary one, e.g.
+  /// "Scan now" under "Clear filter". Hidden when either side is missing.
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
+
   /// Badge icon size; defaults to the state-family size (40).
   final double? iconSize;
 
@@ -49,6 +54,8 @@ class EmptyStateWidget extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.action,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
     this.iconSize,
     this.semanticsLabel,
     this.compact = false,
@@ -162,6 +169,11 @@ class EmptyStateWidget extends StatelessWidget {
                 SizedBox(height: compact ? SBSpacing.sm : SBSpacing.xxl),
                 effectiveAction,
               ],
+              if (secondaryActionLabel != null && onSecondaryAction != null)
+                TextButton(
+                  onPressed: onSecondaryAction,
+                  child: Text(secondaryActionLabel!),
+                ),
             ],
           ),
         ),

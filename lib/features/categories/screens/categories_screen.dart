@@ -22,6 +22,7 @@ class CategoriesScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Categories')),
       body: countsAsync.when(
         loading: () => const LoadingWidget(
+          detail: 'Grouping screenshots by category',
           message: 'Loading categories...',
           icon: Icons.category_rounded,
         ),

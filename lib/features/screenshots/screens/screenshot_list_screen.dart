@@ -88,7 +88,11 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         label: Text(isScanning ? 'Scanning...' : 'Scan'),
       ),
       body: screenshotsAsync.when(
-        loading: () => const LoadingWidget(message: 'Loading screenshots...'),
+        loading: () => const LoadingWidget(
+          message: 'Loading screenshots...',
+          detail: 'Reading your library from local storage',
+          icon: Icons.photo_library_outlined,
+        ),
         // Previously this branch swallowed the failure behind a plain
         // message; now it surfaces through the shared error widget with a
         // retry that invalidates and re-runs the query.
@@ -140,15 +144,22 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         return EmptyStateWidget(
           icon: Icons.filter_alt_off_outlined,
           title: 'No $selected screenshots',
-          subtitle: 'No screenshots in this category yet.',
+          subtitle:
+              'No screenshots are filed under "$selected" yet. Clear the '
+              'filter to see everything, or scan for new captures.',
           actionLabel: 'Clear filter',
           onAction: () => _selectCategory(null),
+          secondaryActionLabel: 'Scan now',
+          onSecondaryAction: () =>
+              ref.read(scanScreenshotsProvider.notifier).scan(),
         );
       }
       return EmptyStateWidget(
         icon: Icons.photo_library_outlined,
         title: 'No Screenshots Yet',
-        subtitle: 'Tap Scan to find and organize your screenshots',
+        subtitle:
+            'Tap Scan to find and organize your screenshots. Everything stays '
+            'on this device until you choose to share it.',
         actionLabel: 'Scan Now',
         onAction: () => ref.read(scanScreenshotsProvider.notifier).scan(),
       );
