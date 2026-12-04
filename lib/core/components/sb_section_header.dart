@@ -59,10 +59,7 @@ class SbSectionHeader extends StatelessWidget {
                     fontWeight: SBTypography.weightSemibold,
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: SBSizes.iconSm,
-                                  ),
+                const Icon(Icons.chevron_right_rounded, size: SBSizes.iconSm),
               ],
             ),
           )
@@ -110,6 +107,28 @@ class SbSectionHeader extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Common section header presets used across the dashboards, built on
+/// [SbSectionHeader] so the spacing and type scale stay identical.
+class SbSectionPresets {
+  SbSectionPresets._();
+
+  /// A "See all" style header for a carousel or list preview.
+  static Widget seeAll({
+    Key? key,
+    required String title,
+    String? subtitle,
+    required VoidCallback onSeeAll,
+  }) {
+    return SbSectionHeader(
+      key: key,
+      title: title,
+      subtitle: subtitle,
+      actionLabel: 'See all',
+      onAction: onSeeAll,
     );
   }
 }

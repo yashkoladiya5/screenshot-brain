@@ -188,3 +188,14 @@ class LoadingWidget extends StatelessWidget {
     return 'Loading. $message. ${(clamped * 100).round()}% complete';
   }
 }
+
+/// Ready-made loading copy for the screens that all say "just a moment", so
+/// the wording and the icon stay consistent across tabs.
+extension LoadingMessages on LoadingWidget {
+  /// True when this loader is showing a determinate progress bar rather than
+  /// an indeterminate spinner.
+  bool get showsDeterminateProgress {
+    final value = progress;
+    return value != null && value >= 0 && value <= 1;
+  }
+}

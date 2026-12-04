@@ -119,3 +119,30 @@ class SbChip extends StatelessWidget {
     );
   }
 }
+
+/// Row layout helper for wrapping a set of chips with consistent gaps.
+class SbChipWrap extends StatelessWidget {
+  const SbChipWrap({
+    super.key,
+    required this.chips,
+    this.spacing = SBSpacing.sm,
+    this.runSpacing = SBSpacing.sm,
+    this.alignment = WrapAlignment.start,
+  });
+
+  final List<Widget> chips;
+  final double spacing;
+  final double runSpacing;
+  final WrapAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    if (chips.isEmpty) return const SizedBox.shrink();
+    return Wrap(
+      spacing: spacing,
+      runSpacing: runSpacing,
+      alignment: alignment,
+      children: chips,
+    );
+  }
+}

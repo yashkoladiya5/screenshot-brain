@@ -127,3 +127,14 @@ class SbStatCard extends StatelessWidget {
     );
   }
 }
+
+/// Formats a stat value one place so every stat card shows the same
+/// precision: whole numbers stay whole, fractions keep up to two decimals.
+String formatStatValue(num value) {
+  if (value.isNaN || value.isInfinite) return '–';
+  final rounded = value.roundToDouble();
+  if ((value - rounded).abs() < 0.005) {
+    return rounded.toInt().toString();
+  }
+  return value.toStringAsFixed(2);
+}

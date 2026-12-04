@@ -121,3 +121,11 @@ class SbListTile extends StatelessWidget {
     );
   }
 }
+
+/// Convenience constructors for the common tile variants, so callers do not
+/// repeat the same leading-icon and caption wiring.
+extension SbListTileVariants on SbListTile {
+  /// True when the tile has both a subtitle and a caption, i.e. it renders
+  /// three text lines and needs room for them in dense lists.
+  bool get isThreeLine => subtitle != null && caption != null;
+}
