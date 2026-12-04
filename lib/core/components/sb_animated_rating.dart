@@ -8,6 +8,12 @@ class SbAnimatedRating extends StatefulWidget {
   final Color activeColor;
   final Color inactiveColor;
 
+  /// When false the stars are display-only and ignore taps.
+  final bool readOnly;
+
+  /// Accessibility label; defaults to `N of M stars`.
+  final String? semanticLabel;
+
   const SbAnimatedRating({
     super.key,
     this.maxRating = 5,
@@ -16,13 +22,16 @@ class SbAnimatedRating extends StatefulWidget {
     this.iconSize = 40.0,
     this.activeColor = Colors.amber,
     this.inactiveColor = Colors.grey,
+    this.readOnly = false,
+    this.semanticLabel,
   });
 
   @override
   State<SbAnimatedRating> createState() => _SbAnimatedRatingState();
 }
 
-class _SbAnimatedRatingState extends State<SbAnimatedRating> with TickerProviderStateMixin {
+class _SbAnimatedRatingState extends State<SbAnimatedRating>
+    with TickerProviderStateMixin {
   late int _currentRating;
   late List<AnimationController> _controllers;
   late List<Animation<double>> _scaleAnimations;
@@ -49,9 +58,10 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating> with TickerProvider
     }).toList();
 
     _rotationAnimations = _controllers.map((controller) {
-      return Tween<double>(begin: 0.0, end: 0.2).animate(
-        CurvedAnimation(parent: controller, curve: Curves.elasticOut),
-      );
+      return Tween<double>(
+        begin: 0.0,
+        end: 0.2,
+      ).animate(CurvedAnimation(parent: controller, curve: Curves.elasticOut));
     }).toList();
 
     // Set initial state without animation
@@ -71,6 +81,7 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating> with TickerProvider
   }
 
   void _onStarTapped(int index) {
+    if (widget.readOnly) return;
     int newRating = index + 1;
     if (_currentRating == newRating) {
       newRating = 0; // Toggle off if tapping the same rating
@@ -95,30 +106,42 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(widget.maxRating, (index) {
-        return GestureDetector(
-          onTap: () => _onStarTapped(index),
-          child: AnimatedBuilder(
-            animation: _controllers[index],
-            builder: (context, child) {
-              final isFilled = index < _currentRating;
-              return Transform.scale(
-                scale: _scaleAnimations[index].value,
-                child: Transform.rotate(
-                  angle: _rotationAnimations[index].value,
-                  child: Icon(
-                    isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: isFilled ? widget.activeColor : widget.inactiveColor,
-                    size: widget.iconSize,
-                  ),
-                ),
-              );
-            },
-          ),
-        );
-      }),
+    final max = widget.maxRating <= 0 ? 0 : widget.maxRating;
+    return Semantics(
+      label: widget.semanticLabel ?? '${_currentRating.clamp(0, max)} of $max stars',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(max, (index) {
+          return Semantics(
+            button: !widget.readOnly,
+            label: '${index + 1} star${index == 0 ? '' : 's'}',
+            child: GestureDetector(
+              onTap: () => _onStarTapped(index),
+              child: AnimatedBuilder(
+                animation: _controllers[index],
+                builder: (context, child) {
+                  final isFilled = index < _currentRating;
+                  return Transform.scale(
+                    scale: _scaleAnimations[index].value,
+                    child: Transform.rotate(
+                      angle: _rotationAnimations[index].value,
+                      child: Icon(
+                        isFilled
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        color: isFilled
+                            ? widget.activeColor
+                            : widget.inactiveColor,
+                        size: widget.iconSize,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        }),
+      ),
     );
   }
 }

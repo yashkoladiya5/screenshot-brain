@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class SbBouncingButton extends StatefulWidget {
   final Widget child;
@@ -6,12 +7,20 @@ class SbBouncingButton extends StatefulWidget {
   final double scaleFactor;
   final Duration duration;
 
+  /// When false the button ignores taps and dims its child.
+  final bool enabled;
+
+  /// Haptic feedback on press, on platforms that support it.
+  final bool enableHaptics;
+
   const SbBouncingButton({
     super.key,
     required this.child,
     required this.onPressed,
     this.scaleFactor = 0.95,
     this.duration = const Duration(milliseconds: 150),
+    this.enabled = true,
+    this.enableHaptics = true,
   });
 
   @override
@@ -58,26 +67,38 @@ class _SbBouncingButtonState extends State<SbBouncingButton>
   }
 
   void _onTapDown(TapDownDetails details) {
+    if (!widget.enabled) return;
+    if (widget.enableHaptics) HapticFeedback.selectionClick();
     _controller.forward();
   }
 
   void _onTapUp(TapUpDetails details) {
+    if (!widget.enabled) return;
     _controller.reverse();
     widget.onPressed();
   }
 
   void _onTapCancel() {
+    if (!widget.enabled) return;
     _controller.reverse();
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      behavior: HitTestBehavior.opaque,
-      child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
+    return Semantics(
+      button: true,
+      enabled: widget.enabled,
+      child: GestureDetector(
+        onTapDown: _onTapDown,
+        onTapUp: _onTapUp,
+        onTapCancel: _onTapCancel,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedOpacity(
+          duration: widget.duration,
+          opacity: widget.enabled ? 1 : 0.5,
+          child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
+        ),
+      ),
     );
   }
 }

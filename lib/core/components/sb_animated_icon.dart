@@ -8,6 +8,9 @@ class SbAnimatedIcon extends StatelessWidget {
   final Duration duration;
   final Curve curve;
 
+  /// Accessibility label; defaults to the selected state wording.
+  final String? semanticLabel;
+
   const SbAnimatedIcon({
     super.key,
     required this.icon,
@@ -16,25 +19,26 @@ class SbAnimatedIcon extends StatelessWidget {
     this.size,
     this.duration = const Duration(milliseconds: 300),
     this.curve = Curves.easeInOutBack,
+    this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: duration,
-      switchInCurve: curve,
-      switchOutCurve: curve,
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        return ScaleTransition(
-          scale: animation,
-          child: child,
-        );
-      },
-      child: Icon(
-        icon,
-        key: ValueKey<bool>(isSelected), // Triggers the AnimatedSwitcher
-        color: color,
-        size: size,
+    return Semantics(
+      label: semanticLabel ?? (isSelected ? 'Selected' : 'Not selected'),
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: curve,
+        switchOutCurve: curve,
+        transitionBuilder: (Widget child, Animation<double> animation) {
+          return ScaleTransition(scale: animation, child: child);
+        },
+        child: Icon(
+          icon,
+          key: ValueKey<bool>(isSelected), // Triggers the AnimatedSwitcher
+          color: color,
+          size: size,
+        ),
       ),
     );
   }
