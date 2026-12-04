@@ -65,4 +65,19 @@ extension ColorExtensions on Color {
 
   /// A 1px border color derived from this color, readable on any surface.
   Color get hairlineBorder => withAlphaValue(0.24);
+
+  /// A soft translucent fill of this colour (default 14% alpha) for chip and
+  /// badge backgrounds, derived from the colour itself.
+  Color get softFill => withValues(alpha: 0.14);
+
+  /// A darker shade used as the second stop of a brand gradient.
+  Color get gradientEnd => darken(0.22);
+
+  /// The pair (fill, ink) a status chip should use for this colour: a soft
+  /// tint over [onSurface] for the background and whichever of black/white
+  /// reads on top of it. Pass the card colour so the chip blends into it.
+  (Color fill, Color ink) statusPairOn([Color onSurface = Colors.white]) {
+    final fill = Color.alphaBlend(withValues(alpha: 0.14), onSurface);
+    return (fill, fill.readableInk);
+  }
 }

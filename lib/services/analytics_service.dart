@@ -1,5 +1,4 @@
 import '../core/utils/date_extensions.dart';
-import '../core/utils/double_extensions.dart';
 import '../shared/models/expense_model.dart';
 import '../shared/models/screenshot_model.dart';
 
@@ -125,7 +124,7 @@ class MerchantBucket {
   /// A one-line merchant row subtitle: `4 visits · avg ₹320.00`.
   String get rowSubtitle {
     final visits = count == 1 ? '1 visit' : '$count visits';
-    return '$visits · avg ${average.toIndianRupees()}';
+    return '$visits · avg ₹${average.toStringAsFixed(2)}';
   }
 
   @override
