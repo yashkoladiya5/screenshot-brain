@@ -99,7 +99,7 @@ void main() {
       expect(30.percentOf(120), 25.0);
       expect(50.percentOf(50), 100.0);
       expect(30.percentOf(0), 0.0);
-      expect(30.percentOf(0, orElse: -1), -1.0);
+      expect(30.0.percentOf(0, orElse: -1), -1.0);
     });
 
     test('toIndianRupees on non-int nums', () {

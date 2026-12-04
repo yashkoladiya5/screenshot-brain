@@ -61,10 +61,12 @@ extension DoubleExtensions on double {
     return (this / step).round() * step;
   }
 
-  /// Percentage of [total] in the 0..100 range, 0 when [total] is not
-  /// positive. NaN/infinite inputs collapse to 0 so labels never print `NaN%`.
-  double percentOf(double total) {
-    if (total <= 0 || !isFinite) return 0;
+  /// Percentage of [total] in the 0..100 range. A non-positive or
+  /// non-finite [total] returns [orElse] (default 0) so labels never print
+  /// `NaN%`. Callers on a statically-`num` value get
+  /// [NumExtensions.percentOf] instead, which takes the same arguments.
+  double percentOf(double total, {double orElse = 0}) {
+    if (total <= 0 || !isFinite) return orElse;
     return (this / total * 100).clampedBetween(0, 100);
   }
 
