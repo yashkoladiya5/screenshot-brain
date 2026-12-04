@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../design/tokens.dart';
+
 extension BuildContextExtensions on BuildContext {
   /// Quick access to the Theme.
   ThemeData get theme => Theme.of(this);
@@ -92,11 +94,10 @@ extension BuildContextExtensions on BuildContext {
           content: Text(message),
           behavior: SnackBarBehavior.floating,
           backgroundColor: isError ? colorScheme.error : null,
+
           // The `isError` flag should also flip the content to the on-error
           // tone; without it, error text kept the default on-inverse colour
           // and failed contrast on the red surface.
-          // ignore: deprecated_member_use
-          textColor: isError ? colorScheme.onError : null,
           duration: isError
               ? const Duration(seconds: 4)
               : const Duration(seconds: 3),
@@ -116,8 +117,6 @@ extension BuildContextExtensions on BuildContext {
           content: Text(message),
           behavior: SnackBarBehavior.floating,
           backgroundColor: colorScheme.error,
-          // ignore: deprecated_member_use
-          textColor: colorScheme.onError,
           duration: onRetry == null
               ? const Duration(seconds: 4)
               : const Duration(seconds: 6),
