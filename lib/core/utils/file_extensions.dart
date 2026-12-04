@@ -122,6 +122,13 @@ extension ScreenshotPathExtensions on String {
     return slash <= 0 ? '' : normalized.substring(0, slash);
   }
 
+  /// A stable MIME-ish label for a screenshot path (`image/png`), or
+  /// `unknown` for dotless names instead of an empty string.
+  String get fileTypeLabel {
+    final ext = fileExtension;
+    return ext.isEmpty ? 'unknown' : 'image/$ext';
+  }
+
   /// True when this path already ends with [extension] (case-insensitive,
   /// with or without a leading dot).
   bool endsWithExtension(String extension) {
@@ -199,4 +206,9 @@ extension ScreenshotPathExtensions on String {
     }
     return '$stem (2)$ext';
   }
+}
+
+extension ScreenshotBatchExtensions on List<String> {
+  /// True when at least one entry is an image path the importer accepts.
+  bool get hasSupportedImage => any((path) => path.isAllowedImageExtension);
 }

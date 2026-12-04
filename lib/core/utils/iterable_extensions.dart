@@ -137,4 +137,40 @@ extension IterableExtensions<T> on Iterable<T> {
     }
     return count == 0 ? 0 : total / count;
   }
+
+  /// The top [count] elements by [keySelector], descending; fewer when the
+  /// source is smaller. Never mutates the receiver.
+  List<T> topBy<K extends Comparable<K>>(
+    K Function(T element) keySelector, {
+    int count = 3,
+  }) {
+    if (count <= 0) return <T>[];
+    final sorted = toList()
+      ..sort((a, b) => keySelector(b).compareTo(keySelector(a)));
+    return sorted.length > count ? sorted.sublist(0, count) : sorted;
+  }
+
+  /// Running totals after each element, useful for cumulative charts.
+  /// `[1, 2, 3].accumulate()` -> `[1, 3, 6]`.
+  List<num> accumulate([num Function(T element)? selector]) {
+    final sum = <num>[];
+    num running = 0;
+    for (final element in this) {
+      running += selector == null ? (element as num) : selector(element);
+      sum.add(running);
+    }
+    return sum;
+  }
+
+  /// Groups by [keySelector] and sorts each group's items by [compare].
+  Map<K, List<T>> groupBySorted<K>(
+    K Function(T element) keySelector,
+    int Function(T a, T b) compare,
+  ) {
+    final grouped = groupBy(keySelector);
+    for (final entry in grouped.entries) {
+      entry.value.sort(compare);
+    }
+    return grouped;
+  }
 }

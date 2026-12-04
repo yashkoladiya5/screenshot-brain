@@ -146,6 +146,39 @@ extension ComparableValueMapExtensions<K, V extends Comparable<V>>
   }
 }
 
+extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
+  /// The grand total of every value; `0` when the map is empty.
+  num get total {
+    num sum = 0;
+    for (final value in values) {
+      sum += value;
+    }
+    return sum;
+  }
+
+  /// The key with the largest value, or `null` when empty. Ties keep the
+  /// first key encountered so labels stay stable between rebuilds.
+  K? get topKey {
+    K? best;
+    V? bestValue;
+    for (final entry in entries) {
+      if (bestValue == null || entry.value > bestValue) {
+        best = entry.key;
+        bestValue = entry.value;
+      }
+    }
+    return best;
+  }
+
+  /// Every value as a 0..1 share of the map's [total]; an all-zero map
+  /// yields zeros instead of dividing by zero.
+  Map<K, double> normalizedShares() {
+    final sum = total;
+    if (sum <= 0) return {for (final key in keys) key: 0.0};
+    return {for (final entry in entries) entry.key: entry.value / sum};
+  }
+}
+
 extension DeepMergeMapExtensions on Map<String, dynamic> {
   /// Recursively merges [other] into a copy of this map; values from
   /// [other] win, except when both sides hold a `Map<String, dynamic>`,
