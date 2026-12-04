@@ -142,6 +142,16 @@ class AppColors {
     'Other': categoryOther,
   };
 
+  /// The semantic status color for a 0..1 [ratio] in the current
+  /// [brightness]: light mode uses the darkened status hues so text and icons
+  /// painted in it pass AA on white cards.
+  static Color statusForRatio(double ratio, Brightness brightness) {
+    final light = brightness == Brightness.light;
+    if (ratio >= 0.9) return light ? lightError : error;
+    if (ratio >= 0.7) return light ? lightWarning : warning;
+    return light ? lightSuccess : success;
+  }
+
   /// Color for [category], falling back to [categoryOther] for unknown names.
   static Color forCategory(String? category) =>
       categoryColors[category] ?? categoryOther;

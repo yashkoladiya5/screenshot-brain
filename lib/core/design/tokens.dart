@@ -99,6 +99,19 @@ class SBSizes {
   /// Height of a single-line list row in the screenshot library.
   static const double listRowHeight = 72;
 
+  /// Thumbnail edge in the compact library list.
+  static const double thumbnailSm = 48;
+
+  /// Thumbnail edge in the comfortable library list and category cards.
+  static const double thumbnailMd = 64;
+
+  /// Largest edge for a thumbnail tile in the grid layout.
+  static const double thumbnailLg = 120;
+
+  /// Width of a side rail (tablet/desktop navigation) instead of the bottom
+  /// bar, matching Material 3's navigation rail footprint.
+  static const double navRailWidth = 80;
+
   /// Height of the sticky search field above the library list.
   static const double searchBarHeight = 44;
 
@@ -156,11 +169,32 @@ class SBAnimations {
   /// Page/sheet transitions that need more weight than [slow].
   static const Duration deliberate = Duration(milliseconds: 450);
 
+  /// Long-lived ambient loops (breathing backgrounds, idle pulses) where the
+  /// motion should be noticeable but never distracting.
+  static const Duration ambient = Duration(milliseconds: 1800);
+
+  /// The duration to actually use for an animation on the current platform:
+  /// zero when the user has asked the OS to reduce motion, so decorative
+  /// transitions become instant without changing layout.
+  static Duration respectReducedMotion(
+    BuildContext context,
+    Duration duration,
+  ) {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return reduce ? Duration.zero : duration;
+  }
+
   static const Curve easeOut = Curves.easeOut;
   static const Curve easeInOut = Curves.easeInOut;
 
   /// Material 3 emphasized easing for shared-axis style transitions.
   static const Curve emphasized = Curves.fastOutSlowIn;
+
+  /// Springy overshoot for playful confirmations (checkmarks, counters).
+  static const Curve spring = Curves.easeOutBack;
+
+  /// Symmetric acceleration/deceleration for looping ambient motion.
+  static const Curve ambientCurve = Curves.easeInOutSine;
 
   static const double staggerDelay = 40;
 
