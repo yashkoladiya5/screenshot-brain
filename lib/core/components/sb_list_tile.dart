@@ -9,6 +9,15 @@ class SbListTile extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isDestructive;
 
+  /// Secondary trailing line under the subtitle (e.g. a timestamp).
+  final String? caption;
+
+  /// Dims the row and ignores taps.
+  final bool enabled;
+
+  /// Dense vertical padding for list tiles stacked closely.
+  final bool dense;
+
   const SbListTile({
     super.key,
     required this.title,
@@ -17,24 +26,34 @@ class SbListTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.isDestructive = false,
+    this.caption,
+    this.enabled = true,
+    this.dense = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    final titleColor = isDestructive ? colorScheme.error : colorScheme.onSurface;
-    final subtitleColor = isDestructive ? colorScheme.error.withValues(alpha: 0.8) : colorScheme.onSurfaceVariant;
+
+    final titleColor = !enabled
+        ? colorScheme.onSurface.withValues(alpha: 0.4)
+        : (isDestructive ? colorScheme.error : colorScheme.onSurface);
+    final subtitleColor = isDestructive
+        ? colorScheme.error.withValues(alpha: 0.8)
+        : colorScheme.onSurfaceVariant;
     final iconColor = isDestructive ? colorScheme.error : colorScheme.primary;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(SBRadius.sm),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.sm),
+          padding: EdgeInsets.symmetric(
+            horizontal: SBSpacing.md,
+            vertical: dense ? SBSpacing.xs : SBSpacing.sm,
+          ),
           child: Row(
             children: [
               if (leading != null) ...[
@@ -50,6 +69,8 @@ class SbListTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: titleColor,
                         fontWeight: FontWeight.w600,
@@ -57,10 +78,26 @@ class SbListTile extends StatelessWidget {
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: SBSpacing.xxs),
+                      Padding(
+                        padding: const EdgeInsets.only(top: SBSpacing.xxs),
+                        child: Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: subtitleColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (caption != null) ...[
+                      const SizedBox(height: SBSpacing.xxs),
                       Text(
-                        subtitle!,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: subtitleColor,
+                        caption!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -70,7 +107,10 @@ class SbListTile extends StatelessWidget {
               if (trailing != null) ...[
                 const SizedBox(width: SBSpacing.md),
                 IconTheme(
-                  data: IconThemeData(color: colorScheme.onSurfaceVariant, size: SBSizes.iconSm),
+                  data: IconThemeData(
+                    color: colorScheme.onSurfaceVariant,
+                    size: SBSizes.iconSm,
+                  ),
                   child: trailing!,
                 ),
               ],

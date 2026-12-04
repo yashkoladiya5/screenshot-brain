@@ -7,19 +7,24 @@ class SbSkeletonLoader extends StatefulWidget {
   final double borderRadius;
   final bool isCircular;
 
+  /// Accessibility label announced while the placeholder is shown.
+  final String semanticLabel;
+
   const SbSkeletonLoader({
     super.key,
     required this.width,
     required this.height,
     this.borderRadius = SBRadius.sm,
     this.isCircular = false,
+    this.semanticLabel = 'Loading',
   });
 
   @override
   State<SbSkeletonLoader> createState() => _SbSkeletonLoaderState();
 }
 
-class _SbSkeletonLoaderState extends State<SbSkeletonLoader> with SingleTickerProviderStateMixin {
+class _SbSkeletonLoaderState extends State<SbSkeletonLoader>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -31,9 +36,10 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader> with SingleTickerPr
       duration: const Duration(milliseconds: 1500),
     )..repeat(reverse: true);
 
-    _animation = Tween<double>(begin: 0.3, end: 0.7).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: 0.3,
+      end: 0.7,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -47,19 +53,90 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader> with SingleTickerPr
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: _animation.value),
-            shape: widget.isCircular ? BoxShape.circle : BoxShape.rectangle,
-            borderRadius: widget.isCircular ? null : BorderRadius.circular(widget.borderRadius),
-          ),
-        );
-      },
+    return Semantics(
+      label: widget.semanticLabel,
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            return Container(
+              width: widget.width,
+              height: widget.height,
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: _animation.value,
+                ),
+                shape: widget.isCircular ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: widget.isCircular
+                    ? null
+                    : BorderRadius.circular(widget.borderRadius),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class SbSkeletonPlaceholders {
+  SbSkeletonPlaceholders._();
+
+  /// A row of [count] mixed skeleton blocks sized like a list tile, for the
+  /// library/detail loading placeholders. Each block is individually sized so
+  /// the shimmer does not collapse into a full-width bar.
+  static Widget listPlaceholder({
+    int count = 5,
+    double rowHeight = SBSizes.listRowHeight,
+    String semanticLabel = 'Loading list',
+  }) {
+    return Semantics(
+      label: semanticLabel,
+      child: ExcludeSemantics(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < count; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SBSpacing.lg,
+                  vertical: SBSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    SbSkeletonLoader(
+                      width: rowHeight - SBSpacing.xl,
+                      height: rowHeight - SBSpacing.xl,
+                      borderRadius: SBRadius.md,
+                    ),
+                    const SizedBox(width: SBSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SbSkeletonLoader(
+                            width: double.infinity,
+                            height: 14,
+                          ),
+                          const SizedBox(height: SBSpacing.sm),
+                          FractionallySizedBox(
+                            widthFactor: i.isEven ? 0.55 : 0.7,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: const SbSkeletonLoader(
+                              width: double.infinity,
+                              height: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
