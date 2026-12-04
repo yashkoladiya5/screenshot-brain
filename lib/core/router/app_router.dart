@@ -75,6 +75,29 @@ class AppRoutes {
   /// Screenshot list filtered to a category name.
   static String category(String name) =>
       '$categories/${Uri.encodeComponent(name)}';
+
+  /// True when [location] is one of the top-level tab destinations, which the
+  /// bottom navigation highlights and the back stack treats as roots.
+  static bool isTabRoute(String location) {
+    final path = Uri.tryParse(location)?.path ?? location;
+    return path == home ||
+        path == screenshots ||
+        path == search ||
+        path == categories ||
+        path == expenses;
+  }
+
+  /// The tab path that contains [location], or null for routes outside the
+  /// tab shell (viewer, detail, settings, splash). Lets the nav bar keep the
+  /// right tab selected on deep-linked screens.
+  static String? tabFor(String location) {
+    final path = Uri.tryParse(location)?.path ?? location;
+    if (isTabRoute(path)) return path;
+    if (path.startsWith('/viewer/') || path.startsWith('$screenshots/')) {
+      return screenshots;
+    }
+    return null;
+  }
 }
 
 class AppRouter {
@@ -171,6 +194,19 @@ class AppRouter {
       navigator.pop();
     } else {
       context.go(fallback);
+    }
+  }
+
+  /// Switches to a top-level tab path, replacing the stack when the current
+  /// route is not itself a tab (e.g. from the detail screen back to the list)
+  /// so the back button never returns to a stale tab.
+  static void goToTab(BuildContext context, String tab) {
+    final current = GoRouterState.of(context).uri.path;
+    if (current == tab) return;
+    if (AppRoutes.isTabRoute(current)) {
+      context.go(tab);
+    } else {
+      context.pushReplacement(tab);
     }
   }
 }

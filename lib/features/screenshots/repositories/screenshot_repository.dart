@@ -53,6 +53,29 @@ int compareUnprocessedOrder(ScreenshotModel a, ScreenshotModel b) {
   return byDate != 0 ? byDate : a.id.compareTo(b.id);
 }
 
+/// Newest-first ordering used by the library list: capture time descending,
+/// id descending for rows captured in the same second. Kept beside the
+/// unprocessed comparator so both directions stay total and deterministic.
+int compareNewestFirst(ScreenshotModel a, ScreenshotModel b) =>
+    compareUnprocessedOrder(b, a);
+
+/// Pure in-memory page slice for the library list's pagination.
+///
+/// [offset] and [limit] are clamped so a stale offset (after a delete) or a
+/// non-positive limit yields an empty page instead of throwing. Used by tests
+/// and the paged provider so a single helper defines the boundary rules.
+@visibleForTesting
+List<ScreenshotModel> pageOf(
+  List<ScreenshotModel> rows, {
+  int offset = 0,
+  int limit = 20,
+}) {
+  if (limit <= 0 || offset >= rows.length) return const [];
+  final start = offset < 0 ? 0 : offset;
+  final end = (start + limit).clamp(start, rows.length);
+  return rows.sublist(start, end);
+}
+
 class ScreenshotRepository {
   final Isar db = DatabaseService.db;
 

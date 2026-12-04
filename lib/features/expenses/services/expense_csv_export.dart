@@ -1,3 +1,4 @@
+import '../../../core/utils/double_extensions.dart';
 import '../../../core/utils/num_extensions.dart';
 import '../models/expense_item.dart';
 
@@ -93,3 +94,56 @@ int expenseCsvRowCount(Iterable<ExpenseItem> expenses) => expenses.length;
 /// True when there is at least one expense worth exporting.
 bool hasExportableExpenses(Iterable<ExpenseItem> expenses) =>
     expenses.isNotEmpty;
+
+/// A filtered export request for the dashboard's "Export" action.
+///
+/// Combines an optional [month] window with an optional [category] so a user
+/// can export "Food in October" without pre-filtering the list themselves.
+/// Both filters compose; a null filter means "everything".
+String buildExpenseCsvFiltered(
+  Iterable<ExpenseItem> expenses, {
+  DateTime? month,
+  String? category,
+}) {
+  final wantedCategory = category?.trim().toLowerCase();
+  final filtered = expenses.where((expense) {
+    if (month != null) {
+      final date = expense.expenseDate ?? expense.createdAt;
+      if (date.year != month.year || date.month != month.month) return false;
+    }
+    if (wantedCategory != null && wantedCategory.isNotEmpty) {
+      final stored = (expense.category ?? '').trim().toLowerCase();
+      if (stored != wantedCategory) return false;
+    }
+    return true;
+  });
+  return buildExpenseCsv(filtered);
+}
+
+/// A descriptive file name matching [buildExpenseCsvFiltered]:
+/// `expenses-food-2026-11.csv` with both filters, `expenses-2026-11.csv`
+/// with only a month, `expenses-food.csv` with only a category.
+String expenseCsvFilteredFileName({DateTime? month, String? category}) {
+  final slug = (category ?? '')
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+  final monthPart = month == null
+      ? null
+      : '${month.year}-${month.month.toString().padLeft(2, '0')}';
+  final parts = <String>[
+    'expenses',
+    if (slug.isNotEmpty) slug,
+    if (monthPart != null) monthPart,
+  ];
+  return '${parts.join('-')}.csv';
+}
+
+/// A one-line confirmation for the export snackbar: `Exported 12 expenses
+/// (₹4,320.00)`.
+String expenseCsvConfirmation(Iterable<ExpenseItem> expenses) {
+  final count = expenseCsvRowCount(expenses);
+  final noun = count == 1 ? 'expense' : 'expenses';
+  return 'Exported $count $noun (${expenseCsvTotal(expenses).toIndianRupees()})';
+}
