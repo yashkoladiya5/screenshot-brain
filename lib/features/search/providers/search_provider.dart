@@ -41,6 +41,56 @@ bool screenshotMatchesQuery(
       );
 }
 
+/// The tokens of a normalized query, used to highlight each word in a
+/// result row. Blank tokens are dropped so `'a  b'` highlights `a` and `b`.
+List<String> searchTokens(String normalizedQuery) => [
+  for (final token in normalizedQuery.split(' '))
+    if (token.trim().isNotEmpty) token,
+];
+
+/// How many of [tokens] appear in [screenshot], for ranking results that
+/// match several words above ones that match a single generic word.
+int matchScore(ScreenshotModel screenshot, List<String> tokens) {
+  if (tokens.isEmpty) return 0;
+  final haystack = [
+    screenshot.extractedText?.toLowerCase() ?? '',
+    screenshot.filePath.toLowerCase(),
+    screenshot.category?.toLowerCase() ?? '',
+  ].join(' ');
+  var score = 0;
+  for (final token in tokens) {
+    if (haystack.contains(token)) score++;
+  }
+  return score;
+}
+
+/// Results ordered by relevance: more matched words first, then newest
+/// captures, so a two-word hit for "train ticket" leads the list instead of
+/// whichever row the database returned first.
+List<ScreenshotModel> rankScreenshots(
+  Iterable<ScreenshotModel> results,
+  String normalizedQuery,
+) {
+  final tokens = searchTokens(normalizedQuery);
+  final ranked = results.toList();
+  ranked.sort((a, b) {
+    final byScore = matchScore(b, tokens).compareTo(matchScore(a, tokens));
+    if (byScore != 0) return byScore;
+    return b.createdAt.compareTo(a.createdAt);
+  });
+  return ranked;
+}
+
+/// A one-line result summary: `12 results for "train"`, or the empty-state
+/// copy when nothing matched.
+String searchSummary(int count, String normalizedQuery) {
+  if (normalizedQuery.isEmpty) return 'Search your screenshots';
+  if (count == 0) return 'No matches for "$normalizedQuery"';
+  return count == 1
+      ? '1 result for "$normalizedQuery"'
+      : '$count results for "$normalizedQuery"';
+}
+
 /// Pure in-memory filtering used by both the default DB-backed searcher and
 /// tests.
 List<ScreenshotModel> filterScreenshotsByQuery(

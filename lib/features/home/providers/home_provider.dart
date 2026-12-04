@@ -31,7 +31,19 @@ class HomeStats {
 
   /// True when there is nothing to show yet (fresh install or a scan that
   /// found no expenses). Drives the dashboard's empty state.
+
+  /// True when there is nothing worth showing on the dashboard yet, used to
+  /// route to the first-run empty state instead of an all-zero grid.
   bool get isEmpty => screenshotCount == 0 && expenseCount == 0;
+
+  /// Human count of what the library holds: `12 screenshots · 3 expenses`.
+  String get libraryLine {
+    final shots = screenshotCount == 1
+        ? '1 screenshot'
+        : '$screenshotCount screenshots';
+    final expenses = expenseCount == 1 ? '1 expense' : '$expenseCount expenses';
+    return '$shots · $expenses';
+  }
 
   /// True when screenshots exist but none has been processed yet, so the
   /// dashboard can prompt the user to run the first scan.

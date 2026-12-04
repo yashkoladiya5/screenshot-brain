@@ -139,6 +139,52 @@ List<String> nonEmptyCategories(Map<String, int> counts) => [
 /// distinguish a known category from an OCR-invented one).
 bool isCanonicalCategory(String category) => kCategoryList.contains(category);
 
+/// A label that always fits a card title: canonical categories as-is, any
+/// unknown bucket grouped under `Other` so an OCR-invented label does not
+/// create a one-off tile.
+String displayCategoryOf(String? storedCategory) {
+  final bucket = effectiveCategoryOf(storedCategory);
+  return isCanonicalCategory(bucket) ? bucket : kUncategorizedBucket;
+}
+
+/// The number of screenshots in [category], defaulting to 0 for a bucket
+/// that is not in [counts] yet.
+int countOf(Map<String, int> counts, String category) => counts[category] ?? 0;
+
+/// The largest bucket's count, or 0 for an empty library. Bars scale against
+/// this so the biggest category always renders full-width.
+int largestBucketCount(Map<String, int> counts) {
+  var largest = 0;
+  for (final value in counts.values) {
+    if (value > largest) largest = value;
+  }
+  return largest;
+}
+
+/// 0..1 bar length for [category] relative to the largest bucket; 0 when the
+/// library is empty so charts never divide by zero.
+double categoryBarRatio(Map<String, int> counts, String category) {
+  final largest = largestBucketCount(counts);
+  if (largest <= 0) return 0;
+  return (countOf(counts, category) / largest).clamp(0.0, 1.0);
+}
+
+/// A `label`/`count` pair list for the category grid, most-filled first and
+/// with zero-count buckets dropped. Unknown buckets are folded under `Other`
+/// and their counts summed, matching [displayCategoryOf].
+List<({String label, int count})> displayCategoryRows(Map<String, int> counts) {
+  final folded = <String, int>{};
+  for (final entry in counts.entries) {
+    final label = displayCategoryOf(entry.key);
+    folded[label] = (folded[label] ?? 0) + entry.value;
+  }
+  final ordered = orderCategoryCounts(folded);
+  return [
+    for (final entry in ordered.entries)
+      if (entry.value > 0) (label: entry.key, count: entry.value),
+  ];
+}
+
 /// The bucket with the most screenshots, or null when the library is empty.
 ///
 /// Ties resolve to the earlier entry in [counts], which is already in

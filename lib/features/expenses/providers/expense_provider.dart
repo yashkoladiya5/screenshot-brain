@@ -121,6 +121,42 @@ class ExpenseSnapshot {
   /// The most recent expense, or null when the list is empty.
   ExpenseItem? get latest => recent.isEmpty ? null : recent.first;
 
+  /// Categories with at least one expense, ordered by total spend (the same
+  /// order [byCategory] already carries). Used by the breakdown list.
+  List<MapEntry<String, double>> get categoryRows => [
+    for (final entry in byCategory.entries)
+      if (entry.value > 0) entry,
+  ];
+
+  /// The single most expensive expense, or null when nothing is recorded.
+  ExpenseItem? get largestExpense {
+    ExpenseItem? best;
+    for (final expense in expenses) {
+      final amount = expense.amount ?? 0;
+      if (amount > 0 && (best == null || amount > (best.amount ?? 0))) {
+        best = expense;
+      }
+    }
+    return best;
+  }
+
+  /// Average spend per day of the current month so far; 0 when the month has
+  /// no spend. Guards against dividing on the first day (day 1 divides by 1).
+  double get dailyAverageThisMonth {
+    if (monthlyTotal <= 0) return 0;
+    final day = DateTime.now().day.clamp(1, 31);
+    return (monthlyTotal / day).roundTo(2);
+  }
+
+  /// A compact summary line for the dashboard hero: `₹4,320.00 across
+  /// 6 expenses`. Uses the app's rupee formatting so it matches every other
+  /// amount on the screen.
+  String get summaryLine {
+    if (expenses.isEmpty) return 'No expenses recorded yet';
+    final noun = expenses.length == 1 ? 'expense' : 'expenses';
+    return '${total.toIndianRupees()} across ${expenses.length} $noun';
+  }
+
   /// Case-insensitive substring search over merchant / category / description.
   ///
   /// The item side is whitespace-collapsed the same way the query is: OCR

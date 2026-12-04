@@ -173,6 +173,25 @@ class ScanOutcome {
 
   bool get wasAborted => !databaseReady;
 
+  /// Cumulative counters of another outcome merged into this one, so a run
+  /// that includes several scanner passes can still report one number.
+  ScanOutcome operator +(ScanOutcome other) => ScanOutcome(
+    databaseReady: databaseReady && other.databaseReady,
+    discovered: discovered + other.discovered,
+    persisted: persisted + other.persisted,
+    reprocessed: reprocessed + other.reprocessed,
+    duplicatesSkipped: duplicatesSkipped + other.duplicatesSkipped,
+    failures: failures + other.failures,
+    deferred: deferred + other.deferred,
+  );
+
+  /// Whether the user should see a snackbar at all: silent when nothing
+  /// happened and nothing is pending, noisy on any failure.
+  bool get deservesToast => !wasAborted && (!isEmpty || hasFailures);
+
+  /// Count of files that ended up stored (new plus retried), for tiles.
+  int get stored => persisted + reprocessed;
+
   /// Whether stored data changed, i.e. whether cached lists and counts must
   /// refresh. Retried enrichments count too: they write new categories and
   /// expense rows even though no file was persisted.
@@ -212,6 +231,45 @@ class ScanOutcome {
         ? 'Scan finished.'
         : 'Scan finished: ${parts.join(', ')}.';
   }
+
+  /// True when the pass discovered nothing at all — no new files and no
+  /// retry candidates. Lets the UI skip a "nothing to do" snackbar.
+  bool get isEmpty => discovered == 0 && reprocessed == 0 && pending == 0;
+
+  /// True when at least one file failed and the user should be told.
+  bool get hasFailures => failures > 0;
+
+  /// Files that were already indexed, as a share of everything discovered.
+  ///
+  /// A high value means the gallery is mostly in sync; the settings screen
+  /// uses it to explain why a manual scan "found nothing new".
+  double get duplicateRate {
+    if (discovered <= 0) return 0;
+    return (duplicatesSkipped / discovered).clamp(0.0, 1.0);
+  }
+
+  /// Short status line for the scan button's subtitle.
+  String get statusLine {
+    if (wasAborted) return 'Database not ready';
+    if (discovered == 0 && reprocessed == 0) return 'Up to date';
+    if (hasFailures) return '$failures could not be read';
+    if (deferred > 0) return '$deferred waiting for Wi-Fi';
+    return 'Last scan added ${persisted + reprocessed}';
+  }
+
+  /// A copy with [extraFailures] more failures recorded.
+  ///
+  /// Used by the top-level catch so a batch failure is counted without
+  /// rebuilding every counter by hand.
+  ScanOutcome withExtraFailures(int extraFailures) => ScanOutcome(
+    databaseReady: databaseReady,
+    discovered: discovered,
+    persisted: persisted,
+    reprocessed: reprocessed,
+    duplicatesSkipped: duplicatesSkipped,
+    failures: failures + extraFailures,
+    deferred: deferred,
+  );
 
   @override
   String toString() =>
@@ -427,9 +485,9 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
         persisted: persisted,
         reprocessed: reprocessed,
         duplicatesSkipped: duplicatesSkipped,
-        failures: failures + 1,
+        failures: failures,
         deferred: deferred,
-      );
+      ).withExtraFailures(1);
       _publishState(AsyncError<void>(e, st));
     } finally {
       // Guaranteed release of the native text recognizer on success, on a

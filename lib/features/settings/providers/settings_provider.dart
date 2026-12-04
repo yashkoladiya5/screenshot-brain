@@ -78,6 +78,30 @@ class AppSettings {
   /// True when the user has changed anything from the shipped defaults.
   bool get isCustomized => this != const AppSettings();
 
+  /// The closest allowed scan interval, clamped to one hour..one week. Guards
+  /// a picker or restored value from writing an interval the scheduler
+  /// considers invalid.
+  int get safeScanIntervalHours => scanIntervalHours.clamp(1, 168);
+
+  /// A short summary of the active automations for the settings header:
+  /// `Auto scan off · OCR on Wi-Fi only`, or `All set` at the defaults.
+  String get automationSummary {
+    if (!isAutoScanEffective) {
+      return ocrOnWifiOnly
+          ? 'Auto scan off · OCR on Wi-Fi only'
+          : 'Auto scanning is off';
+    }
+    final base = scanIntervalLabel;
+    return ocrOnWifiOnly
+        ? '$base · OCR on Wi-Fi only'
+        : '$base · OCR on any network';
+  }
+
+  /// Copies with the scan interval clamped to the valid range, used when a
+  /// persisted settings document is restored from disk.
+  AppSettings withClampedInterval() =>
+      copyWith(scanIntervalHours: safeScanIntervalHours);
+
   @override
   String toString() =>
       'AppSettings(autoScan: $autoScanEnabled, wifiOnlyOcr: $ocrOnWifiOnly, '
