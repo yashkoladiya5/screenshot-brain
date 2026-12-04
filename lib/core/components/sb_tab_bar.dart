@@ -5,7 +5,16 @@ class SbTab extends StatelessWidget {
   final String label;
   final int count;
 
-  const SbTab({super.key, required this.label, this.count = 0});
+  /// Renders the label in the selected tone; the owning TabBar already paints
+  /// the indicator, so this only needs to nudge weight.
+  final bool selected;
+
+  const SbTab({
+    super.key,
+    required this.label,
+    this.count = 0,
+    this.selected = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,16 +26,34 @@ class SbTab extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: textTheme.titleSmall),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.titleSmall?.copyWith(
+            color: selected
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant,
+            fontWeight: selected
+                ? SBTypography.weightSemibold
+                : SBTypography.weightMedium,
+          ),
+        ),
         if (count > 0) ...[
           widthBox,
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: SBSpacing.sm, vertical: 2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: SBSpacing.sm,
+              vertical: 2,
+            ),
             decoration: BoxDecoration(
               color: colorScheme.primary.withValues(alpha: 0.12),
               borderRadius: borderRadius,
             ),
-            child: Text('$count', style: textTheme.labelSmall?.copyWith(color: colorScheme.primary)),
+            child: Text(
+              '$count',
+              style: textTheme.labelSmall?.copyWith(color: colorScheme.primary),
+            ),
           ),
         ],
       ],

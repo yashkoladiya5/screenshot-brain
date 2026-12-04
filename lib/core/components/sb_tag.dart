@@ -7,50 +7,76 @@ class SbTag extends StatelessWidget {
   final VoidCallback? onDeleted;
   final IconData? icon;
 
+  /// Maximum width before the label ellipsizes; keeps long tags from pushing
+  /// the surrounding row off-screen.
+  final double? maxWidth;
+
   const SbTag({
     super.key,
     required this.label,
     this.color,
     this.onDeleted,
     this.icon,
+    this.maxWidth,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final tagColor = color ?? colorScheme.secondaryContainer;
     final onTagColor = colorScheme.onSecondaryContainer;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: SBSpacing.sm, vertical: SBSpacing.xxs),
-      decoration: BoxDecoration(
-        color: tagColor,
-        borderRadius: BorderRadius.circular(SBRadius.sm),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: SBSizes.iconSm, color: onTagColor),
-            const SizedBox(width: SBSpacing.xxs),
-          ],
-          Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: onTagColor,
-              fontWeight: FontWeight.w500,
+    return Semantics(
+      label: onDeleted == null ? label : '$label, remove',
+      child: Container(
+        constraints: maxWidth == null
+            ? null
+            : BoxConstraints(maxWidth: maxWidth!),
+        padding: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.sm,
+          vertical: SBSpacing.xxs,
+        ),
+        decoration: BoxDecoration(
+          color: tagColor,
+          borderRadius: BorderRadius.circular(SBRadius.sm),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: SBSizes.iconSm, color: onTagColor),
+              const SizedBox(width: SBSpacing.xxs),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: onTagColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
-          ),
-          if (onDeleted != null) ...[
-            const SizedBox(width: SBSpacing.xxs),
-            InkWell(
-              onTap: onDeleted,
-              child: Icon(Icons.close_rounded, size: SBSizes.iconSm, color: onTagColor.withValues(alpha: 0.7)),
-            ),
+            if (onDeleted != null) ...[
+              const SizedBox(width: SBSpacing.xxs),
+              InkWell(
+                onTap: onDeleted,
+                borderRadius: BorderRadius.circular(SBRadius.full),
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: SBSizes.iconSm,
+                    color: onTagColor.withValues(alpha: 0.7),
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
