@@ -281,3 +281,21 @@ extension FilterLabelStrings on String {
         '${substring(index + needle.length)}';
   }
 }
+
+/// Truncation helpers tailored to the two places list rows shrink text.
+extension RowTextTrimming on String {
+  /// Cuts to [max] characters preferring to end on a word boundary, adding an
+  /// ellipsis only when something was actually removed.
+  String trimToWords(int max) {
+    if (max <= 0) return '';
+    if (length <= max) return this;
+    final slice = substring(0, max);
+    final lastSpace = slice.lastIndexOf(' ');
+    final cut = lastSpace > max ~/ 2 ? slice.substring(0, lastSpace) : slice;
+    return '${cut.trimRight()}…';
+  }
+
+  /// Collapses newlines and tabs into single spaces, for titles that must stay
+  /// on one visual line.
+  String get asSingleLine => replaceAll(RegExp(r'\s+'), ' ').trim();
+}

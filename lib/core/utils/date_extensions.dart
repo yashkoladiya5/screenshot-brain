@@ -186,3 +186,22 @@ extension DateTimeExtensions on DateTime {
     return formatter.format(this);
   }
 }
+
+/// Greeting/deadline helpers for the home header.
+extension HeaderDateLabels on DateTime {
+  /// `Good morning`, `Good afternoon`, `Good evening` by local hour.
+  String get greeting {
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  /// True when the date is today (local calendar day).
+  bool get isToday {
+    final now = DateTime.now();
+    return year == now.year && month == now.month && day == now.day;
+  }
+
+  /// True when the date is in a previous calendar year.
+  bool get isLastYear => year < DateTime.now().year;
+}

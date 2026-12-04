@@ -215,3 +215,31 @@ extension DeepMergeMapExtensions on Map<String, dynamic> {
     return result;
   }
 }
+
+/// Nested map helpers for the settings JSON document.
+extension DeepSettingMaps on Map<String, dynamic> {
+  /// The nested map at [key], or an empty map when missing or not a map.
+  Map<String, dynamic> subMap(String key) {
+    final value = this[key];
+    return value is Map<String, dynamic> ? value : const {};
+  }
+
+  /// A copy with [path] (dot-separated) set to [value], creating intermediate
+  /// maps as needed, for nested settings writes.
+  Map<String, dynamic> withNested(String path, dynamic value) {
+    final segments = path.split('.').where((s) => s.isNotEmpty).toList();
+    if (segments.isEmpty) return this;
+    Map<String, dynamic> build(List<String> remaining) {
+      if (remaining.length == 1) {
+        return {...this, remaining.first: value};
+      }
+      final head = remaining.first;
+      return {
+        ...this,
+        head: build(remaining.sublist(1)),
+      };
+    }
+
+    return build(segments);
+  }
+}

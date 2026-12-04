@@ -221,3 +221,22 @@ extension NumListExtensions<T extends num> on List<T> {
     return <T>[...sublist(0, target), element, ...sublist(target)];
   }
 }
+
+/// Safe-order helpers for lists rebuilt from storage where index drift is
+/// common.
+extension ReorderGuards<T> on List<T> {
+  /// A copy with the element at [from] moved to [to], both clamped into range;
+  /// returns an unchanged copy when either index is out of bounds.
+  List<T> movedSafely(int from, int to) {
+    if (isEmpty || from < 0 || from >= length) return toList();
+    final target = to.clamp(0, length - 1);
+    final copy = toList();
+    final element = copy.removeAt(from);
+    copy.insert(target, element);
+    return copy;
+  }
+
+  /// True when every element is non-null (for lists typed with nullable
+  /// entries) — used to gate bulk actions.
+  bool get isFullyPopulated => every((element) => element != null);
+}

@@ -273,3 +273,22 @@ class ValidatorUtils {
     return null;
   }
 }
+
+/// Input cleaners used before validation so a stray space or pasted symbol
+/// does not fail a field the user believes they filled correctly.
+class InputSanitizers {
+  InputSanitizers._();
+
+  /// Trims and collapses internal whitespace runs to a single space.
+  static String name(String? value) =>
+      (value ?? '').trim().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Keeps digits only, for amounts and account numbers typed with spaces or
+  /// grouping separators.
+  static String digits(String? value) =>
+      (value ?? '').replaceAll(RegExp(r'\D'), '');
+
+  /// Normalizes a UPI handle to lower-case without surrounding whitespace,
+  /// since bank identifiers are case-insensitive.
+  static String upi(String? value) => (value ?? '').trim().toLowerCase();
+}
