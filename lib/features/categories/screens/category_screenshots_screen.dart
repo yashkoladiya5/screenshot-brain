@@ -72,6 +72,7 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
       ),
       body: screenshotsAsync.when(
         loading: () => LoadingWidget(
+          detail: 'Finding screenshots in this category',
           message: 'Loading $categoryName screenshots...',
           icon: style.icon,
         ),
