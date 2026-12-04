@@ -10,6 +10,10 @@ class SbAnimatedBorder extends StatefulWidget {
   final Duration duration;
   final Color? backgroundColor;
 
+  /// Stops the rotating gradient and shows the first colour as a plain
+  /// border, for users with reduced motion or low-end devices.
+  final bool animated;
+
   const SbAnimatedBorder({
     super.key,
     required this.child,
@@ -23,6 +27,7 @@ class SbAnimatedBorder extends StatefulWidget {
     ],
     this.duration = const Duration(seconds: 3),
     this.backgroundColor,
+    this.animated = true,
   });
 
   @override
@@ -63,6 +68,35 @@ class _SbAnimatedBorderState extends State<SbAnimatedBorder>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bg = widget.backgroundColor ?? theme.colorScheme.surface;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    Widget frame(double angle) {
+      return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(widget.borderRadius),
+          gradient: SweepGradient(
+            colors: widget.gradientColors,
+            transform: GradientRotation(angle),
+          ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(widget.borderWidth),
+          child: Container(
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(
+                math.max(0, widget.borderRadius - widget.borderWidth),
+              ),
+            ),
+            child: widget.child,
+          ),
+        ),
+      );
+    }
+
+    if (!widget.animated || reduceMotion) {
+      return frame(0);
+    }
 
     return AnimatedBuilder(
       animation: _controller,
