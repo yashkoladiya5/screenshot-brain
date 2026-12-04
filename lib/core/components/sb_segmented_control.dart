@@ -6,11 +6,19 @@ class SbSegmentedControl extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSegmentChanged;
 
+  /// Accessibility label for the group as a whole.
+  final String? semanticLabel;
+
+  /// Ignores taps and dims every segment.
+  final bool enabled;
+
   const SbSegmentedControl({
     super.key,
     required this.segments,
     required this.selectedIndex,
     required this.onSegmentChanged,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -18,49 +26,73 @@ class SbSegmentedControl extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.all(SBSpacing.xxs),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(SBRadius.lg),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(segments.length, (index) {
-          final isSelected = selectedIndex == index;
+    final boundedIndex = segments.isEmpty
+        ? 0
+        : selectedIndex.clamp(0, segments.length - 1);
+    return Semantics(
+      label: semanticLabel,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.5,
+        child: Container(
+          padding: const EdgeInsets.all(SBSpacing.xxs),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(SBRadius.lg),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(segments.length, (index) {
+              final isSelected = boundedIndex == index;
 
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => onSegmentChanged(index),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                padding: const EdgeInsets.symmetric(vertical: SBSpacing.sm),
-                decoration: BoxDecoration(
-                  color: isSelected ? colorScheme.surface : Colors.transparent,
-                  borderRadius: BorderRadius.circular(SBRadius.md),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: colorScheme.shadow.withValues(alpha: 0.05),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          )
-                        ]
-                      : [],
-                ),
-                child: Text(
-                  segments[index],
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
+              return Expanded(
+                child: Semantics(
+                  selected: isSelected,
+                  button: true,
+                  label: segments[index],
+                  child: GestureDetector(
+                    onTap: enabled ? () => onSegmentChanged(index) : null,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeInOut,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: SBSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? colorScheme.surface
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(SBRadius.md),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: colorScheme.shadow.withValues(
+                                    alpha: 0.05,
+                                  ),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
+                            : [],
+                      ),
+                      child: Text(
+                        segments[index],
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? colorScheme.onSurface
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          );
-        }),
+              );
+            }),
+          ),
+        ),
       ),
     );
   }

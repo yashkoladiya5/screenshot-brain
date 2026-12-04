@@ -6,12 +6,16 @@ class SbPillBadge extends StatelessWidget {
   final Color textColor;
   final bool isPulsing;
 
+  /// Accessibility label; defaults to [text].
+  final String? semanticLabel;
+
   const SbPillBadge({
     super.key,
     required this.text,
     this.backgroundColor = Colors.red,
     this.textColor = Colors.white,
     this.isPulsing = false,
+    this.semanticLabel,
   });
 
   @override
@@ -32,10 +36,12 @@ class SbPillBadge extends StatelessWidget {
       ),
     );
 
-    if (isPulsing) {
-      return _PulsingWrapper(child: badge);
+    final labelled = Semantics(label: semanticLabel ?? text, child: badge);
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (isPulsing && !reduceMotion) {
+      return _PulsingWrapper(child: labelled);
     }
-    return badge;
+    return labelled;
   }
 }
 
@@ -47,7 +53,8 @@ class _PulsingWrapper extends StatefulWidget {
   State<_PulsingWrapper> createState() => _PulsingWrapperState();
 }
 
-class _PulsingWrapperState extends State<_PulsingWrapper> with SingleTickerProviderStateMixin {
+class _PulsingWrapperState extends State<_PulsingWrapper>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -58,10 +65,10 @@ class _PulsingWrapperState extends State<_PulsingWrapper> with SingleTickerProvi
       duration: const Duration(milliseconds: 1000),
       vsync: this,
     )..repeat(reverse: true);
-    _animation = Tween<double>(begin: 0.8, end: 1.0).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    _animation = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -72,9 +79,6 @@ class _PulsingWrapperState extends State<_PulsingWrapper> with SingleTickerProvi
 
   @override
   Widget build(BuildContext context) {
-    return ScaleTransition(
-      scale: _animation,
-      child: widget.child,
-    );
+    return ScaleTransition(scale: _animation, child: widget.child);
   }
 }

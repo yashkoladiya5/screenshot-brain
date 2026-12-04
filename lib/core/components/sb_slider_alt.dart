@@ -9,6 +9,12 @@ class SbSliderAlt extends StatelessWidget {
   final ValueChanged<double>? onChangeEnd;
   final String? Function(double)? labelFormatter;
 
+  /// Accessibility label describing the setting this slider controls.
+  final String? semanticLabel;
+
+  /// Renders the slider dimmed and non-interactive.
+  final bool enabled;
+
   const SbSliderAlt({
     super.key,
     required this.value,
@@ -18,6 +24,8 @@ class SbSliderAlt extends StatelessWidget {
     required this.onChanged,
     this.onChangeEnd,
     this.labelFormatter,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -40,14 +48,20 @@ class SbSliderAlt extends StatelessWidget {
         thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10.0),
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 20.0),
       ),
-      child: Slider(
-        value: value,
-        min: min,
-        max: max,
-        divisions: divisions,
-        label: labelFormatter != null ? labelFormatter!(value) : value.toStringAsFixed(1),
-        onChanged: onChanged,
-        onChangeEnd: onChangeEnd,
+      child: Semantics(
+        label: semanticLabel,
+        slider: true,
+        child: Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: divisions,
+          label: labelFormatter != null
+              ? labelFormatter!(value)
+              : value.toStringAsFixed(1),
+          onChanged: enabled ? onChanged : null,
+          onChangeEnd: enabled ? onChangeEnd : null,
+        ),
       ),
     );
   }

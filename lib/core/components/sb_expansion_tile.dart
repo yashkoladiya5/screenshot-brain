@@ -8,6 +8,9 @@ class SbExpansionTile extends StatefulWidget {
   final List<Widget> children;
   final bool initiallyExpanded;
 
+  /// Notifies the owner when the tile is expanded or collapsed.
+  final ValueChanged<bool>? onExpansionChanged;
+
   const SbExpansionTile({
     super.key,
     required this.title,
@@ -15,6 +18,7 @@ class SbExpansionTile extends StatefulWidget {
     this.leading,
     this.children = const <Widget>[],
     this.initiallyExpanded = false,
+    this.onExpansionChanged,
   });
 
   @override
@@ -34,6 +38,7 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
     setState(() {
       _isExpanded = !_isExpanded;
     });
+    widget.onExpansionChanged?.call(_isExpanded);
   }
 
   @override
@@ -57,7 +62,10 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
           InkWell(
             onTap: _handleTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: SBSpacing.md,
+                vertical: SBSpacing.md,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -73,7 +81,9 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
                           widget.title,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: _isExpanded ? colorScheme.primary : colorScheme.onSurface,
+                            color: _isExpanded
+                                ? colorScheme.primary
+                                : colorScheme.onSurface,
                           ),
                         ),
                         if (widget.subtitle != null) ...[
@@ -94,7 +104,9 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
                     duration: const Duration(milliseconds: 200),
                     child: Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: _isExpanded ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                      color: _isExpanded
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -114,7 +126,9 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
                 children: widget.children,
               ),
             ),
-            crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            crossFadeState: _isExpanded
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
             duration: const Duration(milliseconds: 200),
           ),
         ],
