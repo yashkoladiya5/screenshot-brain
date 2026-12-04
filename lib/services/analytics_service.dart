@@ -1,4 +1,5 @@
 import '../core/utils/date_extensions.dart';
+import '../core/utils/double_extensions.dart';
 import '../shared/models/expense_model.dart';
 import '../shared/models/screenshot_model.dart';
 
@@ -121,6 +122,12 @@ class MerchantBucket {
   /// merchant rather than a one-off purchase.
   bool get isRepeat => count > 1;
 
+  /// A one-line merchant row subtitle: `4 visits · avg ₹320.00`.
+  String get rowSubtitle {
+    final visits = count == 1 ? '1 visit' : '$count visits';
+    return '$visits · avg ${average.toIndianRupees()}';
+  }
+
   @override
   String toString() =>
       'MerchantBucket(merchant: $merchant, total: $total, count: $count)';
@@ -184,6 +191,47 @@ class AnalyticsService {
 
   /// Effective amount of an expense (null treated as 0.0).
   static double expenseAmountOf(ExpenseModel expense) => expense.amount ?? 0.0;
+
+  /// The highest single expense amount in [expenses]; 0.0 when none.
+  static double largestAmount(List<ExpenseModel> expenses) {
+    var largest = 0.0;
+    for (final expense in expenses) {
+      final amount = expenseAmountOf(expense);
+      if (amount > largest) largest = amount;
+    }
+    return roundTo2(largest);
+  }
+
+  /// Total spend per expense category, descending. Blank categories fold
+  /// into [uncategorizedLabel], matching the dashboard buckets.
+  static Map<String, double> spendByCategory(List<ExpenseModel> expenses) {
+    final totals = <String, double>{};
+    for (final expense in expenses) {
+      final raw = (expense.category ?? '').trim();
+      final key = raw.isEmpty ? uncategorizedLabel : raw;
+      totals[key] = (totals[key] ?? 0) + expenseAmountOf(expense);
+    }
+    final entries = totals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return {for (final entry in entries) entry.key: roundTo2(entry.value)};
+  }
+
+  /// The busiest calendar weekday (1 = Mon .. 7 = Sun) by number of
+  /// expenses, or null when there are none. Ties resolve to the earlier
+  /// weekday in the week.
+  static int? busiestWeekday(List<ExpenseModel> expenses) {
+    if (expenses.isEmpty) return null;
+    final counts = List<int>.filled(7, 0);
+    for (final expense in expenses) {
+      final weekday = expenseDateOf(expense).weekday;
+      counts[weekday - 1]++;
+    }
+    var best = 0;
+    for (var i = 1; i < 7; i++) {
+      if (counts[i] > counts[best]) best = i;
+    }
+    return best + 1;
+  }
 
   /// Sum of expense amounts, optionally restricted to `[start, end]`
   /// (inclusive, compared at day granularity on the effective expense

@@ -388,4 +388,33 @@ class CategorizationService {
     if (_currencyAmountRe.hasMatch(text)) score += 3;
     return score >= _expenseThreshold;
   }
+
+  /// The second-best category for [text], or null when no other category
+  /// scores at all. Lets the detail screen offer "Not X? Move to Y".
+  static String? runnerUpCategory(String text) {
+    final matches = matchingCategories(text);
+    final primary = categorize(text);
+    for (final candidate in matches) {
+      if (candidate != primary) return candidate;
+    }
+    return null;
+  }
+
+  /// A short badge line for a categorization result: `Payments · High`,
+  /// or `Other` when the text could not be classified.
+  static String categoryBadge(String text) {
+    final category = categorize(text);
+    if (category == 'Other') return 'Other';
+    final band = confidenceLabel(confidenceFor(text, category));
+    return '$category · $band';
+  }
+
+  /// Categories a user is most likely to pick, ordered by how often they
+  /// appear in the canonical list, for the manual re-categorise menu. Keeps
+  /// `Other` last so it is never the accidental first tap.
+  static List<String> get pickerOrder => [
+    for (final category in knownCategories)
+      if (category != 'Other') category,
+    'Other',
+  ];
 }
