@@ -252,3 +252,26 @@ final screenshotsByCategoryProvider =
           .findAll();
       return screenshotsInBucket(all, category);
     });
+
+/// Counting helpers over a category count map for the summary header.
+extension CategoryCountSummary on Map<String, int> {
+  /// How many buckets hold at least one screenshot.
+  int get filledBucketCount => values.where((count) => count > 0).length;
+
+  /// The bucket with the highest count, or null when empty.
+  String? get dominantBucket {
+    String? best;
+    var bestCount = 0;
+    for (final entry in entries) {
+      if (entry.value > bestCount) {
+        best = entry.key;
+        bestCount = entry.value;
+      }
+    }
+    return best;
+  }
+
+  /// True when every canonical category has been seen at least once.
+  bool get coversVocabulary =>
+      kCategoryList.every((category) => (this[category] ?? 0) > 0);
+}

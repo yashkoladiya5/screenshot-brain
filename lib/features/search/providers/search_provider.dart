@@ -232,3 +232,24 @@ List<String> filterSuggestions(
 
 /// True when [query] is long enough to run a search (one non-space char).
 bool isSearchableQuery(String query) => normalizeSearchQuery(query).isNotEmpty;
+
+/// Helpers over the current search result list for the results header.
+extension SearchResultStats on List<ScreenshotModel> {
+  /// Distinct categories represented in these results.
+  int get categorySpread {
+    final seen = <String>{};
+    for (final result in this) {
+      final category = (result.category ?? '').trim();
+      if (category.isNotEmpty) seen.add(category);
+    }
+    return seen.length;
+  }
+
+  /// True when every result matched by text rather than only by file name.
+  bool get allHaveText =>
+      isNotEmpty &&
+      every((result) => (result.extractedText ?? '').trim().isNotEmpty);
+
+  /// A short count label (`1 result`, `12 results`).
+  String get countLabel => length == 1 ? '1 result' : '$length results';
+}

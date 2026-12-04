@@ -233,3 +233,23 @@ final homeStatsProvider = FutureProvider<HomeStats>((ref) async {
     recentExpenses: snapshot.recent.take(5).toList(),
   );
 });
+
+/// Read-only presentation helpers over [HomeStats] for the compact dashboard
+/// header, kept out of the widget so they stay testable.
+extension HomeStatsSummary on HomeStats {
+  /// True when the first-run prompt should be shown instead of stats.
+  bool get needsOnboarding => screenshotCount == 0;
+
+  /// The category label with the highest spend, or null when none recorded.
+  String? get topCategoryLabel {
+    final entry = topCategory;
+    return entry?.key;
+  }
+
+  /// A one-word health label for the processing pipeline.
+  String get pipelineHealth {
+    if (screenshotCount == 0) return 'Empty';
+    if (unprocessedCount <= 0) return 'Up to date';
+    return 'Processing';
+  }
+}

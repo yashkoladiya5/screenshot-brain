@@ -251,3 +251,21 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     }
   }
 }
+
+/// Validation helpers for a settings document restored from storage.
+extension AppSettingsRestore on AppSettings {
+  /// True when every bound is satisfiable; a false result means the caller
+  /// should fall back to defaults instead of clamping silently.
+  bool get isRestorable =>
+      scanIntervalHours >= 1 &&
+      scanIntervalHours <= 168 &&
+      scanIntervalHours == scanIntervalHours.round();
+
+  /// The settings with any out-of-range field repaired, used after a partial
+  /// restore so a corrupted value never reaches the scheduler.
+  AppSettings get repaired =>
+      copyWith(scanIntervalHours: scanIntervalHours.clamp(1, 168));
+
+  /// Whether the OCR network policy differs from the shipped default.
+  bool get usesCustomNetworkPolicy => ocrOnWifiOnly;
+}

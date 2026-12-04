@@ -705,3 +705,19 @@ final deleteScreenshotProvider = FutureProvider.autoDispose.family<void, int>((
   _invalidateMutationCaches(ref);
   debugPrint('[DeleteProvider] Deleted screenshot id=$id (caches invalidated)');
 });
+
+/// Display helpers over a scan outcome for the scan button and snackbar.
+extension ScanOutcomePresentation on ScanOutcome {
+  /// A single emoji-free badge label for the scan tile.
+  String get badgeLabel {
+    if (wasAborted) return 'Blocked';
+    if (hasFailures) return 'Issues';
+    if (deferred > 0) return 'Deferred';
+    if (persisted + reprocessed > 0) return 'Updated';
+    return 'Idle';
+  }
+
+  /// True when the outcome should refresh the list without a toast, e.g. a
+  /// background auto-scan finding nothing new.
+  bool get isSilentRefresh => !wasAborted && !changedAnything && !hasFailures;
+}
