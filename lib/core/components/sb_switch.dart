@@ -7,19 +7,23 @@ class SbSwitch extends StatelessWidget {
   final String? label;
   final Color? activeColor;
 
+  /// Optional trailing description under the label, for settings rows.
+  final String? subtitle;
+
   const SbSwitch({
     super.key,
     required this.value,
     required this.onChanged,
     this.label,
     this.activeColor,
+    this.subtitle,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final switchWidget = Switch(
       value: value,
       onChanged: onChanged,
@@ -36,16 +40,36 @@ class SbSwitch extends StatelessWidget {
       onTap: onChanged != null ? () => onChanged!(!value) : null,
       borderRadius: BorderRadius.circular(SBRadius.sm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SBSpacing.xs, horizontal: SBSpacing.xxs),
+        padding: const EdgeInsets.symmetric(
+          vertical: SBSpacing.xs,
+          horizontal: SBSpacing.xxs,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             switchWidget,
             const SizedBox(width: SBSpacing.sm),
-            Text(
-              label!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: onChanged != null ? colorScheme.onSurface : colorScheme.onSurface.withValues(alpha: 0.5),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: onChanged != null
+                          ? colorScheme.onSurface
+                          : colorScheme.onSurface.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
