@@ -243,4 +243,33 @@ class ValidatorUtils {
     if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(expanded)) return null;
     return expanded.toUpperCase();
   }
+
+  /// Validates a UPI handle for the manual "payee" field, delegating to
+  /// [StringValidators.isValidUpiHandle].
+  static String? validateUpiHandle(String? value, {bool required = true}) {
+    if (value == null || value.trim().isEmpty) {
+      return required ? 'UPI ID is required' : null;
+    }
+    if (!StringValidators.isValidUpiHandle(value)) {
+      return 'Enter a valid UPI ID (e.g. name@bank)';
+    }
+    return null;
+  }
+
+  /// Validates a whole-number field that must stay inside `[min, max]`
+  /// without requiring a positive value (e.g. a day offset of 0).
+  static String? validateWholeNumber(
+    String? value, {
+    int min = 0,
+    int? max,
+    bool required = true,
+  }) {
+    final raw = value?.trim() ?? '';
+    if (raw.isEmpty) return required ? 'Value is required' : null;
+    final parsed = int.tryParse(raw);
+    if (parsed == null) return 'Enter a whole number';
+    if (parsed < min) return 'Value must be at least $min';
+    if (max != null && parsed > max) return 'Value must be at most $max';
+    return null;
+  }
 }

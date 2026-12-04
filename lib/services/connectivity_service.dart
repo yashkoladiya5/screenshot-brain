@@ -63,3 +63,32 @@ String connectivityLabel({required bool? onWifi, required bool online}) {
   if (onWifi == null) return 'Checking connection…';
   return onWifi ? 'Wi-Fi' : 'Mobile data';
 }
+
+/// True when an OCR batch may run given the current connection and the
+/// "Wi-Fi only" preference. Unknown connection state is treated as allowed
+/// so a flaky connectivity plugin does not silently block processing; the
+/// scan itself still fails gracefully if the network is truly gone.
+bool canProcessOcr({
+  required bool ocrOnWifiOnly,
+  required bool? onWifi,
+  required bool online,
+}) {
+  if (!online) return false;
+  if (!ocrOnWifiOnly) return true;
+  if (onWifi == null) return true;
+  return onWifi;
+}
+
+/// True when the device is on a metered connection that "Wi-Fi only" should
+/// defer, i.e. online, definitely not on Wi-Fi. Null state never defers.
+bool isMeteredConnection({required bool? onWifi, required bool online}) {
+  if (!online) return false;
+  return onWifi == false;
+}
+
+/// An icon suggestion for [connectivityLabel]'s state, for banners.
+String connectivityIconName({required bool? onWifi, required bool online}) {
+  if (!online) return 'wifi_off';
+  if (onWifi == null) return 'sync';
+  return onWifi ? 'wifi' : 'signal_cellular_alt';
+}

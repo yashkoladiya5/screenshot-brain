@@ -245,4 +245,32 @@ class StringValidators {
   /// newline — the usual guard before persisting OCR text or user notes.
   static bool hasNoControlCharacters(String value) =>
       !RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]').hasMatch(value);
+
+  /// True when [value] is a plausible UPI handle (`name@okhdfcbank`,
+  /// `9876543210@ybl`). Handles start with a letter or digit, may contain
+  /// dots/hyphens/underscores, and end with a known-style lowercase bank
+  /// suffix.
+  static bool isValidUpiHandle(String value) {
+    final trimmed = value.trim();
+    return RegExp(
+      r'^[A-Za-z0-9][A-Za-z0-9._-]{1,49}@[a-z]{2,20}$',
+    ).hasMatch(trimmed);
+  }
+
+  /// True when [value] looks like a masked card fragment (`•••• 1234`,
+  /// `****1234`, `xx12`). Keeps OCR of receipt footers from being treated as
+  /// a full card number while still allowing the last-four display.
+  static bool isMaskedCardNumber(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return false;
+    final hasMask = RegExp(r'[•*xX]{2,}').hasMatch(trimmed);
+    final lastDigits = RegExp(r'\d{4}\s*$').hasMatch(trimmed);
+    return hasMask && lastDigits;
+  }
+
+  /// True when [value] is a plausible six-digit OTP (strict digits only, no
+  /// grouping) — the shape most banks send, used to pick the code line out
+  /// of an SMS screenshot.
+  static bool isSixDigitCode(String value) =>
+      RegExp(r'^\d{6}$').hasMatch(value.trim());
 }
