@@ -8,6 +8,10 @@ class SbGradientText extends StatelessWidget {
   final TextOverflow? overflow;
   final int? maxLines;
 
+  /// Defaults the base style to the headline large when none is given, so the
+  /// widget never falls back to the body colour and washes out the gradient.
+  final bool useHeadlineDefault;
+
   const SbGradientText(
     this.text, {
     super.key,
@@ -16,6 +20,7 @@ class SbGradientText extends StatelessWidget {
     this.textAlign,
     this.overflow,
     this.maxLines,
+    this.useHeadlineDefault = true,
   });
 
   @override
@@ -29,7 +34,11 @@ class SbGradientText extends StatelessWidget {
       },
       child: Text(
         text,
-        style: style,
+        style:
+            style ??
+            (useHeadlineDefault
+                ? Theme.of(context).textTheme.headlineMedium
+                : null),
         textAlign: textAlign,
         overflow: overflow,
         maxLines: maxLines,

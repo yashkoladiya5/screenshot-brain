@@ -8,6 +8,13 @@ class SbInfoRow extends StatelessWidget {
   final TextStyle? valueStyle;
   final bool isDestructiveValue;
 
+  /// Maximum lines for the value before ellipsis; label wraps freely.
+  final int maxValueLines;
+
+  /// Optional copy affordance rendered after the value, e.g. for tokens or
+  /// account numbers.
+  final VoidCallback? onCopy;
+
   const SbInfoRow({
     super.key,
     required this.label,
@@ -15,6 +22,8 @@ class SbInfoRow extends StatelessWidget {
     this.labelStyle,
     this.valueStyle,
     this.isDestructiveValue = false,
+    this.maxValueLines = 3,
+    this.onCopy,
   });
 
   @override
@@ -32,7 +41,8 @@ class SbInfoRow extends StatelessWidget {
             flex: 2,
             child: Text(
               label,
-              style: labelStyle ?? 
+              style:
+                  labelStyle ??
                   theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -41,14 +51,39 @@ class SbInfoRow extends StatelessWidget {
           const SizedBox(width: SBSpacing.md),
           Expanded(
             flex: 3,
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: valueStyle ?? 
-                  theme.textTheme.bodyMedium?.copyWith(
-                    color: isDestructiveValue ? colorScheme.error : colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    maxLines: maxValueLines,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        valueStyle ??
+                        theme.textTheme.bodyMedium?.copyWith(
+                          color: isDestructiveValue
+                              ? colorScheme.error
+                              : colorScheme.onSurface,
+                          fontWeight: FontWeight.w500,
+                        ),
                   ),
+                ),
+                if (onCopy != null) ...[
+                  const SizedBox(width: SBSpacing.xs),
+                  IconButton(
+                    tooltip: 'Copy',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: SBSizes.minTouchTarget,
+                      minHeight: SBSizes.minTouchTarget,
+                    ),
+                    onPressed: onCopy,
+                    icon: const Icon(Icons.copy_rounded, size: SBSizes.iconSm),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
