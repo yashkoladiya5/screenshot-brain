@@ -171,7 +171,8 @@ class ValidatorUtils {
     final parsed = StringValidators.parseAmount(value);
     if (parsed == null) return 'Enter a valid amount';
     if (!allowZero && parsed <= 0) return 'Amount must be greater than zero';
-    if (parsed < min) return 'Amount must be at least ${min.toStringAsFixed(0)}';
+    if (parsed < min)
+      return 'Amount must be at least ${min.toStringAsFixed(0)}';
     if (parsed > max) return 'Amount must be at most ${max.toStringAsFixed(0)}';
     return null;
   }
@@ -203,5 +204,43 @@ class ValidatorUtils {
       if (error != null) return error;
     }
     return null;
+  }
+
+  /// Validates a date range: both optional, but an end before the start is
+  /// rejected so an inverted filter cannot silently return an empty list.
+  static String? validateDateRange(DateTime? start, DateTime? end) {
+    if (start == null || end == null) return null;
+    final from = DateTime(start.year, start.month, start.day);
+    final to = DateTime(end.year, end.month, end.day);
+    if (to.isBefore(from)) return 'End date must be on or after the start';
+    return null;
+  }
+
+  /// Validates that [value] parses as a positive integer within an optional
+  /// [min]..[max] window (e.g. an OCR batch size or page count).
+  static String? validatePositiveInt(
+    String? value, {
+    int min = 1,
+    int? max,
+    bool required = true,
+  }) {
+    final raw = value?.trim() ?? '';
+    if (raw.isEmpty) return required ? 'Value is required' : null;
+    final parsed = int.tryParse(raw);
+    if (parsed == null) return 'Enter a whole number';
+    if (parsed < min) return 'Value must be at least $min';
+    if (max != null && parsed > max) return 'Value must be at most $max';
+    return null;
+  }
+
+  /// Validates a hex colour (`#00E5FF` / `00E5FF` / `#0E5`), returning the
+  /// normalized six-digit form (without `#`) on success.
+  static String? normalizeHexColor(String? value) {
+    final raw = value?.trim().replaceFirst('#', '') ?? '';
+    final expanded = raw.length == 3
+        ? raw.split('').map((c) => '$c$c').join()
+        : raw;
+    if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(expanded)) return null;
+    return expanded.toUpperCase();
   }
 }

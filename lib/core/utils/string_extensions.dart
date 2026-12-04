@@ -177,4 +177,50 @@ extension StringExtensions on String {
     }
     return slug;
   }
+
+  /// The number of words separated by whitespace runs; 0 for a blank string.
+  int get wordCount => isBlank ? 0 : trim().split(RegExp(r'\s+')).length;
+
+  /// A reading-time estimate in minutes at ~200 words per minute, rounded up
+  /// and never below 1 for any non-blank text.
+  int get readingMinutes {
+    final words = wordCount;
+    if (words == 0) return 0;
+    return (words / 200).ceil().clamp(1, 1 << 20);
+  }
+
+  /// Strips leading emoji / symbols commonly prefixed by OCR ("✓ Paid",
+  /// "• Note") while keeping the words and internal punctuation intact.
+  String stripLeadingSymbols() =>
+      replaceFirst(RegExp(r'^[^\p{L}\p{N}]+', unicode: true), '').trim();
+
+  /// Highlights every case-insensitive [match] of [query] by wrapping it in
+  /// [start]/[end] markers. Used by search result rows where the list widget
+  /// builds a TextSpan from the marked segments.
+  String markMatches(
+    String query, {
+    String start = '\u0001',
+    String end = '\u0002',
+  }) {
+    final needle = query.trim();
+    if (needle.isEmpty) return this;
+    final lower = toLowerCase();
+    final target = needle.toLowerCase();
+    final buffer = StringBuffer();
+    var index = 0;
+    while (index < length) {
+      final found = lower.indexOf(target, index);
+      if (found < 0) {
+        buffer.write(substring(index));
+        break;
+      }
+      buffer
+        ..write(substring(index, found))
+        ..write(start)
+        ..write(substring(found, found + needle.length))
+        ..write(end);
+      index = found + needle.length;
+    }
+    return buffer.toString();
+  }
 }

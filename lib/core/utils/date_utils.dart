@@ -269,4 +269,36 @@ class DateUtils {
     if (delta > 1 && delta < 7) return '$delta days ago';
     return DateFormat('d MMM yyyy', _labelLocale).format(date);
   }
+
+  /// Calendar days remaining from [now] until the start of [target]'s day,
+  /// negative once it has passed. Used for "in 3 days" countdowns on bills.
+  static int daysUntil(DateTime target, {DateTime? now}) =>
+      signedDaysBetween(now ?? DateTime.now(), target);
+
+  /// True when [date] is within the last [days] calendar days of [now]
+  /// (inclusive of today), e.g. a "new this week" badge on a screenshot.
+  static bool isWithinLastDays(DateTime date, int days, {DateTime? now}) {
+    if (days <= 0) return false;
+    final delta = signedDaysBetween(date, now ?? DateTime.now());
+    return delta >= 0 && delta < days;
+  }
+
+  /// A compact range label for two optional bounds, e.g. `Mar 3 – Mar 9`,
+  /// `Since Mar 3`, `Until Mar 9` or `All time` when both are null.
+  static String rangeLabel(DateTime? start, DateTime? end) {
+    final formatter = DateFormat('d MMM', _labelLocale);
+    if (start == null && end == null) return 'All time';
+    if (end == null) return 'Since ${formatter.format(start!)}';
+    if (start == null) return 'Until ${formatter.format(end)}';
+    if (isSameDay(start, end)) return formatter.format(start);
+    final sameYear = start.year == end.year;
+    final startLabel = DateFormat(
+      sameYear ? 'd MMM' : 'd MMM yyyy',
+      _labelLocale,
+    ).format(start);
+    final endLabel = isSameDay(end, DateTime.now())
+        ? 'Today'
+        : DateFormat('d MMM', _labelLocale).format(end);
+    return '$startLabel – $endLabel';
+  }
 }

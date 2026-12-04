@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 class ScrollUtils {
   /// Scrolls the provided [ScrollController] to the very top.
@@ -107,10 +108,7 @@ class ScrollUtils {
 
   /// True when the content is scrolled to (or within [tolerance] of) the
   /// bottom. Drives "load more" triggers without a listener per frame.
-  static bool isAtBottom(
-    ScrollController controller, {
-    double tolerance = 32,
-  }) {
+  static bool isAtBottom(ScrollController controller, {double tolerance = 32}) {
     if (!controller.hasClients) return false;
     for (final ScrollPosition position in List<ScrollPosition>.of(
       controller.positions,
@@ -149,8 +147,7 @@ class ScrollUtils {
       if (!controller.hasClients) return;
       final position = controller.positions.first;
       if (!position.hasContentDimensions) return;
-      final nearEnd =
-          position.maxScrollExtent - position.pixels <= threshold;
+      final nearEnd = position.maxScrollExtent - position.pixels <= threshold;
       if (nearEnd && !fired) {
         fired = true;
         onNearEnd();
@@ -158,6 +155,66 @@ class ScrollUtils {
         fired = false;
       }
     };
+  }
+
+  /// The direction the shared controller is currently scrolling, or
+  /// [ScrollDirection.idle] before the first user gesture. Screens hide
+  /// chrome (toolbars, FABs) on downward scroll using this.
+  static ScrollDirection directionOf(ScrollController controller) {
+    if (!controller.hasClients) return ScrollDirection.idle;
+    for (final position in controller.positions) {
+      if (!position.hasContentDimensions) continue;
+      final user = position.userScrollDirection;
+      if (user == ScrollDirection.reverse) return ScrollDirection.reverse;
+      if (user == ScrollDirection.forward) return ScrollDirection.forward;
+    }
+    return ScrollDirection.idle;
+  }
+
+  /// Scrolls so that the child at [index] sits near the top of the viewport,
+  /// assuming a uniform [itemExtent] (true for the library list rows). For
+  /// variable-height children prefer `Scrollable.ensureVisible` on a key.
+  static Future<void> scrollToIndex(
+    ScrollController controller,
+    int index, {
+    double itemExtent = 72,
+    Duration duration = const Duration(milliseconds: 300),
+  }) async {
+    if (index < 0) return;
+    await scrollTo(controller, index * itemExtent, duration: duration);
+  }
+
+  /// True when the controller has been scrolled past a collapsed-header
+  /// threshold, so an app bar can swap to its compact title.
+  static bool isPastThreshold(ScrollController controller, double threshold) {
+    if (!controller.hasClients) return false;
+    for (final position in controller.positions) {
+      if (!position.hasContentDimensions) continue;
+      if (position.pixels > threshold) return true;
+    }
+    return false;
+  }
+
+  /// A [SliverGridDelegate] that keeps tile width inside [minTile]..[maxTile]
+  /// by choosing the column count for [width], so grids stop stretching on
+  /// tablets and stop crushing tiles on phones.
+  static SliverGridDelegateWithMaxCrossAxisExtent gridDelegateFor(
+    double width, {
+    double minTile = 140,
+    double maxTile = 220,
+    double aspectRatio = 1,
+    double spacing = 12,
+  }) {
+    final max = maxTile.clamp(minTile, double.infinity);
+    final columns = (width / max).floor().clamp(1, 12);
+    final tile = (width - spacing * (columns - 1)) / columns;
+    final effective = tile < minTile ? minTile : tile;
+    return SliverGridDelegateWithMaxCrossAxisExtent(
+      maxCrossAxisExtent: effective,
+      mainAxisSpacing: spacing,
+      crossAxisSpacing: spacing,
+      childAspectRatio: aspectRatio,
+    );
   }
 
   /// Removes the glowing scroll behavior on Android when at the edge.
