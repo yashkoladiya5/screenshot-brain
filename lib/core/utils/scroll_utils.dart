@@ -229,3 +229,16 @@ class ScrollUtils {
     );
   }
 }
+
+/// Extra scroll maths used by sticky headers and reading progress bars.
+extension ScrollProgressMetrics on ScrollController {
+  /// 0..1 progress through the scrollable range, safe before first layout.
+  double get progress => ScrollUtils.scrollProgress(this);
+
+  /// True when at least one attached position has scrolled past [threshold].
+  bool scrolledPast(double threshold) =>
+      ScrollUtils.isPastThreshold(this, threshold);
+
+  /// The remaining scroll distance, in pixels, of the first attached view.
+  double get remaining => ScrollUtils.remainingExtent(this);
+}

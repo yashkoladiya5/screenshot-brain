@@ -302,3 +302,19 @@ class DateUtils {
     return '$startLabel – $endLabel';
   }
 }
+
+/// Week and range helpers for the calendar filter sheet.
+extension CalendarRangeHelpers on DateTime {
+  /// True when this date falls in the same ISO week as [other] (Monday
+  /// start), independent of time-of-day.
+  bool isSameWeekAs(DateTime other) =>
+      DateUtils.startOfWeek(this) == DateUtils.startOfWeek(other);
+
+  /// The first and last day of this date's week, as a record.
+  (DateTime, DateTime) get weekBounds =>
+      (DateUtils.startOfWeek(this), DateUtils.endOfWeek(this));
+
+  /// The date shifted by [days] calendar days with the time-of-day reset to
+  /// midnight, which keeps filters stable across DST boundaries.
+  DateTime plusCalendarDays(int days) => DateTime(year, month, day + days);
+}

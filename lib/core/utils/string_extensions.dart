@@ -224,3 +224,40 @@ extension StringExtensions on String {
     return buffer.toString();
   }
 }
+
+/// Presentation helpers for OCR text snippets, shared by search rows and the
+/// detail screen.
+extension OcrTextPresentation on String {
+  /// The first non-empty line, collapsed to a single line, or null when the
+  /// text carries nothing to show.
+  String? get firstMeaningfulLine {
+    for (final line in split(RegExp(r'\r?\n'))) {
+      final collapsed = line.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (collapsed.isNotEmpty) return collapsed;
+    }
+    return null;
+  }
+
+  /// A word-bounded snippet of at most [maxChars], centered on the first
+  /// occurrence of [needle] when present. Falls back to a plain prefix.
+  String snippetAround(String needle, {int maxChars = 120}) {
+    if (length <= maxChars) return this;
+    final index = needle.isEmpty
+        ? -1
+        : toLowerCase().indexOf(needle.toLowerCase());
+    if (index < 0) return limitSnippet(maxChars);
+    final start = (index - maxChars ~/ 3).clamp(0, length);
+    final end = (start + maxChars).clamp(0, length);
+    final slice = substring(start, end).trim();
+    return '${start > 0 ? '…' : ''}$slice${end < length ? '…' : ''}';
+  }
+
+  /// A prefix bounded to [maxChars] that never splits a surrogate pair.
+  String limitSnippet(int maxChars) {
+    if (maxChars <= 0) return '';
+    if (length <= maxChars) return this;
+    var cut = maxChars;
+    if ((codeUnitAt(cut - 1) & 0xFC00) == 0xD800) cut -= 1;
+    return '${substring(0, cut)}…';
+  }
+}

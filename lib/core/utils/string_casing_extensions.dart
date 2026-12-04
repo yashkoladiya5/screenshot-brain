@@ -130,3 +130,27 @@ extension StringCasingExtensions on String {
     separator.trim(),
   ).map((part) => part.trim()).where((part) => part.isNotEmpty).join(separator);
 }
+
+/// Label helpers for settings keys and preference rows.
+extension PreferenceKeyLabels on String {
+  /// `ocrOnWifiOnly` -> `Ocr on wi-fi only`; splits camelCase and applies
+  /// sentence case for a settings row title.
+  String get preferenceLabel {
+    final words = replaceAll(
+      RegExp(r'([a-z0-9])([A-Z])'),
+      r'$1 $2',
+    ).replaceAll('_', ' ').toLowerCase().trim();
+    if (words.isEmpty) return words;
+    return '${words[0].toUpperCase()}${words.substring(1)}';
+  }
+
+  /// The same key rendered in Title Case for section headers.
+  String get preferenceTitle => preferenceLabel
+      .split(' ')
+      .map(
+        (word) => word.isEmpty
+            ? word
+            : '${word[0].toUpperCase()}${word.substring(1)}',
+      )
+      .join(' ');
+}
