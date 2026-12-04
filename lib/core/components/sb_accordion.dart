@@ -7,12 +7,20 @@ class SbAccordion extends StatelessWidget {
   final bool initiallyExpanded;
   final Widget? leading;
 
+  /// Muted line under the title for context.
+  final String? subtitle;
+
+  /// Notifies the owner when the section is opened or closed.
+  final ValueChanged<bool>? onExpansionChanged;
+
   const SbAccordion({
     super.key,
     required this.title,
     required this.child,
     this.initiallyExpanded = false,
     this.leading,
+    this.subtitle,
+    this.onExpansionChanged,
   });
 
   @override
@@ -31,11 +39,23 @@ class SbAccordion extends StatelessWidget {
             color: colorScheme.onSurface,
           ),
         ),
+        subtitle: subtitle == null
+            ? null
+            : Text(
+                subtitle!,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+        onExpansionChanged: onExpansionChanged,
         leading: leading,
         initiallyExpanded: initiallyExpanded,
         iconColor: colorScheme.primary,
         collapsedIconColor: colorScheme.onSurfaceVariant,
-        tilePadding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.xs),
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.md,
+          vertical: SBSpacing.xs,
+        ),
         childrenPadding: const EdgeInsets.only(
           left: SBSpacing.md,
           right: SBSpacing.md,

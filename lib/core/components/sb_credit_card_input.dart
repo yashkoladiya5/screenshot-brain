@@ -7,11 +7,19 @@ class SbCreditCardInput extends StatelessWidget {
   final String hintText;
   final String? Function(String?)? validator;
 
+  /// Number of digits accepted; 16 for most cards, 19 for some premium ones.
+  final int maxDigits;
+
+  /// Accessibility label; defaults to the hint.
+  final String? semanticLabel;
+
   const SbCreditCardInput({
     super.key,
     this.controller,
     this.hintText = '0000 0000 0000 0000',
     this.validator,
+    this.maxDigits = 16,
+    this.semanticLabel,
   });
 
   @override
@@ -19,47 +27,53 @@ class SbCreditCardInput extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return TextFormField(
-      controller: controller,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(16),
-        _CreditCardFormatter(),
-      ],
-      validator: validator,
-      style: theme.textTheme.bodyLarge?.copyWith(
-        color: colorScheme.onSurface,
-        letterSpacing: 2.0, // Wider letter spacing for CC numbers
-      ),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: theme.textTheme.bodyLarge?.copyWith(
-          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-          letterSpacing: 2.0,
+    return Semantics(
+      label: semanticLabel ?? hintText,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(maxDigits),
+          _CreditCardFormatter(),
+        ],
+        validator: validator,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: colorScheme.onSurface,
+          letterSpacing: 2.0, // Wider letter spacing for CC numbers
         ),
-        filled: true,
-        fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        contentPadding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.sm),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SBRadius.md),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SBRadius.md),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SBRadius.md),
-          borderSide: BorderSide(color: colorScheme.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(SBRadius.md),
-          borderSide: BorderSide(color: colorScheme.error),
-        ),
-        prefixIcon: Icon(
-          Icons.credit_card_rounded,
-          color: colorScheme.onSurfaceVariant,
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: theme.textTheme.bodyLarge?.copyWith(
+            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+            letterSpacing: 2.0,
+          ),
+          filled: true,
+          fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: SBSpacing.md,
+            vertical: SBSpacing.sm,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SBRadius.md),
+            borderSide: BorderSide(color: colorScheme.outlineVariant),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SBRadius.md),
+            borderSide: BorderSide(color: colorScheme.outlineVariant),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SBRadius.md),
+            borderSide: BorderSide(color: colorScheme.primary, width: 2),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SBRadius.md),
+            borderSide: BorderSide(color: colorScheme.error),
+          ),
+          prefixIcon: Icon(
+            Icons.credit_card_rounded,
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

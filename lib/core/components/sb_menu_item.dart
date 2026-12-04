@@ -7,25 +7,40 @@ class SbMenuItem extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isDestructive;
 
+  /// Optional muted description under the label.
+  final String? subtitle;
+
+  /// Optional trailing widget (shortcut hint, chevron).
+  final Widget? trailing;
+
+  /// Disables the row and dims it.
+  final bool enabled;
+
   const SbMenuItem({
     super.key,
     required this.label,
     this.icon,
     this.onTap,
     this.isDestructive = false,
+    this.subtitle,
+    this.trailing,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final color = isDestructive ? colorScheme.error : colorScheme.onSurface;
 
     return InkWell(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.sm),
+        padding: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.md,
+          vertical: SBSpacing.sm,
+        ),
         child: Row(
           children: [
             if (icon != null) ...[
@@ -33,14 +48,28 @@ class SbMenuItem extends StatelessWidget {
               const SizedBox(width: SBSpacing.sm),
             ],
             Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w500,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: enabled ? color : color.withValues(alpha: 0.45),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
               ),
             ),
+            if (trailing != null) trailing!,
           ],
         ),
       ),
