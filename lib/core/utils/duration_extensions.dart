@@ -140,4 +140,14 @@ extension DurationExtensions on Duration {
     if (total < 86400) return '${total ~/ 3600} hr';
     return '${total ~/ 86400} d';
   }
+
+  /// True when the duration is under a minute, for "just now" thresholds.
+  bool get isUnderAMinute => inSeconds.abs() < 60;
+
+  /// This duration scaled by [factor], clamped at zero so a negative factor
+  /// cannot produce a nonsensical negative delay.
+  Duration scaled(double factor) {
+    if (!factor.isFinite || factor <= 0) return Duration.zero;
+    return Duration(microseconds: (inMicroseconds * factor).round());
+  }
 }

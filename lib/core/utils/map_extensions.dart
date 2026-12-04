@@ -179,6 +179,23 @@ extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
   }
 }
 
+extension NullableMapValueExtensions<K, V> on Map<K, V> {
+  /// The value at [key] when it is non-null, otherwise [fallback].
+  V valueOr(K key, V fallback) => this[key] ?? fallback;
+
+  /// A copy with every null-valued entry removed and the given entry added.
+  Map<K, V> plus(K key, V value) => {...this, key: value};
+
+  /// A copy with [keys] removed in one pass.
+  Map<K, V> minusAll(Iterable<K> keys) {
+    final drop = keys.toSet();
+    return {
+      for (final entry in entries)
+        if (!drop.contains(entry.key)) entry.key: entry.value,
+    };
+  }
+}
+
 extension DeepMergeMapExtensions on Map<String, dynamic> {
   /// Recursively merges [other] into a copy of this map; values from
   /// [other] win, except when both sides hold a `Map<String, dynamic>`,

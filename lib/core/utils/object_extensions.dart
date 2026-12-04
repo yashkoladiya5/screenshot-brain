@@ -64,4 +64,12 @@ extension NullableObjectExtensions<T extends Object> on T? {
 
   /// The value cast to [R] when it is an instance of [R], else `null`.
   R? asOrNull<R>() => this is R ? this as R : null;
+
+  /// True when this value is one of [candidates].
+  bool isIn(Iterable<T> candidates) => candidates.contains(this);
+}
+
+extension NullableObjectCoalesceExtensions<T extends Object> on T? {
+  /// The first non-null among this value, [a] and [b]; null when all are.
+  T? firstNonNull(T? a, [T? b]) => this ?? a ?? b;
 }

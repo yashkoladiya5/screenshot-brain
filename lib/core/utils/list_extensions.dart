@@ -203,4 +203,21 @@ extension NumListExtensions<T extends num> on List<T> {
     }
     return best;
   }
+
+  /// The list split into pages of [size]; the last page holds the remainder.
+  /// A non-positive [size] yields a single page containing everything.
+  List<List<T>> chunk(int size) {
+    if (size <= 0 || isEmpty) return <List<T>>[toList()];
+    return [
+      for (var i = 0; i < length; i += size)
+        sublist(i, i + size > length ? length : i + size),
+    ];
+  }
+
+  /// A list with [element] inserted at [index], clamped into range so a
+  /// stale index cannot throw.
+  List<T> insertAt(int index, T element) {
+    final target = index.clamp(0, length);
+    return <T>[...sublist(0, target), element, ...sublist(target)];
+  }
 }

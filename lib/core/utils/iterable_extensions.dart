@@ -173,4 +173,27 @@ extension IterableExtensions<T> on Iterable<T> {
     }
     return grouped;
   }
+
+  /// A lazy iterable that drops repeated consecutive duplicates, e.g.
+  /// `[1,1,2,2,1].distinctConsecutive()` -> `[1,2,1]`.
+  Iterable<T> distinctConsecutive() sync* {
+    T? previous;
+    var hasPrevious = false;
+    for (final element in this) {
+      if (hasPrevious && element == previous) continue;
+      previous = element;
+      hasPrevious = true;
+      yield element;
+    }
+  }
+
+  /// The elements of this iterable that are also in [other], preserving
+  /// order and duplicates from this side.
+  List<T> intersect(Iterable<T> other) {
+    final allowed = other.toSet();
+    return [
+      for (final element in this)
+        if (allowed.contains(element)) element,
+    ];
+  }
 }

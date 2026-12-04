@@ -157,4 +157,19 @@ extension NumExtensions on num {
   /// Example: `(129900).toIndianRupees()` -> `'₹1,29,900'`.
   String toIndianRupees({String symbol = '₹', int decimals = 0}) =>
       formatIndianNumber(this, symbol: symbol, decimals: decimals);
+
+  /// This number as a 0..1 progress value given a [total], clamped so a
+  /// partial count can feed a progress bar directly.
+  double progressOf(num total) {
+    if (total <= 0 || !isFinite) return 0;
+    return (this / total).clamp(0.0, 1.0);
+  }
+
+  /// True when this number lies inside the inclusive [low]..[high] window,
+  /// tolerating a reversed pair.
+  bool withinRange(num low, num high) {
+    final lo = low <= high ? low : high;
+    final hi = low <= high ? high : low;
+    return this >= lo && this <= hi;
+  }
 }
