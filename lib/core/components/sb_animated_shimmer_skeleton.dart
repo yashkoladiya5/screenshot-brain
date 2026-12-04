@@ -8,6 +8,13 @@ class SbAnimatedShimmerSkeleton extends StatefulWidget {
   final Color highlightColor;
   final Duration duration;
 
+  /// Renders a circle (avatar placeholder) instead of a rounded rectangle.
+  final bool circle;
+
+  /// Accessibility label; defaults to `Loading`. The shimmer paints no text,
+  /// so without this a screen reader announces nothing for the placeholder.
+  final String semanticLabel;
+
   const SbAnimatedShimmerSkeleton({
     super.key,
     required this.width,
@@ -16,6 +23,8 @@ class SbAnimatedShimmerSkeleton extends StatefulWidget {
     this.baseColor = const Color(0xFFE0E0E0),
     this.highlightColor = const Color(0xFFF5F5F5),
     this.duration = const Duration(milliseconds: 1500),
+    this.circle = false,
+    this.semanticLabel = 'Loading',
   });
 
   @override
@@ -54,32 +63,41 @@ class _SbAnimatedShimmerSkeletonState extends State<SbAnimatedShimmerSkeleton>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final double gradientPosition = -1.0 + (_controller.value * 3.0);
+    final radius = widget.circle
+        ? BorderRadius.circular(widget.height / 2)
+        : (widget.borderRadius ?? BorderRadius.circular(8.0));
+    return Semantics(
+      label: widget.semanticLabel,
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final double gradientPosition = -1.0 + (_controller.value * 3.0);
 
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: widget.borderRadius ?? BorderRadius.circular(8.0),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: const [0.1, 0.5, 0.9],
-              colors: [
-                widget.baseColor,
-                widget.highlightColor,
-                widget.baseColor,
-              ],
-              transform: _SlidingGradientTransform(
-                slidePercent: gradientPosition,
+            return Container(
+              width: widget.width,
+              height: widget.height,
+              decoration: BoxDecoration(
+                shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: widget.circle ? null : radius,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  stops: const [0.1, 0.5, 0.9],
+                  colors: [
+                    widget.baseColor,
+                    widget.highlightColor,
+                    widget.baseColor,
+                  ],
+                  transform: _SlidingGradientTransform(
+                    slidePercent: gradientPosition,
+                  ),
+                ),
               ),
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     );
   }
 }

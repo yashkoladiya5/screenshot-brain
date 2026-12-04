@@ -7,19 +7,29 @@ class SbBouncingTypingIndicator extends StatefulWidget {
   final double bubbleWidth;
   final double bubbleHeight;
 
+  /// Accessibility label announced instead of the bare animation.
+  final String semanticLabel;
+
+  /// Number of dots drawn; clamped to 1..5 so the bubble never overflows.
+  final int dotCount;
+
   const SbBouncingTypingIndicator({
     super.key,
     this.bubbleColor = const Color(0xFFE5E5EA),
     this.dotColor = const Color(0xFF8E8E93),
     this.bubbleWidth = 70.0,
     this.bubbleHeight = 40.0,
+    this.semanticLabel = 'Processing',
+    this.dotCount = 3,
   });
 
   @override
-  State<SbBouncingTypingIndicator> createState() => _SbBouncingTypingIndicatorState();
+  State<SbBouncingTypingIndicator> createState() =>
+      _SbBouncingTypingIndicatorState();
 }
 
-class _SbBouncingTypingIndicatorState extends State<SbBouncingTypingIndicator> with SingleTickerProviderStateMixin {
+class _SbBouncingTypingIndicatorState extends State<SbBouncingTypingIndicator>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -39,32 +49,36 @@ class _SbBouncingTypingIndicatorState extends State<SbBouncingTypingIndicator> w
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.bubbleWidth,
-      height: widget.bubbleHeight,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: widget.bubbleWidth,
-            height: widget.bubbleHeight,
-            decoration: BoxDecoration(
-              color: widget.bubbleColor,
-              borderRadius: BorderRadius.circular(widget.bubbleHeight / 2),
+    final dots = widget.dotCount.clamp(1, 5);
+    return Semantics(
+      label: widget.semanticLabel,
+      liveRegion: true,
+      child: SizedBox(
+        width: widget.bubbleWidth,
+        height: widget.bubbleHeight,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: widget.bubbleWidth,
+              height: widget.bubbleHeight,
+              decoration: BoxDecoration(
+                color: widget.bubbleColor,
+                borderRadius: BorderRadius.circular(widget.bubbleHeight / 2),
+              ),
             ),
-          ),
-          
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildDot(0),
-              const SizedBox(width: 4),
-              _buildDot(1),
-              const SizedBox(width: 4),
-              _buildDot(2),
-            ],
-          ),
-        ],
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < dots; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  _buildDot(i),
+                ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -75,11 +89,12 @@ class _SbBouncingTypingIndicatorState extends State<SbBouncingTypingIndicator> w
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final double animationValue = (_controller.value * 2 * math.pi) - phaseOffset;
-        
+        final double animationValue =
+            (_controller.value * 2 * math.pi) - phaseOffset;
+
         final double yOffset = math.sin(animationValue) * -4.0;
-        
-        final double opacity = 0.4 + ((math.sin(animationValue) + 1) / 2) * 0.6; 
+
+        final double opacity = 0.4 + ((math.sin(animationValue) + 1) / 2) * 0.6;
 
         return Transform.translate(
           offset: Offset(0, yOffset),
