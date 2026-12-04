@@ -12,6 +12,10 @@ import 'string_validators.dart';
 /// `DateTime`.
 export 'date_extensions.dart';
 export 'file_extensions.dart';
+export 'int_extensions.dart';
+export 'iterable_extensions.dart';
+export 'list_extensions.dart';
+export 'map_extensions.dart';
 export 'string_casing_extensions.dart';
 export 'string_extensions.dart';
 
@@ -22,6 +26,21 @@ export 'string_extensions.dart';
 /// re-implementing it, so the barrel can never drift from the canonical
 /// behaviour (the previous `capitalized`/`truncated` copies did exactly that).
 extension StringExtension on String {
+  /// A true when the string is a non-blank, already-URL string (delegates to
+  /// the canonical validator so links in notes and merchants agree with the
+  /// form field that validates them).
+  bool get isUrl => StringValidators.isValidUrl(this);
+
+  /// Characters trimmed to [max] without leaving dangling whitespace or a
+  /// split surrogate pair; empty when [max] is not positive.
+  String limitTo(int max) {
+    if (max <= 0) return '';
+    if (length <= max) return this;
+    var cut = max;
+    if ((codeUnitAt(cut - 1) & 0xFC00) == 0xD800) cut -= 1;
+    return substring(0, cut).trimRight();
+  }
+
   /// Uppercases the first character and leaves the rest untouched.
   ///
   /// Delegates to [StringExtensions.capitalizeFirst] so casing rules live in

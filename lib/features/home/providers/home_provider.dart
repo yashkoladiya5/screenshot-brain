@@ -145,6 +145,32 @@ class HomeStats {
     return hidden < 0 ? 0 : hidden;
   }
 
+  /// The processed count as a 0..100 integer, for compact ring labels.
+  int get processedPercentage => (processedRatio * 100).round();
+
+  /// True when every screenshot has been processed and there is at least
+  /// one, i.e. the dashboard can show a success state instead of a progress
+  /// bar.
+  bool get isLibraryUpToDate => screenshotCount > 0 && unprocessedCount <= 0;
+
+  /// Average spend per category in [expensesByCategory]; 0 when empty.
+  double get averageCategorySpend {
+    if (expensesByCategory.isEmpty) return 0;
+    return totalExpenses / expensesByCategory.length;
+  }
+
+  /// A compact one-liner for the mini header: `₹4,320.00 this month · 85%
+  /// processed`, degrading gracefully when nothing is recorded.
+  String get compactSummary {
+    if (isEmpty) return 'Nothing indexed yet';
+    final processed = processedPercentage;
+    if (hasMonthlySpend) {
+      return '₹${monthlyExpenses.toStringAsFixed(2)} this month · '
+          '$processed% processed';
+    }
+    return '$processed% processed';
+  }
+
   /// A short status line for the dashboard header.
   ///
   /// Keeps the copy logic out of the widget so it can be unit tested and
