@@ -43,6 +43,12 @@ class LoadingWidget extends StatelessWidget {
   /// Used for secondary detail such as "12 of 48 screenshots".
   final String? detail;
 
+  /// Optional label for a quiet cancel action, e.g. aborting a long scan.
+  final String? cancelLabel;
+
+  /// Invoked when the [cancelLabel] action is tapped.
+  final VoidCallback? onCancel;
+
   const LoadingWidget({
     super.key,
     this.message,
@@ -53,6 +59,8 @@ class LoadingWidget extends StatelessWidget {
     this.compact = false,
     this.progress,
     this.detail,
+    this.cancelLabel,
+    this.onCancel,
   });
 
   /// A single-line inline spinner for buttons and list rows.
@@ -63,7 +71,9 @@ class LoadingWidget extends StatelessWidget {
       semanticsLabel = null,
       compact = true,
       progress = null,
-      detail = null;
+      detail = null,
+      cancelLabel = null,
+      onCancel = null;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +147,17 @@ class LoadingWidget extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              if (cancelLabel != null && onCancel != null) ...[
+                const SizedBox(height: SBSpacing.sm),
+                TextButton(
+                  onPressed: onCancel,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colorScheme.onSurfaceVariant,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: Text(cancelLabel!),
                 ),
               ],
             ],

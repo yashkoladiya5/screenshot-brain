@@ -13,6 +13,20 @@ class CategoryStyle {
   final IconData icon;
 
   const CategoryStyle(this.color, this.icon);
+
+  /// Soft badge background for [color] that stays legible in both themes.
+  Color containerColor() => color.withValues(alpha: 0.16);
+
+  /// Readable foreground for text/icons placed on [containerColor]. The raw
+  /// category hue is usually too light for small text, so it is darkened
+  /// slightly toward its own shade instead of being used directly.
+  Color onContainerColor(Brightness brightness) => brightness == Brightness.dark
+      ? color
+      : Color.lerp(color, Colors.black, 0.25)!;
+
+  /// A copy with the icon and colour swapped, for callers that need the same
+  /// concept in a different hue (e.g. a muted "Other" bucket).
+  CategoryStyle withColor(Color replaced) => CategoryStyle(replaced, icon);
 }
 
 /// Screenshot taxonomy from `CategorizationService`.

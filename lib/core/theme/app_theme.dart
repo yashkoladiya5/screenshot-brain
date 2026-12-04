@@ -358,6 +358,14 @@ class ScreenshotBrainTheme {
         ),
         behavior: SnackBarBehavior.floating,
         elevation: 0,
+        actionTextColor: primary,
+        disabledActionTextColor: textTertiary,
+        insetPadding: const EdgeInsets.fromLTRB(
+          SBSpacing.lg,
+          0,
+          SBSpacing.lg,
+          SBSpacing.lg,
+        ),
       ),
 
       // Progress indicator
@@ -648,6 +656,27 @@ class ScreenshotBrainTheme {
           }
           return IconThemeData(size: 24, color: textTertiary);
         }),
+      ),
+
+      // Extensions
+      // Page transitions: a gentle fade+slide reads as calmer than the
+      // platform default for a dashboard-first app.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
+
+      // Keep the caret and selection handles on-brand instead of the
+      // Material default blue, which clashes with the cyan primary.
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: primary,
+        selectionColor: primary.withValues(alpha: 0.3),
+        selectionHandleColor: primary,
       ),
 
       // Extensions

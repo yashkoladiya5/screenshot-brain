@@ -125,6 +125,39 @@ class ScreenshotBrainThemeExtension
     );
   }
 
+  /// The elevation shadow for a card at [level] (0 rested, 1 hovered).
+  ///
+  /// Dark mode relies on surface colour rather than heavy shadows, so it
+  /// keeps a faint ambient shadow; light mode needs a little more depth to
+  /// separate white cards from the near-white background.
+  List<BoxShadow> cardShadows(int level) {
+    if (level <= 0) {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(
+            alpha: background.computeLuminance() > 0.5 ? 0.06 : 0.25,
+          ),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ];
+    }
+    return [
+      BoxShadow(
+        color: Colors.black.withValues(
+          alpha: background.computeLuminance() > 0.5 ? 0.12 : 0.40,
+        ),
+        blurRadius: 20,
+        offset: const Offset(0, 8),
+      ),
+    ];
+  }
+
+  /// A tinted translucent surface built from [tint], e.g. for category
+  /// chips and soft badges, at [alpha] opacity over the card colour.
+  Color tinted(Color tint, {double alpha = 0.14}) =>
+      Color.alphaBlend(tint.withValues(alpha: alpha), card);
+
   /// True when [other] carries the same palette. Used by tests and by
   /// widgets that cache a palette across rebuilds.
   @override

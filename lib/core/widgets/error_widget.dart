@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../design/tokens.dart';
 import '../utils/context_extensions.dart';
@@ -50,6 +51,15 @@ class AppErrorWidget extends StatelessWidget {
   /// toggle, which keeps the default state calm for non-technical users.
   final bool collapsibleDetails;
 
+  /// Lets the caller offer a copy-to-clipboard affordance next to the
+  /// details, so a user can paste the failure into a bug report instead of
+  /// trying to select text inside a scroll view.
+  final bool allowCopyDetails;
+
+  /// Called after [allowCopyDetails] copies the details, e.g. to show a
+  /// confirmation snackbar. Defaults to nothing when omitted.
+  final VoidCallback? onDetailsCopied;
+
   const AppErrorWidget({
     super.key,
     required this.message,
@@ -63,6 +73,8 @@ class AppErrorWidget extends StatelessWidget {
     this.secondaryAction,
     this.details,
     this.collapsibleDetails = true,
+    this.allowCopyDetails = true,
+    this.onDetailsCopied,
   });
 
   @override
@@ -197,12 +209,36 @@ class AppErrorWidget extends StatelessWidget {
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(SBRadius.sm),
       ),
-      child: SelectableText(
-        details!.trim(),
-        style: textTheme.bodySmall?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-          fontFamily: 'monospace',
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText(
+            details!.trim(),
+            maxLines: 8,
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontFamily: 'monospace',
+              height: 1.35,
+            ),
+          ),
+          if (allowCopyDetails)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                key: const Key('appErrorCopyDetails'),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: SBSpacing.sm),
+                ),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: details!.trim()));
+                  onDetailsCopied?.call();
+                },
+                icon: const Icon(Icons.copy_rounded, size: SBSizes.iconSm),
+                label: const Text('Copy'),
+              ),
+            ),
+        ],
       ),
     );
   }
