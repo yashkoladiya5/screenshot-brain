@@ -212,6 +212,33 @@ class ScreenshotItem {
       createdAt.month == reference.month &&
       createdAt.day == reference.day;
 
+  /// A filename-derived title: the stored base name without its extension,
+  /// underscores and hyphens turned into spaces and whitespace collapsed, so
+  /// `Screenshot_2025-03-04 UPI.png` reads `Screenshot 2025 03 04 UPI`.
+  String get titleDisplay {
+    final base = fileName;
+    final dot = base.lastIndexOf('.');
+    final stem = dot > 0 ? base.substring(0, dot) : base;
+    final spaced = stem.replaceAll(RegExp(r'[_\-]+'), ' ').trim();
+    return spaced.replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  /// True when the row is a candidate for re-processing: stored but never
+  /// enriched, i.e. processed flag false and no OCR text captured.
+  bool get needsEnrichment => !isProcessed || !hasExtractedText;
+
+  /// A 0..1 completeness score across the data points the app shows: has
+  /// text, has a real category (not `Uncategorized`), has dimensions and
+  /// has a file size. Drives the quality ring on the detail screen.
+  double get dataCompleteness {
+    var filled = 0;
+    if (hasExtractedText) filled++;
+    if ((category ?? '').trim().isNotEmpty) filled++;
+    if (dimensionsDisplay != '—') filled++;
+    if (fileSize != null && fileSize! > 0) filled++;
+    return filled / 4;
+  }
+
   /// True when the screenshot was captured in the same calendar month as
   /// [reference] (defaults to now).
   bool isFromMonth(DateTime reference) =>
