@@ -51,3 +51,31 @@ class ExpenseModel {
         date.day == other.day;
   }
 }
+
+/// Read helpers over a list of stored expenses.
+extension ExpenseModelBatch on Iterable<ExpenseModel> {
+  /// Sum of amounts ignoring rows without a value.
+  double get amountTotal {
+    var total = 0.0;
+    for (final row in this) {
+      total += row.amount ?? 0;
+    }
+    return total;
+  }
+
+  /// The rows dated in [month] (by effective date), newest first.
+  List<ExpenseModel> inMonth(DateTime month) {
+    final matches = [
+      for (final row in this)
+        if ((row.expenseDate ?? row.createdAt).year == month.year &&
+            (row.expenseDate ?? row.createdAt).month == month.month)
+          row,
+    ];
+    matches.sort(
+      (a, b) => (b.expenseDate ?? b.createdAt).compareTo(
+        a.expenseDate ?? a.createdAt,
+      ),
+    );
+    return matches;
+  }
+}

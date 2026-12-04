@@ -187,3 +187,39 @@ class ExpenseItem {
     createdAt,
   );
 }
+
+/// Selection and bulk-action helpers over a list of expense rows.
+extension ExpenseSpreadsheetTools on List<ExpenseItem> {
+  /// The total `amountDisplay`-independent sum for selected ids.
+  double totalForIds(Set<int> ids) {
+    var total = 0.0;
+    for (final expense in this) {
+      if (ids.contains(expense.id)) total += expense.amount ?? 0;
+    }
+    return total;
+  }
+
+  /// Rows whose amount is missing, for the "needs review" filter chip.
+  List<ExpenseItem> get missingAmounts => [
+    for (final expense in this)
+      if (!expense.hasAmount) expense,
+  ];
+
+  /// The busiest category by row count, or null when empty.
+  String? get mostFrequentCategory {
+    final counts = <String, int>{};
+    for (final expense in this) {
+      counts[expense.categoryDisplay] =
+          (counts[expense.categoryDisplay] ?? 0) + 1;
+    }
+    String? best;
+    var bestCount = 0;
+    for (final entry in counts.entries) {
+      if (entry.value > bestCount) {
+        best = entry.key;
+        bestCount = entry.value;
+      }
+    }
+    return best;
+  }
+}

@@ -591,3 +591,30 @@ extension AnalyticsBucketSummaries on List<MonthlyBucket> {
   /// True when at least one bucket carries a non-zero total.
   bool get hasAnySpend => any((bucket) => !bucket.isEmpty);
 }
+
+/// Chart-axis helpers over monthly buckets.
+extension MonthlyBucketSeries on List<MonthlyBucket> {
+  /// The largest single-bucket total, for scaling bar heights.
+  double get maxTotal {
+    var largest = 0.0;
+    for (final bucket in this) {
+      if (bucket.total > largest) largest = bucket.total;
+    }
+    return largest;
+  }
+
+  /// 0..1 bar ratio for [bucket] relative to [maxTotal]; 0 when flat.
+  double ratioFor(MonthlyBucket bucket) {
+    final max = maxTotal;
+    if (max <= 0) return 0;
+    return (bucket.total / max).clamp(0.0, 1.0);
+  }
+
+  /// The newest non-empty bucket label (`Oct 2025`), or null when empty.
+  String? get lastActiveLabel {
+    for (final bucket in reversed) {
+      if (!bucket.isEmpty) return bucket.monthKey;
+    }
+    return null;
+  }
+}

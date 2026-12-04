@@ -52,3 +52,28 @@ class ScreenshotModel {
       createdAt.month == other.month &&
       createdAt.day == other.day;
 }
+
+/// Presentation helpers over a batch of stored screenshots.
+extension ScreenshotModelBatch on Iterable<ScreenshotModel> {
+  /// Distinct categories present in this batch, trimmed and sorted.
+  List<String> get distinctCategories {
+    final seen = <String>{};
+    for (final model in this) {
+      final category = (model.category ?? '').trim();
+      if (category.isNotEmpty) seen.add(category);
+    }
+    return seen.toList()..sort();
+  }
+
+  /// How many rows still need OCR enrichment.
+  int get pendingEnrichmentCount => where((model) => !model.isProcessed).length;
+
+  /// The newest row by capture time, or null when empty.
+  ScreenshotModel? get newest {
+    ScreenshotModel? best;
+    for (final model in this) {
+      if (best == null || model.createdAt.isAfter(best.createdAt)) best = model;
+    }
+    return best;
+  }
+}
