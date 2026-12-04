@@ -89,4 +89,28 @@ class ThemeUtils {
     final theme = context.theme;
     return preferred.clamp(0.0, theme.cardTheme.elevation ?? 3.0);
   }
+
+  /// A pair of (surface, border) colours for an inset/outlined panel on the
+  /// current theme: the card surface with a faint outline, so nested panels
+  /// read as distinct layers without a heavy shadow.
+  static (Color surface, Color border) panelColors(BuildContext context) {
+    final scheme = context.colorScheme;
+    return (cardSurface(context), scheme.outlineVariant.withValues(alpha: 0.5));
+  }
+
+  /// The foreground ink to use on a filled [color] surface: white on dark
+  /// fills, near-black on light ones, resolved from the actual fill rather
+  /// than the theme so brand colours stay readable in both modes.
+  static Color inkOn(Color color) => color.readableInk;
+
+  /// A subtle vertical gradient (top lighter) for hero cards, built from the
+  /// current surface so it blends into the page instead of banding.
+  static LinearGradient surfaceGradient(BuildContext context) {
+    final scheme = context.colorScheme;
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [scheme.surfaceContainerHigh, scheme.surface],
+    );
+  }
 }

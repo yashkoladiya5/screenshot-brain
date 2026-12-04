@@ -82,4 +82,51 @@ extension StringCasingExtensions on String {
     }
     return buffer.toString();
   }
+
+  /// Title case that leaves small connector words lower-case after the first
+  /// word (`the lord of the rings` -> `The Lord of the Rings`), which is what
+  /// section headings and screenshot titles should look like.
+  String toSmartTitleCase() {
+    const smallWords = {
+      'a',
+      'an',
+      'and',
+      'as',
+      'at',
+      'but',
+      'by',
+      'for',
+      'in',
+      'nor',
+      'of',
+      'on',
+      'or',
+      'the',
+      'to',
+      'vs',
+      'via',
+      'with',
+    };
+    final words = singleLine.split(' ');
+    final buffer = StringBuffer();
+    for (var i = 0; i < words.length; i++) {
+      if (i > 0) buffer.write(' ');
+      final word = words[i];
+      if (word.isEmpty) continue;
+      final lower = word.toLowerCase();
+      buffer.write(
+        i > 0 && smallWords.contains(lower)
+            ? lower
+            : '${lower[0].toUpperCase()}${lower.substring(1)}',
+      );
+    }
+    return buffer.toString();
+  }
+
+  /// A shortened middle-dot breadcrumb: `Groceries · BigBasket · Mar 3`.
+  /// Blank segments are dropped so a missing merchant never leaves a double
+  /// separator in the UI.
+  String toBreadcrumb([String separator = ' · ']) => split(
+    separator.trim(),
+  ).map((part) => part.trim()).where((part) => part.isNotEmpty).join(separator);
 }

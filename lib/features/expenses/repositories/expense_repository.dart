@@ -239,4 +239,28 @@ class ExpenseRepository {
       createdAt: model.createdAt,
     );
   }
+
+  /// Expenses for [month] grouped by category, descending by total, using the
+  /// same effective-date rules as [getExpensesByMonth]. Lets the dashboard's
+  /// month view render its breakdown without a second query per category.
+  Future<Map<String, double>> getMonthCategoryTotals(DateTime month) async {
+    final expenses = await getExpensesByMonth(month);
+    final totals = <String, double>{};
+    for (final expense in expenses) {
+      final category = (expense.category ?? '').trim();
+      final key = category.isEmpty ? 'Other' : category;
+      totals[key] = (totals[key] ?? 0) + (expense.amount ?? 0);
+    }
+    final ordered = totals.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return {for (final entry in ordered) entry.key: entry.value.roundTo(2)};
+  }
+
+  /// Total spend in the calendar month containing [reference], rounded once.
+  Future<double> getMonthTotal(DateTime reference) async {
+    final start = DateTime(reference.year, reference.month);
+    final end = DateTime(reference.year, reference.month + 1);
+    final total = await getTotalForPeriod(start, end);
+    return total.roundTo(2);
+  }
 }
