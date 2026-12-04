@@ -6,19 +6,30 @@ class SbAnimatedListWrapper extends StatefulWidget {
   final Duration itemDuration;
   final Offset startOffset;
 
+  /// The scroll physics of the inner list; defaults to never-scroll so the
+  /// wrapper can be dropped into an existing scroll view.
+  final ScrollPhysics? physics;
+
+  /// Maximum staggering steps: past this index, items animate together so a
+  /// 100-row list does not take ten seconds to finish appearing.
+  final int maxStaggerSteps;
+
   const SbAnimatedListWrapper({
     super.key,
     required this.children,
     this.staggerDuration = const Duration(milliseconds: 100),
     this.itemDuration = const Duration(milliseconds: 400),
     this.startOffset = const Offset(0, 50),
+    this.physics,
+    this.maxStaggerSteps = 12,
   });
 
   @override
   State<SbAnimatedListWrapper> createState() => _SbAnimatedListWrapperState();
 }
 
-class _SbAnimatedListWrapperState extends State<SbAnimatedListWrapper> with SingleTickerProviderStateMixin {
+class _SbAnimatedListWrapperState extends State<SbAnimatedListWrapper>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -27,7 +38,9 @@ class _SbAnimatedListWrapperState extends State<SbAnimatedListWrapper> with Sing
     _controller = AnimationController(
       vsync: this,
       duration: Duration(
-        milliseconds: widget.staggerDuration.inMilliseconds * widget.children.length + widget.itemDuration.inMilliseconds,
+        milliseconds:
+            widget.staggerDuration.inMilliseconds * widget.children.length +
+            widget.itemDuration.inMilliseconds,
       ),
     );
     _controller.forward();
@@ -38,7 +51,9 @@ class _SbAnimatedListWrapperState extends State<SbAnimatedListWrapper> with Sing
     super.didUpdateWidget(oldWidget);
     if (widget.children.length != oldWidget.children.length) {
       _controller.duration = Duration(
-        milliseconds: widget.staggerDuration.inMilliseconds * widget.children.length + widget.itemDuration.inMilliseconds,
+        milliseconds:
+            widget.staggerDuration.inMilliseconds * widget.children.length +
+            widget.itemDuration.inMilliseconds,
       );
       _controller.forward(from: 0.0);
     }
@@ -52,9 +67,10 @@ class _SbAnimatedListWrapperState extends State<SbAnimatedListWrapper> with Sing
 
   @override
   Widget build(BuildContext context) {
+    if (widget.children.isEmpty) return const SizedBox.shrink();
     return ListView.builder(
       shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+      physics: widget.physics ?? const NeverScrollableScrollPhysics(),
       itemCount: widget.children.length,
       itemBuilder: (context, index) {
         // Calculate the start and end time for this specific item's animation
@@ -65,35 +81,46 @@ class _SbAnimatedListWrapperState extends State<SbAnimatedListWrapper> with Sing
         if (totalMs <= 0) {
           return widget.children[index];
         }
-        final double start = (widget.staggerDuration.inMilliseconds * index) / totalMs;
-        final double end = start + (widget.itemDuration.inMilliseconds / totalMs);
-        
-        final Animation<double> opacityAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: Interval(start, end.clamp(0.0, 1.0), curve: Curves.easeOutCubic),
-          ),
-        );
-        
-        final Animation<Offset> slideAnim = Tween<Offset>(
-          begin: widget.startOffset,
-          end: Offset.zero,
-        ).animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: Interval(start, end.clamp(0.0, 1.0), curve: Curves.easeOutCubic),
-          ),
-        );
+        final cappedIndex = index > widget.maxStaggerSteps
+            ? widget.maxStaggerSteps
+            : index;
+        final double start =
+            (widget.staggerDuration.inMilliseconds * cappedIndex) / totalMs;
+        final double end =
+            start + (widget.itemDuration.inMilliseconds / totalMs);
+
+        final Animation<double> opacityAnim =
+            Tween<double>(begin: 0.0, end: 1.0).animate(
+              CurvedAnimation(
+                parent: _controller,
+                curve: Interval(
+                  start,
+                  end.clamp(0.0, 1.0),
+                  curve: Curves.easeOutCubic,
+                ),
+              ),
+            );
+
+        final Animation<Offset> slideAnim =
+            Tween<Offset>(begin: widget.startOffset, end: Offset.zero).animate(
+              CurvedAnimation(
+                parent: _controller,
+                curve: Interval(
+                  start,
+                  end.clamp(0.0, 1.0),
+                  curve: Curves.easeOutCubic,
+                ),
+              ),
+            );
 
         return AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {
+            final value = opacityAnim.value;
+            if (value >= 1) return child ?? const SizedBox.shrink();
             return Opacity(
               opacity: opacityAnim.value,
-              child: Transform.translate(
-                offset: slideAnim.value,
-                child: child,
-              ),
+              child: Transform.translate(offset: slideAnim.value, child: child),
             );
           },
           child: widget.children[index],

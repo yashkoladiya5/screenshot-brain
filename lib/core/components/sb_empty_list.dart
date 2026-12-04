@@ -7,12 +7,21 @@ class SbEmptyList extends StatelessWidget {
   final IconData? icon;
   final Widget? action;
 
+  /// Icon badge tint; defaults to the muted surface tone.
+  final Color? accentColor;
+
+  /// Shrinks the badge and copy for an inline empty section inside a
+  /// populated screen.
+  final bool compact;
+
   const SbEmptyList({
     super.key,
     required this.title,
     this.message,
     this.icon,
     this.action,
+    this.accentColor,
+    this.compact = false,
   });
 
   @override
@@ -20,48 +29,71 @@ class SbEmptyList extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(SBSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Container(
-                padding: const EdgeInsets.all(SBSpacing.lg),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  shape: BoxShape.circle,
+    final accent = accentColor ?? colorScheme.onSurfaceVariant;
+    return Semantics(
+      container: true,
+      label: message == null ? title : '$title. $message',
+      child: Center(
+        child: Padding(
+          padding: EdgeInsets.all(compact ? SBSpacing.lg : SBSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Container(
+                  padding: EdgeInsets.all(
+                    compact ? SBSpacing.md : SBSpacing.lg,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accentColor == null
+                        ? colorScheme.surfaceContainerHighest
+                        : Color.alphaBlend(
+                            accent.withValues(alpha: 0.12),
+                            colorScheme.surface,
+                          ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: compact ? 28 : 48,
+                    color: accentColor == null
+                        ? colorScheme.onSurfaceVariant
+                        : accent,
+                  ),
                 ),
-                child: Icon(icon, size: 48, color: colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: SBSpacing.lg),
-            ],
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            if (message != null) ...[
-              const SizedBox(height: SBSpacing.xs),
+                SizedBox(height: compact ? SBSpacing.md : SBSpacing.lg),
+              ],
               Text(
-                message!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                title,
+                style:
+                    (compact
+                            ? theme.textTheme.titleSmall
+                            : theme.textTheme.titleMedium)
+                        ?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
                 textAlign: TextAlign.center,
               ),
+              if (message != null) ...[
+                const SizedBox(height: SBSpacing.xs),
+                Text(
+                  message!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (action != null) ...[
+                SizedBox(height: compact ? SBSpacing.md : SBSpacing.lg),
+                action!,
+              ],
             ],
-            if (action != null) ...[
-              const SizedBox(height: SBSpacing.lg),
-              action!,
-            ],
-          ],
+          ),
         ),
       ),
     );
