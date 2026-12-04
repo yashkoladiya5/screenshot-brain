@@ -8,6 +8,12 @@ class SbCheckboxListItem extends StatelessWidget {
   final ValueChanged<bool?> onChanged;
   final bool isDense;
 
+  /// Optional trailing widget (badge, count) after the title block.
+  final Widget? trailing;
+
+  /// Disables the row and dims the control.
+  final bool enabled;
+
   const SbCheckboxListItem({
     super.key,
     required this.title,
@@ -15,6 +21,8 @@ class SbCheckboxListItem extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.isDense = false,
+    this.trailing,
+    this.enabled = true,
   });
 
   @override
@@ -22,8 +30,8 @@ class SbCheckboxListItem extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return InkWell(
-      onTap: () => onChanged(!value),
+    final control = GestureDetector(
+      onTap: enabled ? () => onChanged(!value) : null,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: SBSpacing.md,
@@ -37,15 +45,12 @@ class SbCheckboxListItem extends StatelessWidget {
               width: 24,
               child: Checkbox(
                 value: value,
-                onChanged: onChanged,
+                onChanged: enabled ? onChanged : null,
                 activeColor: colorScheme.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4),
                 ),
-                side: BorderSide(
-                  color: colorScheme.outlineVariant,
-                  width: 2,
-                ),
+                side: BorderSide(color: colorScheme.outlineVariant, width: 2),
               ),
             ),
             const SizedBox(width: SBSpacing.md),
@@ -73,9 +78,20 @@ class SbCheckboxListItem extends StatelessWidget {
                 ],
               ),
             ),
+            if (trailing != null) ...[
+              const SizedBox(width: SBSpacing.sm),
+              trailing!,
+            ],
           ],
         ),
       ),
+    );
+
+    return Semantics(
+      checked: value,
+      enabled: enabled,
+      label: subtitle == null ? title : '$title. $subtitle',
+      child: Opacity(opacity: enabled ? 1 : 0.5, child: control),
     );
   }
 }

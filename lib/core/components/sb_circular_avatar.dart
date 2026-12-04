@@ -7,6 +7,12 @@ class SbCircularAvatar extends StatelessWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
 
+  /// Optional status dot colour drawn at the lower-right edge.
+  final Color? statusColor;
+
+  /// Accessibility label; defaults to [name].
+  final String? semanticLabel;
+
   const SbCircularAvatar({
     super.key,
     this.imageUrl,
@@ -14,6 +20,8 @@ class SbCircularAvatar extends StatelessWidget {
     this.size = 40.0,
     this.backgroundColor,
     this.foregroundColor,
+    this.statusColor,
+    this.semanticLabel,
   });
 
   String _getInitials(String name) {
@@ -22,50 +30,83 @@ class SbCircularAvatar extends StatelessWidget {
     if (parts.length == 1) {
       return parts[0].substring(0, 1).toUpperCase();
     }
-    return '${parts[0].substring(0, 1)}${parts[1].substring(0, 1)}'.toUpperCase();
+    return '${parts[0].substring(0, 1)}${parts[1].substring(0, 1)}'
+        .toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final bg = backgroundColor ?? colorScheme.primaryContainer;
     final fg = foregroundColor ?? colorScheme.onPrimaryContainer;
 
     if (imageUrl != null && imageUrl!.isNotEmpty) {
-      return CircleAvatar(
-        radius: size / 2,
-        backgroundImage: NetworkImage(imageUrl!),
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        onBackgroundImageError: (_, _) {
-          // If image fails, it falls back to background color naturally
-        },
+      return _withStatus(
+        context,
+        CircleAvatar(
+          radius: size / 2,
+          backgroundImage: NetworkImage(imageUrl!),
+          backgroundColor: colorScheme.surfaceContainerHighest,
+          onBackgroundImageError: (_, _) {
+            // If image fails, it falls back to background color naturally
+          },
+        ),
       );
     }
 
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: bg,
-        shape: BoxShape.circle,
+    return _withStatus(
+      context,
+      Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: name != null && name!.isNotEmpty
+            ? Text(
+                _getInitials(name!),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.bold,
+                  fontSize: size * 0.35, // Scale text relative to avatar size
+                ),
+              )
+            : Icon(Icons.person_rounded, color: fg, size: size * 0.6),
       ),
-      alignment: Alignment.center,
-      child: name != null && name!.isNotEmpty
-          ? Text(
-              _getInitials(name!),
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: fg,
-                fontWeight: FontWeight.bold,
-                fontSize: size * 0.35, // Scale text relative to avatar size
+    );
+  }
+
+  Widget _withStatus(BuildContext context, Widget avatar) {
+    final status = statusColor;
+    final labelled = Semantics(
+      label: semanticLabel ?? name ?? 'Avatar',
+      image: true,
+      child: avatar,
+    );
+    if (status == null) return labelled;
+    final dot = (size * 0.28).clamp(8.0, 16.0);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        labelled,
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            width: dot,
+            height: dot,
+            decoration: BoxDecoration(
+              color: status,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Theme.of(context).colorScheme.surface,
+                width: 2,
               ),
-            )
-          : Icon(
-              Icons.person_rounded,
-              color: fg,
-              size: size * 0.6,
             ),
+          ),
+        ),
+      ],
     );
   }
 }

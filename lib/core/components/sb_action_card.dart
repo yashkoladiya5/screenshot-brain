@@ -8,6 +8,12 @@ class SbActionCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool isDestructive;
 
+  /// Optional trailing chevron/action widget on the right.
+  final Widget? trailing;
+
+  /// Dims and disables the card, e.g. when the action is unavailable.
+  final bool enabled;
+
   const SbActionCard({
     super.key,
     required this.title,
@@ -15,16 +21,18 @@ class SbActionCard extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.isDestructive = false,
+    this.trailing,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final iconColor = isDestructive ? colorScheme.error : colorScheme.primary;
-    final iconBgColor = isDestructive 
-        ? colorScheme.errorContainer.withValues(alpha: 0.5) 
+    final iconBgColor = isDestructive
+        ? colorScheme.errorContainer.withValues(alpha: 0.5)
         : colorScheme.primaryContainer.withValues(alpha: 0.5);
 
     return Card(
@@ -38,7 +46,7 @@ class SbActionCard extends StatelessWidget {
       color: colorScheme.surface,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         child: Padding(
           padding: const EdgeInsets.all(SBSpacing.md),
           child: Row(
@@ -61,7 +69,9 @@ class SbActionCard extends StatelessWidget {
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: isDestructive ? colorScheme.error : colorScheme.onSurface,
+                        color: isDestructive
+                            ? colorScheme.error
+                            : colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: SBSpacing.xxs),
@@ -75,10 +85,13 @@ class SbActionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: SBSpacing.sm),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-              ),
+              trailing ??
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: colorScheme.onSurfaceVariant.withValues(
+                      alpha: enabled ? 0.5 : 0.25,
+                    ),
+                  ),
             ],
           ),
         ),
