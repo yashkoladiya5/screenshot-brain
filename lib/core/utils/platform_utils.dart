@@ -94,6 +94,21 @@ class PlatformUtils {
   /// A short "shared from" footer label, e.g. `Shared from Android`.
   static String get shareFooterLabel => 'Shared from $platformLabel';
 
+  /// True when the platform has no physical back button, so screens must
+  /// always render an explicit leading back affordance.
+  static bool get needsExplicitBackButton => isDesktop || isWeb;
+
+  /// The default keyboard shortcut modifier label for this platform, e.g.
+  /// `⌘` on Apple desktops and `Ctrl` elsewhere. Used in tooltips.
+  static String get shortcutModifier {
+    if (isMacOS || isIOS) return '⌘';
+    return 'Ctrl';
+  }
+
+  /// True when the app can write to a user-visible downloads folder without
+  /// an extra prompt (desktop and mobile; the web downloads via the browser).
+  static bool get supportsDirectExport => isMobile || isDesktop;
+
   static bool _check(bool Function() test) {
     if (kIsWeb) return false;
     try {

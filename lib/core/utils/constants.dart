@@ -61,8 +61,30 @@ class AppConstants {
       amount.isFinite && amount >= 0 && amount <= maxExpenseAmount;
 
   /// Truncates a raw search query to [maxSearchQueryLength] characters.
-  static String clampSearchQuery(String query) => query.length <=
-          maxSearchQueryLength
+  static String clampSearchQuery(String query) =>
+      query.length <= maxSearchQueryLength
       ? query
       : query.substring(0, maxSearchQueryLength);
+
+  /// Truncates [text] to [maxLength] characters, backing off one code unit
+  /// when the cut would split a surrogate pair (OCR/user text can contain
+  /// emoji). Returns [text] unchanged when it already fits.
+  static String truncateSafely(String text, int maxLength) {
+    if (maxLength <= 0) return '';
+    if (text.length <= maxLength) return text;
+    var cut = maxLength;
+    if ((text.codeUnitAt(cut - 1) & 0xFC00) == 0xD800) cut -= 1;
+    return text.substring(0, cut);
+  }
+
+  /// True when [text] is within every documented note bound, so the editor
+  /// can disable Save before a validator round-trip.
+  static bool isNoteWithinBounds(String? text) {
+    final value = (text ?? '').trim();
+    return value.length <= maxNoteLength;
+  }
+
+  /// A plausible page size, clamped to 1..100, for paginated queries that
+  /// accept a page size from a caller or a restored preference.
+  static int clampPageSize(int size) => size.clamp(1, 100);
 }
