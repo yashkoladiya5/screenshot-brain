@@ -89,24 +89,6 @@ class GalleryPermissionResult {
     return 'Allow Access';
   }
 
-  /// A one-line explanation of what the user can do next, suitable for the
-  /// helper text under the primary button.
-  String get nextStepHint {
-    switch (status) {
-      case GalleryPermissionStatus.granted:
-      case GalleryPermissionStatus.limited:
-        return 'Screenshot Brain can read your screenshots.';
-      case GalleryPermissionStatus.permanentlyDenied:
-        return 'Enable photo access in system settings to continue.';
-      case GalleryPermissionStatus.restricted:
-        return 'Gallery access is restricted by device policy.';
-      case GalleryPermissionStatus.unsupported:
-        return 'This platform reads screenshots directly from disk.';
-      case GalleryPermissionStatus.denied:
-        return 'Tap Allow Access to scan your screenshots.';
-    }
-  }
-
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -360,4 +342,25 @@ extension PermissionStatusBadge on GalleryPermissionStatus {
     GalleryPermissionStatus.restricted => 'Restricted',
     GalleryPermissionStatus.unsupported => 'N/A',
   };
+}
+
+/// Guidance copy for the permission screen, keyed by the raw enum so the
+/// screen can show it without constructing a [GalleryPermissionResult].
+extension GalleryPermissionStatusGuidance on GalleryPermissionStatus {
+  /// A one-line explanation of what the user can do next for this status.
+  String get nextStepHint {
+    switch (this) {
+      case GalleryPermissionStatus.granted:
+      case GalleryPermissionStatus.limited:
+        return 'Screenshot Brain can read your screenshots.';
+      case GalleryPermissionStatus.permanentlyDenied:
+        return 'Enable photo access in system settings to continue.';
+      case GalleryPermissionStatus.restricted:
+        return 'Gallery access is restricted by device policy.';
+      case GalleryPermissionStatus.unsupported:
+        return 'This platform reads screenshots directly from disk.';
+      case GalleryPermissionStatus.denied:
+        return 'Tap Allow Access to scan your screenshots.';
+    }
+  }
 }

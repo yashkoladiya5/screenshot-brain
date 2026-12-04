@@ -417,12 +417,26 @@ class _PermissionScreenState extends State<PermissionScreen>
                                 ),
                         ),
                       ),
+                      if ((_status ?? GalleryPermissionStatus.denied)
+                          .nextStepHint
+                          .isNotEmpty) ...[
+                        const SizedBox(height: SBSpacing.sm),
+                        Text(
+                          (_status ?? GalleryPermissionStatus.denied)
+                              .nextStepHint,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                       if (_showSecondarySettings) ...[
                         const SizedBox(height: SBSpacing.md),
-                        TextButton(
+                        TextButton.icon(
                           key: const Key('permissionOpenSettings'),
                           onPressed: _isBusy ? null : _openSettingsAndRecheck,
-                          child: const Text('Open Settings'),
+                          icon: const Icon(Icons.settings_outlined),
+                          label: const Text('Open Settings'),
                         ),
                       ],
                       if (_canContinueWithoutAccess) ...[
@@ -431,6 +445,14 @@ class _PermissionScreenState extends State<PermissionScreen>
                           key: const Key('permissionSkip'),
                           onPressed: _isBusy ? null : _navigateOnGranted,
                           child: const Text('Continue without scanning'),
+                        ),
+                        const SizedBox(height: SBSpacing.xxs),
+                        Text(
+                          'You can grant access later from Settings.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ],
