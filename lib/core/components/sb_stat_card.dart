@@ -9,6 +9,16 @@ class SbStatCard extends StatelessWidget {
   final Color? color;
   final VoidCallback? onTap;
 
+  /// Optional caption under the value, e.g. "vs last week".
+  final String? caption;
+
+  /// Optional trend shown next to the value: positive shows an up arrow in
+  /// the success tone, negative a down arrow in the error tone.
+  final double? trendPercent;
+
+  /// Dense variant for 3-4 across layouts: smaller icon, value and gaps.
+  final bool compact;
+
   const SbStatCard({
     super.key,
     required this.icon,
@@ -16,6 +26,9 @@ class SbStatCard extends StatelessWidget {
     required this.value,
     this.color,
     this.onTap,
+    this.caption,
+    this.trendPercent,
+    this.compact = false,
   });
 
   @override
@@ -25,28 +38,90 @@ class SbStatCard extends StatelessWidget {
     final textTheme = theme.textTheme;
     final accentColor = color ?? colorScheme.primary;
 
-    final paddingSm = const EdgeInsets.all(SBSpacing.sm);
-    final paddingLg = const EdgeInsets.all(SBSpacing.lg);
-    final radiusSm = BorderRadius.circular(SBRadius.sm);
+    final padding = EdgeInsets.all(compact ? SBSpacing.md : SBSpacing.lg);
+    final radius = BorderRadius.circular(compact ? SBRadius.sm : SBRadius.md);
+    final trend = trendPercent;
+    final trendPositive = trend != null && trend >= 0;
+    final trendColor = trendPositive ? colorScheme.tertiary : colorScheme.error;
 
     return SbCard(
       onTap: onTap,
-      padding: paddingLg,
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: paddingSm,
+            padding: EdgeInsets.all(compact ? SBSpacing.xs : SBSpacing.sm),
             decoration: BoxDecoration(
               color: accentColor.withValues(alpha: 0.12),
-              borderRadius: radiusSm,
+              borderRadius: radius,
             ),
-            child: Icon(icon, color: accentColor, size: SBSizes.iconXl),
+            child: Icon(
+              icon,
+              color: accentColor,
+              size: compact ? SBSizes.iconMd : SBSizes.iconXl,
+            ),
           ),
-          const SizedBox(height: SBSpacing.md),
-          Text(value, style: textTheme.displaySmall?.copyWith(color: colorScheme.onSurface)),
+          SizedBox(height: compact ? SBSpacing.sm : SBSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style:
+                        (compact
+                                ? textTheme.titleLarge
+                                : textTheme.displaySmall)
+                            ?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: SBTypography.weightBold,
+                            ),
+                  ),
+                ),
+              ),
+              if (trend != null) ...[
+                const SizedBox(width: SBSpacing.xs),
+                Icon(
+                  trendPositive
+                      ? Icons.trending_up_rounded
+                      : Icons.trending_down_rounded,
+                  size: SBSizes.iconSm,
+                  color: trendColor,
+                ),
+                Text(
+                  '${trend.abs().toStringAsFixed(0)}%',
+                  style: textTheme.labelSmall?.copyWith(color: trendColor),
+                ),
+              ],
+            ],
+          ),
           const SizedBox(height: SBSpacing.xxs),
-          Text(label, style: textTheme.bodySmall),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (caption != null) ...[
+            const SizedBox(height: SBSpacing.xxs),
+            Text(
+              caption!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+              ),
+            ),
+          ],
         ],
       ),
     );

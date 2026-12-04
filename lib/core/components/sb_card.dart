@@ -10,6 +10,13 @@ class SbCard extends StatelessWidget {
   final double? minHeight;
   final Color? color;
 
+  /// Draws a faint 1px outline. On by default for surface cards; turn it off
+  /// for cards that already sit on a contrasting tint.
+  final bool outlined;
+
+  /// Draws a soft ambient shadow to separate the card from the background.
+  final bool elevated;
+
   const SbCard({
     super.key,
     required this.child,
@@ -19,6 +26,8 @@ class SbCard extends StatelessWidget {
     this.margin,
     this.minHeight,
     this.color,
+    this.outlined = true,
+    this.elevated = false,
   });
 
   @override
@@ -26,12 +35,25 @@ class SbCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final Widget card = Container(
-      constraints: minHeight != null ? BoxConstraints(minHeight: minHeight!) : null,
+      constraints: minHeight != null
+          ? BoxConstraints(minHeight: minHeight!)
+          : null,
       padding: padding ?? const EdgeInsets.all(SBSpacing.lg),
       decoration: BoxDecoration(
         color: color ?? colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(SBRadius.xl),
-        border: Border.all(color: colorScheme.outlineVariant, width: 1),
+        border: outlined
+            ? Border.all(color: colorScheme.outlineVariant, width: 1)
+            : null,
+        boxShadow: elevated
+            ? [
+                BoxShadow(
+                  color: colorScheme.shadow.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
       ),
       child: child,
     );
@@ -53,10 +75,7 @@ class SbCard extends StatelessWidget {
       );
     }
 
-    return Padding(
-      padding: marginPadding,
-      child: card,
-    );
+    return Padding(padding: marginPadding, child: card);
   }
 }
 
@@ -67,6 +86,10 @@ class SbCardHeader extends StatelessWidget {
   final IconData? leadingIcon;
   final Color? leadingColor;
 
+  /// Shrinks the leading icon badge and gaps for headers inside dense
+  /// list tiles and the compact dashboard cards.
+  final bool compact;
+
   const SbCardHeader({
     super.key,
     required this.title,
@@ -74,40 +97,65 @@ class SbCardHeader extends StatelessWidget {
     this.trailing,
     this.leadingIcon,
     this.leadingColor,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final primaryColor = theme.colorScheme.primary;
+    final scheme = theme.colorScheme;
+    final primaryColor = scheme.primary;
+    final accent = leadingColor ?? primaryColor;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (leadingIcon != null) ...[
           Container(
-            padding: const EdgeInsets.all(SBSpacing.sm),
+            padding: EdgeInsets.all(compact ? SBSpacing.xs : SBSpacing.sm),
             decoration: BoxDecoration(
-              color: (leadingColor ?? primaryColor).withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(SBRadius.sm),
+              color: accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(
+                compact ? SBRadius.xs : SBRadius.sm,
+              ),
             ),
-            child: Icon(leadingIcon, color: leadingColor ?? primaryColor, size: SBSizes.iconMd),
+            child: Icon(
+              leadingIcon,
+              color: accent,
+              size: compact ? SBSizes.iconSm : SBSizes.iconMd,
+            ),
           ),
-          const SizedBox(width: SBSpacing.md),
+          SizedBox(width: compact ? SBSpacing.sm : SBSpacing.md),
         ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: textTheme.titleSmall),
-              if (subtitle != null)
+              Text(
+                title,
+                style: compact ? textTheme.titleSmall : textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (subtitle != null && subtitle!.trim().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: SBSpacing.xxs),
-                  child: Text(subtitle!, style: textTheme.bodySmall),
+                  child: Text(
+                    subtitle!,
+                    maxLines: compact ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
             ],
           ),
         ),
-        ?trailing,
+        if (trailing != null) ...[
+          const SizedBox(width: SBSpacing.sm),
+          trailing!,
+        ],
       ],
     );
   }

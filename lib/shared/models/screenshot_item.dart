@@ -217,6 +217,30 @@ class ScreenshotItem {
   bool isFromMonth(DateTime reference) =>
       createdAt.year == reference.year && createdAt.month == reference.month;
 
+  /// True when [query] appears (case-insensitively) in the OCR text, file
+  /// name or category. The screen can then highlight matches without a second
+  /// lowercasing pass; an empty query matches everything.
+  bool matchesQuery(String query) {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return true;
+    return searchHaystack.contains(needle);
+  }
+
+  /// A compact two-part subtitle for list rows: `Category · 1.2 MB`, with
+  /// the size dropped when it was never recorded so rows stay even.
+  String get subtitleDisplay {
+    final parts = <String>[categoryDisplay];
+    if (fileSize != null) parts.add(fileSizeDisplay);
+    return parts.join(' · ');
+  }
+
+  /// True when the image is unusually tall (aspect ratio below [threshold]),
+  /// which the viewer uses to switch to fit-width instead of fit-screen.
+  bool isTall({double threshold = 0.4}) {
+    final ratio = aspectRatio;
+    return ratio != null && ratio < threshold;
+  }
+
   /// Search haystack for this row: OCR text, file name and category joined
   /// and lowercased once, so callers do not rebuild it per keystroke.
   String get searchHaystack =>

@@ -6,11 +6,21 @@ class SbBadge extends StatelessWidget {
   final Color? color;
   final Color? textColor;
 
+  /// Optional leading glyph, e.g. a status icon next to "Processed".
+  final IconData? icon;
+
+  /// Renders a soft tinted pill instead of a solid fill: [color] becomes the
+  /// text/icon tone and its 14% tint the background. Reads calmer for status
+  /// labels that repeat down a list.
+  final bool soft;
+
   const SbBadge({
     super.key,
     required this.label,
     this.color,
     this.textColor,
+    this.icon,
+    this.soft = false,
   });
 
   @override
@@ -18,25 +28,39 @@ class SbBadge extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-    
-    final badgeColor = color ?? colorScheme.primary;
-    final onBadgeColor = textColor ?? colorScheme.onPrimary;
-    
-    final paddingBadge = const EdgeInsets.symmetric(horizontal: SBSpacing.sm, vertical: SBSpacing.xxs);
-    final radiusBadge = BorderRadius.circular(SBRadius.full);
+
+    final accent = color ?? colorScheme.primary;
+    final background = soft ? accent.withValues(alpha: 0.14) : accent;
+    final foreground = textColor ?? (soft ? accent : colorScheme.onPrimary);
 
     return Container(
-      padding: paddingBadge,
-      decoration: BoxDecoration(
-        color: badgeColor,
-        borderRadius: radiusBadge,
+      padding: const EdgeInsets.symmetric(
+        horizontal: SBSpacing.sm,
+        vertical: SBSpacing.xxs,
       ),
-      child: Text(
-        label,
-        style: textTheme.labelSmall?.copyWith(
-          color: onBadgeColor,
-          fontWeight: FontWeight.bold,
-        ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(SBRadius.full),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: foreground),
+            const SizedBox(width: SBSpacing.xxs),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

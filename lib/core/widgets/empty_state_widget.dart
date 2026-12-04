@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
-import '../theme/theme_extensions.dart';
 import '../utils/context_extensions.dart';
 
 /// Consistent empty-state presentation with an optional actionable button.
@@ -61,7 +60,6 @@ class EmptyStateWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final textTheme = context.textTheme;
-    final sb = context.sb;
 
     final effectiveAction =
         action ??
@@ -96,12 +94,12 @@ class EmptyStateWidget extends StatelessWidget {
                 padding: EdgeInsets.all(compact ? SBSpacing.sm : SBSpacing.xl),
                 decoration: BoxDecoration(
                   color: iconColor != null
-                      ? sb.tinted(iconColor!, alpha: 0.12)
+                      ? Color.alphaBlend(
+                          iconColor!.withValues(alpha: 0.12),
+                          colorScheme.surface,
+                        )
                       : colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(SBRadius.xxl),
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-                  ),
                 ),
                 child: Icon(
                   icon,
