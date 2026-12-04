@@ -120,3 +120,16 @@ extension IntExtensions on int {
     return this < 0 ? '-$buffer' : buffer.toString();
   }
 }
+
+/// Percentage and ratio helpers for counts rendered as progress values.
+extension IntProgressPresentation on int {
+  /// 0..1 share of [total], zero-safe.
+  double ratioOf(int total) => total <= 0 ? 0 : (this / total).clamp(0.0, 1.0);
+
+  /// Whole-number percent of [total], rounded, clamped to 0..100.
+  int percentOf(int total) => (ratioOf(total) * 100).round();
+
+  /// True when this is a small count that should be rendered as a word
+  /// (`None`, `One`, `Two`) rather than a digit in prose.
+  bool get isSmallCount => this >= 0 && this <= 2;
+}

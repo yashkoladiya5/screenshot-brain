@@ -151,3 +151,20 @@ extension DurationExtensions on Duration {
     return Duration(microseconds: (inMicroseconds * factor).round());
   }
 }
+
+/// Delay and countdown helpers for scheduled rescans.
+extension ScheduledDurationLabels on Duration {
+  /// Human "in N" label for a future [this] delay: `now`, `in 3 m`,
+  /// `in 2 h`, `in 4 d`.
+  String get untilLabel {
+    if (this <= Duration.zero) return 'now';
+    if (inMinutes < 1) return 'in ${inSeconds}s';
+    if (inHours < 1) return 'in ${inMinutes} m';
+    if (inDays < 1) return 'in ${inHours} h';
+    return 'in ${inDays} d';
+  }
+
+  /// True when the duration is closer to a whole-day step (>= 20 hours), so
+  /// the scheduler can snap it to days.
+  bool get looksLikeDayStep => this >= const Duration(hours: 20);
+}

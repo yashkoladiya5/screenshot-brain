@@ -81,3 +81,13 @@ extension NullableBoolExtensions on bool? {
   /// a chain of named predicate checks.
   bool equals(bool other) => this == other;
 }
+
+/// Tri-state helpers for nullable settings values restored from storage.
+extension NullableBoolSetting on bool? {
+  /// True only when explicitly true (null is treated as off).
+  bool get isExplicitlyOn => this == true;
+
+  /// This value as an on/off label with a custom fallback for null.
+  String labelOr(String fallback) =>
+      this == null ? fallback : (this! ? 'On' : 'Off');
+}

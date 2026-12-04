@@ -261,3 +261,23 @@ extension OcrTextPresentation on String {
     return '${substring(0, cut)}…';
   }
 }
+
+/// Query and label helpers for filter/search chips.
+extension FilterLabelStrings on String {
+  /// True when the string is a single short word suitable for a chip.
+  bool get isChipSized => trim().split(' ').length <= 2 && trim().length <= 18;
+
+  /// A de-duplicated, case-insensitive comparison key for chip lists.
+  String get filterKey => trim().toLowerCase();
+
+  /// This string with the query wrapped in brackets when it already contains
+  /// the query, otherwise unchanged — a marker-based highlight primitive.
+  String markSelfAgainst(String query) {
+    final needle = query.trim();
+    if (needle.isEmpty) return this;
+    final index = toLowerCase().indexOf(needle.toLowerCase());
+    if (index < 0) return this;
+    return '${substring(0, index)}[$needle]'
+        '${substring(index + needle.length)}';
+  }
+}
