@@ -92,3 +92,24 @@ String connectivityIconName({required bool? onWifi, required bool online}) {
   if (onWifi == null) return 'sync';
   return onWifi ? 'wifi' : 'signal_cellular_alt';
 }
+
+/// Severity of the current connection, for banner colour selection.
+enum ConnectionSeverity { unknown, offline, metered, unmetered }
+
+/// Classifies a connection state so banners can pick one of four tones.
+ConnectionSeverity connectionSeverity({
+  required bool? onWifi,
+  required bool online,
+}) {
+  if (!online) return ConnectionSeverity.offline;
+  if (onWifi == null) return ConnectionSeverity.unknown;
+  return onWifi ? ConnectionSeverity.unmetered : ConnectionSeverity.metered;
+}
+
+/// True when the connection state may hold a scan back, so the settings
+/// screen can warn before the user starts one.
+bool connectionBlocksWifiOnlyScan({
+  required bool ocrOnWifiOnly,
+  required bool? onWifi,
+  required bool online,
+}) => ocrOnWifiOnly && (onWifi == false || !online);

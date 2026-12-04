@@ -294,3 +294,41 @@ class ExpenseItem {
       'ExpenseItem(id: $id, screenshotId: $screenshotId, amount: $amount, '
       'merchant: $merchant, expenseDate: $expenseDate, status: ${status.name})';
 }
+
+/// Aggregation helpers over a list of expenses, shared by the dashboard and
+/// the CSV export.
+extension ExpenseItemCollection on Iterable<ExpenseItem> {
+  /// Total amount across the collection, ignoring rows without an amount.
+  double get amountTotal {
+    var total = 0.0;
+    for (final expense in this) {
+      total += expense.amount ?? 0;
+    }
+    return total;
+  }
+
+  /// The collection split into `(incomplete, complete)` rows, so the
+  /// dashboard can surface expenses missing an amount or merchant.
+  (List<ExpenseItem>, List<ExpenseItem>) get byReviewState => (
+    [
+      for (final e in this)
+        if (!e.isComplete) e,
+    ],
+    [
+      for (final e in this)
+        if (e.isComplete) e,
+    ],
+  );
+
+  /// The single largest expense, or null when nothing has an amount.
+  ExpenseItem? get largestByAmount {
+    ExpenseItem? best;
+    for (final expense in this) {
+      if ((expense.amount ?? 0) <= 0) continue;
+      if (best == null || (expense.amount ?? 0) > (best.amount ?? 0)) {
+        best = expense;
+      }
+    }
+    return best;
+  }
+}

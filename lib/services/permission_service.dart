@@ -329,3 +329,16 @@ class PermissionService {
     return opened;
   }
 }
+
+/// Stable codes for logging and analytics, decoupled from the enum names so a
+/// rename does not invalidate stored telemetry.
+extension GalleryPermissionStatusCodes on GalleryPermissionStatus {
+  String get analyticsCode => switch (this) {
+    GalleryPermissionStatus.granted => 'granted',
+    GalleryPermissionStatus.limited => 'limited',
+    GalleryPermissionStatus.denied => 'denied',
+    GalleryPermissionStatus.permanentlyDenied => 'permanently_denied',
+    GalleryPermissionStatus.restricted => 'restricted',
+    GalleryPermissionStatus.unsupported => 'unsupported',
+  };
+}

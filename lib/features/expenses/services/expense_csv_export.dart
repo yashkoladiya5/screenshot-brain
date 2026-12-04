@@ -147,3 +147,16 @@ String expenseCsvConfirmation(Iterable<ExpenseItem> expenses) {
   final noun = count == 1 ? 'expense' : 'expenses';
   return 'Exported $count $noun (${expenseCsvTotal(expenses).toIndianRupees()})';
 }
+
+/// A CSV cell-safe summary row appended by the export preview, separated by a
+/// blank line so spreadsheet readers keep it out of the data table.
+String buildExpenseCsvSummary(Iterable<ExpenseItem> expenses) {
+  final count = expenseCsvRowCount(expenses);
+  final total = expenseCsvTotal(expenses);
+  return '\r\n\r\nSummary,${_escapeText('$count rows')},'
+      '${_escapeText(total.toStringAsFixed(2))}';
+}
+
+String _escapeText(String value) => value.contains(',') || value.contains('"')
+    ? '"${value.replaceAll('"', '""')}"'
+    : value;

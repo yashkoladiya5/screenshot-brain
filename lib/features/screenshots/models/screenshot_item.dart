@@ -130,3 +130,30 @@ class ScreenshotItem {
   int get hashCode =>
       Object.hash(id, filePath, category, createdAt, isProcessed, isExpense);
 }
+
+/// Presentation helpers kept off the widget tree so list screens share one
+/// definition of the row copy.
+extension ScreenshotItemPresentation on ScreenshotItem {
+  /// A compact chip label that names the category or flags an unprocessed row.
+  String get statusChipLabel =>
+      isProcessed ? categoryDisplay : 'Needs processing';
+
+  /// True when the row should show a "new" dot: captured within the last
+  /// day and never opened (approximated by an unprocessed state).
+  bool get showsNewIndicator {
+    final now = DateTime.now();
+    return !isProcessed &&
+        createdAt.year == now.year &&
+        createdAt.month == now.month &&
+        createdAt.day == now.day;
+  }
+
+  /// The row's secondary line: category, size and dimensions in one string.
+  String get rowSubtitleLine {
+    final parts = <String>[
+      categoryDisplay,
+      if (hasFileSize) '$fileSizeBytes bytes',
+    ];
+    return parts.join(' · ');
+  }
+}
