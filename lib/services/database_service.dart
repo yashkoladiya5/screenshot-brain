@@ -172,3 +172,23 @@ class DatabaseService {
     }
   }
 }
+
+/// Snapshot of the database lifecycle for diagnostics screens.
+class DatabaseStatus {
+  const DatabaseStatus({required this.initialized, required this.generation});
+
+  /// True when an Isar instance is currently open.
+  final bool initialized;
+
+  /// Monotonic open/close counter; a change means cached collections were
+  /// invalidated and screens should re-query.
+  final int generation;
+
+  /// One-line label for the settings diagnostics section.
+  String get label => initialized
+      ? 'Database ready (generation $generation)'
+      : 'Database not opened';
+
+  @override
+  String toString() => 'DatabaseStatus($label)';
+}

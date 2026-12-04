@@ -566,3 +566,28 @@ class AnalyticsService {
   /// Round to two decimals (also used by repositories for display totals).
   static double roundTo2(num value) => (value * 100).roundToDouble() / 100;
 }
+
+/// Aggregation helpers over analytics buckets for dashboard summaries.
+extension AnalyticsBucketSummaries on List<MonthlyBucket> {
+  /// The bucket with the highest total, or null when every bucket is empty.
+  MonthlyBucket? get peakMonth {
+    MonthlyBucket? best;
+    for (final bucket in this) {
+      if (bucket.isEmpty) continue;
+      if (best == null || bucket.total > best.total) best = bucket;
+    }
+    return best;
+  }
+
+  /// Total amount across every bucket.
+  double get grandTotal {
+    var total = 0.0;
+    for (final bucket in this) {
+      total += bucket.total;
+    }
+    return total;
+  }
+
+  /// True when at least one bucket carries a non-zero total.
+  bool get hasAnySpend => any((bucket) => !bucket.isEmpty);
+}

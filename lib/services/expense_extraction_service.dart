@@ -624,3 +624,29 @@ class ExpenseExtractionService {
     );
   }
 }
+
+/// A lightweight, widget-free view of one extraction result used by the
+/// review UI before the row is saved.
+class ExtractionPreview {
+  const ExtractionPreview({
+    this.amount,
+    this.merchant,
+    this.category,
+    this.date,
+  });
+
+  final double? amount;
+  final String? merchant;
+  final String? category;
+  final DateTime? date;
+
+  /// True when the extraction found the two fields the row needs.
+  bool get isUsable => amount != null && (merchant ?? '').trim().isNotEmpty;
+
+  /// Fields the user still has to fill in, for inline "missing" hints.
+  List<String> get missingFields => [
+    if (amount == null) 'amount',
+    if ((merchant ?? '').trim().isEmpty) 'merchant',
+    if (date == null) 'date',
+  ];
+}

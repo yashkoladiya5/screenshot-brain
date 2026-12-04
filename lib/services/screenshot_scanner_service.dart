@@ -585,3 +585,30 @@ class ScreenshotScannerService {
     }
   }
 }
+
+/// Presentation helpers over a scanner batch, kept next to [ScannedAsset] so
+/// callers do not re-derive the same counts per screen.
+extension ScannedAssetBatch on Iterable<ScannedAsset> {
+  /// The batch reduced to the newest asset per path, guarding against a page
+  /// that listed the same file twice.
+  List<ScannedAsset> get dedupedByPath {
+    final byPath = <String, ScannedAsset>{};
+    for (final asset in this) {
+      final existing = byPath[asset.path];
+      if (existing == null || asset.modified.isAfter(existing.modified)) {
+        byPath[asset.path] = asset;
+      }
+    }
+    return byPath.values.toList();
+  }
+
+  /// Batch ordered newest first, matching the library's default sort.
+  List<ScannedAsset> get newestFirst =>
+      toList()..sort((a, b) => b.modified.compareTo(a.modified));
+
+  /// The batch bounded to assets modified on or after [since].
+  List<ScannedAsset> since(DateTime since) => [
+    for (final asset in this)
+      if (asset.isNewerThan(since)) asset,
+  ];
+}
