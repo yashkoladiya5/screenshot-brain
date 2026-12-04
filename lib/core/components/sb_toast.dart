@@ -8,13 +8,20 @@ class SbToast {
     required String message,
     bool isError = false,
     Duration duration = const Duration(seconds: 3),
+    SnackBarAction? action,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    final bgColor = isError ? colorScheme.errorContainer : colorScheme.secondaryContainer;
-    final fgColor = isError ? colorScheme.onErrorContainer : colorScheme.onSecondaryContainer;
-    final icon = isError ? Icons.error_outline_rounded : Icons.info_outline_rounded;
+
+    final bgColor = isError
+        ? colorScheme.errorContainer
+        : colorScheme.secondaryContainer;
+    final fgColor = isError
+        ? colorScheme.onErrorContainer
+        : colorScheme.onSecondaryContainer;
+    final icon = isError
+        ? Icons.error_outline_rounded
+        : Icons.info_outline_rounded;
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -27,6 +34,8 @@ class SbToast {
               Expanded(
                 child: Text(
                   message,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(color: fgColor),
                 ),
               ),
@@ -39,6 +48,7 @@ class SbToast {
           ),
           duration: duration,
           margin: const EdgeInsets.all(SBSpacing.md),
+          action: action,
         ),
       );
   }

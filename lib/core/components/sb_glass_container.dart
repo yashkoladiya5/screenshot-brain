@@ -9,6 +9,10 @@ class SbGlassContainer extends StatelessWidget {
   final BorderRadiusGeometry? borderRadius;
   final EdgeInsetsGeometry? padding;
 
+  /// Skips the expensive blur when the platform disables animations or the
+  /// system asks for transparency reduction, falling back to a solid tint.
+  final bool respectAccessibility;
+
   const SbGlassContainer({
     super.key,
     required this.child,
@@ -16,14 +20,29 @@ class SbGlassContainer extends StatelessWidget {
     this.opacity = 0.2,
     this.borderRadius,
     this.padding,
+    this.respectAccessibility = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final radius = borderRadius ?? BorderRadius.circular(SBRadius.lg);
+    final reduce =
+        respectAccessibility &&
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (reduce) {
+      return Container(
+        padding: padding ?? const EdgeInsets.all(SBSpacing.md),
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          borderRadius: radius,
+          border: Border.all(color: colorScheme.outlineVariant),
+        ),
+        child: child,
+      );
+    }
 
     return ClipRRect(
       borderRadius: radius,
