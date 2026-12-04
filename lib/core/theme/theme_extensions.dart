@@ -211,3 +211,17 @@ extension SbTheme on BuildContext {
   ScreenshotBrainThemeExtension get sb =>
       Theme.of(this).extension<ScreenshotBrainThemeExtension>()!;
 }
+
+/// Convenience accessors on the app's palette for common composite colours.
+extension PaletteConvenience on ScreenshotBrainThemeExtension {
+  /// The soft chip background for [status], derived from the card surface so
+  /// it blends with both light and dark cards.
+  Color chipFor(Color status) =>
+      Color.alphaBlend(status.withValues(alpha: 0.14), card);
+
+  /// The ink for text placed on [chipFor]'s fill: a darkened status colour on
+  /// light cards, the raw status on dark ones so it stays legible.
+  Color chipInkFor(Color status) => card.computeLuminance() > 0.5
+      ? Color.alphaBlend(status.withValues(alpha: 0.7), const Color(0xFF000000))
+      : status;
+}
