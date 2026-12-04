@@ -168,4 +168,39 @@ extension NumListExtensions<T extends num> on List<T> {
     if (span == 0) return List<double>.filled(length, 0);
     return [for (final value in this) (value - low) / span];
   }
+
+  /// The arithmetic median; `0` when empty. An even-length list averages the
+  /// two middle values, so it matches what a reader expects from the label.
+  double get median {
+    if (isEmpty) return 0;
+    final sorted = <num>[...this]..sort();
+    final mid = sorted.length ~/ 2;
+    if (sorted.length.isOdd) return sorted[mid].toDouble();
+    return (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+
+  /// Every value as a share of [total] (0..1); an all-zero list returns
+  /// all zeros instead of dividing by zero.
+  List<double> sharesOf(num total) {
+    if (total <= 0) return List<double>.filled(length, 0);
+    return [for (final value in this) value / total];
+  }
+
+  /// The element appearing most often, or `null` when empty. Ties resolve to
+  /// the value seen first, which keeps the label stable between rebuilds.
+  T? get modeOrNull {
+    if (isEmpty) return null;
+    final counts = <T, int>{};
+    T? best;
+    var bestCount = 0;
+    for (final value in this) {
+      final next = (counts[value] ?? 0) + 1;
+      counts[value] = next;
+      if (next > bestCount) {
+        best = value;
+        bestCount = next;
+      }
+    }
+    return best;
+  }
 }

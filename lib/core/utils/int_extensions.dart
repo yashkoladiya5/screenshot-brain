@@ -93,4 +93,30 @@ extension IntExtensions on int {
         : millions.toStringAsFixed(1);
     return '$sign${text.replaceAll(RegExp(r'\.0$'), '')}M';
   }
+
+  /// An ordinal label: 1 -> `1st`, 2 -> `2nd`, 11 -> `11th`, 23 -> `23rd`.
+  /// Used for ranked category leaderboards.
+  String toOrdinal() {
+    final value = abs();
+    final mod100 = value % 100;
+    if (mod100 >= 11 && mod100 <= 13) return '${this}th';
+    return switch (value % 10) {
+      1 => '${this}st',
+      2 => '${this}nd',
+      3 => '${this}rd',
+      _ => '${this}th',
+    };
+  }
+
+  /// Groups every three digits with separators: 1234567 -> `1,234,567`.
+  /// Negative values keep their sign in front.
+  String grouped({String separator = ','}) {
+    final digits = abs().toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(separator);
+      buffer.write(digits[i]);
+    }
+    return this < 0 ? '-$buffer' : buffer.toString();
+  }
 }

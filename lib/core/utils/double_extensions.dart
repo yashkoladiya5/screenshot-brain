@@ -76,4 +76,13 @@ extension DoubleExtensions on double {
   /// default: `1299.5.toIndianRupees()` -> `'₹1,299.50'`.
   String toIndianRupees({String symbol = '₹', int decimals = 2}) =>
       formatIndianNumber(this, symbol: symbol, decimals: decimals);
+
+  /// True when the value is within [epsilon] of zero, for float comparisons
+  /// after OCR parsing where `0.0000001` should count as spent nothing.
+  bool isEffectivelyZero({double epsilon = 1e-9}) => orZero.abs() <= epsilon;
+
+  /// Renders `0.734` as `73%`, clamped to 0..100 so a stray OCR-derived
+  /// ratio cannot print `-12%` or `NaN%`.
+  String toRatioPercent({int decimals = 0}) =>
+      '${(orZero.clamp(0.0, 1.0) * 100).toStringAsFixed(decimals)}%';
 }

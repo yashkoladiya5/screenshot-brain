@@ -107,4 +107,37 @@ extension DurationExtensions on Duration {
     if (inHours.abs() >= 1) return toHhMmSs();
     return toMmSs();
   }
+
+  /// Spoken-style duration with long units for toasts and settings copy:
+  /// `2 hours 5 minutes`, `45 seconds`, `1 day 3 hours`.
+  ///
+  /// Unlike [formatDurationShort] it keeps whole-unit names and pluralizes
+  /// correctly, and it never emits a trailing `0 seconds`.
+  String formatDurationLong() {
+    final total = inSeconds.abs();
+    if (total == 0) return '0 seconds';
+    final days = total ~/ 86400;
+    final hours = (total % 86400) ~/ 3600;
+    final minutes = (total % 3600) ~/ 60;
+    final seconds = total % 60;
+    String unit(int value, String singular) =>
+        '$value ${value == 1 ? singular : '${singular}s'}';
+    final parts = <String>[
+      if (days > 0) unit(days, 'day'),
+      if (hours > 0) unit(hours, 'hour'),
+      if (minutes > 0) unit(minutes, 'minute'),
+      if (seconds > 0) unit(seconds, 'second'),
+    ];
+    return parts.join(' ');
+  }
+
+  /// The coarsest non-zero unit label for a duration, e.g. `3 days`,
+  /// `2 hours`, `just now` for anything under a minute.
+  String coarsestUnit() {
+    final total = inSeconds.abs();
+    if (total < 60) return 'just now';
+    if (total < 3600) return '${total ~/ 60} min';
+    if (total < 86400) return '${total ~/ 3600} hr';
+    return '${total ~/ 86400} d';
+  }
 }

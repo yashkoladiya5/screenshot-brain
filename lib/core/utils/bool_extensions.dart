@@ -72,4 +72,12 @@ extension NullableBoolExtensions on bool? {
 
   /// Returns [fallback] when null, otherwise the wrapped value.
   bool or(bool fallback) => this ?? fallback;
+
+  /// Returns [enabled] when true and [disabled] when false, for building
+  /// paired widget states (icon, label, colour) without ternaries.
+  T pair<T>(T enabled, T disabled) => orFalse ? enabled : disabled;
+
+  /// True when this boolean equals [other]; reads better than `==` inside
+  /// a chain of named predicate checks.
+  bool equals(bool other) => this == other;
 }
