@@ -63,6 +63,18 @@ class LoadingWidget extends StatelessWidget {
     this.onCancel,
   });
 
+  /// A centred spinner with no message, for small surfaces (chips, tiles).
+  const LoadingWidget.spinner({super.key, this.indicatorSize = 20})
+    : message = null,
+      icon = null,
+      strokeWidth = 2,
+      semanticsLabel = null,
+      compact = true,
+      progress = null,
+      detail = null,
+      cancelLabel = null,
+      onCancel = null;
+
   /// A single-line inline spinner for buttons and list rows.
   const LoadingWidget.inline({super.key, this.message})
     : icon = null,
@@ -165,5 +177,14 @@ class LoadingWidget extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// TalkBack/VoiceOver label for the current state, exposed so the parent
+  /// screen can mirror it in a live region or app-bar subtitle.
+  String get announcementText {
+    if (message == null) return 'Loading';
+    final clamped = progress?.clamp(0.0, 1.0);
+    if (clamped == null) return 'Loading. $message';
+    return 'Loading. $message. ${(clamped * 100).round()}% complete';
   }
 }

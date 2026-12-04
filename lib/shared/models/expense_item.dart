@@ -182,6 +182,15 @@ class ExpenseItem {
 
   /// Spend category, or 'Uncategorized' when the row predates categorization.
   ///
+  /// True when the expense has a description or a merchant worth searching
+  /// by — the row is "findable" in the expense search.
+  bool get isSearchable => hasMerchant || (description ?? '').trim().isNotEmpty;
+
+  /// True when the extracted amount is suspiciously high for a single
+  /// receipt (over ten lakh), which almost always means OCR merged a
+  /// balance with a payment. The dashboard flags these for review.
+  bool get hasSuspiciousAmount => (amount ?? 0) > 1000000;
+
   /// Whitespace-only values fall back to the placeholder and padded values
   /// are trimmed, matching how `AnalyticsService` buckets categories —
   /// otherwise the same row shows a blank chip here but 'Uncategorized' on
