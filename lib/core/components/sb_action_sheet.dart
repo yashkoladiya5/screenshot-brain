@@ -7,11 +7,19 @@ class SbActionSheetItem {
   final VoidCallback onTap;
   final bool isDestructive;
 
+  /// Optional one-line explanation under the title (e.g. "Cannot be undone").
+  final String? subtitle;
+
+  /// Dims the row and ignores taps, for actions currently unavailable.
+  final bool enabled;
+
   const SbActionSheetItem({
     required this.title,
     required this.onTap,
     this.icon,
     this.isDestructive = false,
+    this.subtitle,
+    this.enabled = true,
   });
 }
 
@@ -53,7 +61,7 @@ class SbActionSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     // Add safe area padding at the bottom for modern devices
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
@@ -77,7 +85,10 @@ class SbActionSheet extends StatelessWidget {
               children: [
                 if (title != null || message != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg, vertical: SBSpacing.md),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SBSpacing.lg,
+                      vertical: SBSpacing.md,
+                    ),
                     child: Column(
                       children: [
                         if (title != null)
@@ -89,7 +100,8 @@ class SbActionSheet extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                        if (title != null && message != null) const SizedBox(height: 4),
+                        if (title != null && message != null)
+                          const SizedBox(height: 4),
                         if (message != null)
                           Text(
                             message!,
@@ -102,11 +114,16 @@ class SbActionSheet extends StatelessWidget {
                     ),
                   ),
                 if (title != null || message != null)
-                  Divider(height: 1, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                  Divider(
+                    height: 1,
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ...List.generate(actions.length, (index) {
                   final action = actions[index];
                   final isLast = index == actions.length - 1;
-                  final itemColor = action.isDestructive ? colorScheme.error : colorScheme.primary;
+                  final itemColor = action.isDestructive
+                      ? colorScheme.error
+                      : colorScheme.primary;
 
                   return Column(
                     mainAxisSize: MainAxisSize.min,
@@ -114,38 +131,83 @@ class SbActionSheet extends StatelessWidget {
                       Material(
                         color: Colors.transparent,
                         child: InkWell(
-                          onTap: () {
-                            Navigator.pop(context);
-                            action.onTap();
-                          },
+                          onTap: action.enabled
+                              ? () {
+                                  Navigator.pop(context);
+                                  action.onTap();
+                                }
+                              : null,
                           borderRadius: BorderRadius.only(
-                            bottomLeft: isLast ? const Radius.circular(SBRadius.xl) : Radius.zero,
-                            bottomRight: isLast ? const Radius.circular(SBRadius.xl) : Radius.zero,
+                            bottomLeft: isLast
+                                ? const Radius.circular(SBRadius.xl)
+                                : Radius.zero,
+                            bottomRight: isLast
+                                ? const Radius.circular(SBRadius.xl)
+                                : Radius.zero,
                           ),
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: SBSpacing.md),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                if (action.icon != null) ...[
-                                  Icon(action.icon, color: itemColor, size: 20),
-                                  const SizedBox(width: SBSpacing.sm),
-                                ],
-                                Text(
-                                  action.title,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: itemColor,
-                                    fontWeight: action.isDestructive ? FontWeight.w600 : FontWeight.w500,
+                          child: Opacity(
+                            opacity: action.enabled ? 1 : 0.45,
+                            child: Container(
+                              width: double.infinity,
+                              constraints: const BoxConstraints(
+                                minHeight: SBSizes.minTouchTarget,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: SBSpacing.lg,
+                                vertical: SBSpacing.md,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (action.icon != null) ...[
+                                    Icon(
+                                      action.icon,
+                                      color: itemColor,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: SBSpacing.sm),
+                                  ],
+                                  Flexible(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          action.title,
+                                          style: theme.textTheme.titleMedium
+                                              ?.copyWith(
+                                                color: itemColor,
+                                                fontWeight: action.isDestructive
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w500,
+                                              ),
+                                        ),
+                                        if (action.subtitle != null)
+                                          Text(
+                                            action.subtitle!,
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                       if (!isLast)
-                        Divider(height: 1, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                        Divider(
+                          height: 1,
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.5,
+                          ),
+                        ),
                     ],
                   );
                 }),

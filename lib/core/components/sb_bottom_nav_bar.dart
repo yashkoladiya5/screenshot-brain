@@ -6,10 +6,14 @@ class SbBottomNavBarItem {
   final IconData activeIcon;
   final String label;
 
+  /// Optional unread count rendered as a small badge over the icon.
+  final int? badgeCount;
+
   const SbBottomNavBarItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
+    this.badgeCount,
   });
 }
 
@@ -43,42 +47,61 @@ class SbBottomNavBar extends StatelessWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: SBSpacing.sm, vertical: SBSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: SBSpacing.sm,
+            vertical: SBSpacing.sm,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(items.length, (index) {
               final item = items[index];
               final isSelected = index == currentIndex;
 
-              return GestureDetector(
-                onTap: () => onTap(index),
-                behavior: HitTestBehavior.opaque,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
-                  padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg, vertical: SBSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: isSelected ? colorScheme.primaryContainer.withValues(alpha: 0.5) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(SBRadius.full),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isSelected ? item.activeIcon : item.icon,
-                        color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                      ),
-                      if (isSelected) ...[
-                        const SizedBox(width: SBSpacing.xs),
-                        Text(
-                          item.label,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.bold,
+              return Semantics(
+                selected: isSelected,
+                button: true,
+                label: item.label,
+                child: InkWell(
+                  onTap: () => onTap(index),
+                  borderRadius: BorderRadius.circular(SBRadius.full),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SBSpacing.lg,
+                      vertical: SBSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? colorScheme.primaryContainer.withValues(alpha: 0.5)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(SBRadius.full),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _maybeBadge(
+                          colorScheme,
+                          item.badgeCount,
+                          Icon(
+                            isSelected ? item.activeIcon : item.icon,
+                            color: isSelected
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
                           ),
                         ),
+                        if (isSelected) ...[
+                          const SizedBox(width: SBSpacing.xs),
+                          Text(
+                            item.label,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               );
@@ -86,6 +109,16 @@ class SbBottomNavBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _maybeBadge(ColorScheme colorScheme, int? count, Widget child) {
+    if (count == null || count <= 0) return child;
+    return Badge(
+      label: Text(count > 99 ? '99+' : '$count'),
+      backgroundColor: colorScheme.error,
+      textColor: colorScheme.onError,
+      child: child,
     );
   }
 }
