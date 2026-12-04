@@ -9,6 +9,12 @@ class SbAnimatedExpandingSearch extends StatefulWidget {
   final Color textColor;
   final double expandedWidth;
 
+  /// Autofocus and expand as soon as the widget is first laid out.
+  final bool autofocus;
+
+  /// Accessibility label for the collapsed search affordance.
+  final String semanticLabel;
+
   const SbAnimatedExpandingSearch({
     super.key,
     this.onSubmitted,
@@ -18,13 +24,17 @@ class SbAnimatedExpandingSearch extends StatefulWidget {
     this.iconColor = Colors.grey,
     this.textColor = Colors.black87,
     this.expandedWidth = 300.0,
+    this.autofocus = false,
+    this.semanticLabel = 'Search',
   });
 
   @override
-  State<SbAnimatedExpandingSearch> createState() => _SbAnimatedExpandingSearchState();
+  State<SbAnimatedExpandingSearch> createState() =>
+      _SbAnimatedExpandingSearchState();
 }
 
-class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch> with SingleTickerProviderStateMixin {
+class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _widthAnimation;
   final TextEditingController _textController = TextEditingController();
@@ -40,18 +50,21 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch> w
     );
 
     _widthAnimation = Tween<double>(
-      begin: 50.0, 
+      begin: 50.0,
       end: widget.expandedWidth,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutQuart,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutQuart));
 
     _focusNode.addListener(() {
       if (!_focusNode.hasFocus && _textController.text.isEmpty) {
         _closeSearch();
       }
     });
+
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_isExpanded) _toggleSearch();
+      });
+    }
   }
 
   @override
@@ -99,31 +112,34 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch> w
           decoration: BoxDecoration(
             color: widget.backgroundColor,
             borderRadius: BorderRadius.circular(25.0),
-            boxShadow: _isExpanded ? [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
-              )
-            ] : null,
+            boxShadow: _isExpanded
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             children: [
-              GestureDetector(
-                onTap: _toggleSearch,
-                behavior: HitTestBehavior.opaque,
-                child: SizedBox(
-                  width: 50.0,
-                  height: 50.0,
-                  child: Center(
-                    child: Icon(
-                      Icons.search,
-                      color: widget.iconColor,
+              Semantics(
+                button: true,
+                label: _isExpanded ? 'Submit search' : widget.semanticLabel,
+                child: GestureDetector(
+                  onTap: _toggleSearch,
+                  behavior: HitTestBehavior.opaque,
+                  child: SizedBox(
+                    width: 50.0,
+                    height: 50.0,
+                    child: Center(
+                      child: Icon(Icons.search, color: widget.iconColor),
                     ),
                   ),
                 ),
               ),
-              
+
               Expanded(
                 child: Opacity(
                   opacity: _controller.value,
@@ -134,10 +150,14 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch> w
                       focusNode: _focusNode,
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
+                      textInputAction: TextInputAction.search,
                       style: TextStyle(color: widget.textColor),
                       decoration: InputDecoration(
                         hintText: widget.hintText,
-                        hintStyle: TextStyle(color: widget.iconColor.withValues(alpha: 0.7)),
+                        hintMaxLines: 1,
+                        hintStyle: TextStyle(
+                          color: widget.iconColor.withValues(alpha: 0.7),
+                        ),
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.only(right: 16.0),
                       ),
@@ -145,21 +165,25 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch> w
                   ),
                 ),
               ),
-              
+
               if (_isExpanded && _controller.value > 0.5)
                 Opacity(
-                  opacity: (_controller.value - 0.5) * 2, 
-                  child: GestureDetector(
-                    onTap: _closeSearch,
-                    behavior: HitTestBehavior.opaque,
-                    child: SizedBox(
-                      width: 50.0,
-                      height: 50.0,
-                      child: Center(
-                        child: Icon(
-                          Icons.close,
-                          color: widget.iconColor,
-                          size: 20,
+                  opacity: (_controller.value - 0.5) * 2,
+                  child: Semantics(
+                    button: true,
+                    label: 'Clear search',
+                    child: GestureDetector(
+                      onTap: _closeSearch,
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        width: 50.0,
+                        height: 50.0,
+                        child: Center(
+                          child: Icon(
+                            Icons.close,
+                            color: widget.iconColor,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
@@ -168,7 +192,7 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch> w
             ],
           ),
         );
-      }
+      },
     );
   }
 }

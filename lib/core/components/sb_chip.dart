@@ -8,6 +8,12 @@ class SbChip extends StatelessWidget {
   final VoidCallback? onTap;
   final bool selected;
 
+  /// Optional trailing count rendered in a muted pill (e.g. `Bills 12`).
+  final int? count;
+
+  /// Shows a selected checkmark before the label.
+  final bool showCheckWhenSelected;
+
   const SbChip({
     super.key,
     required this.label,
@@ -15,6 +21,8 @@ class SbChip extends StatelessWidget {
     this.color,
     this.onTap,
     this.selected = false,
+    this.count,
+    this.showCheckWhenSelected = false,
   });
 
   @override
@@ -27,33 +35,85 @@ class SbChip extends StatelessWidget {
     final widthBox = const SizedBox(width: SBSpacing.xs);
     final borderRadius = BorderRadius.circular(SBRadius.lg);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: SBAnimations.fast,
-        padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.sm),
-        decoration: BoxDecoration(
-          color: selected ? chipColor.withValues(alpha: 0.15) : Colors.transparent,
-          borderRadius: borderRadius,
-          border: Border.all(
-            color: selected ? chipColor.withValues(alpha: 0.4) : colorScheme.outlineVariant,
-            width: 1,
+    return Semantics(
+      button: onTap != null,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: SBAnimations.fast,
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(
+            horizontal: SBSpacing.md,
+            vertical: SBSpacing.sm,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: SBSizes.iconSm, color: selected ? chipColor : colorScheme.onSurfaceVariant),
-              widthBox,
-            ],
-            Text(
-              label,
-              style: textTheme.labelMedium?.copyWith(
-                color: selected ? chipColor : colorScheme.onSurfaceVariant,
-              ),
+          decoration: BoxDecoration(
+            color: selected
+                ? chipColor.withValues(alpha: 0.15)
+                : Colors.transparent,
+            borderRadius: borderRadius,
+            border: Border.all(
+              color: selected
+                  ? chipColor.withValues(alpha: 0.4)
+                  : colorScheme.outlineVariant,
+              width: 1,
             ),
-          ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showCheckWhenSelected && selected) ...[
+                Icon(
+                  Icons.check_rounded,
+                  size: SBSizes.iconSm,
+                  color: chipColor,
+                ),
+                widthBox,
+              ],
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: SBSizes.iconSm,
+                  color: selected ? chipColor : colorScheme.onSurfaceVariant,
+                ),
+                widthBox,
+              ],
+              Text(
+                label,
+                style: textTheme.labelMedium?.copyWith(
+                  color: selected ? chipColor : colorScheme.onSurfaceVariant,
+                  fontWeight: selected
+                      ? SBTypography.weightSemibold
+                      : SBTypography.weightMedium,
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: SBSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (selected ? chipColor : colorScheme.onSurfaceVariant)
+                        .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: selected
+                          ? chipColor
+                          : colorScheme.onSurfaceVariant,
+                      fontWeight: SBTypography.weightSemibold,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

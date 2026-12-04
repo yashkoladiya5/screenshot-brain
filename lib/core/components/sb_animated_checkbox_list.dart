@@ -5,11 +5,19 @@ class SbAnimatedCheckboxList extends StatefulWidget {
   final ValueChanged<List<String>>? onChanged;
   final Color activeColor;
 
+  /// Items ticked when the list is first built (uncontrolled initial state).
+  final List<String> initialSelection;
+
+  /// Dims every row and ignores taps, e.g. while a save is in flight.
+  final bool enabled;
+
   const SbAnimatedCheckboxList({
     super.key,
     required this.items,
     this.onChanged,
     this.activeColor = Colors.blueAccent,
+    this.initialSelection = const [],
+    this.enabled = true,
   });
 
   @override
@@ -17,9 +25,13 @@ class SbAnimatedCheckboxList extends StatefulWidget {
 }
 
 class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
-  final Set<String> _selectedItems = {};
+  late final Set<String> _selectedItems = {
+    for (final item in widget.initialSelection)
+      if (widget.items.contains(item)) item,
+  };
 
   void _toggleItem(String item) {
+    if (!widget.enabled) return;
     setState(() {
       if (_selectedItems.contains(item)) {
         _selectedItems.remove(item);
@@ -27,10 +39,10 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
         _selectedItems.add(item);
       }
     });
-    
-    if (widget.onChanged != null) {
-      widget.onChanged!(_selectedItems.toList());
-    }
+    widget.onChanged?.call([
+      for (final item in widget.items)
+        if (_selectedItems.contains(item)) item,
+    ]);
   }
 
   @override
@@ -40,55 +52,66 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: widget.items.map((item) {
         final bool isSelected = _selectedItems.contains(item);
-        
-        return GestureDetector(
-          onTap: () => _toggleItem(item),
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutBack,
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: isSelected ? widget.activeColor : Colors.transparent,
-                    borderRadius: BorderRadius.circular(6.0),
-                    border: Border.all(
-                      color: isSelected ? widget.activeColor : Colors.grey,
-                      width: 2.0,
+
+        return Semantics(
+          checked: isSelected,
+          label: item,
+          enabled: widget.enabled,
+          child: GestureDetector(
+            onTap: () => _toggleItem(item),
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutBack,
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? widget.activeColor
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(6.0),
+                      border: Border.all(
+                        color: isSelected ? widget.activeColor : Colors.grey,
+                        width: 2.0,
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: AnimatedScale(
-                      scale: isSelected ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.elasticOut,
-                      child: const Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 16,
+                    child: Center(
+                      child: AnimatedScale(
+                        scale: isSelected ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.elasticOut,
+                        child: const Icon(
+                          Icons.check,
+                          color: Colors.white,
+                          size: 16,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 200),
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: isSelected ? widget.activeColor : Colors.black87,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    decoration: isSelected ? TextDecoration.lineThrough : TextDecoration.none,
-                    decorationColor: widget.activeColor,
-                    decorationThickness: 2.0,
+                  const SizedBox(width: 12),
+                  AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 200),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: isSelected ? widget.activeColor : Colors.black87,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      decoration: isSelected
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
+                      decorationColor: widget.activeColor,
+                      decorationThickness: 2.0,
+                    ),
+                    child: Text(item),
                   ),
-                  child: Text(item),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
