@@ -73,6 +73,40 @@ class GalleryPermissionResult {
       status == GalleryPermissionStatus.denied ||
       status == GalleryPermissionStatus.unsupported;
 
+  /// True when nothing blocks reading screenshots right now (granted,
+  /// limited or unsupported platforms such as desktop where the file system
+  /// is read directly).
+  bool get canProceed =>
+      canReadPhotos || status == GalleryPermissionStatus.unsupported;
+
+  /// A short call to action that matches the status: the primary button
+  /// label on the permission screen.
+  String get primaryActionLabel {
+    if (canReadPhotos) return 'Continue';
+    if (requiresSettings) return 'Open Settings';
+    if (status == GalleryPermissionStatus.restricted) return 'Learn more';
+    if (status == GalleryPermissionStatus.unsupported) return 'Continue';
+    return 'Allow Access';
+  }
+
+  /// A one-line explanation of what the user can do next, suitable for the
+  /// helper text under the primary button.
+  String get nextStepHint {
+    switch (status) {
+      case GalleryPermissionStatus.granted:
+      case GalleryPermissionStatus.limited:
+        return 'Screenshot Brain can read your screenshots.';
+      case GalleryPermissionStatus.permanentlyDenied:
+        return 'Enable photo access in system settings to continue.';
+      case GalleryPermissionStatus.restricted:
+        return 'Gallery access is restricted by device policy.';
+      case GalleryPermissionStatus.unsupported:
+        return 'This platform reads screenshots directly from disk.';
+      case GalleryPermissionStatus.denied:
+        return 'Tap Allow Access to scan your screenshots.';
+    }
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

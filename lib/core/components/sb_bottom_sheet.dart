@@ -9,14 +9,21 @@ class SbBottomSheet {
     bool isScrollControlled = true,
     bool useRootNavigator = true,
     String? title,
+    bool isDismissible = true,
+    bool enableDrag = true,
+    VoidCallback? onClosed,
+    bool showDragHandle = true,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
       useRootNavigator: useRootNavigator,
+      isDismissible: isDismissible,
+      enableDrag: enableDrag,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (BuildContext context) {
         return Container(
@@ -30,24 +37,50 @@ class SbBottomSheet {
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
           child: SafeArea(
+            top: false,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: SBSpacing.sm),
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
+                if (showDragHandle) ...[
+                  const SizedBox(height: SBSpacing.sm),
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colorScheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
+                ],
                 if (title != null) ...[
                   const SizedBox(height: SBSpacing.md),
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: SBSpacing.sm),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SBSpacing.lg,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.close_rounded, size: 20),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: SBSpacing.xs),
                   Divider(height: 1, color: colorScheme.outlineVariant),
-                ],
+                ] else
+                  const SizedBox(height: SBSpacing.md),
                 const SizedBox(height: SBSpacing.md),
                 Flexible(child: child),
                 const SizedBox(height: SBSpacing.md),

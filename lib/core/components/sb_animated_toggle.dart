@@ -9,6 +9,16 @@ class SbAnimatedToggle extends StatefulWidget {
   final IconData? activeIcon;
   final IconData? inactiveIcon;
 
+  /// Accessible label announced by screen readers.
+  final String? semanticLabel;
+
+  /// Disables taps and dims the control, e.g. while a settings save is in
+  /// flight.
+  final bool enabled;
+
+  /// Stretch the pill across its parent instead of the fixed 64x36 size.
+  final bool expanded;
+
   const SbAnimatedToggle({
     super.key,
     required this.value,
@@ -17,13 +27,17 @@ class SbAnimatedToggle extends StatefulWidget {
     this.inactiveColor,
     this.activeIcon = Icons.check_rounded,
     this.inactiveIcon = Icons.close_rounded,
+    this.semanticLabel,
+    this.enabled = true,
+    this.expanded = false,
   });
 
   @override
   State<SbAnimatedToggle> createState() => _SbAnimatedToggleState();
 }
 
-class _SbAnimatedToggleState extends State<SbAnimatedToggle> with SingleTickerProviderStateMixin {
+class _SbAnimatedToggleState extends State<SbAnimatedToggle>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Alignment> _alignmentAnimation;
   late Animation<Color?> _colorAnimation;
@@ -39,10 +53,7 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle> with SingleTickerPr
     _alignmentAnimation = AlignmentTween(
       begin: Alignment.centerLeft,
       end: Alignment.centerRight,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     if (widget.value) {
       _controller.value = 1.0;
@@ -53,14 +64,11 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle> with SingleTickerPr
   void didChangeDependencies() {
     super.didChangeDependencies();
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     _colorAnimation = ColorTween(
       begin: widget.inactiveColor ?? colorScheme.surfaceContainerHighest,
       end: widget.activeColor ?? colorScheme.primary,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
   }
 
   @override
@@ -82,75 +90,84 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle> with SingleTickerPr
   }
 
   void _toggle() {
+    if (!widget.enabled) return;
     widget.onChanged(!widget.value);
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggle,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return Container(
-            width: 64.0,
-            height: 36.0,
-            padding: const EdgeInsets.all(4.0),
-            decoration: BoxDecoration(
-              color: _colorAnimation.value,
-              borderRadius: BorderRadius.circular(SBRadius.full),
-            ),
-            child: Align(
-              alignment: _alignmentAnimation.value,
+    return Semantics(
+      toggled: widget.value,
+      enabled: widget.enabled,
+      label: widget.semanticLabel ?? 'Toggle',
+      child: GestureDetector(
+        onTap: _toggle,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return Opacity(
+              opacity: widget.enabled ? 1 : 0.5,
               child: Container(
-                width: 28.0,
-                height: 28.0,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    )
-                  ],
+                width: widget.expanded ? double.infinity : 64.0,
+                height: 36.0,
+                padding: const EdgeInsets.all(4.0),
+                decoration: BoxDecoration(
+                  color: _colorAnimation.value,
+                  borderRadius: BorderRadius.circular(SBRadius.full),
                 ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Active Icon
-                    if (widget.activeIcon != null)
-                      Opacity(
-                        opacity: _controller.value,
-                        child: Transform.scale(
-                          scale: _controller.value,
-                          child: Icon(
-                            widget.activeIcon,
-                            size: 16,
-                            color: _colorAnimation.value,
-                          ),
+                child: Align(
+                  alignment: _alignmentAnimation.value,
+                  child: Container(
+                    width: 28.0,
+                    height: 28.0,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
                         ),
-                      ),
-                    // Inactive Icon
-                    if (widget.inactiveIcon != null)
-                      Opacity(
-                        opacity: 1.0 - _controller.value,
-                        child: Transform.scale(
-                          scale: 1.0 - _controller.value,
-                          child: Icon(
-                            widget.inactiveIcon,
-                            size: 16,
-                            color: _colorAnimation.value,
+                      ],
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Active Icon
+                        if (widget.activeIcon != null)
+                          Opacity(
+                            opacity: _controller.value,
+                            child: Transform.scale(
+                              scale: _controller.value,
+                              child: Icon(
+                                widget.activeIcon,
+                                size: 16,
+                                color: _colorAnimation.value,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                  ],
+                        // Inactive Icon
+                        if (widget.inactiveIcon != null)
+                          Opacity(
+                            opacity: 1.0 - _controller.value,
+                            child: Transform.scale(
+                              scale: 1.0 - _controller.value,
+                              child: Icon(
+                                widget.inactiveIcon,
+                                size: 16,
+                                color: _colorAnimation.value,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
