@@ -183,3 +183,14 @@ class AppColors {
     lightElevated,
   ];
 }
+
+/// Brightness-aware helpers over a surface colour.
+extension SurfaceContrast on Color {
+  /// True when the surface is light enough to warrant dark ink.
+  bool get prefersDarkInk => computeLuminance() > 0.5;
+
+  /// A contrasting hairline for a divider drawn on this surface.
+  Color get hairline => prefersDarkInk
+      ? Colors.black.withValues(alpha: 0.12)
+      : Colors.white.withValues(alpha: 0.12);
+}

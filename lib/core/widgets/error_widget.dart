@@ -243,3 +243,16 @@ class AppErrorWidget extends StatelessWidget {
     );
   }
 }
+
+/// Copy helpers for the details block, exposed so the copy action and tests
+/// share one definition of what gets copied.
+extension ErrorDetailsCopy on AppErrorWidget {
+  /// The trimmed detail text that the copy button places on the clipboard.
+  String? get copyableDetails {
+    final value = details?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  /// True when the copy affordance should be rendered at all.
+  bool get canCopy => allowCopyDetails && copyableDetails != null;
+}

@@ -114,3 +114,20 @@ class ThemeUtils {
     );
   }
 }
+
+/// Convenience helpers over the panel record returned by
+/// [ThemeUtils.panelColors].
+extension PanelRecordConvenience on (Color, Color) {
+  /// The surface colour of the pair.
+  Color get panelSurface => $1;
+
+  /// The border colour of the pair.
+  Color get panelBorder => $2;
+
+  /// A one-pixel border decoration for an inset panel.
+  BoxDecoration get panelDecoration => BoxDecoration(
+    color: $1,
+    borderRadius: BorderRadius.circular(12),
+    border: Border.all(color: $2),
+  );
+}
