@@ -43,9 +43,33 @@ class _SbMonthPickerState extends State<SbMonthPicker> {
     _currentDate = widget.initialDate;
   }
 
+  @override
+  void didUpdateWidget(covariant SbMonthPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialDate != oldWidget.initialDate) {
+      _currentDate = widget.initialDate;
+    }
+  }
+
+  /// First/last selectable month, respecting whichever bounds were supplied.
+  DateTime? get _minMonth => widget.firstDate == null
+      ? null
+      : DateTime(widget.firstDate!.year, widget.firstDate!.month);
+
+  DateTime? get _maxMonth => widget.lastDate == null
+      ? null
+      : DateTime(widget.lastDate!.year, widget.lastDate!.month);
+
   void _changeYear(int delta) {
+    var next = DateTime(_currentDate.year + delta, _currentDate.month);
+    final min = _minMonth;
+    final max = _maxMonth;
+    // Clamp instead of letting the header walk into years whose every month
+    // is disabled; the old code let the user navigate outside the range.
+    if (min != null && next.isBefore(min)) next = min;
+    if (max != null && next.isAfter(max)) next = max;
     setState(() {
-      _currentDate = DateTime(_currentDate.year + delta, _currentDate.month);
+      _currentDate = next;
     });
   }
 

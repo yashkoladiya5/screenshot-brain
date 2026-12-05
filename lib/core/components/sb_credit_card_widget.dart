@@ -21,13 +21,26 @@ class SbCreditCardWidget extends StatelessWidget {
 
   String _formatCardNumber(String number, bool obscure) {
     final cleaned = number.replaceAll(RegExp(r'\D'), '');
-    if (cleaned.length < 16) return number; // Return original if not valid
+    if (cleaned.isEmpty) return '•••• •••• •••• ••••';
 
+    // Mask anything distinguishable, including 15-digit Amex numbers: the old
+    // `< 16` branch returned the raw number, exposing a full PAN despite
+    // `isObscured` being true.
     if (obscure) {
-      return '**** **** **** ${cleaned.substring(12, 16)}';
+      final last4 = cleaned.length <= 4
+          ? cleaned
+          : cleaned.substring(cleaned.length - 4);
+      return '•••• •••• •••• $last4';
     }
 
-    return '${cleaned.substring(0, 4)} ${cleaned.substring(4, 8)} ${cleaned.substring(8, 12)} ${cleaned.substring(12, 16)}';
+    final groups = <String>[];
+    for (var i = 0; i < cleaned.length && i < 16; i += 4) {
+      groups.add(cleaned.substring(i, (i + 4).clamp(0, cleaned.length)));
+    }
+    while (groups.length < 4) {
+      groups.add('••••');
+    }
+    return groups.join(' ');
   }
 
   @override
@@ -64,8 +77,17 @@ class SbCreditCardWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              customLogo ?? Icon(Icons.credit_card_rounded, color: Colors.white.withValues(alpha: 0.8), size: 32),
-              Icon(Icons.contactless_rounded, color: Colors.white.withValues(alpha: 0.8), size: 28),
+              customLogo ??
+                  Icon(
+                    Icons.credit_card_rounded,
+                    color: Colors.white.withValues(alpha: 0.8),
+                    size: 32,
+                  ),
+              Icon(
+                Icons.contactless_rounded,
+                color: Colors.white.withValues(alpha: 0.8),
+                size: 28,
+              ),
             ],
           ),
           const SizedBox(height: SBSpacing.xxl),
@@ -83,30 +105,35 @@ class SbCreditCardWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'CARD HOLDER',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.0,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'CARD HOLDER',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.6),
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.0,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    cardHolder.toUpperCase(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.0,
+                    const SizedBox(height: 4),
+                    Text(
+                      cardHolder.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.0,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: SBSpacing.md),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

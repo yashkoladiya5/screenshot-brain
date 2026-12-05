@@ -33,30 +33,57 @@ class _SbOtpInputState extends State<SbOtpInput> {
   late List<FocusNode> _focusNodes;
   late List<TextEditingController> _controllers;
 
-  @override
-  void initState() {
-    super.initState();
+  /// One node per box for the key listener. The build method used to create
+  /// a fresh `FocusNode()` on every rebuild, leaking nodes and never
+  /// receiving key events because nothing ever focused them.
+  late List<FocusNode> _keyNodes;
+
+  void _allocateNodes() {
     _focusNodes = List.generate(widget.length, (index) => FocusNode());
     _controllers = List.generate(
       widget.length,
       (index) => TextEditingController(),
     );
+    _keyNodes = List.generate(widget.length, (index) => FocusNode());
+  }
+
+  void _disposeNodes() {
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    for (final node in _keyNodes) {
+      node.dispose();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _allocateNodes();
 
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         FocusScope.of(context).requestFocus(_focusNodes[0]);
       });
     }
   }
 
   @override
+  void didUpdateWidget(covariant SbOtpInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.length != oldWidget.length) {
+      _disposeNodes();
+      _allocateNodes();
+    }
+  }
+
+  @override
   void dispose() {
-    for (var node in _focusNodes) {
-      node.dispose();
-    }
-    for (var controller in _controllers) {
-      controller.dispose();
-    }
+    _disposeNodes();
     super.dispose();
   }
 
@@ -114,7 +141,7 @@ class _SbOtpInputState extends State<SbOtpInput> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: KeyboardListener(
-                focusNode: FocusNode(), // Dummy node for listener
+                focusNode: _keyNodes[index],
                 onKeyEvent: (event) => _onKeyEvent(event, index),
                 child: TextFormField(
                   controller: _controllers[index],

@@ -13,6 +13,9 @@ class SbCircularAvatar extends StatelessWidget {
   /// Accessibility label; defaults to [name].
   final String? semanticLabel;
 
+  /// Optional spoken description of [statusColor], e.g. 'online'.
+  final String? statusSemanticLabel;
+
   const SbCircularAvatar({
     super.key,
     this.imageUrl,
@@ -22,6 +25,7 @@ class SbCircularAvatar extends StatelessWidget {
     this.foregroundColor,
     this.statusColor,
     this.semanticLabel,
+    this.statusSemanticLabel,
   });
 
   String _getInitials(String name) {
@@ -79,9 +83,14 @@ class SbCircularAvatar extends StatelessWidget {
 
   Widget _withStatus(BuildContext context, Widget avatar) {
     final status = statusColor;
+    final baseLabel = semanticLabel ?? name ?? 'Avatar';
+    final statusLabel = statusSemanticLabel;
     final labelled = Semantics(
-      label: semanticLabel ?? name ?? 'Avatar',
+      label: statusLabel == null || statusLabel.isEmpty
+          ? baseLabel
+          : '$baseLabel, $statusLabel',
       image: true,
+      excludeSemantics: true,
       child: avatar,
     );
     if (status == null) return labelled;

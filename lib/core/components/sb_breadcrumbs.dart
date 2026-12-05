@@ -19,6 +19,9 @@ class SbBreadcrumbs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Release builds strip the constructor assert; an empty trail would make
+    // the generated index arithmetic negative and crash the row.
+    if (paths.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
