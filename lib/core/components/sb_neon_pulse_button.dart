@@ -7,6 +7,9 @@ class SbNeonPulseButton extends StatefulWidget {
   final double width;
   final double height;
 
+  /// Screen-reader label; defaults to [text].
+  final String? semanticLabel;
+
   const SbNeonPulseButton({
     super.key,
     required this.onTap,
@@ -14,16 +17,18 @@ class SbNeonPulseButton extends StatefulWidget {
     this.neonColor = const Color(0xFF00FFCC), // Cyberpunk Cyan
     this.width = 200.0,
     this.height = 60.0,
+    this.semanticLabel,
   });
 
   @override
   State<SbNeonPulseButton> createState() => _SbNeonPulseButtonState();
 }
 
-class _SbNeonPulseButtonState extends State<SbNeonPulseButton> with TickerProviderStateMixin {
+class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
+    with TickerProviderStateMixin {
   late AnimationController _pulseController;
   late AnimationController _pressController;
-  
+
   bool _isPressed = false;
 
   @override
@@ -34,7 +39,7 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton> with TickerProvid
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..repeat(reverse: true);
-    
+
     // Controls the physical press-down and light-burst effect
     _pressController = AnimationController(
       vsync: this,
@@ -73,86 +78,96 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton> with TickerProvid
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: _handleTapDown,
-      onTapUp: _handleTapUp,
-      onTapCancel: _handleTapCancel,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_pulseController, _pressController]),
-        builder: (context, child) {
-          // 1. Idle Pulse Physics
-          // Use easeInOut for a smoother breathing curve
-          final double pulse = Curves.easeInOut.transform(_pulseController.value);
-          
-          // 2. Press Physics
-          final double pressProgress = _pressController.value;
-          
-          // Physical scale down when pressed
-          final double scale = 1.0 - (pressProgress * 0.05);
-          
-          // 3. Dynamic Glow Calculation
-          // Base glow breathes from 10 to 20
-          // But when pressed, it flares up violently to 50
-          final double glowIntensity = 10.0 + (pulse * 10.0) + (pressProgress * 30.0);
-          
-          // Outer flare alpha increases when pressed
-          final double outerAlpha = 0.2 + (pulse * 0.2) + (pressProgress * 0.4);
+    return Semantics(
+      button: true,
+      label: widget.semanticLabel ?? widget.text,
+      child: GestureDetector(
+        onTapDown: _handleTapDown,
+        onTapUp: _handleTapUp,
+        onTapCancel: _handleTapCancel,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_pulseController, _pressController]),
+          builder: (context, child) {
+            // 1. Idle Pulse Physics
+            // Use easeInOut for a smoother breathing curve
+            final double pulse = Curves.easeInOut.transform(
+              _pulseController.value,
+            );
 
-          return Transform.scale(
-            scale: scale,
-            child: SizedBox(
-              width: widget.width,
-              height: widget.height,
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  // Layer 1: Ambient Outer Glow Flare
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(widget.height / 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: widget.neonColor.withValues(alpha: outerAlpha),
-                          blurRadius: glowIntensity * 2,
-                          spreadRadius: glowIntensity * 0.5,
-                        )
-                      ]
+            // 2. Press Physics
+            final double pressProgress = _pressController.value;
+
+            // Physical scale down when pressed
+            final double scale = 1.0 - (pressProgress * 0.05);
+
+            // 3. Dynamic Glow Calculation
+            // Base glow breathes from 10 to 20
+            // But when pressed, it flares up violently to 50
+            final double glowIntensity =
+                10.0 + (pulse * 10.0) + (pressProgress * 30.0);
+
+            // Outer flare alpha increases when pressed
+            final double outerAlpha =
+                0.2 + (pulse * 0.2) + (pressProgress * 0.4);
+
+            return Transform.scale(
+              scale: scale,
+              child: SizedBox(
+                width: widget.width,
+                height: widget.height,
+                child: Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Layer 1: Ambient Outer Glow Flare
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(widget.height / 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: widget.neonColor.withValues(
+                              alpha: outerAlpha,
+                            ),
+                            blurRadius: glowIntensity * 2,
+                            spreadRadius: glowIntensity * 0.5,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  
-                  // Layer 2: The physical wireframe border
-                  CustomPaint(
-                    size: Size(widget.width, widget.height),
-                    painter: _NeonWireframePainter(
-                      color: widget.neonColor,
-                      glowIntensity: glowIntensity,
-                      isPressed: _isPressed,
-                      pulse: pulse,
+
+                    // Layer 2: The physical wireframe border
+                    CustomPaint(
+                      size: Size(widget.width, widget.height),
+                      painter: _NeonWireframePainter(
+                        color: widget.neonColor,
+                        glowIntensity: glowIntensity,
+                        isPressed: _isPressed,
+                        pulse: pulse,
+                      ),
                     ),
-                  ),
-                  
-                  // Layer 3: The Text Core
-                  Text(
-                    widget.text,
-                    style: TextStyle(
-                      color: _isPressed ? Colors.white : widget.neonColor,
-                      fontSize: widget.height * 0.35,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 4.0,
-                      shadows: [
-                        Shadow(
-                          color: widget.neonColor,
-                          blurRadius: _isPressed ? 20.0 : 5.0 + (pulse * 5.0),
-                        )
-                      ]
+
+                    // Layer 3: The Text Core
+                    Text(
+                      widget.text,
+                      style: TextStyle(
+                        color: _isPressed ? Colors.white : widget.neonColor,
+                        fontSize: widget.height * 0.35,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 4.0,
+                        shadows: [
+                          Shadow(
+                            color: widget.neonColor,
+                            blurRadius: _isPressed ? 20.0 : 5.0 + (pulse * 5.0),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        }
+            );
+          },
+        ),
       ),
     );
   }
@@ -184,44 +199,51 @@ class _NeonWireframePainter extends CustomPainter {
       ..strokeWidth = 4.0
       ..color = color.withValues(alpha: 0.8)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-      
+
     canvas.drawRRect(rrect, glowPaint);
 
     // 2. Draw the hot white-hot filament center
     final Paint corePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = isPressed ? Colors.white : Color.lerp(color, Colors.white, 0.7)!;
-      
+      ..color = isPressed
+          ? Colors.white
+          : Color.lerp(color, Colors.white, 0.7)!;
+
     canvas.drawRRect(rrect, corePaint);
 
     // 3. Draw high-tech corner brackets (Cyberpunk aesthetic)
     final double bracketLen = size.height * 0.4;
-    final double bracketOffset = pulse * 2.0; // Brackets float slightly with the pulse
-    
+    final double bracketOffset =
+        pulse * 2.0; // Brackets float slightly with the pulse
+
     final Paint bracketPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0
       ..color = Colors.white.withValues(alpha: 0.9);
-      
+
     final Path bracketPath = Path();
-    
+
     // Top Left bracket
     bracketPath.moveTo(bracketLen, -bracketOffset);
     bracketPath.lineTo(-bracketOffset, -bracketOffset);
     bracketPath.lineTo(-bracketOffset, bracketLen);
-    
+
     // Bottom Right bracket
     bracketPath.moveTo(size.width - bracketLen, size.height + bracketOffset);
     bracketPath.lineTo(size.width + bracketOffset, size.height + bracketOffset);
     bracketPath.lineTo(size.width + bracketOffset, size.height - bracketLen);
 
     canvas.drawPath(bracketPath, bracketPaint);
-    
+
     // Add glowing dots on the brackets
     final Paint dotPaint = Paint()..color = color;
     canvas.drawCircle(Offset(-bracketOffset, bracketLen), 2.0, dotPaint);
-    canvas.drawCircle(Offset(size.width + bracketOffset, size.height - bracketLen), 2.0, dotPaint);
+    canvas.drawCircle(
+      Offset(size.width + bracketOffset, size.height - bracketLen),
+      2.0,
+      dotPaint,
+    );
   }
 
   @override

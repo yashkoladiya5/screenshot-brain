@@ -36,43 +36,51 @@ class SbSwitch extends StatelessWidget {
 
     if (label == null) return switchWidget;
 
-    return InkWell(
-      onTap: onChanged != null ? () => onChanged!(!value) : null,
-      borderRadius: BorderRadius.circular(SBRadius.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: SBSpacing.xs,
-          horizontal: SBSpacing.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            switchWidget,
-            const SizedBox(width: SBSpacing.sm),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: onChanged != null
-                          ? colorScheme.onSurface
-                          : colorScheme.onSurface.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  if (subtitle != null)
+    return Semantics(
+      container: true,
+      toggled: value,
+      enabled: onChanged != null,
+      label: subtitle == null ? label : '$label. $subtitle',
+      excludeSemantics: true,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      child: InkWell(
+        onTap: onChanged != null ? () => onChanged!(!value) : null,
+        borderRadius: BorderRadius.circular(SBRadius.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: SBSpacing.xs,
+            horizontal: SBSpacing.xxs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              switchWidget,
+              const SizedBox(width: SBSpacing.sm),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      label!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: onChanged != null
+                            ? colorScheme.onSurface
+                            : colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
-                ],
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

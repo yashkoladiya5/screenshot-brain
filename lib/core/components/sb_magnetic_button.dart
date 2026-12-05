@@ -11,6 +11,9 @@ class SbMagneticButton extends StatefulWidget {
   final Color? backgroundColor;
   final double borderRadius;
 
+  /// Screen-reader label for the button.
+  final String? semanticLabel;
+
   const SbMagneticButton({
     super.key,
     required this.child,
@@ -21,6 +24,7 @@ class SbMagneticButton extends StatefulWidget {
         0.5, // How far the button pulls towards cursor (0.0 to 1.0)
     this.backgroundColor,
     this.borderRadius = SBRadius.full,
+    this.semanticLabel,
   });
 
   @override
@@ -112,54 +116,59 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
         ? _magnetOffset
         : Offset.zero;
 
-    return MouseRegion(
-      onHover: _onPointerMove,
-      onExit: (_) => _onPointerExit(),
-      child: GestureDetector(
-        onPanUpdate: (details) =>
-            _onPointerMove(PointerHoverEvent(position: details.localPosition)),
-        onPanEnd: (_) => _onPointerExit(),
-        onTap: widget.onPressed,
-        child: Container(
-          // We wrap in a slightly larger invisible container so the hover area
-          // is larger than the button itself, making the magnetic pull start earlier
-          width: widget.width + 40,
-          height: widget.height + 40,
-          color: Colors.transparent,
-          alignment: Alignment.center,
-          child: Transform.translate(
-            offset: activeOffset,
-            child: Container(
-              key: _buttonKey,
-              width: widget.width,
-              height: widget.height,
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(widget.borderRadius),
-                boxShadow: [
-                  BoxShadow(
-                    color: bg.withValues(alpha: 0.4),
-                    blurRadius: _isHovering ? 20 : 10,
-                    spreadRadius: _isHovering ? 2 : 0,
-                    offset: Offset(
-                      _isHovering ? -activeOffset.dx * 0.5 : 0,
-                      _isHovering ? -activeOffset.dy * 0.5 + 4 : 4,
-                    ),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: widget.onPressed,
+    return Semantics(
+      button: true,
+      label: widget.semanticLabel,
+      child: MouseRegion(
+        onHover: _onPointerMove,
+        onExit: (_) => _onPointerExit(),
+        child: GestureDetector(
+          onPanUpdate: (details) => _onPointerMove(
+            PointerHoverEvent(position: details.localPosition),
+          ),
+          onPanEnd: (_) => _onPointerExit(),
+          onTap: widget.onPressed,
+          child: Container(
+            // We wrap in a slightly larger invisible container so the hover area
+            // is larger than the button itself, making the magnetic pull start earlier
+            width: widget.width + 40,
+            height: widget.height + 40,
+            color: Colors.transparent,
+            alignment: Alignment.center,
+            child: Transform.translate(
+              offset: activeOffset,
+              child: Container(
+                key: _buttonKey,
+                width: widget.width,
+                height: widget.height,
+                decoration: BoxDecoration(
+                  color: bg,
                   borderRadius: BorderRadius.circular(widget.borderRadius),
-                  child: Center(
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.labelLarge!.copyWith(
-                        color: theme.colorScheme.onPrimary,
-                        fontWeight: FontWeight.bold,
+                  boxShadow: [
+                    BoxShadow(
+                      color: bg.withValues(alpha: 0.4),
+                      blurRadius: _isHovering ? 20 : 10,
+                      spreadRadius: _isHovering ? 2 : 0,
+                      offset: Offset(
+                        _isHovering ? -activeOffset.dx * 0.5 : 0,
+                        _isHovering ? -activeOffset.dy * 0.5 + 4 : 4,
                       ),
-                      child: widget.child,
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: widget.onPressed,
+                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    child: Center(
+                      child: DefaultTextStyle(
+                        style: theme.textTheme.labelLarge!.copyWith(
+                          color: theme.colorScheme.onPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        child: widget.child,
+                      ),
                     ),
                   ),
                 ),
