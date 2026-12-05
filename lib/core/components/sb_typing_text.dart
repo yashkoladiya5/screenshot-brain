@@ -29,11 +29,12 @@ class SbTypingText extends StatefulWidget {
   State<SbTypingText> createState() => _SbTypingTextState();
 }
 
-class _SbTypingTextState extends State<SbTypingText> with SingleTickerProviderStateMixin {
+class _SbTypingTextState extends State<SbTypingText>
+    with SingleTickerProviderStateMixin {
   late String _displayedText;
   late int _currentIndex;
   Timer? _typingTimer;
-  
+
   late AnimationController _cursorController;
   late Animation<double> _cursorAnimation;
 
@@ -48,9 +49,10 @@ class _SbTypingTextState extends State<SbTypingText> with SingleTickerProviderSt
       duration: widget.cursorBlinkSpeed,
     )..repeat(reverse: true);
 
-    _cursorAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _cursorController, curve: Curves.linear),
-    );
+    _cursorAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _cursorController, curve: Curves.linear));
 
     _startTyping();
   }
@@ -75,6 +77,10 @@ class _SbTypingTextState extends State<SbTypingText> with SingleTickerProviderSt
 
   void _startTyping() {
     _typingTimer = Timer.periodic(widget.typingSpeed, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       if (_currentIndex < widget.text.length) {
         setState(() {
           _currentIndex++;
@@ -97,10 +103,7 @@ class _SbTypingTextState extends State<SbTypingText> with SingleTickerProviderSt
       textAlign: widget.textAlign ?? TextAlign.start,
       text: TextSpan(
         children: [
-          TextSpan(
-            text: _displayedText,
-            style: textStyle,
-          ),
+          TextSpan(text: _displayedText, style: textStyle),
           if (widget.showCursor)
             WidgetSpan(
               alignment: PlaceholderAlignment.baseline,

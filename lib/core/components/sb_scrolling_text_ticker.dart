@@ -19,7 +19,8 @@ class SbScrollingTextTicker extends StatefulWidget {
   State<SbScrollingTextTicker> createState() => _SbScrollingTextTickerState();
 }
 
-class _SbScrollingTextTickerState extends State<SbScrollingTextTicker> with SingleTickerProviderStateMixin {
+class _SbScrollingTextTickerState extends State<SbScrollingTextTicker>
+    with SingleTickerProviderStateMixin {
   late ScrollController _scrollController;
   Timer? _timer;
   bool _isScrolling = false;
@@ -44,7 +45,7 @@ class _SbScrollingTextTickerState extends State<SbScrollingTextTicker> with Sing
 
     final maxExtent = _scrollController.position.maxScrollExtent;
     final currentPosition = _scrollController.position.pixels;
-    
+
     // If the text is shorter than the viewport, don't scroll
     if (maxExtent <= 0) {
       _isScrolling = false;
@@ -58,30 +59,34 @@ class _SbScrollingTextTickerState extends State<SbScrollingTextTicker> with Sing
     final pixelsPerSecond = widget.velocity <= 0 ? 30.0 : widget.velocity;
     final durationMs = ((distanceToScroll / pixelsPerSecond) * 1000).round();
 
-    _scrollController.animateTo(
-      maxExtent,
-      duration: Duration(milliseconds: durationMs < 1 ? 1 : durationMs),
-      curve: Curves.linear,
-    ).then((_) {
-      if (!mounted) return;
-      _timer = Timer(const Duration(milliseconds: 500), () {
-        if (mounted) {
-          _scrollController.jumpTo(0);
-          _scroll();
-        }
-      });
-    });
+    _scrollController
+        .animateTo(
+          maxExtent,
+          duration: Duration(milliseconds: durationMs < 1 ? 1 : durationMs),
+          curve: Curves.linear,
+        )
+        .then((_) {
+          if (!mounted) return;
+          _timer = Timer(const Duration(milliseconds: 500), () {
+            if (mounted) {
+              _scrollController.jumpTo(0);
+              _scroll();
+            }
+          });
+        });
   }
 
   @override
   void didUpdateWidget(SbScrollingTextTicker oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.text != oldWidget.text) {
-      _scrollController.jumpTo(0);
+      // The controller may not be attached yet during a rebuild; the old
+      // unconditional jumpTo threw a "no clients" assertion.
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
       _isScrolling = false;
       _timer?.cancel();
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _startScrolling();
+        if (mounted) _startScrolling();
       });
     }
   }

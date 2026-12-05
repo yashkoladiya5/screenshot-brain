@@ -34,23 +34,27 @@ class _SbScratchCardState extends State<SbScratchCard> {
   void _addPoint(Offset? point, Size size) {
     if (_isCleared) return;
 
+    final totalArea = size.width * size.height;
+    var completed = false;
     setState(() {
       _points.add(point);
 
       // Rough estimation of scratched area
-      if (point != null) {
+      if (point != null && totalArea > 0) {
         _scratchedAreaApproximation +=
             (math.pi * math.pow(widget.strokeWidth / 2, 2));
 
-        final totalArea = size.width * size.height;
         // Divide by 2 to account for heavy overlap in user strokes
         if ((_scratchedAreaApproximation / 2) / totalArea >
             widget.scratchThreshold) {
           _isCleared = true;
-          widget.onScratchCompleted?.call();
+          completed = true;
         }
       }
     });
+    // Fire the callback outside setState so a listener that navigates or
+    // rebuilds cannot re-enter this state update.
+    if (completed) widget.onScratchCompleted?.call();
   }
 
   @override
@@ -63,50 +67,54 @@ class _SbScratchCardState extends State<SbScratchCard> {
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
 
-        return GestureDetector(
-          onPanStart: (details) {
-            _addPoint(details.localPosition, size);
-          },
-          onPanUpdate: (details) {
-            _addPoint(details.localPosition, size);
-          },
-          onPanEnd: (details) {
-            _addPoint(null, size);
-          },
-          child: Stack(
-            children: [
-              // 1. The hidden content
-              widget.child,
+        return Semantics(
+          label: 'Scratch to reveal',
+          hint: 'Drag across the surface to remove the cover',
+          child: GestureDetector(
+            onPanStart: (details) {
+              _addPoint(details.localPosition, size);
+            },
+            onPanUpdate: (details) {
+              _addPoint(details.localPosition, size);
+            },
+            onPanEnd: (details) {
+              _addPoint(null, size);
+            },
+            child: Stack(
+              children: [
+                // 1. The hidden content
+                widget.child,
 
-              // 2. The scratchable cover using ShaderMask and CustomPainter to erase
-              Positioned.fill(
-                child: ShaderMask(
-                  blendMode: BlendMode.dstOut,
-                  shaderCallback: (bounds) {
-                    // We don't actually use the shader here for the drawing,
-                    // we use a CustomPainter inside a CustomPaint which acts as the mask
-                    return const LinearGradient(
-                      colors: [Colors.black, Colors.black],
-                    ).createShader(bounds);
-                  },
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // The visual cover
-                      widget.cover,
+                // 2. The scratchable cover using ShaderMask and CustomPainter to erase
+                Positioned.fill(
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstOut,
+                    shaderCallback: (bounds) {
+                      // We don't actually use the shader here for the drawing,
+                      // we use a CustomPainter inside a CustomPaint which acts as the mask
+                      return const LinearGradient(
+                        colors: [Colors.black, Colors.black],
+                      ).createShader(bounds);
+                    },
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // The visual cover
+                        widget.cover,
 
-                      // The invisible erasing layer that the ShaderMask uses to cut holes
-                      CustomPaint(
-                        painter: _ScratchPainter(
-                          points: _points,
-                          strokeWidth: widget.strokeWidth,
+                        // The invisible erasing layer that the ShaderMask uses to cut holes
+                        CustomPaint(
+                          painter: _ScratchPainter(
+                            points: _points,
+                            strokeWidth: widget.strokeWidth,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

@@ -23,6 +23,17 @@ class SbAnimatedScratchCard extends StatefulWidget {
 class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
   final List<Offset> _points = [];
 
+  @override
+  void didUpdateWidget(covariant SbAnimatedScratchCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new prize/overlay is a new card; strokes from the old one must not
+    // punch holes through the fresh cover.
+    if (widget.overlay != oldWidget.overlay ||
+        widget.child != oldWidget.child) {
+      _points.clear();
+    }
+  }
+
   void _onPanUpdate(DragUpdateDetails details) {
     setState(() {
       _points.add(details.localPosition);
@@ -37,35 +48,39 @@ class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: GestureDetector(
-        onPanStart: _onPanStart,
-        onPanUpdate: _onPanUpdate,
-        child: Stack(
-          children: [
-            SizedBox(
-              width: widget.width,
-              height: widget.height,
-              child: widget.child,
-            ),
-            
-            ClipRect(
-              child: CustomPaint(
-                size: Size(widget.width, widget.height),
-                foregroundPainter: _ScratchPainter(
-                  points: _points,
-                  brushSize: widget.brushSize,
-                ),
-                child: SizedBox(
-                  width: widget.width,
-                  height: widget.height,
-                  child: widget.overlay,
+    return Semantics(
+      label: 'Scratch card',
+      hint: 'Drag across the surface to reveal the content',
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: GestureDetector(
+          onPanStart: _onPanStart,
+          onPanUpdate: _onPanUpdate,
+          child: Stack(
+            children: [
+              SizedBox(
+                width: widget.width,
+                height: widget.height,
+                child: widget.child,
+              ),
+
+              ClipRect(
+                child: CustomPaint(
+                  size: Size(widget.width, widget.height),
+                  foregroundPainter: _ScratchPainter(
+                    points: _points,
+                    brushSize: widget.brushSize,
+                  ),
+                  child: SizedBox(
+                    width: widget.width,
+                    height: widget.height,
+                    child: widget.overlay,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -76,10 +91,7 @@ class _ScratchPainter extends CustomPainter {
   final List<Offset> points;
   final double brushSize;
 
-  _ScratchPainter({
-    required this.points,
-    required this.brushSize,
-  });
+  _ScratchPainter({required this.points, required this.brushSize});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -95,14 +107,22 @@ class _ScratchPainter extends CustomPainter {
 
     for (int i = 0; i < points.length - 1; i++) {
       if ((points[i] - points[i + 1]).distance > 50) {
-        canvas.drawCircle(points[i], brushSize / 2, eraser..style = PaintingStyle.fill);
+        canvas.drawCircle(
+          points[i],
+          brushSize / 2,
+          eraser..style = PaintingStyle.fill,
+        );
         continue;
       }
       canvas.drawLine(points[i], points[i + 1], eraser);
     }
-    
+
     if (points.isNotEmpty) {
-      canvas.drawCircle(points.last, brushSize / 2, eraser..style = PaintingStyle.fill);
+      canvas.drawCircle(
+        points.last,
+        brushSize / 2,
+        eraser..style = PaintingStyle.fill,
+      );
     }
 
     canvas.restore();
@@ -110,7 +130,7 @@ class _ScratchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScratchPainter oldDelegate) {
-    return oldDelegate.points.length != points.length || 
-           oldDelegate.brushSize != brushSize;
+    return oldDelegate.points.length != points.length ||
+        oldDelegate.brushSize != brushSize;
   }
 }
