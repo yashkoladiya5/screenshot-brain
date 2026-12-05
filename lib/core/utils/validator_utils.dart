@@ -171,8 +171,9 @@ class ValidatorUtils {
     final parsed = StringValidators.parseAmount(value);
     if (parsed == null) return 'Enter a valid amount';
     if (!allowZero && parsed <= 0) return 'Amount must be greater than zero';
-    if (parsed < min)
+    if (parsed < min) {
       return 'Amount must be at least ${min.toStringAsFixed(0)}';
+    }
     if (parsed > max) return 'Amount must be at most ${max.toStringAsFixed(0)}';
     return null;
   }

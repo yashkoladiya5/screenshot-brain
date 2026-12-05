@@ -59,9 +59,9 @@ class SbMenuItem extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  if (subtitle != null)
+                  if (subtitle case final subtitle?)
                     Text(
-                      subtitle!,
+                      subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -69,7 +69,7 @@ class SbMenuItem extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) trailing!,
+            ?trailing,
           ],
         ),
       ),

@@ -158,10 +158,10 @@ extension ScheduledDurationLabels on Duration {
   /// `in 2 h`, `in 4 d`.
   String get untilLabel {
     if (this <= Duration.zero) return 'now';
-    if (inMinutes < 1) return 'in ${inSeconds}s';
-    if (inHours < 1) return 'in ${inMinutes} m';
-    if (inDays < 1) return 'in ${inHours} h';
-    return 'in ${inDays} d';
+    if (inMinutes < 1) return 'in $inSeconds' 's';
+    if (inHours < 1) return 'in ${inMinutes}m';
+    if (inDays < 1) return 'in ${inHours}h';
+    return 'in ${inDays}d';
   }
 
   /// True when the duration is closer to a whole-day step (>= 20 hours), so

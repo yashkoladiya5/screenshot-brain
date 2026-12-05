@@ -135,7 +135,7 @@ String expenseCsvFilteredFileName({DateTime? month, String? category}) {
   final parts = <String>[
     'expenses',
     if (slug.isNotEmpty) slug,
-    if (monthPart != null) monthPart,
+    ?monthPart,
   ];
   return '${parts.join('-')}.csv';
 }

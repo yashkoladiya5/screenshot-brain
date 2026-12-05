@@ -196,12 +196,6 @@ extension HeaderDateLabels on DateTime {
     return 'Good evening';
   }
 
-  /// True when the date is today (local calendar day).
-  bool get isToday {
-    final now = DateTime.now();
-    return year == now.year && month == now.month && day == now.day;
-  }
-
   /// True when the date is in a previous calendar year.
   bool get isLastYear => year < DateTime.now().year;
 }
