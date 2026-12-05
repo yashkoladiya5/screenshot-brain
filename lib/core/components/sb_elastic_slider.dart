@@ -16,16 +16,17 @@ class SbElasticSlider extends StatefulWidget {
     this.max = 100.0,
     this.activeColor = Colors.blueAccent,
     this.inactiveColor = Colors.black12,
-  });
+  }) : assert(max > min, 'max must be greater than min');
 
   @override
   State<SbElasticSlider> createState() => _SbElasticSliderState();
 }
 
-class _SbElasticSliderState extends State<SbElasticSlider> with SingleTickerProviderStateMixin {
+class _SbElasticSliderState extends State<SbElasticSlider>
+    with SingleTickerProviderStateMixin {
   late AnimationController _springController;
   late Animation<double> _springAnimation;
-  
+
   double _dragYOffset = 0.0;
   bool _isDragging = false;
 
@@ -36,7 +37,7 @@ class _SbElasticSliderState extends State<SbElasticSlider> with SingleTickerProv
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    
+
     _springController.addListener(() {
       setState(() {
         _dragYOffset = _springAnimation.value;
@@ -62,11 +63,12 @@ class _SbElasticSliderState extends State<SbElasticSlider> with SingleTickerProv
     // Calculate new value based on X movement
     final double dx = details.delta.dx;
     final double valueRange = widget.max - widget.min;
+    if (maxWidth <= 0 || valueRange <= 0) return;
     final double valuePerPixel = valueRange / maxWidth;
-    
+
     double newValue = widget.value + (dx * valuePerPixel);
     newValue = newValue.clamp(widget.min, widget.max);
-    
+
     // Calculate Y stretching (rubber band effect)
     // The faster/harder you pull up or down, the more the line bends
     setState(() {
@@ -75,7 +77,7 @@ class _SbElasticSliderState extends State<SbElasticSlider> with SingleTickerProv
       // Clamp the stretch to max 40 pixels up or down
       _dragYOffset = _dragYOffset.clamp(-40.0, 40.0);
     });
-    
+
     if (newValue != widget.value) {
       widget.onChanged(newValue);
     }
@@ -85,10 +87,10 @@ class _SbElasticSliderState extends State<SbElasticSlider> with SingleTickerProv
     setState(() {
       _isDragging = false;
     });
-    
+
     // Snap back to zero Y offset with an elastic bounce
     _springAnimation = Tween<double>(begin: _dragYOffset, end: 0.0).animate(
-      CurvedAnimation(parent: _springController, curve: Curves.elasticOut)
+      CurvedAnimation(parent: _springController, curve: Curves.elasticOut),
     );
     _springController.forward(from: 0.0);
   }
@@ -98,55 +100,63 @@ class _SbElasticSliderState extends State<SbElasticSlider> with SingleTickerProv
     return LayoutBuilder(
       builder: (context, constraints) {
         final double width = constraints.maxWidth;
-        final double normalizedValue = (widget.value - widget.min) / (widget.max - widget.min);
+        final double range = widget.max - widget.min;
+        final double normalizedValue = range <= 0
+            ? 0.0
+            : ((widget.value - widget.min) / range).clamp(0.0, 1.0);
         final double thumbX = width * normalizedValue;
 
-        return GestureDetector(
-          onPanStart: _onPanStart,
-          onPanUpdate: (details) => _onPanUpdate(details, width),
-          onPanEnd: _onPanEnd,
-          child: Container(
-            color: Colors.transparent, // Expand hit area
-            height: 100, // Fixed height to allow for vertical stretching
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // The elastic line
-                CustomPaint(
-                  size: Size(width, 100),
-                  painter: _ElasticLinePainter(
-                    thumbX: thumbX,
-                    thumbYOffset: _dragYOffset,
-                    activeColor: widget.activeColor,
-                    inactiveColor: widget.inactiveColor,
-                  ),
-                ),
-                
-                // The Thumb
-                Positioned(
-                  left: thumbX - 12, // 12 is half of thumb width (24)
-                  top: 50 + _dragYOffset - 12, // 50 is center of the 100 height container
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: widget.activeColor.withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          spreadRadius: _isDragging ? 4 : 1,
-                        )
-                      ],
-                      border: Border.all(
-                        color: widget.activeColor,
-                        width: 3,
-                      )
+        return Semantics(
+          slider: true,
+          label: 'Value',
+          value: '${(normalizedValue * 100).round()}%',
+          child: GestureDetector(
+            onPanStart: _onPanStart,
+            onPanUpdate: (details) => _onPanUpdate(details, width),
+            onPanEnd: _onPanEnd,
+            child: Container(
+              color: Colors.transparent, // Expand hit area
+              height: 100, // Fixed height to allow for vertical stretching
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // The elastic line
+                  CustomPaint(
+                    size: Size(width, 100),
+                    painter: _ElasticLinePainter(
+                      thumbX: thumbX,
+                      thumbYOffset: _dragYOffset,
+                      activeColor: widget.activeColor,
+                      inactiveColor: widget.inactiveColor,
                     ),
                   ),
-                ),
-              ],
+
+                  // The Thumb
+                  Positioned(
+                    left: thumbX - 12, // 12 is half of thumb width (24)
+                    top:
+                        50 +
+                        _dragYOffset -
+                        12, // 50 is center of the 100 height container
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: widget.activeColor.withValues(alpha: 0.4),
+                            blurRadius: 8,
+                            spreadRadius: _isDragging ? 4 : 1,
+                          ),
+                        ],
+                        border: Border.all(color: widget.activeColor, width: 3),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -181,12 +191,14 @@ class _ElasticLinePainter extends CustomPainter {
 
     final activePath = Path();
     activePath.moveTo(0, centerY);
-    
+
     // Draw bezier curve to the thumb position
     if (thumbYOffset != 0) {
       activePath.quadraticBezierTo(
-        thumbX / 2, centerY, // Control point
-        thumbX, centerY + thumbYOffset // End point (thumb)
+        thumbX / 2,
+        centerY, // Control point
+        thumbX,
+        centerY + thumbYOffset, // End point (thumb)
       );
     } else {
       activePath.lineTo(thumbX, centerY);
@@ -202,11 +214,13 @@ class _ElasticLinePainter extends CustomPainter {
 
     final inactivePath = Path();
     inactivePath.moveTo(thumbX, centerY + thumbYOffset);
-    
+
     if (thumbYOffset != 0) {
       inactivePath.quadraticBezierTo(
-        thumbX + (size.width - thumbX) / 2, centerY, // Control point
-        size.width, centerY // End point
+        thumbX + (size.width - thumbX) / 2,
+        centerY, // Control point
+        size.width,
+        centerY, // End point
       );
     } else {
       inactivePath.lineTo(size.width, centerY);
@@ -216,6 +230,7 @@ class _ElasticLinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ElasticLinePainter oldDelegate) {
-    return oldDelegate.thumbX != thumbX || oldDelegate.thumbYOffset != thumbYOffset;
+    return oldDelegate.thumbX != thumbX ||
+        oldDelegate.thumbYOffset != thumbYOffset;
   }
 }

@@ -246,58 +246,66 @@ class _SbGlassDropdownState<T> extends State<SbGlassDropdown<T>>
 
     return CompositedTransformTarget(
       link: _layerLink,
-      child: GestureDetector(
-        onTap: _toggleDropdown,
-        child: Container(
-          width: widget.width,
-          height: 50,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(SBRadius.md),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 5,
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(SBRadius.md),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: widget.blurSigma,
-                sigmaY: widget.blurSigma,
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md),
-                color: tint,
-                child: Row(
-                  children: [
-                    if (selectedItem?.icon != null) ...[
-                      Icon(selectedItem!.icon, size: 20),
-                      const SizedBox(width: 12),
-                    ],
-                    Expanded(
-                      child: Text(
-                        selectedItem?.label ?? widget.hint,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: selectedItem == null
-                              ? theme.colorScheme.onSurfaceVariant
-                              : theme.colorScheme.onSurface,
+      child: Semantics(
+        button: true,
+        label: selectedItem?.label ?? widget.hint,
+        hint: 'Open dropdown',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: _toggleDropdown,
+          child: Container(
+            width: widget.width,
+            height: 50,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(SBRadius.md),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 5,
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(SBRadius.md),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: widget.blurSigma,
+                  sigmaY: widget.blurSigma,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md),
+                  color: tint,
+                  child: Row(
+                    children: [
+                      if (selectedItem?.icon != null) ...[
+                        Icon(selectedItem!.icon, size: 20),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: Text(
+                          selectedItem?.label ?? widget.hint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: selectedItem == null
+                                ? theme.colorScheme.onSurfaceVariant
+                                : theme.colorScheme.onSurface,
+                          ),
                         ),
                       ),
-                    ),
-                    RotationTransition(
-                      turns: Tween(
-                        begin: 0.0,
-                        end: 0.5,
-                      ).animate(_animationController),
-                      child: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: theme.colorScheme.onSurfaceVariant,
+                      RotationTransition(
+                        turns: Tween(
+                          begin: 0.0,
+                          end: 0.5,
+                        ).animate(_animationController),
+                        child: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

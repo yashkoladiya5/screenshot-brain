@@ -297,48 +297,65 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
     final double cx2 = _p2 * widget.width;
     final double lo = cx1 < cx2 ? cx1 : cx2;
     final double hi = cx1 < cx2 ? cx2 : cx1;
-    return SizedBox(
-      width: widget.width,
-      height: hit,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Passive track.
-          Positioned(
-            left: 0,
-            right: 0,
-            child: Container(
-              height: trackHeight,
-              decoration: BoxDecoration(
-                color: widget.trackColor,
-                borderRadius: BorderRadius.circular(trackHeight / 2),
+    // A track narrower than the thumb would set an upper bound below zero,
+    // and `num.clamp` throws when lower > upper.
+    final double maxLeft = math.max(0.0, widget.width - hit);
+    final double startPercent = widget.width <= 0
+        ? 0
+        : (lo / widget.width * 100).clamp(0.0, 100.0);
+    final double endPercent = widget.width <= 0
+        ? 0
+        : (hi / widget.width * 100).clamp(0.0, 100.0);
+    return Semantics(
+      slider: true,
+      label: 'Range',
+      value: '${startPercent.round()}% to ${endPercent.round()}%',
+      child: SizedBox(
+        width: widget.width,
+        height: hit,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Passive track.
+            Positioned(
+              left: 0,
+              right: 0,
+              child: Container(
+                height: trackHeight,
+                decoration: BoxDecoration(
+                  color: widget.trackColor,
+                  borderRadius: BorderRadius.circular(trackHeight / 2),
+                ),
               ),
             ),
-          ),
-          // Active span between the thumbs.
-          Positioned(
-            left: lo - widget.thumbRadius,
-            width: (hi - lo) + widget.thumbRadius * 2,
-            child: Container(
-              height: trackHeight,
-              decoration: BoxDecoration(
-                color: widget.activeTrackColor,
-                borderRadius: BorderRadius.circular(trackHeight / 2),
+            // Active span between the thumbs.
+            Positioned(
+              left: lo - widget.thumbRadius,
+              width: (hi - lo) + widget.thumbRadius * 2,
+              child: Container(
+                height: trackHeight,
+                decoration: BoxDecoration(
+                  color: widget.activeTrackColor,
+                  borderRadius: BorderRadius.circular(trackHeight / 2),
+                ),
               ),
             ),
-          ),
-          Positioned(
-            left: (cx1 - hit / 2).clamp(0.0, widget.width - hit),
-            child: _thumb(key: widget.leftThumbKey, which: SbChainThumb.first),
-          ),
-          Positioned(
-            left: (cx2 - hit / 2).clamp(0.0, widget.width - hit),
-            child: _thumb(
-              key: widget.rightThumbKey,
-              which: SbChainThumb.second,
+            Positioned(
+              left: (cx1 - hit / 2).clamp(0.0, maxLeft),
+              child: _thumb(
+                key: widget.leftThumbKey,
+                which: SbChainThumb.first,
+              ),
             ),
-          ),
-        ],
+            Positioned(
+              left: (cx2 - hit / 2).clamp(0.0, maxLeft),
+              child: _thumb(
+                key: widget.rightThumbKey,
+                which: SbChainThumb.second,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

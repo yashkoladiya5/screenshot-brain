@@ -49,15 +49,21 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(covariant SbLiquidFillSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialValue != oldWidget.initialValue) {
+      _value = widget.initialValue.clamp(0.0, 1.0);
+    }
+  }
+
   void _updateValueFromPosition(Offset localPosition) {
+    // A zero width made this 0/0, and clamp passes NaN straight through,
+    // so the fill level was set to NaN instead of clamping to a number.
+    final trackWidth = widget.width <= 0 ? 1.0 : widget.width;
+    final nextValue = (localPosition.dx / trackWidth).clamp(0.0, 1.0);
     setState(() {
-      // A zero width made this 0/0, and clamp passes NaN straight through,
-      // so the fill level was set to NaN instead of clamping to a number.
-      final trackWidth = widget.width <= 0 ? 1.0 : widget.width;
-      _value = (localPosition.dx / trackWidth).clamp(0.0, 1.0);
-      if (widget.onChanged != null) {
-        widget.onChanged!(_value);
-      }
+      _value = nextValue;
 
       if (_lastDragPos != null) {
         final double dx = localPosition.dx - _lastDragPos!.dx;
@@ -67,119 +73,127 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
 
       _lastDragPos = localPosition;
     });
+    // Notify outside setState so a parent rebuild cannot re-enter this
+    // widget's state update while the frame is being built.
+    widget.onChanged?.call(nextValue);
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onPanDown: (details) {
-        _lastDragPos = details.localPosition;
-        _updateValueFromPosition(details.localPosition);
-      },
-      onPanUpdate: (details) {
-        _updateValueFromPosition(details.localPosition);
-      },
-      onPanEnd: (details) {
-        _lastDragPos = null;
-        // Let the slosh slowly settle back to 0
-        _settleSlosh();
-      },
-      onPanCancel: () {
-        _lastDragPos = null;
-        _settleSlosh();
-      },
-      child: Container(
-        width: widget.width,
-        height: widget.height,
-        decoration: BoxDecoration(
-          color: widget.emptyColor,
-          borderRadius: BorderRadius.circular(widget.height / 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(widget.height / 2),
-          child: Stack(
-            children: [
-              // Liquid Fill Background
-              AnimatedBuilder(
-                animation: _waveController,
-                builder: (context, child) {
-                  // If we aren't dragging, the slosh naturally settles down
-                  if (_lastDragPos == null) {
-                    _dragVelocity *= 0.95;
-                  }
-
-                  return CustomPaint(
-                    size: Size(widget.width, widget.height),
-                    painter: _LiquidFillPainter(
-                      fillPercent: _value,
-                      time: _waveController.value,
-                      liquidColor: widget.liquidColor,
-                      sloshVelocity: _dragVelocity,
-                    ),
-                  );
-                },
-              ),
-
-              // Glossy reflection on the glass tube
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(widget.height / 2),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.4),
-                      Colors.white.withValues(alpha: 0.0),
-                      Colors.black.withValues(alpha: 0.2),
-                    ],
-                    stops: const [0.0, 0.4, 1.0],
-                  ),
-                ),
-              ),
-
-              // Inner shadow: Flutter's BoxShadow has no `inset`, and the
-              // opaque tube fill would cover a decoration shadow anyway, so
-              // we paint a soft blurred stroke clipped to the inside of the
-              // rounded rect — giving the "glass tube" recessed look.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _InnerShadowPainter(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      borderRadius: widget.height / 2,
-                      blurRadius: 10,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Text readout
-              Align(
-                alignment: Alignment.center,
-                child: Text(
-                  '${(_value * 100).round()}%',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black54,
-                        blurRadius: 4,
-                        offset: Offset(1, 1),
-                      ),
-                    ],
-                  ),
-                ),
+    return Semantics(
+      slider: true,
+      label: 'Fill level',
+      value: '${(_value * 100).round()}%',
+      child: GestureDetector(
+        onPanDown: (details) {
+          _lastDragPos = details.localPosition;
+          _updateValueFromPosition(details.localPosition);
+        },
+        onPanUpdate: (details) {
+          _updateValueFromPosition(details.localPosition);
+        },
+        onPanEnd: (details) {
+          _lastDragPos = null;
+          // Let the slosh slowly settle back to 0
+          _settleSlosh();
+        },
+        onPanCancel: () {
+          _lastDragPos = null;
+          _settleSlosh();
+        },
+        child: Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: widget.emptyColor,
+            borderRadius: BorderRadius.circular(widget.height / 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(widget.height / 2),
+            child: Stack(
+              children: [
+                // Liquid Fill Background
+                AnimatedBuilder(
+                  animation: _waveController,
+                  builder: (context, child) {
+                    // If we aren't dragging, the slosh naturally settles down
+                    if (_lastDragPos == null) {
+                      _dragVelocity *= 0.95;
+                    }
+
+                    return CustomPaint(
+                      size: Size(widget.width, widget.height),
+                      painter: _LiquidFillPainter(
+                        fillPercent: _value,
+                        time: _waveController.value,
+                        liquidColor: widget.liquidColor,
+                        sloshVelocity: _dragVelocity,
+                      ),
+                    );
+                  },
+                ),
+
+                // Glossy reflection on the glass tube
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(widget.height / 2),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.4),
+                        Colors.white.withValues(alpha: 0.0),
+                        Colors.black.withValues(alpha: 0.2),
+                      ],
+                      stops: const [0.0, 0.4, 1.0],
+                    ),
+                  ),
+                ),
+
+                // Inner shadow: Flutter's BoxShadow has no `inset`, and the
+                // opaque tube fill would cover a decoration shadow anyway, so
+                // we paint a soft blurred stroke clipped to the inside of the
+                // rounded rect — giving the "glass tube" recessed look.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _InnerShadowPainter(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        borderRadius: widget.height / 2,
+                        blurRadius: 10,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Text readout
+                Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    '${(_value * 100).round()}%',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black54,
+                          blurRadius: 4,
+                          offset: Offset(1, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

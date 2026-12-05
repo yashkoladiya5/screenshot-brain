@@ -56,7 +56,7 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Container(
@@ -78,7 +78,10 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
             child: Container(
               width: 40,
               height: 4,
-              margin: const EdgeInsets.only(top: SBSpacing.sm, bottom: SBSpacing.md),
+              margin: const EdgeInsets.only(
+                top: SBSpacing.sm,
+                bottom: SBSpacing.md,
+              ),
               decoration: BoxDecoration(
                 color: colorScheme.outlineVariant,
                 borderRadius: BorderRadius.circular(SBRadius.full),
@@ -91,16 +94,21 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
                   color: colorScheme.onSurfaceVariant,
-                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.maybePop(context),
                 ),
               ],
             ),
@@ -119,33 +127,48 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
               itemBuilder: (context, index) {
                 final option = options[index];
                 final isSelected = option.value == selectedValue;
-                
+
                 return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg),
-                  leading: option.icon != null 
-                    ? Icon(
-                        option.icon, 
-                        color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                      )
-                    : null,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: SBSpacing.lg,
+                  ),
+                  leading: option.icon != null
+                      ? Icon(
+                          option.icon,
+                          color: isSelected
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        )
+                      : null,
                   title: Text(
                     option.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: isSelected ? colorScheme.primary : colorScheme.onSurface,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected
+                          ? colorScheme.primary
+                          : colorScheme.onSurface,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                   subtitle: option.subtitle != null
-                    ? Text(
-                        option.subtitle!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      )
-                    : null,
+                      ? Text(
+                          option.subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        )
+                      : null,
                   trailing: isSelected
-                    ? Icon(Icons.check_circle_rounded, color: colorScheme.primary)
-                    : null,
+                      ? Icon(
+                          Icons.check_circle_rounded,
+                          color: colorScheme.primary,
+                        )
+                      : null,
                   onTap: () => onSelected(option.value),
                 );
               },
