@@ -156,6 +156,19 @@ class AppColors {
   static Color forCategory(String? category) =>
       categoryColors[category] ?? categoryOther;
 
+  /// Success tone for the active [brightness]. Widgets that paint success
+  /// text or icons on a card must not use the dark-mode [success] directly:
+  /// its bright green only clears AA on dark surfaces.
+  static Color successFor(Brightness brightness) =>
+      brightness == Brightness.light ? lightSuccess : success;
+
+  /// Warning/error counterparts of [successFor].
+  static Color warningFor(Brightness brightness) =>
+      brightness == Brightness.light ? lightWarning : warning;
+
+  static Color errorFor(Brightness brightness) =>
+      brightness == Brightness.light ? lightError : error;
+
   /// The semantic status color for a 0..1 [ratio] of a budget or quota.
   ///
   /// Green under 70%, amber up to 90%, red beyond — the same thresholds the

@@ -184,18 +184,19 @@ class _ExpenseDashboardScreenState
   }
 
   Widget _buildSummary(ThemeData theme, ExpenseSnapshot snapshot) {
+    final success = AppColors.successFor(theme.brightness);
     return SbCard(
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(SBSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.success.withValues(alpha: 0.12),
+              color: success.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(SBRadius.md),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.account_balance_wallet_rounded,
-              color: AppColors.success,
+              color: success,
               size: 28,
             ),
           ),
@@ -206,9 +207,7 @@ class _ExpenseDashboardScreenState
               children: [
                 Text(
                   _rupeeFormat.format(snapshot.total),
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    color: AppColors.success,
-                  ),
+                  style: theme.textTheme.displaySmall?.copyWith(color: success),
                 ),
                 const SizedBox(height: SBSpacing.xxs),
                 Text(
@@ -660,7 +659,7 @@ class _ExpenseCard extends StatelessWidget {
           Text(
             expense.amountDisplay,
             style: theme.textTheme.titleMedium?.copyWith(
-              color: AppColors.success,
+              color: AppColors.successFor(theme.brightness),
             ),
           ),
         ],

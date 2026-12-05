@@ -289,7 +289,9 @@ class _DetailBody extends StatelessWidget {
                     icon: Icons.currency_rupee_rounded,
                     label: 'Expense',
                     value: 'Contains expense data',
-                    valueColor: AppColors.success,
+                    valueColor: AppColors.successFor(
+                      Theme.of(context).brightness,
+                    ),
                   ),
                 ],
               ],

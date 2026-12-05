@@ -247,6 +247,8 @@ class _StatsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final success = AppColors.successFor(theme.brightness);
     return Column(
       children: [
         Row(
@@ -286,7 +288,7 @@ class _StatsGrid extends StatelessWidget {
                 icon: Icons.calendar_month_rounded,
                 label: 'This Month',
                 value: stats.monthlyExpenses.toIndianRupees(),
-                color: AppColors.primary,
+                color: theme.colorScheme.primary,
               ),
             ),
           ],
@@ -296,7 +298,7 @@ class _StatsGrid extends StatelessWidget {
           icon: Icons.account_balance_wallet_rounded,
           label: 'Total Spent',
           value: stats.totalExpenses.toIndianRupees(),
-          color: AppColors.success,
+          color: success,
         ),
       ],
     );
@@ -422,7 +424,7 @@ class _ProcessingProgress extends StatelessWidget {
               '${(ratio * 100).round()}%',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: done
-                    ? AppColors.success
+                    ? AppColors.successFor(theme.brightness)
                     : theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
@@ -436,7 +438,9 @@ class _ProcessingProgress extends StatelessWidget {
             value: ratio,
             minHeight: 6,
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
-            color: done ? AppColors.success : theme.colorScheme.primary,
+            color: done
+                ? AppColors.successFor(theme.brightness)
+                : theme.colorScheme.primary,
           ),
         ),
       ],
@@ -601,9 +605,9 @@ class _RecentExpensesList extends StatelessWidget {
                   expense.amountDisplay,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(color: AppColors.success),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.successFor(Theme.of(context).brightness),
+                  ),
                 ),
               ],
             ),

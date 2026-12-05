@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:screenshot_brain/core/theme/app_colors.dart';
 import 'package:screenshot_brain/core/utils/color_utils.dart';
 
 void main() {
+  group('AppColors brightness-aware status tones', () {
+    test('light mode uses the darkened AA status hues', () {
+      expect(AppColors.successFor(Brightness.light), AppColors.lightSuccess);
+      expect(AppColors.warningFor(Brightness.light), AppColors.lightWarning);
+      expect(AppColors.errorFor(Brightness.light), AppColors.lightError);
+    });
+
+    test('dark mode keeps the bright status hues', () {
+      expect(AppColors.successFor(Brightness.dark), AppColors.success);
+      expect(AppColors.warningFor(Brightness.dark), AppColors.warning);
+      expect(AppColors.errorFor(Brightness.dark), AppColors.error);
+    });
+  });
+
   group('ColorUtils.fromHex', () {
     test('parses #RRGGBB with full alpha', () {
       expect(ColorUtils.fromHex('#FF8800'), const Color(0xFFFF8800));
