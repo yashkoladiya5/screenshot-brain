@@ -23,7 +23,8 @@ class SbNotificationBadge extends StatefulWidget {
   State<SbNotificationBadge> createState() => _SbNotificationBadgeState();
 }
 
-class _SbNotificationBadgeState extends State<SbNotificationBadge> with SingleTickerProviderStateMixin {
+class _SbNotificationBadgeState extends State<SbNotificationBadge>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   int _previousCount = 0;
@@ -37,8 +38,20 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge> with SingleTi
       duration: const Duration(milliseconds: 300),
     );
     _scaleAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.3).chain(CurveTween(curve: Curves.easeOut)), weight: 50),
-      TweenSequenceItem(tween: Tween(begin: 1.3, end: 1.0).chain(CurveTween(curve: Curves.elasticIn)), weight: 50),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.3,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 50,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.3,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.elasticIn)),
+        weight: 50,
+      ),
     ]).animate(_controller);
   }
 
@@ -63,12 +76,13 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge> with SingleTi
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final bg = widget.badgeColor ?? colorScheme.error;
     final fg = widget.textColor ?? colorScheme.onError;
 
-    final bool shouldShow = widget.count > 0 || widget.showZero;
-    final String displayCount = widget.count > 99 ? '99+' : widget.count.toString();
+    final int safeCount = widget.count < 0 ? 0 : widget.count;
+    final bool shouldShow = safeCount > 0 || widget.showZero;
+    final String displayCount = safeCount > 99 ? '99+' : safeCount.toString();
 
     return Stack(
       clipBehavior: Clip.none,
@@ -78,42 +92,52 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge> with SingleTi
           Positioned(
             right: widget.offset.dx,
             top: widget.offset.dy,
-            child: AnimatedBuilder(
-              animation: _scaleAnimation,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: _scaleAnimation.value,
-                  child: child,
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(SBRadius.full),
-                  border: Border.all(color: colorScheme.surface, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: bg.withValues(alpha: 0.4),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    )
-                  ],
-                ),
-                constraints: const BoxConstraints(
-                  minWidth: 20,
-                  minHeight: 20,
-                ),
-                child: Center(
-                  child: Text(
-                    displayCount,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: fg,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 10,
-                      height: 1.0,
+            child: Semantics(
+              container: true,
+              label: safeCount == 1
+                  ? '1 notification'
+                  : '$safeCount notifications',
+              excludeSemantics: true,
+              child: AnimatedBuilder(
+                animation: _scaleAnimation,
+                builder: (context, child) {
+                  return Transform.scale(
+                    scale: _scaleAnimation.value,
+                    child: child,
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                    border: Border.all(color: colorScheme.surface, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: bg.withValues(alpha: 0.4),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 20,
+                    minHeight: 20,
+                  ),
+                  child: Center(
+                    child: Text(
+                      displayCount,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: fg,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10,
+                        height: 1.0,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 ),
               ),

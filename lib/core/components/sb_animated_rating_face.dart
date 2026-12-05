@@ -38,47 +38,69 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
 
   void _handlePanUpdate(DragUpdateDetails details) {
     if (widget.onRatingChanged == null) return;
-    
+
     // Convert horizontal drag to rating (0.0 to 1.0)
     final double dx = details.delta.dx;
     final double sensitivity = 0.005;
-    
+
     setState(() {
       _currentRating = (_currentRating + (dx * sensitivity)).clamp(0.0, 1.0);
     });
-    
+
     widget.onRatingChanged!(_currentRating);
+  }
+
+  void _setRating(double next) {
+    final clamped = next.clamp(0.0, 1.0);
+    setState(() {
+      _currentRating = clamped;
+    });
+    widget.onRatingChanged?.call(clamped);
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onPanUpdate: widget.onRatingChanged != null ? _handlePanUpdate : null,
-      child: SizedBox(
-        width: widget.size,
-        height: widget.size,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: _currentRating, end: _currentRating),
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutBack,
-          builder: (context, ratingVal, child) {
-            // Interpolate color from Red (0) -> Yellow (0.5) -> Green (1)
-            Color faceColor = widget.baseColor;
-            if (widget.baseColor == Colors.amber) {
-              if (ratingVal < 0.5) {
-                faceColor = Color.lerp(Colors.redAccent, Colors.amber, ratingVal * 2)!;
-              } else {
-                faceColor = Color.lerp(Colors.amber, Colors.greenAccent, (ratingVal - 0.5) * 2)!;
+    final interactive = widget.onRatingChanged != null;
+    return Semantics(
+      slider: true,
+      label: 'Rating',
+      value: '${(_currentRating * 100).round()} percent',
+      onIncrease: interactive ? () => _setRating(_currentRating + 0.1) : null,
+      onDecrease: interactive ? () => _setRating(_currentRating - 0.1) : null,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onPanUpdate: widget.onRatingChanged != null ? _handlePanUpdate : null,
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: _currentRating, end: _currentRating),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutBack,
+            builder: (context, ratingVal, child) {
+              // Interpolate color from Red (0) -> Yellow (0.5) -> Green (1)
+              Color faceColor = widget.baseColor;
+              if (widget.baseColor == Colors.amber) {
+                if (ratingVal < 0.5) {
+                  faceColor = Color.lerp(
+                    Colors.redAccent,
+                    Colors.amber,
+                    ratingVal * 2,
+                  )!;
+                } else {
+                  faceColor = Color.lerp(
+                    Colors.amber,
+                    Colors.greenAccent,
+                    (ratingVal - 0.5) * 2,
+                  )!;
+                }
               }
-            }
 
-            return CustomPaint(
-              painter: _FacePainter(
-                rating: ratingVal,
-                color: faceColor,
-              ),
-            );
-          },
+              return CustomPaint(
+                painter: _FacePainter(rating: ratingVal, color: faceColor),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -89,10 +111,7 @@ class _FacePainter extends CustomPainter {
   final double rating;
   final Color color;
 
-  _FacePainter({
-    required this.rating,
-    required this.color,
-  });
+  _FacePainter({required this.rating, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -103,7 +122,7 @@ class _FacePainter extends CustomPainter {
     final facePaint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
-    
+
     canvas.drawCircle(center, radius, facePaint);
 
     // Inner shadow for depth
@@ -127,10 +146,16 @@ class _FacePainter extends CustomPainter {
     // 2. Draw Eyes
     final double eyeXOffset = radius * 0.35;
     final double eyeYOffset = radius * 0.2;
-    
-    final Offset leftEyePos = Offset(center.dx - eyeXOffset, center.dy - eyeYOffset);
-    final Offset rightEyePos = Offset(center.dx + eyeXOffset, center.dy - eyeYOffset);
-    
+
+    final Offset leftEyePos = Offset(
+      center.dx - eyeXOffset,
+      center.dy - eyeYOffset,
+    );
+    final Offset rightEyePos = Offset(
+      center.dx + eyeXOffset,
+      center.dy - eyeYOffset,
+    );
+
     final double eyeSize = radius * 0.15;
 
     // Eyes get slightly squeezed when very happy (squint) or very sad
@@ -139,11 +164,19 @@ class _FacePainter extends CustomPainter {
     if (rating < 0.2) eyeHeightMult = 0.7; // slightly squint when sad
 
     canvas.drawOval(
-      Rect.fromCenter(center: leftEyePos, width: eyeSize, height: eyeSize * eyeHeightMult),
+      Rect.fromCenter(
+        center: leftEyePos,
+        width: eyeSize,
+        height: eyeSize * eyeHeightMult,
+      ),
       fillPaint,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: rightEyePos, width: eyeSize, height: eyeSize * eyeHeightMult),
+      Rect.fromCenter(
+        center: rightEyePos,
+        width: eyeSize,
+        height: eyeSize * eyeHeightMult,
+      ),
       fillPaint,
     );
 
@@ -151,38 +184,50 @@ class _FacePainter extends CustomPainter {
     // Rating 0 = Sad (curve down)
     // Rating 0.5 = Neutral (straight)
     // Rating 1 = Happy (curve up)
-    
+
     final path = Path();
-    
+
     final double mouthWidth = radius * 0.5;
     final double mouthYOffset = radius * 0.25;
-    
-    final Offset mouthStart = Offset(center.dx - mouthWidth, center.dy + mouthYOffset);
-    final Offset mouthEnd = Offset(center.dx + mouthWidth, center.dy + mouthYOffset);
+
+    final Offset mouthStart = Offset(
+      center.dx - mouthWidth,
+      center.dy + mouthYOffset,
+    );
+    final Offset mouthEnd = Offset(
+      center.dx + mouthWidth,
+      center.dy + mouthYOffset,
+    );
 
     // Map rating 0..1 to control point offset -1..1
     // 0 -> -1 (curve down/sad), 0.5 -> 0 (straight/neutral), 1.0 -> 1 (curve up/happy)
-    final double curveFactor = (rating - 0.5) * 2; 
-    
+    final double curveFactor = (rating - 0.5) * 2;
+
     // The height of the curve
     final double curveHeight = radius * 0.4 * curveFactor;
 
     path.moveTo(mouthStart.dx, mouthStart.dy);
-    
+
     if (curveFactor == 0) {
       path.lineTo(mouthEnd.dx, mouthEnd.dy);
     } else {
       path.quadraticBezierTo(
-        center.dx, center.dy + mouthYOffset + curveHeight, // Control point
-        mouthEnd.dx, mouthEnd.dy, // End point
+        center.dx,
+        center.dy + mouthYOffset + curveHeight, // Control point
+        mouthEnd.dx,
+        mouthEnd.dy, // End point
       );
-      
+
       // If very happy, draw open mouth
       if (rating > 0.7) {
         final openMouthFactor = (rating - 0.7) * 3.33; // map 0.7-1.0 to 0-1
         path.quadraticBezierTo(
-          center.dx, center.dy + mouthYOffset + (curveHeight * (1.0 + openMouthFactor * 0.5)),
-          mouthStart.dx, mouthStart.dy,
+          center.dx,
+          center.dy +
+              mouthYOffset +
+              (curveHeight * (1.0 + openMouthFactor * 0.5)),
+          mouthStart.dx,
+          mouthStart.dy,
         );
         canvas.drawPath(path, fillPaint); // Fill the open mouth
       }
@@ -191,11 +236,11 @@ class _FacePainter extends CustomPainter {
     if (rating <= 0.7) {
       canvas.drawPath(path, featurePaint);
     }
-    
+
     // 4. Draw eyebrows (Animated)
     final double browWidth = radius * 0.25;
     final double browYOffset = radius * 0.45;
-    
+
     // Angle interpolates from sad (inner up) to angry/neutral (flat) to happy (outer up)
     // Map rating: 0 = 30deg, 0.5 = 0deg, 1.0 = -15deg
     double browAngle = 0.0;
@@ -209,14 +254,22 @@ class _FacePainter extends CustomPainter {
     canvas.save();
     canvas.translate(center.dx - eyeXOffset, center.dy - browYOffset);
     canvas.rotate(browAngle);
-    canvas.drawLine(Offset(-browWidth/2, 0), Offset(browWidth/2, 0), featurePaint);
+    canvas.drawLine(
+      Offset(-browWidth / 2, 0),
+      Offset(browWidth / 2, 0),
+      featurePaint,
+    );
     canvas.restore();
 
     // Right Eyebrow
     canvas.save();
     canvas.translate(center.dx + eyeXOffset, center.dy - browYOffset);
     canvas.rotate(-browAngle); // Mirror rotation
-    canvas.drawLine(Offset(-browWidth/2, 0), Offset(browWidth/2, 0), featurePaint);
+    canvas.drawLine(
+      Offset(-browWidth / 2, 0),
+      Offset(browWidth / 2, 0),
+      featurePaint,
+    );
     canvas.restore();
   }
 

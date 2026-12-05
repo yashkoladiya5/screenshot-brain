@@ -35,7 +35,11 @@ class SbBadgeOverlay extends StatelessWidget {
     final tColor = textColor ?? colorScheme.onError;
 
     return Semantics(
+      container: true,
       label: semanticLabel ?? label,
+      // A caller-supplied announcement already describes the badge; keeping
+      // the child's semantics too would read the state twice.
+      excludeSemantics: semanticLabel != null,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

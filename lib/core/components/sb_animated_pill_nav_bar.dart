@@ -44,45 +44,61 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
           final isSelected = widget.currentIndex == index;
           final item = widget.items[index];
 
-          return GestureDetector(
+          return Semantics(
+            button: true,
+            selected: isSelected,
+            label: item.title,
             onTap: () => widget.onItemSelected(index),
-            behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
-              decoration: BoxDecoration(
-                color: isSelected ? widget.activeColor.withValues(alpha: 0.15) : Colors.transparent,
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isSelected ? item.activeIcon ?? item.icon : item.icon,
-                    color: isSelected ? widget.activeColor : widget.inactiveColor,
-                    size: 24,
-                  ),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCubic,
-                    child: SizedBox(
-                      width: isSelected ? null : 0,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: isSelected ? 8.0 : 0.0),
-                        child: Text(
-                          item.title,
-                          overflow: TextOverflow.clip,
-                          maxLines: 1,
-                          style: TextStyle(
-                            color: widget.activeColor,
-                            fontWeight: FontWeight.bold,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => widget.onItemSelected(index),
+              behavior: HitTestBehavior.opaque,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 10.0,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? widget.activeColor.withValues(alpha: 0.15)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isSelected ? item.activeIcon ?? item.icon : item.icon,
+                      color: isSelected
+                          ? widget.activeColor
+                          : widget.inactiveColor,
+                      size: 24,
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      child: SizedBox(
+                        width: isSelected ? null : 0,
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            left: isSelected ? 8.0 : 0.0,
+                          ),
+                          child: Text(
+                            item.title,
+                            overflow: TextOverflow.clip,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: widget.activeColor,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -97,9 +113,5 @@ class SbNavBarItem {
   final IconData? activeIcon;
   final String title;
 
-  SbNavBarItem({
-    required this.icon,
-    this.activeIcon,
-    required this.title,
-  });
+  SbNavBarItem({required this.icon, this.activeIcon, required this.title});
 }

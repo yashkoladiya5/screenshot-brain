@@ -20,10 +20,11 @@ class SbTiltParallaxCard extends StatefulWidget {
   State<SbTiltParallaxCard> createState() => _SbTiltParallaxCardState();
 }
 
-class _SbTiltParallaxCardState extends State<SbTiltParallaxCard> with SingleTickerProviderStateMixin {
+class _SbTiltParallaxCardState extends State<SbTiltParallaxCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _resetController;
   late Animation<Offset> _resetAnimation;
-  
+
   // Normalized mouse position: -1.0 to 1.0 (0,0 is center)
   Offset _normalizedPointer = Offset.zero;
 
@@ -34,7 +35,7 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard> with SingleTick
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    
+
     _resetController.addListener(() {
       setState(() {
         _normalizedPointer = _resetAnimation.value;
@@ -52,14 +53,17 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard> with SingleTick
     if (_resetController.isAnimating) {
       _resetController.stop();
     }
-    
+
     // Convert local pixels to normalized -1.0 to 1.0 space relative to center
     final double centerX = widget.width / 2;
     final double centerY = widget.height / 2;
-    
+    // A zero-sized card makes both divisions 0/0; hold the flat state
+    // instead of pushing an infinite offset through the matrix.
+    if (centerX <= 0 || centerY <= 0) return;
+
     final double normalizedX = (localPosition.dx - centerX) / centerX;
     final double normalizedY = (localPosition.dy - centerY) / centerY;
-    
+
     setState(() {
       _normalizedPointer = Offset(
         normalizedX.clamp(-1.0, 1.0),
@@ -70,13 +74,10 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard> with SingleTick
 
   void _onPointerExit() {
     // Animate smoothly back to flat (0,0)
-    _resetAnimation = Tween<Offset>(
-      begin: _normalizedPointer,
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _resetController,
-      curve: Curves.easeOutBack,
-    ));
+    _resetAnimation = Tween<Offset>(begin: _normalizedPointer, end: Offset.zero)
+        .animate(
+          CurvedAnimation(parent: _resetController, curve: Curves.easeOutBack),
+        );
     _resetController.forward(from: 0.0);
   }
 
@@ -87,7 +88,7 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard> with SingleTick
     // Moving mouse Down (positive Y) rotates around X axis (but negative to tilt away)
     final double rotateX = -_normalizedPointer.dy * widget.maxTilt;
     final double rotateY = _normalizedPointer.dx * widget.maxTilt;
-    
+
     // The Parallax effect (foreground shifts opposite to tilt to appear "floating")
     final double parallaxOffset = 20.0;
     final double foregroundDx = _normalizedPointer.dx * parallaxOffset;
@@ -117,7 +118,7 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard> with SingleTick
                   borderRadius: BorderRadius.circular(20.0),
                   child: widget.background,
                 ),
-                
+
                 // Shadow Layer for depth
                 Container(
                   decoration: BoxDecoration(
@@ -127,14 +128,14 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard> with SingleTick
                         color: Colors.black.withValues(alpha: 0.2),
                         blurRadius: 20,
                         offset: Offset(
-                          -foregroundDx * 0.5, 
-                          -foregroundDy * 0.5 + 10
+                          -foregroundDx * 0.5,
+                          -foregroundDy * 0.5 + 10,
                         ),
-                      )
-                    ]
+                      ),
+                    ],
                   ),
                 ),
-                
+
                 // Foreground Layer (Shifts dynamically based on tilt)
                 Positioned.fill(
                   child: Transform.translate(
