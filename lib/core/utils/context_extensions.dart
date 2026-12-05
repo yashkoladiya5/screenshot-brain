@@ -87,6 +87,9 @@ extension BuildContextExtensions on BuildContext {
   void showSnack(String message, {bool isError = false}) {
     final messenger = ScaffoldMessenger.maybeOf(this);
     if (messenger == null) return;
+    // Screen-reader users need time to hear the message; the default three
+    // seconds routinely expires mid-announcement.
+    final accessible = MediaQuery.maybeAccessibleNavigationOf(this) ?? false;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -101,8 +104,8 @@ extension BuildContextExtensions on BuildContext {
           behavior: SnackBarBehavior.floating,
           backgroundColor: isError ? colorScheme.error : null,
           duration: isError
-              ? const Duration(seconds: 4)
-              : const Duration(seconds: 3),
+              ? Duration(seconds: accessible ? 8 : 4)
+              : Duration(seconds: accessible ? 6 : 3),
         ),
       );
   }
@@ -112,6 +115,7 @@ extension BuildContextExtensions on BuildContext {
   void showErrorSnack(String message, {VoidCallback? onRetry}) {
     final messenger = ScaffoldMessenger.maybeOf(this);
     if (messenger == null) return;
+    final accessible = MediaQuery.maybeAccessibleNavigationOf(this) ?? false;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -120,8 +124,8 @@ extension BuildContextExtensions on BuildContext {
           behavior: SnackBarBehavior.floating,
           backgroundColor: colorScheme.error,
           duration: onRetry == null
-              ? const Duration(seconds: 4)
-              : const Duration(seconds: 6),
+              ? Duration(seconds: accessible ? 8 : 4)
+              : Duration(seconds: accessible ? 12 : 6),
           action: onRetry == null
               ? null
               : SnackBarAction(

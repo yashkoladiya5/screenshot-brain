@@ -368,6 +368,18 @@ class ScreenshotBrainTheme {
         ),
       ),
 
+      // Tooltip: use the elevated surface instead of Material's default
+      // near-black so dark and light modes share one quiet popover.
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: elevated,
+          borderRadius: BorderRadius.circular(SBRadius.sm),
+          border: Border.all(color: borderLight),
+        ),
+        textStyle: TextStyle(color: textPrimary, fontSize: 12),
+        waitDuration: const Duration(milliseconds: 400),
+      ),
+
       // Progress indicator
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primary,

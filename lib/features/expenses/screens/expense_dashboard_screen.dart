@@ -499,6 +499,12 @@ class _ExpenseDashboardScreenState
     );
   }
 
+  void _clearExpenseSearch() {
+    _searchController.clear();
+    ref.read(expenseSearchQueryProvider.notifier).state = '';
+    FocusScope.of(context).unfocus();
+  }
+
   Widget _buildSearchField(ScreenshotBrainThemeExtension sb) {
     final searchQuery = ref.watch(expenseSearchQueryProvider);
     return Container(
@@ -520,18 +526,18 @@ class _ExpenseDashboardScreenState
           ),
           suffixIcon: searchQuery.isNotEmpty
               ? IconButton(
+                  tooltip: 'Clear search',
                   icon: Icon(
                     Icons.close_rounded,
                     color: sb.textTertiary,
                     size: SBSizes.iconMd,
                   ),
-                  onPressed: () {
-                    _searchController.clear();
-                    ref.read(expenseSearchQueryProvider.notifier).state = '';
-                  },
+                  onPressed: _clearExpenseSearch,
                 )
               : null,
         ),
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => FocusScope.of(context).unfocus(),
         onChanged: (value) =>
             ref.read(expenseSearchQueryProvider.notifier).state = value,
       ),
@@ -544,11 +550,13 @@ class _ExpenseDashboardScreenState
       normalizeExpenseQuery(ref.watch(expenseSearchQueryProvider)),
     );
     if (results.isEmpty) {
-      return const EmptyStateWidget(
+      return EmptyStateWidget(
         icon: Icons.search_off_rounded,
         title: 'No Expenses Found',
         subtitle: 'Try a different merchant, category or description',
         iconSize: 32,
+        actionLabel: 'Clear Search',
+        onAction: _clearExpenseSearch,
       );
     }
     return Column(

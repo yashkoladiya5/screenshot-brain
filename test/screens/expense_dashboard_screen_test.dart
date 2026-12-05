@@ -121,6 +121,30 @@ void main() {
       expect(find.text('Cafe Nero'), findsWidgets);
     });
 
+    testWidgets('empty search result offers a clear action', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [_expense(id: 1, amount: 500, merchant: 'Cafe')],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'zzzz');
+      await tester.pumpAndSettle();
+
+      expect(find.text('No Expenses Found'), findsOneWidget);
+      expect(find.text('Clear Search'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Clear Search'));
+      await tester.tap(find.text('Clear Search'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No Expenses Found'), findsNothing);
+      expect(find.text('Recent Expenses'), findsOneWidget);
+    });
+
     testWidgets('empty library offers a scan action', (tester) async {
       final scanner = _RecordingScanNotifier();
       await tester.pumpWidget(
