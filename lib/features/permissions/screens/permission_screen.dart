@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../../../services/permission_service.dart';
@@ -101,7 +102,7 @@ class _PermissionScreenState extends State<PermissionScreen>
     if (onGranted != null) {
       onGranted(context);
     } else {
-      context.go('/home');
+      context.go(AppRoutes.home);
     }
   }
 
@@ -165,7 +166,15 @@ class _PermissionScreenState extends State<PermissionScreen>
   Future<void> _openSettingsAndRecheck() async {
     if (_isBusy) return;
     setState(() => _isBusy = true);
-    final opened = await _openSettings();
+    bool opened;
+    try {
+      opened = await _openSettings();
+    } catch (error, stack) {
+      // A missing/unregistered settings intent used to escape as an
+      // unhandled async error and left the primary button spinning forever.
+      debugPrint('[PermissionScreen] Open settings failed: $error\n$stack');
+      opened = false;
+    }
     if (!mounted) return;
     if (!opened) {
       setState(() => _isBusy = false);

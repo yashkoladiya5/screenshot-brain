@@ -33,7 +33,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     // (empty) text field above still-visible results would desync the UI,
     // so seed the controller with the current query.
     _searchController.text = ref.read(searchQueryProvider);
-    _focusNode.requestFocus();
+    // Focus after the route transition settles so the keyboard opens against
+    // the final layout instead of fighting the push animation.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
   }
 
   @override
@@ -108,6 +112,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     color: sb.textTertiary,
                                     size: SBSizes.iconMd,
                                   ),
+                                  tooltip: 'Clear search',
                                   onPressed: () {
                                     _searchController.clear();
                                     ref
@@ -119,6 +124,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               : null,
                         ),
                         style: theme.textTheme.bodyLarge,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _focusNode.unfocus(),
                         onChanged: (value) =>
                             ref.read(searchQueryProvider.notifier).state =
                                 value,
@@ -127,7 +134,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                   const SizedBox(width: SBSpacing.sm),
                   TextButton(
-                    onPressed: () => context.pop(),
+                    // A deep-linked search screen has no stack to pop; the
+                    // router helper falls back to home instead of throwing.
+                    onPressed: () => AppRouter.popOrGoHome(context),
                     child: const Text('Cancel'),
                   ),
                 ],
@@ -293,7 +302,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           padding: const EdgeInsets.only(bottom: SBSpacing.md),
           child: SbCard(
             padding: EdgeInsets.zero,
-            onTap: () => context.push(AppRoutes.screenshotDetail(screenshot.id.toString())),
+            onTap: () => context.push(
+              AppRoutes.screenshotDetail(screenshot.id.toString()),
+            ),
             child: IntrinsicHeight(
               child: Row(
                 children: [

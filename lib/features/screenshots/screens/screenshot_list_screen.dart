@@ -69,11 +69,13 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.search_rounded),
+            tooltip: 'Search screenshots',
             onPressed: () => context.push(AppRoutes.search),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        tooltip: isScanning ? 'Scan in progress' : 'Scan screenshots',
         onPressed: isScanning
             ? null
             : () => ref.read(scanScreenshotsProvider.notifier).scan(),

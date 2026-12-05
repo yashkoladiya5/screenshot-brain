@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -74,7 +74,7 @@ class ScreenshotViewerScreen extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: SBSpacing.xxl),
           child: TextButton(
-            onPressed: () => context.pop(),
+            onPressed: () => AppRouter.popOrGoHome(context),
             child: const Text('Close', style: TextStyle(color: Colors.white70)),
           ),
         ),
@@ -166,7 +166,7 @@ class _ViewerCloseButton extends StatelessWidget {
         child: IconButton(
           icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
           tooltip: 'Close',
-          onPressed: () => context.pop(),
+          onPressed: () => AppRouter.popOrGoHome(context),
         ),
       ),
     );
@@ -363,7 +363,7 @@ class _GalleryPagerState extends ConsumerState<_GalleryPager> {
       // Pop outside setState and leave the list empty: rebuilding through
       // setState here used to index _items[_currentIndex] on the way out and
       // throw RangeError during the exit animation.
-      context.pop();
+      AppRouter.popOrGoHome(context);
       return;
     }
     setState(() {
@@ -408,7 +408,7 @@ class _GalleryPagerState extends ConsumerState<_GalleryPager> {
                     size: 28,
                   ),
                   tooltip: 'Close',
-                  onPressed: () => context.pop(),
+                  onPressed: () => AppRouter.popOrGoHome(context),
                 ),
                 Expanded(
                   child: Center(
@@ -474,10 +474,13 @@ class _ImageViewer extends ConsumerWidget {
                   size: 28,
                 ),
                 tooltip: 'Close',
-                onPressed: () => context.pop(),
+                onPressed: () => AppRouter.popOrGoHome(context),
               ),
               const Spacer(),
-              _ViewerActions(item: screenshot, onDeleted: () => context.pop()),
+              _ViewerActions(
+                item: screenshot,
+                onDeleted: () => AppRouter.popOrGoHome(context),
+              ),
             ],
           ),
         ),

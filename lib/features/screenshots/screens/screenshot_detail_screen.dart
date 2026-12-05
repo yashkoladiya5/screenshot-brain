@@ -99,7 +99,7 @@ class _ScreenshotDetailScreenState
       // list/home providers itself.
       await ref.read(deleteScreenshotProvider(_id).future);
       if (!mounted) return;
-      context.pop();
+      AppRouter.popOrGoHome(context);
     } catch (error, stack) {
       // Drop the failed attempt so a second tap really retries instead of
       // replaying the cached AsyncError.
@@ -180,7 +180,7 @@ class _ScreenshotDetailScreenState
               title: 'Screenshot not found',
               subtitle: 'It may have been deleted from the library.',
               actionLabel: 'Go back',
-              onAction: () => context.pop(),
+              onAction: () => AppRouter.popOrGoHome(context),
             );
           }
           return _DetailBody(
