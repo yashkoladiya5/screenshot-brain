@@ -61,10 +61,15 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
   @override
   Widget build(BuildContext context) {
     final interactive = widget.onRatingChanged != null;
+    final percent = (_currentRating * 100).round();
+    final up = ((_currentRating + 0.1).clamp(0.0, 1.0) * 100).round();
+    final down = ((_currentRating - 0.1).clamp(0.0, 1.0) * 100).round();
     return Semantics(
       slider: true,
       label: 'Rating',
-      value: '${(_currentRating * 100).round()} percent',
+      value: '$percent percent',
+      increasedValue: '$up percent',
+      decreasedValue: '$down percent',
       onIncrease: interactive ? () => _setRating(_currentRating + 0.1) : null,
       onDecrease: interactive ? () => _setRating(_currentRating - 0.1) : null,
       excludeSemantics: true,
