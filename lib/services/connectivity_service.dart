@@ -1,4 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Seam over the platform connectivity plugin so the scan policy is testable
@@ -23,18 +24,35 @@ class PlatformConnectivityService implements ConnectivityService {
   final Connectivity _connectivity;
 
   @override
-  Future<bool> isOnWifi() async =>
-      _isWifi(await _connectivity.checkConnectivity());
-
-  @override
-  Future<bool> isOnline() async {
-    final results = await _connectivity.checkConnectivity();
-    return results.any((r) => r != ConnectivityResult.none);
+  Future<bool> isOnWifi() async {
+    try {
+      return _isWifi(await _connectivity.checkConnectivity());
+    } catch (error, stack) {
+      // A missing platform channel or a vendor bug must degrade to "unknown"
+      // (false), not crash the scan policy that calls this.
+      debugPrint('[Connectivity] check failed: $error\n$stack');
+      return false;
+    }
   }
 
   @override
-  Stream<bool> watchWifi() =>
-      _connectivity.onConnectivityChanged.map(_isWifi).distinct();
+  Future<bool> isOnline() async {
+    try {
+      final results = await _connectivity.checkConnectivity();
+      return results.any((r) => r != ConnectivityResult.none);
+    } catch (error, stack) {
+      debugPrint('[Connectivity] check failed: $error\n$stack');
+      return false;
+    }
+  }
+
+  @override
+  Stream<bool> watchWifi() => _connectivity.onConnectivityChanged
+      .map(_isWifi)
+      .handleError((Object error, StackTrace stack) {
+        debugPrint('[Connectivity] watch failed: $error\n$stack');
+      })
+      .distinct();
 
   static bool _isWifi(List<ConnectivityResult> results) =>
       results.contains(ConnectivityResult.wifi) ||

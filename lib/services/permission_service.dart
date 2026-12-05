@@ -105,6 +105,12 @@ class PermissionService {
   static final _log = <String>[];
   static const int _maxLogEntries = 200;
 
+  /// Gallery permissions only exist on Android and iOS. Desktop and web read
+  /// files directly, and touching `Platform` there throws; every entry point
+  /// short-circuits to [GalleryPermissionStatus.unsupported] instead.
+  static bool get _isGalleryPlatform =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   static void _debug(String msg) {
     debugPrint('[PermissionService] $msg');
     _log.add(msg);
@@ -166,6 +172,10 @@ class PermissionService {
   /// Checks the current gallery access WITHOUT triggering a system dialog.
   static Future<GalleryPermissionResult> checkGalleryPermission() async {
     _debug('checkGalleryPermission() called');
+    if (!_isGalleryPlatform) {
+      _debug('gallery permissions are not supported on this platform');
+      return const GalleryPermissionResult(GalleryPermissionStatus.unsupported);
+    }
     final status = await _currentStatus();
     _debug('current gallery status: ${status.name}');
     return GalleryPermissionResult(status);
@@ -183,6 +193,10 @@ class PermissionService {
   static Future<GalleryPermissionResult>
   requestGalleryPermissionDetailed() async {
     _debug('requestGalleryPermissionDetailed() called');
+    if (!_isGalleryPlatform) {
+      _debug('request skipped: gallery permissions are unsupported here');
+      return const GalleryPermissionResult(GalleryPermissionStatus.unsupported);
+    }
     _debug('Platform: ${Platform.operatingSystem}');
 
     final current = await _currentStatus();
@@ -264,6 +278,7 @@ class PermissionService {
   }
 
   static Future<GalleryPermissionStatus> _currentStatus() async {
+    if (!_isGalleryPlatform) return GalleryPermissionStatus.unsupported;
     final photos = await Permission.photos.status;
     var status = statusFrom(permissionStatus: photos, isIos: Platform.isIOS);
     if (status == GalleryPermissionStatus.granted ||
@@ -306,6 +321,10 @@ class PermissionService {
 
   static Future<bool> openSettings() async {
     _debug('openSettings() called');
+    if (!_isGalleryPlatform) {
+      _debug('openSettings() skipped: no gallery permission on this platform');
+      return false;
+    }
     final opened = await openAppSettings();
     _debug('openAppSettings() returned: $opened');
     return opened;

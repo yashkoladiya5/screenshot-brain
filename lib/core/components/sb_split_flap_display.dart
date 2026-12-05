@@ -47,7 +47,7 @@ class _SbSplitFlapDisplayState extends State<SbSplitFlapDisplay> {
     // Pad the shorter string with spaces so they match in length during transition
     String currentText = widget.text;
     String previousText = _oldText;
-    
+
     final int maxLength = math.max(currentText.length, previousText.length);
     currentText = currentText.padRight(maxLength, ' ');
     previousText = previousText.padRight(maxLength, ' ');
@@ -57,9 +57,11 @@ class _SbSplitFlapDisplayState extends State<SbSplitFlapDisplay> {
       children: List.generate(maxLength, (index) {
         final char = currentText[index];
         final oldChar = previousText[index];
-        
+
         return Padding(
-          padding: EdgeInsets.only(right: index == maxLength - 1 ? 0 : widget.spacing),
+          padding: EdgeInsets.only(
+            right: index == maxLength - 1 ? 0 : widget.spacing,
+          ),
           child: _SplitFlapCharacter(
             character: char,
             oldCharacter: oldChar,
@@ -95,7 +97,8 @@ class _SplitFlapCharacter extends StatefulWidget {
   State<_SplitFlapCharacter> createState() => _SplitFlapCharacterState();
 }
 
-class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTickerProviderStateMixin {
+class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   String _currentChar = ' ';
   String _nextChar = ' ';
@@ -105,7 +108,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
     super.initState();
     _currentChar = widget.oldCharacter;
     _nextChar = widget.character;
-    
+
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -136,11 +139,20 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bg = widget.backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
-    final style = widget.textStyle ?? theme.textTheme.headlineMedium?.copyWith(
-      color: theme.colorScheme.onSurface,
-      fontWeight: FontWeight.bold,
-    );
+    final bg =
+        widget.backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final style =
+        widget.textStyle ??
+        theme.textTheme.headlineMedium?.copyWith(
+          color: theme.colorScheme.onSurface,
+          fontWeight: FontWeight.bold,
+        ) ??
+        // A theme with no headline token (custom/minimal themes) used to
+        // hand a null style to the panel and crash on the force-unwrap.
+        TextStyle(
+          color: theme.colorScheme.onSurface,
+          fontWeight: FontWeight.bold,
+        );
 
     return Container(
       width: widget.width,
@@ -156,10 +168,10 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
             child: Align(
               alignment: Alignment.topCenter,
               heightFactor: 0.5,
-              child: _buildPanel(context, _nextChar, bg, style!),
+              child: _buildPanel(context, _nextChar, bg, style),
             ),
           ),
-          
+
           // 2. Static Bottom Half (Shows Current Char)
           ClipRect(
             child: Align(
@@ -174,12 +186,12 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
             animation: _controller,
             builder: (context, child) {
               final double value = _controller.value;
-              
+
               if (value == 0.0) {
                 // If not animating, don't show the extra flap
                 return const SizedBox.shrink();
               }
-              
+
               // The flap flips from 0 to pi (180 degrees)
               final double angle = value * math.pi;
 
@@ -198,7 +210,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
                     ),
                   ),
                 );
-              } 
+              }
               // Bottom flap falls into place (pi/2 to pi)
               else {
                 return Transform(
@@ -217,7 +229,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
               }
             },
           ),
-          
+
           // Horizontal divider line
           Align(
             alignment: Alignment.center,
@@ -231,7 +243,12 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
     );
   }
 
-  Widget _buildPanel(BuildContext context, String char, Color bg, TextStyle style) {
+  Widget _buildPanel(
+    BuildContext context,
+    String char,
+    Color bg,
+    TextStyle style,
+  ) {
     return Container(
       width: widget.width,
       height: widget.height,
@@ -240,10 +257,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter> with SingleTic
         borderRadius: BorderRadius.circular(SBRadius.sm),
       ),
       alignment: Alignment.center,
-      child: Text(
-        char,
-        style: style,
-      ),
+      child: Text(char, style: style),
     );
   }
 }

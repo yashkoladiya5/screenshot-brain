@@ -58,7 +58,8 @@ class SbToastNotification extends StatefulWidget {
   State<SbToastNotification> createState() => _SbToastNotificationState();
 }
 
-class _SbToastNotificationState extends State<SbToastNotification> with SingleTickerProviderStateMixin {
+class _SbToastNotificationState extends State<SbToastNotification>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Offset> _offsetAnimation;
   Timer? _timer;
@@ -74,10 +75,7 @@ class _SbToastNotificationState extends State<SbToastNotification> with SingleTi
     _offsetAnimation = Tween<Offset>(
       begin: const Offset(0.0, -1.0),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutBack,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     _controller.forward().then((_) {
       _timer = Timer(widget.duration, () {
@@ -140,17 +138,13 @@ class _SbToastNotificationState extends State<SbToastNotification> with SingleTi
               color: bgColor.withValues(alpha: 0.4),
               blurRadius: 12,
               offset: const Offset(0, 6),
-            )
+            ),
           ],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              _getIcon(),
-              color: Colors.white,
-              size: 24,
-            ),
+            Icon(_getIcon(), color: Colors.white, size: 24),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -176,17 +170,21 @@ class _SbToastNotificationState extends State<SbToastNotification> with SingleTi
                 ],
               ),
             ),
-            GestureDetector(
-              onTap: () {
-                _timer?.cancel();
-                _controller.reverse().then((_) {
-                  widget.onDismissed?.call();
-                });
-              },
-              child: const Icon(
-                Icons.close_rounded,
-                color: Colors.white70,
-                size: 20,
+            Semantics(
+              button: true,
+              label: 'Dismiss notification',
+              child: GestureDetector(
+                onTap: () {
+                  _timer?.cancel();
+                  _controller.reverse().then((_) {
+                    if (mounted) widget.onDismissed?.call();
+                  });
+                },
+                child: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white70,
+                  size: 20,
+                ),
               ),
             ),
           ],
