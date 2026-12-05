@@ -36,7 +36,8 @@ class SbExpandingFab extends StatefulWidget {
   State<SbExpandingFab> createState() => _SbExpandingFabState();
 }
 
-class _SbExpandingFabState extends State<SbExpandingFab> with SingleTickerProviderStateMixin {
+class _SbExpandingFabState extends State<SbExpandingFab>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _expandAnimation;
   bool _isOpen = false;
@@ -77,7 +78,7 @@ class _SbExpandingFabState extends State<SbExpandingFab> with SingleTickerProvid
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final bg = widget.backgroundColor ?? colorScheme.primary;
     final fg = widget.iconColor ?? colorScheme.onPrimary;
 
@@ -93,17 +94,24 @@ class _SbExpandingFabState extends State<SbExpandingFab> with SingleTickerProvid
               builder: (context, child) {
                 return IgnorePointer(
                   ignoring: !_isOpen,
-                  child: GestureDetector(
+                  child: Semantics(
+                    button: true,
+                    label: 'Close quick actions',
                     onTap: _toggle,
-                    child: Container(
-                      color: Colors.black.withValues(alpha: 0.2 * _expandAnimation.value),
+                    child: GestureDetector(
+                      onTap: _toggle,
+                      child: Container(
+                        color: Colors.black.withValues(
+                          alpha: 0.2 * _expandAnimation.value,
+                        ),
+                      ),
                     ),
                   ),
                 );
               },
             ),
           ),
-          
+
         ..._buildExpandingActionButtons(theme, colorScheme),
         _buildTapToOpenFab(bg, fg),
       ],
@@ -118,6 +126,7 @@ class _SbExpandingFabState extends State<SbExpandingFab> with SingleTickerProvid
         transformAlignment: Alignment.center,
         transform: Matrix4.rotationZ(_isOpen ? math.pi / 4 : 0),
         child: FloatingActionButton(
+          tooltip: _isOpen ? 'Close quick actions' : 'Open quick actions',
           onPressed: _toggle,
           backgroundColor: bg,
           foregroundColor: fg,
@@ -131,46 +140,57 @@ class _SbExpandingFabState extends State<SbExpandingFab> with SingleTickerProvid
     );
   }
 
-  List<Widget> _buildExpandingActionButtons(ThemeData theme, ColorScheme colorScheme) {
+  List<Widget> _buildExpandingActionButtons(
+    ThemeData theme,
+    ColorScheme colorScheme,
+  ) {
     final children = <Widget>[];
     final count = widget.items.length;
-    final step = 90.0 / (count - 1);
+    // A single item has no angular step; dividing by count - 1 produced
+    // Infinity and placed the only action at an unusable offset.
+    final step = count <= 1 ? 0.0 : 90.0 / (count - 1);
 
     for (int i = 0; i < count; i++) {
       final angleInDegrees = step * i;
       final item = widget.items[i];
 
       children.add(
-        _ExpandingActionButton(
-          directionInDegrees: angleInDegrees,
-          maxDistance: widget.distance,
-          progress: _expandAnimation,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                _toggle();
-                item.onTap();
-              },
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: item.color ?? colorScheme.surface,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    )
-                  ],
-                ),
-                child: Icon(
-                  item.icon,
-                  color: item.color != null ? Colors.white : colorScheme.primary,
-                  size: 22,
+        Semantics(
+          button: true,
+          label: item.label,
+          child: _ExpandingActionButton(
+            directionInDegrees: angleInDegrees,
+            maxDistance: widget.distance,
+            progress: _expandAnimation,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  _toggle();
+                  item.onTap();
+                },
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: item.color ?? colorScheme.surface,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    item.icon,
+                    color: item.color != null
+                        ? Colors.white
+                        : colorScheme.primary,
+                    size: 22,
+                  ),
                 ),
               ),
             ),
@@ -209,10 +229,7 @@ class _ExpandingActionButton extends StatelessWidget {
           bottom: 4.0 + offset.dy,
           child: Transform.scale(
             scale: progress.value,
-            child: Opacity(
-              opacity: progress.value,
-              child: child,
-            ),
+            child: Opacity(opacity: progress.value, child: child),
           ),
         );
       },

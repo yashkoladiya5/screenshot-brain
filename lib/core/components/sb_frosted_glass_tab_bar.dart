@@ -41,9 +41,10 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
     for (int i = 0; i < widget.tabs.length; i++) {
       _tabKeys.add(GlobalKey());
     }
-    
+
     // We need to wait for the first frame to measure the text widths
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _updateIndicator(widget.selectedIndex);
       setState(() {
         _isInitialized = true;
@@ -63,22 +64,27 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _updateIndicator(widget.selectedIndex);
       });
-    } else if (widget.selectedIndex != oldWidget.selectedIndex && _isInitialized) {
+    } else if (widget.selectedIndex != oldWidget.selectedIndex &&
+        _isInitialized) {
       _updateIndicator(widget.selectedIndex);
     }
   }
 
   void _updateIndicator(int index) {
     if (index < 0 || index >= _tabKeys.length) return;
-    
+
     final key = _tabKeys[index];
-    final RenderBox? renderBox = key.currentContext?.findRenderObject() as RenderBox?;
-    
+    final RenderBox? renderBox =
+        key.currentContext?.findRenderObject() as RenderBox?;
+
     if (renderBox != null) {
       // Find the position relative to the Row (which is the parent)
       final RenderBox? parentBox = context.findRenderObject() as RenderBox?;
       if (parentBox != null) {
-        final position = renderBox.localToGlobal(Offset.zero, ancestor: parentBox);
+        final position = renderBox.localToGlobal(
+          Offset.zero,
+          ancestor: parentBox,
+        );
         setState(() {
           _indicatorPosition = position.dx;
           _indicatorWidth = renderBox.size.width;
@@ -90,10 +96,14 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     final activeColor = widget.activeTabColor ?? theme.colorScheme.onSurface;
-    final inactiveColor = widget.inactiveTabColor ?? theme.colorScheme.onSurface.withValues(alpha: 0.5);
-    final highlight = widget.indicatorColor ?? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6);
+    final inactiveColor =
+        widget.inactiveTabColor ??
+        theme.colorScheme.onSurface.withValues(alpha: 0.5);
+    final highlight =
+        widget.indicatorColor ??
+        theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6);
 
     return Container(
       height: widget.height,
@@ -109,15 +119,20 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
             blurRadius: 10,
             spreadRadius: 1,
             offset: const Offset(0, 4),
-          )
+          ),
         ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(SBRadius.full),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: widget.blurSigma, sigmaY: widget.blurSigma),
+          filter: ImageFilter.blur(
+            sigmaX: widget.blurSigma,
+            sigmaY: widget.blurSigma,
+          ),
           child: Container(
-            color: theme.colorScheme.surface.withValues(alpha: 0.3), // Highly translucent base
+            color: theme.colorScheme.surface.withValues(
+              alpha: 0.3,
+            ), // Highly translucent base
             padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
             child: Stack(
               children: [
@@ -139,32 +154,42 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
                             color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
-                          )
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  
+
                 // The actual Tab Text Buttons
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(widget.tabs.length, (index) {
                     final bool isSelected = widget.selectedIndex == index;
-                    return GestureDetector(
-                      onTap: () => widget.onTabChanged(index),
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        key: _tabKeys[index],
-                        padding: const EdgeInsets.symmetric(horizontal: SBSpacing.xl),
-                        alignment: Alignment.center,
-                        child: AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOutCubic,
-                          style: theme.textTheme.titleSmall!.copyWith(
-                            color: isSelected ? activeColor : inactiveColor,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    return Semantics(
+                      button: true,
+                      selected: isSelected,
+                      label: widget.tabs[index],
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        onTap: () => widget.onTabChanged(index),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          key: _tabKeys[index],
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SBSpacing.xl,
                           ),
-                          child: Text(widget.tabs[index]),
+                          alignment: Alignment.center,
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
+                            style: theme.textTheme.titleSmall!.copyWith(
+                              color: isSelected ? activeColor : inactiveColor,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                            child: Text(widget.tabs[index]),
+                          ),
                         ),
                       ),
                     );

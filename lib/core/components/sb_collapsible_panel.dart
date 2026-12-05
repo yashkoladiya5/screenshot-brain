@@ -19,7 +19,8 @@ class SbCollapsiblePanel extends StatefulWidget {
   State<SbCollapsiblePanel> createState() => _SbCollapsiblePanelState();
 }
 
-class _SbCollapsiblePanelState extends State<SbCollapsiblePanel> with SingleTickerProviderStateMixin {
+class _SbCollapsiblePanelState extends State<SbCollapsiblePanel>
+    with SingleTickerProviderStateMixin {
   late bool _isExpanded;
   late AnimationController _controller;
   late Animation<double> _heightFactor;
@@ -34,7 +35,12 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel> with SingleTick
       vsync: this,
     );
     _heightFactor = _controller.drive(CurveTween(curve: Curves.easeOutCubic));
-    _iconTurns = _controller.drive(Tween<double>(begin: 0.0, end: 0.5).chain(CurveTween(curve: Curves.easeIn)));
+    _iconTurns = _controller.drive(
+      Tween<double>(
+        begin: 0.0,
+        end: 0.5,
+      ).chain(CurveTween(curve: Curves.easeIn)),
+    );
 
     if (_isExpanded) {
       _controller.value = 1.0;
@@ -75,27 +81,38 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel> with SingleTick
             offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          InkWell(
+          Semantics(
+            container: true,
+            button: true,
+            expanded: _isExpanded,
             onTap: _handleTap,
-            borderRadius: BorderRadius.circular(SBRadius.md),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg, vertical: SBSpacing.md),
-              child: Row(
-                children: [
-                  Expanded(child: widget.header),
-                  RotationTransition(
-                    turns: _iconTurns,
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: colorScheme.onSurfaceVariant,
+            child: InkWell(
+              onTap: _handleTap,
+              borderRadius: BorderRadius.circular(SBRadius.md),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SBSpacing.lg,
+                  vertical: SBSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(child: widget.header),
+                    RotationTransition(
+                      turns: _iconTurns,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

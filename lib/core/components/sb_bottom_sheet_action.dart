@@ -19,42 +19,50 @@ class SbBottomSheetAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    final foregroundColor = isDestructive ? colorScheme.error : colorScheme.onSurface;
-    final backgroundColor = isDestructive 
+
+    final foregroundColor = isDestructive
+        ? colorScheme.error
+        : colorScheme.onSurface;
+    final backgroundColor = isDestructive
         ? colorScheme.errorContainer.withValues(alpha: 0.2)
         : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
 
-    return InkWell(
-      onTap: () {
-        Navigator.pop(context); // Close the bottom sheet first
-        onTap();
-      },
-      borderRadius: BorderRadius.circular(SBRadius.md),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg, vertical: SBSpacing.md),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(SBRadius.md),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: foregroundColor,
-              size: SBSizes.iconMd,
-            ),
-            const SizedBox(width: SBSpacing.md),
-            Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: foregroundColor,
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () {
+          // maybePop never throws when the action is reused outside a sheet
+          // or the route is already gone; the plain pop did.
+          Navigator.maybePop(context);
+          onTap();
+        },
+        borderRadius: BorderRadius.circular(SBRadius.md),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SBSpacing.lg,
+            vertical: SBSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(SBRadius.md),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: foregroundColor, size: SBSizes.iconMd),
+              const SizedBox(width: SBSpacing.md),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: foregroundColor,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
