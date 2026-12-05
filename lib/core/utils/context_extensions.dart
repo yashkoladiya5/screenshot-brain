@@ -46,10 +46,10 @@ extension BuildContextExtensions on BuildContext {
   double get keyboardHeight => MediaQuery.viewInsetsOf(this).bottom;
 
   /// True on narrow phones where two-column layouts should collapse.
-  bool get isCompactWidth => screenWidth < 600;
+  bool get isCompactWidth => screenWidth < SBBreakpoints.compact;
 
   /// True on tablets/desktop widths where side-by-side layouts fit.
-  bool get isExpandedWidth => screenWidth >= 840;
+  bool get isExpandedWidth => screenWidth >= SBBreakpoints.expanded;
 
   /// Horizontal page padding that grows with the viewport, so content does
   /// not hug the edges on tablets.

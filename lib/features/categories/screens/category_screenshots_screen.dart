@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/category_provider.dart';
 import '../../screenshots/providers/screenshot_provider.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/utils/scroll_utils.dart';
+import '../../../core/utils/date_extensions.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
@@ -121,49 +124,68 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
                 );
               }
             },
-            child: GridView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(SBSpacing.sm),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: SBSpacing.xs,
-                mainAxisSpacing: SBSpacing.xs,
-                childAspectRatio: 0.72,
-              ),
-              itemCount: screenshots.length,
-              itemBuilder: (context, index) {
-                final screenshot = screenshots[index];
-                return GestureDetector(
-                  onTap: () => context.push(
-                    '/viewer/${screenshot.id}?category=${Uri.encodeComponent(categoryName)}',
-                  ),
-                  child: Hero(
-                    tag: 'screenshot_${screenshot.id}',
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(SBRadius.sm),
-                      child: Image(
-                        // Same bound the screenshot grid uses: the codec decodes
-                        // at _thumbDecodeWidth instead of the capture's real
-                        // width, so the library can hold thousands of tiles.
-                        image: ResizeImage(
-                          FileImage(File(screenshot.filePath)),
-                          width: _thumbDecodeWidth,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Three fixed columns crushed thumbnails on a 320dp phone
+                // and left them oversized in landscape; derive the column
+                // count from the same tile bounds as the other grids.
+                final gridDelegate = ScrollUtils.gridDelegateFor(
+                  constraints.maxWidth - SBSpacing.sm * 2,
+                  minTile: 96,
+                  maxTile: 150,
+                  aspectRatio: 0.72,
+                  spacing: SBSpacing.xs,
+                );
+                return GridView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(SBSpacing.sm),
+                  gridDelegate: gridDelegate,
+                  itemCount: screenshots.length,
+                  itemBuilder: (context, index) {
+                    final screenshot = screenshots[index];
+                    return Semantics(
+                      button: true,
+                      label:
+                          '$categoryName screenshot from '
+                          '${screenshot.createdAt.formatted}',
+                      child: GestureDetector(
+                        onTap: () => context.push(
+                          AppRoutes.viewer(
+                            screenshot.id.toString(),
+                            category: categoryName,
+                          ),
                         ),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.broken_image_rounded,
-                            size: 24,
-                            color: context.sb.textTertiary,
+                        child: Hero(
+                          tag: 'screenshot_${screenshot.id}',
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(SBRadius.sm),
+                            child: Image(
+                              // Same bound the screenshot grid uses: the codec
+                              // decodes at _thumbDecodeWidth instead of the
+                              // capture's real width, so the library can hold
+                              // thousands of tiles.
+                              image: ResizeImage(
+                                FileImage(File(screenshot.filePath)),
+                                width: _thumbDecodeWidth,
+                              ),
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => Container(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest,
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  Icons.broken_image_rounded,
+                                  size: 24,
+                                  color: context.sb.textTertiary,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 );
               },
             ),

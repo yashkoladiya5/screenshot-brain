@@ -6,6 +6,7 @@ import '../../categories/providers/category_provider.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/scroll_utils.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/category_style.dart';
@@ -182,115 +183,132 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
           debugPrint('[ScreenshotList] Refresh failed: $error\n$stack');
         }
       },
-      child: GridView.builder(
-        padding: const EdgeInsets.all(SBSpacing.lg),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: SBSpacing.md,
-          mainAxisSpacing: SBSpacing.md,
-          childAspectRatio: 0.72,
-        ),
-        itemCount: filtered.length,
-        itemBuilder: (context, index) {
-          final screenshot = filtered[index];
-          final catColor = screenshotCategoryStyle(
-            screenshot.categoryDisplay,
-          ).color;
-          return SbCard(
-            padding: EdgeInsets.zero,
-            onTap: () => context.push(AppRoutes.screenshotDetail(screenshot.id.toString())),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(SBRadius.xl),
-                    ),
-                    child: Image(
-                      // ResizeImage bounds the actual decode (targetWidth in
-                      // the codec), so a row costs thumbnail-scale memory
-                      // even when the screenshot file is full resolution.
-                      image: ResizeImage(
-                        FileImage(File(screenshot.filePath)),
-                        width: _tileDecodeWidth,
-                      ),
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      errorBuilder: (_, _, _) => Container(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                        child: const Icon(Icons.broken_image_rounded, size: 48),
-                      ),
-                    ),
-                  ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Fixed two columns stretched a ~500dp tile on tablets and left
+          // too little room on 320dp phones; the shared delegate keeps tile
+          // width inside the library bounds at every viewport.
+          final gridDelegate = ScrollUtils.gridDelegateFor(
+            constraints.maxWidth - SBSpacing.lg * 2,
+            minTile: SBBreakpoints.libraryTileMin,
+            maxTile: SBBreakpoints.libraryTileMax,
+            aspectRatio: 0.72,
+            spacing: SBSpacing.md,
+          );
+          return GridView.builder(
+            padding: const EdgeInsets.all(SBSpacing.lg),
+            gridDelegate: gridDelegate,
+            itemCount: filtered.length,
+            itemBuilder: (context, index) {
+              final screenshot = filtered[index];
+              final catColor = screenshotCategoryStyle(
+                screenshot.categoryDisplay,
+              ).color;
+              return SbCard(
+                padding: EdgeInsets.zero,
+                semanticLabel:
+                    '${screenshot.categoryDisplay} screenshot, '
+                    '${screenshot.dateDisplay}'
+                    '${screenshot.hasExtractedText ? ', contains text' : ''}',
+                onTap: () => context.push(
+                  AppRoutes.screenshotDetail(screenshot.id.toString()),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(SBSpacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: catColor,
-                              borderRadius: BorderRadius.circular(
-                                SBRadius.full,
-                              ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(SBRadius.xl),
+                        ),
+                        child: Image(
+                          // ResizeImage bounds the actual decode (targetWidth in
+                          // the codec), so a row costs thumbnail-scale memory
+                          // even when the screenshot file is full resolution.
+                          image: ResizeImage(
+                            FileImage(File(screenshot.filePath)),
+                            width: _tileDecodeWidth,
+                          ),
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          errorBuilder: (_, _, _) => Container(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
+                            child: const Icon(
+                              Icons.broken_image_rounded,
+                              size: 48,
                             ),
                           ),
-                          const SizedBox(width: SBSpacing.xs),
-                          Expanded(
-                            child: Text(
-                              screenshot.categoryDisplay,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.labelSmall?.copyWith(color: catColor),
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(SBSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: catColor,
+                                  borderRadius: BorderRadius.circular(
+                                    SBRadius.full,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: SBSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  screenshot.categoryDisplay,
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(color: catColor),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: SBSpacing.xxs),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  screenshot.dateDisplay,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (screenshot.isExpense)
+                                Icon(
+                                  Icons.currency_rupee_rounded,
+                                  size: SBSizes.iconSm,
+                                  color: Theme.of(context).colorScheme.tertiary,
+                                ),
+                              if (screenshot.hasExtractedText)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: SBSpacing.xxs,
+                                  ),
+                                  child: Icon(
+                                    Icons.text_snippet_outlined,
+                                    size: SBSizes.iconSm,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: SBSpacing.xxs),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              screenshot.dateDisplay,
-                              style: Theme.of(context).textTheme.bodySmall,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (screenshot.isExpense)
-                            Icon(
-                              Icons.currency_rupee_rounded,
-                              size: SBSizes.iconSm,
-                              color: Theme.of(context).colorScheme.tertiary,
-                            ),
-                          if (screenshot.hasExtractedText)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                left: SBSpacing.xxs,
-                              ),
-                              child: Icon(
-                                Icons.text_snippet_outlined,
-                                size: SBSizes.iconSm,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           );
         },
       ),

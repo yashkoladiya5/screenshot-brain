@@ -11,6 +11,7 @@ import '../../../core/widgets/loading_widget.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/category_style.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/utils/scroll_utils.dart';
 
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});
@@ -100,25 +101,33 @@ class CategoriesScreen extends ConsumerWidget {
                     SBSpacing.lg,
                     SBSpacing.lg,
                   ),
-                  sliver: SliverGrid.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: SBSpacing.md,
-                          mainAxisSpacing: SBSpacing.md,
-                          childAspectRatio: 1.3,
-                        ),
-                    itemCount: entries.length,
-                    itemBuilder: (context, index) {
-                      final name = entries[index].key;
-                      final count = entries[index].value;
-                      final style = screenshotCategoryStyle(name);
-                      return _CategoryCard(
-                        name: name,
-                        icon: style.icon,
-                        color: style.color,
-                        count: count,
-                        share: categoryShare(counts, name),
+                  sliver: SliverLayoutBuilder(
+                    builder: (context, constraints) {
+                      // Two fixed columns left huge cards on tablets; size
+                      // tiles from the same breakpoint bounds the library
+                      // grid uses so both screens share one rhythm.
+                      final gridDelegate = ScrollUtils.gridDelegateFor(
+                        constraints.crossAxisExtent,
+                        minTile: SBBreakpoints.categoryTileMin,
+                        maxTile: SBBreakpoints.categoryTileMax,
+                        aspectRatio: 1.3,
+                        spacing: SBSpacing.md,
+                      );
+                      return SliverGrid.builder(
+                        gridDelegate: gridDelegate,
+                        itemCount: entries.length,
+                        itemBuilder: (context, index) {
+                          final name = entries[index].key;
+                          final count = entries[index].value;
+                          final style = screenshotCategoryStyle(name);
+                          return _CategoryCard(
+                            name: name,
+                            icon: style.icon,
+                            color: style.color,
+                            count: count,
+                            share: categoryShare(counts, name),
+                          );
+                        },
                       );
                     },
                   ),
@@ -154,6 +163,9 @@ class _CategoryCard extends StatelessWidget {
     final theme = Theme.of(context);
     return SbCard(
       padding: const EdgeInsets.all(SBSpacing.lg),
+      semanticLabel:
+          '$name, $count screenshot${count == 1 ? '' : 's'}, '
+          '${(share * 100).round()} percent of the library',
       onTap: () => context.push(AppRoutes.category(name)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

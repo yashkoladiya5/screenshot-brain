@@ -119,6 +119,26 @@ class SBSizes {
   static const double contentMaxWidth = 720;
 }
 
+/// Layout breakpoints shared by the screenshot grid, category grid and
+/// navigation shell. Kept here so a screen never invents its own 600/840.
+class SBBreakpoints {
+  SBBreakpoints._();
+
+  /// Below this width layouts use the compact single/dual-column form.
+  static const double compact = 600;
+
+  /// At or above this width the app can afford side-by-side panes.
+  static const double expanded = 840;
+
+  /// Tile width bounds for the screenshot library grid.
+  static const double libraryTileMin = 140;
+  static const double libraryTileMax = 220;
+
+  /// Tile width bounds for the category cards.
+  static const double categoryTileMin = 150;
+  static const double categoryTileMax = 240;
+}
+
 /// Typographic scale consumed by [ScreenshotBrainTheme] when building the
 /// [TextTheme], and available to dashboard/category screens for one-off
 /// styles (stat values, section labels, captions).
