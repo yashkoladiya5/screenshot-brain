@@ -99,74 +99,81 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle>
     return Semantics(
       toggled: widget.value,
       enabled: widget.enabled,
+      button: true,
       label: widget.semanticLabel ?? 'Toggle',
-      child: GestureDetector(
-        onTap: _toggle,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Opacity(
-              opacity: widget.enabled ? 1 : 0.5,
-              child: Container(
-                width: widget.expanded ? double.infinity : 64.0,
-                height: 36.0,
-                padding: const EdgeInsets.all(4.0),
-                decoration: BoxDecoration(
-                  color: _colorAnimation.value,
-                  borderRadius: BorderRadius.circular(SBRadius.full),
-                ),
-                child: Align(
-                  alignment: _alignmentAnimation.value,
-                  child: Container(
-                    width: 28.0,
-                    height: 28.0,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Active Icon
-                        if (widget.activeIcon != null)
-                          Opacity(
-                            opacity: _controller.value,
-                            child: Transform.scale(
-                              scale: _controller.value,
-                              child: Icon(
-                                widget.activeIcon,
-                                size: 16,
-                                color: _colorAnimation.value,
+      child: MouseRegion(
+        cursor: widget.enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        child: GestureDetector(
+          onTap: _toggle,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return Opacity(
+                opacity: widget.enabled ? 1 : 0.5,
+                child: Container(
+                  width: widget.expanded ? double.infinity : 64.0,
+                  height: 36.0,
+                  padding: const EdgeInsets.all(4.0),
+                  decoration: BoxDecoration(
+                    color: _colorAnimation.value,
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                  ),
+                  child: Align(
+                    alignment: _alignmentAnimation.value,
+                    child: Container(
+                      width: 28.0,
+                      height: 28.0,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Active Icon
+                          if (widget.activeIcon != null)
+                            Opacity(
+                              opacity: _controller.value,
+                              child: Transform.scale(
+                                scale: _controller.value,
+                                child: Icon(
+                                  widget.activeIcon,
+                                  size: 16,
+                                  color: _colorAnimation.value,
+                                ),
                               ),
                             ),
-                          ),
-                        // Inactive Icon
-                        if (widget.inactiveIcon != null)
-                          Opacity(
-                            opacity: 1.0 - _controller.value,
-                            child: Transform.scale(
-                              scale: 1.0 - _controller.value,
-                              child: Icon(
-                                widget.inactiveIcon,
-                                size: 16,
-                                color: _colorAnimation.value,
+                          // Inactive Icon
+                          if (widget.inactiveIcon != null)
+                            Opacity(
+                              opacity: 1.0 - _controller.value,
+                              child: Transform.scale(
+                                scale: 1.0 - _controller.value,
+                                child: Icon(
+                                  widget.inactiveIcon,
+                                  size: 16,
+                                  color: _colorAnimation.value,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

@@ -21,7 +21,7 @@ class SbRadio<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final radio = RadioGroup<T>(
       groupValue: groupValue,
       onChanged: onChanged ?? (T? newValue) {},
@@ -35,23 +35,39 @@ class SbRadio<T> extends StatelessWidget {
 
     if (label == null) return radio;
 
-    return InkWell(
-      onTap: onChanged != null ? () => onChanged!(value) : null,
-      borderRadius: BorderRadius.circular(SBRadius.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SBSpacing.xs, horizontal: SBSpacing.xxs),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            radio,
-            const SizedBox(width: SBSpacing.sm),
-            Text(
-              label!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: onChanged != null ? colorScheme.onSurface : colorScheme.onSurface.withValues(alpha: 0.5),
+    final enabled = onChanged != null;
+    return Semantics(
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: value == groupValue,
+      enabled: enabled,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: enabled ? () => onChanged!(value) : null,
+        borderRadius: BorderRadius.circular(SBRadius.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: SBSpacing.xs,
+            horizontal: SBSpacing.sm,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              radio,
+              const SizedBox(width: SBSpacing.sm),
+              Flexible(
+                child: Text(
+                  label!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: enabled
+                        ? colorScheme.onSurface
+                        : colorScheme.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
