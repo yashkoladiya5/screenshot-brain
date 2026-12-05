@@ -20,7 +20,8 @@ class SbNumberSpinner extends StatefulWidget {
     required this.onChanged,
     this.width = 140.0,
     this.activeColor,
-  }) : assert(min < max),
+  }) : assert(min < max, 'min must be below max'),
+       assert(step > 0, 'step must be positive'),
        assert(initialValue >= min && initialValue <= max);
 
   @override
@@ -37,7 +38,7 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
     super.initState();
     _currentValue = widget.initialValue;
     _controller = TextEditingController(text: _currentValue.toString());
-    
+
     _focusNode.addListener(() {
       if (!_focusNode.hasFocus) {
         _validateAndSubmit(_controller.text);
@@ -85,22 +86,26 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
   }
 
   void _increment() {
+    final before = _currentValue;
     _updateValue(_currentValue + widget.step);
-    HapticFeedback.lightImpact();
+    // Only tick when the value actually moved: the old code buzzed at the
+    // min/max bounds where the update was a no-op.
+    if (_currentValue != before) HapticFeedback.lightImpact();
   }
 
   void _decrement() {
+    final before = _currentValue;
     _updateValue(_currentValue - widget.step);
-    HapticFeedback.lightImpact();
+    if (_currentValue != before) HapticFeedback.lightImpact();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final active = widget.activeColor ?? colorScheme.primary;
-    
+
     final bool canDecrement = _currentValue > widget.min;
     final bool canIncrement = _currentValue < widget.max;
 
@@ -117,33 +122,40 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
       child: Row(
         children: [
           // Decrement Button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: canDecrement ? _decrement : null,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(SBRadius.full),
-                bottomLeft: Radius.circular(SBRadius.full),
-              ),
-              child: SizedBox(
-                width: 40,
-                height: double.infinity,
-                child: Icon(
-                  Icons.remove_rounded,
-                  color: canDecrement ? active : colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                  size: 20,
+          Semantics(
+            button: true,
+            enabled: canDecrement,
+            label: 'Decrease value',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: canDecrement ? _decrement : null,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(SBRadius.full),
+                  bottomLeft: Radius.circular(SBRadius.full),
+                ),
+                child: SizedBox(
+                  width: 40,
+                  height: double.infinity,
+                  child: Icon(
+                    Icons.remove_rounded,
+                    color: canDecrement
+                        ? active
+                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                    size: 20,
+                  ),
                 ),
               ),
             ),
           ),
-          
+
           // Divider
           Container(
             width: 1,
             height: 24,
             color: colorScheme.outlineVariant.withValues(alpha: 0.5),
           ),
-          
+
           // Text Input
           Expanded(
             child: TextField(
@@ -151,9 +163,7 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
               focusNode: _focusNode,
               textAlign: TextAlign.center,
               keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-              ],
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: colorScheme.onSurface,
@@ -166,7 +176,7 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
               onSubmitted: _validateAndSubmit,
             ),
           ),
-          
+
           // Divider
           Container(
             width: 1,
@@ -175,21 +185,28 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
           ),
 
           // Increment Button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: canIncrement ? _increment : null,
-              borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(SBRadius.full),
-                bottomRight: Radius.circular(SBRadius.full),
-              ),
-              child: SizedBox(
-                width: 40,
-                height: double.infinity,
-                child: Icon(
-                  Icons.add_rounded,
-                  color: canIncrement ? active : colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                  size: 20,
+          Semantics(
+            button: true,
+            enabled: canIncrement,
+            label: 'Increase value',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: canIncrement ? _increment : null,
+                borderRadius: const BorderRadius.only(
+                  topRight: Radius.circular(SBRadius.full),
+                  bottomRight: Radius.circular(SBRadius.full),
+                ),
+                child: SizedBox(
+                  width: 40,
+                  height: double.infinity,
+                  child: Icon(
+                    Icons.add_rounded,
+                    color: canIncrement
+                        ? active
+                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                    size: 20,
+                  ),
                 ),
               ),
             ),

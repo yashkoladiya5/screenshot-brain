@@ -19,11 +19,12 @@ class SbLiquidPullToRefresh extends StatefulWidget {
   State<SbLiquidPullToRefresh> createState() => _SbLiquidPullToRefreshState();
 }
 
-class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh> with SingleTickerProviderStateMixin {
+class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   double _pullDistance = 0.0;
   bool _isRefreshing = false;
-  
+
   final double _maxPullDistance = 120.0;
   final double _refreshThreshold = 80.0;
 
@@ -46,15 +47,16 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh> with Sing
     if (_isRefreshing) return false;
 
     if (notification is ScrollUpdateNotification) {
+      final delta = notification.scrollDelta ?? 0;
       if (notification.metrics.pixels < 0) {
         // Pulling down past top
         setState(() {
-          _pullDistance = (_pullDistance - notification.scrollDelta!).clamp(0.0, _maxPullDistance);
+          _pullDistance = (_pullDistance - delta).clamp(0.0, _maxPullDistance);
         });
-      } else if (_pullDistance > 0 && notification.scrollDelta! > 0) {
+      } else if (_pullDistance > 0 && delta > 0) {
         // Pushing back up
         setState(() {
-          _pullDistance = (_pullDistance - notification.scrollDelta!).clamp(0.0, _maxPullDistance);
+          _pullDistance = (_pullDistance - delta).clamp(0.0, _maxPullDistance);
         });
       }
     } else if (notification is ScrollEndNotification) {
@@ -71,14 +73,17 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh> with Sing
     setState(() {
       _isRefreshing = true;
     });
-    
+
     // Animate to refresh position
     _controller.value = _pullDistance / _maxPullDistance;
-    await _controller.animateTo(_refreshThreshold / _maxPullDistance, curve: Curves.easeOutBack);
-    
+    await _controller.animateTo(
+      _refreshThreshold / _maxPullDistance,
+      curve: Curves.easeOutBack,
+    );
+
     // Wait for the actual refresh task
     await widget.onRefresh();
-    
+
     if (mounted) {
       // Animate away
       await _controller.animateTo(0.0, curve: Curves.easeIn);
@@ -104,11 +109,13 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh> with Sing
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final bg = widget.liquidColor ?? colorScheme.primaryContainer;
     final fg = widget.indicatorColor ?? colorScheme.primary;
 
-    final displayPull = _isRefreshing ? _controller.value * _maxPullDistance : _pullDistance;
+    final displayPull = _isRefreshing
+        ? _controller.value * _maxPullDistance
+        : _pullDistance;
     final curveIntensity = displayPull / _maxPullDistance;
 
     return Stack(
@@ -129,19 +136,26 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh> with Sing
                   padding: EdgeInsets.only(bottom: 20 * curveIntensity),
                   child: Transform.rotate(
                     angle: curveIntensity * math.pi * 2,
-                    child: _isRefreshing 
+                    child: _isRefreshing
                         ? SizedBox(
-                            width: 24, 
-                            height: 24, 
-                            child: CircularProgressIndicator(color: fg, strokeWidth: 3)
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              color: fg,
+                              strokeWidth: 3,
+                            ),
                           )
-                        : Icon(Icons.refresh_rounded, color: fg, size: 28 * curveIntensity),
+                        : Icon(
+                            Icons.refresh_rounded,
+                            color: fg,
+                            size: 28 * curveIntensity,
+                          ),
                   ),
                 ),
               ),
             ),
           ),
-          
+
         // Content
         NotificationListener<ScrollNotification>(
           onNotification: _handleScrollNotification,
@@ -164,15 +178,15 @@ class _LiquidClipper extends CustomClipper<Path> {
   Path getClip(Size size) {
     final path = Path();
     path.lineTo(0, size.height - (40 * curveIntensity));
-    
+
     // Draw bezier curve for the bottom liquid drop effect
     path.quadraticBezierTo(
-      size.width / 2, 
+      size.width / 2,
       size.height + (20 * curveIntensity), // The drop goes down
-      size.width, 
+      size.width,
       size.height - (40 * curveIntensity),
     );
-    
+
     path.lineTo(size.width, 0);
     path.close();
     return path;

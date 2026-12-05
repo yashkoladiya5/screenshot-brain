@@ -25,7 +25,8 @@ class SbWaveSlider extends StatefulWidget {
   State<SbWaveSlider> createState() => _SbWaveSliderState();
 }
 
-class _SbWaveSliderState extends State<SbWaveSlider> with SingleTickerProviderStateMixin {
+class _SbWaveSliderState extends State<SbWaveSlider>
+    with SingleTickerProviderStateMixin {
   late AnimationController _waveController;
   bool _isDragging = false;
   double _currentValue = 0.0;
@@ -55,9 +56,11 @@ class _SbWaveSliderState extends State<SbWaveSlider> with SingleTickerProviderSt
   }
 
   void _updateValue(double localX, double width) {
+    if (width <= 0 || widget.max <= widget.min) return;
     final double percentage = (localX / width).clamp(0.0, 1.0);
-    final double newValue = widget.min + (percentage * (widget.max - widget.min));
-    
+    final double newValue =
+        widget.min + (percentage * (widget.max - widget.min));
+
     if (_currentValue != newValue) {
       setState(() {
         _currentValue = newValue;
@@ -70,56 +73,66 @@ class _SbWaveSliderState extends State<SbWaveSlider> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final active = widget.activeColor ?? theme.colorScheme.primary;
-    final inactive = widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
+    final inactive =
+        widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final double width = constraints.maxWidth;
-        final double percentage = ((_currentValue - widget.min) / (widget.max - widget.min)).clamp(0.0, 1.0);
-        
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragStart: (details) {
-            setState(() => _isDragging = true);
-            _waveController.repeat();
-            _updateValue(details.localPosition.dx, width);
-          },
-          onHorizontalDragUpdate: (details) {
-            _updateValue(details.localPosition.dx, width);
-          },
-          onHorizontalDragEnd: (_) {
-            setState(() => _isDragging = false);
-            _waveController.stop();
-          },
-          onTapDown: (details) {
-            setState(() => _isDragging = true);
-            _waveController.repeat();
-            _updateValue(details.localPosition.dx, width);
-          },
-          onTapUp: (_) {
-            setState(() => _isDragging = false);
-            _waveController.stop();
-          },
-          onTapCancel: () {
-            setState(() => _isDragging = false);
-            _waveController.stop();
-          },
-          child: SizedBox(
-            height: widget.height,
-            width: width,
-            child: AnimatedBuilder(
-              animation: _waveController,
-              builder: (context, child) {
-                return CustomPaint(
-                  painter: _WaveSliderPainter(
-                    percentage: percentage,
-                    activeColor: active,
-                    inactiveColor: inactive,
-                    wavePhase: _waveController.value * math.pi * 2,
-                    isDragging: _isDragging,
-                  ),
-                );
-              },
+        final double span = widget.max - widget.min;
+        final double percentage = span <= 0
+            ? 0.0
+            : ((_currentValue - widget.min) / span).clamp(0.0, 1.0);
+        final percentLabel = '${(percentage * 100).round()}%';
+
+        return Semantics(
+          slider: true,
+          label: 'Slider',
+          value: percentLabel,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (details) {
+              setState(() => _isDragging = true);
+              _waveController.repeat();
+              _updateValue(details.localPosition.dx, width);
+            },
+            onHorizontalDragUpdate: (details) {
+              _updateValue(details.localPosition.dx, width);
+            },
+            onHorizontalDragEnd: (_) {
+              setState(() => _isDragging = false);
+              _waveController.stop();
+            },
+            onTapDown: (details) {
+              setState(() => _isDragging = true);
+              _waveController.repeat();
+              _updateValue(details.localPosition.dx, width);
+            },
+            onTapUp: (_) {
+              setState(() => _isDragging = false);
+              _waveController.stop();
+            },
+            onTapCancel: () {
+              setState(() => _isDragging = false);
+              _waveController.stop();
+            },
+            child: SizedBox(
+              height: widget.height,
+              width: width,
+              child: AnimatedBuilder(
+                animation: _waveController,
+                builder: (context, child) {
+                  return CustomPaint(
+                    painter: _WaveSliderPainter(
+                      percentage: percentage,
+                      activeColor: active,
+                      inactiveColor: inactive,
+                      wavePhase: _waveController.value * math.pi * 2,
+                      isDragging: _isDragging,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         );
@@ -147,7 +160,7 @@ class _WaveSliderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double trackHeight = 4.0;
     final double thumbRadius = isDragging ? 12.0 : 8.0;
-    
+
     final double centerY = size.height / 2;
     final double activeWidth = size.width * percentage;
 
@@ -156,7 +169,7 @@ class _WaveSliderPainter extends CustomPainter {
       ..color = inactiveColor
       ..strokeWidth = trackHeight
       ..strokeCap = StrokeCap.round;
-      
+
     canvas.drawLine(
       Offset(activeWidth, centerY),
       Offset(size.width, centerY),
@@ -178,13 +191,14 @@ class _WaveSliderPainter extends CustomPainter {
       final int segments = (activeWidth / 10).floor().clamp(1, 100);
       for (int i = 0; i <= segments; i++) {
         final double x = (activeWidth / segments) * i;
-        
+
         // Dampen the wave near the ends (0 and activeWidth)
         final double dampening = math.sin((x / activeWidth) * math.pi);
-        
+
         // Calculate wave height
-        final double waveHeight = math.sin((x * 0.1) + wavePhase) * 10 * dampening;
-        
+        final double waveHeight =
+            math.sin((x * 0.1) + wavePhase) * 10 * dampening;
+
         path.lineTo(x, centerY + waveHeight);
       }
     } else {
@@ -198,23 +212,27 @@ class _WaveSliderPainter extends CustomPainter {
     final thumbPaint = Paint()
       ..color = activeColor
       ..style = PaintingStyle.fill;
-      
+
     canvas.drawCircle(Offset(activeWidth, centerY), thumbRadius, thumbPaint);
-    
+
     // Thumb inner shadow/highlight
     if (isDragging) {
       final highlightPaint = Paint()
         ..color = Colors.white.withValues(alpha: 0.3)
         ..style = PaintingStyle.fill;
-      canvas.drawCircle(Offset(activeWidth - 2, centerY - 2), thumbRadius * 0.4, highlightPaint);
+      canvas.drawCircle(
+        Offset(activeWidth - 2, centerY - 2),
+        thumbRadius * 0.4,
+        highlightPaint,
+      );
     }
   }
 
   @override
   bool shouldRepaint(covariant _WaveSliderPainter oldDelegate) {
     return oldDelegate.percentage != percentage ||
-           oldDelegate.wavePhase != wavePhase ||
-           oldDelegate.isDragging != isDragging ||
-           oldDelegate.activeColor != activeColor;
+        oldDelegate.wavePhase != wavePhase ||
+        oldDelegate.isDragging != isDragging ||
+        oldDelegate.activeColor != activeColor;
   }
 }

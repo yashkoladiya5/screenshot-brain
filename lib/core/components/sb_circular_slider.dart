@@ -47,26 +47,27 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
     final center = Offset(size.width / 2, size.height / 2);
     final dx = localPosition.dx - center.dx;
     final dy = localPosition.dy - center.dy;
-    
+
     // math.atan2 returns angle from -pi to pi.
     // We want 0 at the top (which is -pi/2 in standard cartesian, assuming Y grows down)
     double angle = math.atan2(dy, dx);
-    
+
     // Shift so 0 is at top (-pi/2)
     angle += math.pi / 2;
-    
+
     // Normalize to 0 -> 2pi
     if (angle < 0) {
       angle += 2 * math.pi;
     }
-    
-    // Convert angle to percentage 0.0 -> 1.0
-    double percentage = angle / (2 * math.pi);
-    
+
+    // Convert angle to percentage 0.0 -> 1.0, guarding float overshoot at
+    // the wrap point so callers never receive 1.0000000001.
+    final percentage = (angle / (2 * math.pi)).clamp(0.0, 1.0);
+
     setState(() {
       _currentValue = percentage;
     });
-    
+
     widget.onChanged(percentage);
   }
 
@@ -74,51 +75,64 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final active = widget.activeColor ?? theme.colorScheme.primary;
-    final inactive = widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
+    final inactive =
+        widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
 
     final double size = widget.radius * 2;
 
-    return GestureDetector(
-      onPanDown: (details) => _handlePan(details.localPosition, Size(size, size)),
-      onPanUpdate: (details) => _handlePan(details.localPosition, Size(size, size)),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Background & Track painter
-            CustomPaint(
-              size: Size(size, size),
-              painter: _CircularSliderPainter(
-                value: _currentValue,
-                strokeWidth: widget.strokeWidth,
-                activeColor: active,
-                inactiveColor: inactive,
+    return Semantics(
+      slider: true,
+      label: 'Circular slider',
+      value: '${(_currentValue * 100).round()}%',
+      child: GestureDetector(
+        onPanDown: (details) =>
+            _handlePan(details.localPosition, Size(size, size)),
+        onPanUpdate: (details) =>
+            _handlePan(details.localPosition, Size(size, size)),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Background & Track painter
+              CustomPaint(
+                size: Size(size, size),
+                painter: _CircularSliderPainter(
+                  value: _currentValue,
+                  strokeWidth: widget.strokeWidth,
+                  activeColor: active,
+                  inactiveColor: inactive,
+                ),
               ),
-            ),
-            
-            // Thumb
-            _buildThumb(size, active),
-            
-            // Child (usually text showing percentage)
-            if (widget.child != null) widget.child!,
-          ],
+
+              // Thumb
+              _buildThumb(size, active),
+
+              // Child (usually text showing percentage)
+              if (widget.child != null) widget.child!,
+            ],
+          ),
         ),
       ),
     );
   }
-  
+
   Widget _buildThumb(double size, Color activeColor) {
     // Angle in radians (0 at top, clockwise)
     final double angle = _currentValue * 2 * math.pi - (math.pi / 2);
-    
+
     // The radius where the center of the thumb should sit
-    final double trackRadius = widget.radius - (widget.strokeWidth / 2);
-    
+    // A stroke wider than the radius would put the thumb outside the box;
+    // clamp to zero so the control still paints instead of asserting.
+    final double trackRadius = math.max(
+      0.0,
+      widget.radius - (widget.strokeWidth / 2),
+    );
+
     final double dx = math.cos(angle) * trackRadius;
     final double dy = math.sin(angle) * trackRadius;
-    
+
     final double thumbRadius = widget.strokeWidth * 0.8;
 
     return Transform.translate(
@@ -134,7 +148,7 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
               color: activeColor.withValues(alpha: 0.5),
               blurRadius: 8,
               spreadRadius: 2,
-            )
+            ),
           ],
         ),
       ),
@@ -166,7 +180,7 @@ class _CircularSliderPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
-      
+
     canvas.drawCircle(center, radius, inactivePaint);
 
     // Draw active track (arc)
@@ -190,8 +204,8 @@ class _CircularSliderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CircularSliderPainter oldDelegate) {
     return oldDelegate.value != value ||
-           oldDelegate.activeColor != activeColor ||
-           oldDelegate.inactiveColor != inactiveColor ||
-           oldDelegate.strokeWidth != strokeWidth;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.inactiveColor != inactiveColor ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }
