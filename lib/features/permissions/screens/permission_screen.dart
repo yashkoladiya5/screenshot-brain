@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../../../services/permission_service.dart';
+import '../../../core/utils/context_extensions.dart';
 
 /// Seam types so the screen can be driven by fakes in tests without ever
 /// touching the `permission_handler` plugin. Defaults wire to the real
@@ -138,7 +139,10 @@ class _PermissionScreenState extends State<PermissionScreen>
       debugPrint('[PermissionScreen] Request failed: $error\n$stack');
       if (!mounted) return;
       setState(() => _isBusy = false);
-      _showFeedback('Could not request photo access. Please try again.');
+      _showFeedback(
+        'Could not request photo access. Please try again.',
+        isError: true,
+      );
       return;
     }
     if (!mounted) return;
@@ -165,16 +169,18 @@ class _PermissionScreenState extends State<PermissionScreen>
     if (!mounted) return;
     if (!opened) {
       setState(() => _isBusy = false);
-      _showFeedback('Could not open system settings.');
+      _showFeedback('Could not open system settings.', isError: true);
       return;
     }
     await _recheck(navigateWhenReadable: true);
   }
 
-  void _showFeedback(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+  void _showFeedback(String message, {bool isError = false}) {
+    if (isError) {
+      context.showErrorSnack(message);
+    } else {
+      context.showSnack(message);
+    }
   }
 
   static String _titleFor(GalleryPermissionStatus status) {

@@ -7,6 +7,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../shared/models/screenshot_model.dart';
 import '../../categories/providers/category_provider.dart';
 import '../models/screenshot_item.dart';
@@ -215,8 +216,9 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
       // error with the tap appearing to do nothing.
       debugPrint('[ScreenshotViewer] Share failed: $error\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not share this screenshot.')),
+      context.showErrorSnack(
+        'Could not share this screenshot.',
+        onRetry: _share,
       );
     }
   }
@@ -262,8 +264,9 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
       // the repo logs it.
       debugPrint('[ScreenshotViewer] Delete failed: $error\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not delete this screenshot.')),
+      context.showErrorSnack(
+        'Could not delete this screenshot.',
+        onRetry: _confirmDelete,
       );
       return;
     }

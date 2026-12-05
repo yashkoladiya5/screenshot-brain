@@ -91,13 +91,15 @@ extension BuildContextExtensions on BuildContext {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Text(
+            message,
+            // Error snackbars paint the red container, so the content must
+            // switch to the matching on-error ink; the theme default is the
+            // normal surface text and fails contrast there.
+            style: isError ? TextStyle(color: colorScheme.onError) : null,
+          ),
           behavior: SnackBarBehavior.floating,
           backgroundColor: isError ? colorScheme.error : null,
-
-          // The `isError` flag should also flip the content to the on-error
-          // tone; without it, error text kept the default on-inverse colour
-          // and failed contrast on the red surface.
           duration: isError
               ? const Duration(seconds: 4)
               : const Duration(seconds: 3),
@@ -114,7 +116,7 @@ extension BuildContextExtensions on BuildContext {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Text(message, style: TextStyle(color: colorScheme.onError)),
           behavior: SnackBarBehavior.floating,
           backgroundColor: colorScheme.error,
           duration: onRetry == null

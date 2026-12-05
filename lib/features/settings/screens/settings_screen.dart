@@ -5,6 +5,7 @@ import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/utils/context_extensions.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -222,12 +223,7 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
     ref.read(settingsProvider.notifier).resetToDefaults();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Settings restored to defaults.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    context.showSnack('Settings restored to defaults.');
   }
 
   Future<void> _confirmCleanup(BuildContext context, WidgetRef ref) async {
@@ -260,26 +256,16 @@ class SettingsScreen extends ConsumerWidget {
     try {
       final removed = await ref.read(cleanupMissingFilesProvider)();
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            removed == 0
-                ? 'No missing screenshots were found.'
-                : 'Removed $removed missing screenshot'
-                      '${removed == 1 ? '' : 's'}.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
+      context.showSnack(
+        removed == 0
+            ? 'No missing screenshots were found.'
+            : 'Removed $removed missing screenshot'
+                  '${removed == 1 ? '' : 's'}.',
       );
     } catch (error, stack) {
       debugPrint('[Settings] Cleanup failed: $error\n$stack');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not clean up missing screenshots.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      context.showErrorSnack('Could not clean up missing screenshots.');
     }
   }
 
@@ -339,21 +325,11 @@ class SettingsScreen extends ConsumerWidget {
     try {
       await ref.read(clearLibraryProvider)();
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Library cleared.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      context.showSnack('Library cleared.');
     } catch (error, stack) {
       debugPrint('[Settings] Clear library failed: $error\n$stack');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not clear the library.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      context.showErrorSnack('Could not clear the library.');
     }
   }
 

@@ -13,6 +13,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/category_style.dart';
 import '../../../core/utils/date_extensions.dart';
 import '../../../core/utils/file_extensions.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
@@ -45,52 +46,27 @@ class _ScreenshotDetailScreenState
       // async error with the user seeing nothing happen.
       debugPrint('[ScreenshotDetail] Share failed: $error\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: const Text('Could not share this screenshot.'),
-            behavior: SnackBarBehavior.floating,
-            action: SnackBarAction(
-              label: 'Retry',
-              onPressed: () => _share(screenshot),
-            ),
-          ),
-        );
+      context.showErrorSnack(
+        'Could not share this screenshot.',
+        onRetry: () => _share(screenshot),
+      );
     }
   }
 
   Future<void> _copyText(ScreenshotItem screenshot) async {
     final text = screenshot.trimmedText;
     if (text == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('No extracted text to copy.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      context.showSnack('No extracted text to copy.');
       return;
     }
     try {
       await Clipboard.setData(ClipboardData(text: text));
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Extracted text copied.'),
-            behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 2),
-          ),
-        );
+      context.showSnack('Extracted text copied.');
     } catch (error, stack) {
       debugPrint('[ScreenshotDetail] Copy failed: $error\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Could not copy the text.')));
+      context.showErrorSnack('Could not copy the text.');
     }
   }
 
@@ -132,15 +108,10 @@ class _ScreenshotDetailScreenState
       // a short, actionable message instead of an exception dump.
       debugPrint('[ScreenshotDetail] Delete failed: $error\n$stack');
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: const Text('Could not delete this screenshot.'),
-            behavior: SnackBarBehavior.floating,
-            action: SnackBarAction(label: 'Retry', onPressed: _delete),
-          ),
-        );
+      context.showErrorSnack(
+        'Could not delete this screenshot.',
+        onRetry: _delete,
+      );
     }
   }
 
@@ -216,7 +187,8 @@ class _ScreenshotDetailScreenState
             screenshot: screenshot,
             textExpanded: _textExpanded,
             onToggleText: () => setState(() => _textExpanded = !_textExpanded),
-            onOpenViewer: () => context.push(AppRoutes.viewer(widget.screenshotId)),
+            onOpenViewer: () =>
+                context.push(AppRoutes.viewer(widget.screenshotId)),
             onShare: () => _share(screenshot),
           );
         },

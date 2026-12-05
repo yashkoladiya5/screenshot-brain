@@ -18,6 +18,7 @@ import '../../../core/components/sb_section_header.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/category_style.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../shared/models/expense_item.dart'
     show kExpenseCurrencyLocale, kExpenseCurrencySymbol;
 
@@ -76,14 +77,16 @@ class _ExpenseDashboardScreenState
     } catch (error, stack) {
       debugPrint('[Expenses] CSV export failed: $error\n$stack');
       if (!mounted) return;
-      _showMessage('Could not export expenses.');
+      _showMessage('Could not export expenses.', isError: true);
     }
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+  void _showMessage(String message, {bool isError = false}) {
+    if (isError) {
+      context.showErrorSnack(message);
+    } else {
+      context.showSnack(message);
+    }
   }
 
   @override
