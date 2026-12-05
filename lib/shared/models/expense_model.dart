@@ -54,11 +54,15 @@ class ExpenseModel {
 
 /// Read helpers over a list of stored expenses.
 extension ExpenseModelBatch on Iterable<ExpenseModel> {
-  /// Sum of amounts ignoring rows without a value.
+  /// Sum of amounts ignoring rows without a value and non-finite values.
+  ///
+  /// OCR can produce NaN/Infinity in pathological cases; letting one into the
+  /// fold poisoned every dashboard total that reads this getter.
   double get amountTotal {
     var total = 0.0;
     for (final row in this) {
-      total += row.amount ?? 0;
+      final amount = row.amount;
+      if (amount != null && amount.isFinite) total += amount;
     }
     return total;
   }
@@ -71,11 +75,13 @@ extension ExpenseModelBatch on Iterable<ExpenseModel> {
             (row.expenseDate ?? row.createdAt).month == month.month)
           row,
     ];
-    matches.sort(
-      (a, b) => (b.expenseDate ?? b.createdAt).compareTo(
+    matches.sort((a, b) {
+      final byDate = (b.expenseDate ?? b.createdAt).compareTo(
         a.expenseDate ?? a.createdAt,
-      ),
-    );
+      );
+      // Id tie-break keeps equal-date rows deterministic across queries.
+      return byDate != 0 ? byDate : b.id.compareTo(a.id);
+    });
     return matches;
   }
 }

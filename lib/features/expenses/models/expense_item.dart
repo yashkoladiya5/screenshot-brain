@@ -143,21 +143,31 @@ class ExpenseItem {
   String get ageDisplay => effectiveDate.toRelativeString();
 
   /// Copy with selected fields replaced; used by optimistic list updates.
+  ///
+  /// Nullable fields keep their current value when omitted. Use the matching
+  /// `clear*` flag to remove one (clearing an OCR-guessed merchant or date is
+  /// a real edit the screens need, and `copyWith(merchant: null)` cannot
+  /// express it without erasing the distinction from "unchanged").
   ExpenseItem copyWith({
     double? amount,
     String? merchant,
     DateTime? expenseDate,
     String? category,
     String? description,
+    bool clearAmount = false,
+    bool clearMerchant = false,
+    bool clearExpenseDate = false,
+    bool clearCategory = false,
+    bool clearDescription = false,
   }) {
     return ExpenseItem(
       id: id,
       screenshotId: screenshotId,
-      amount: amount ?? this.amount,
-      merchant: merchant ?? this.merchant,
-      expenseDate: expenseDate ?? this.expenseDate,
-      category: category ?? this.category,
-      description: description ?? this.description,
+      amount: clearAmount ? null : (amount ?? this.amount),
+      merchant: clearMerchant ? null : (merchant ?? this.merchant),
+      expenseDate: clearExpenseDate ? null : (expenseDate ?? this.expenseDate),
+      category: clearCategory ? null : (category ?? this.category),
+      description: clearDescription ? null : (description ?? this.description),
       createdAt: createdAt,
     );
   }

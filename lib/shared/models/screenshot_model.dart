@@ -72,7 +72,14 @@ extension ScreenshotModelBatch on Iterable<ScreenshotModel> {
   ScreenshotModel? get newest {
     ScreenshotModel? best;
     for (final model in this) {
-      if (best == null || model.createdAt.isAfter(best.createdAt)) best = model;
+      if (best == null) {
+        best = model;
+        continue;
+      }
+      final byTime = model.createdAt.compareTo(best.createdAt);
+      // Same-timestamp captures (bulk imports share a timestamp) resolve to
+      // the higher id, so the "newest" row never depends on iteration order.
+      if (byTime > 0 || (byTime == 0 && model.id > best.id)) best = model;
     }
     return best;
   }

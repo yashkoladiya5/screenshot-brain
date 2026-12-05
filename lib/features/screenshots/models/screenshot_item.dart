@@ -92,6 +92,10 @@ class ScreenshotItem {
   }
 
   /// Copy with selected fields replaced; used by optimistic list updates.
+  ///
+  /// Nullable fields keep their current value when omitted. Pass the matching
+  /// `clear*` flag to set one back to null — an explicit flag is needed
+  /// because `null` already means "leave unchanged" in a normal `copyWith`.
   ScreenshotItem copyWith({
     String? filePath,
     String? thumbnailPath,
@@ -101,15 +105,23 @@ class ScreenshotItem {
     int? fileSize,
     bool? isProcessed,
     bool? isExpense,
+    bool clearThumbnailPath = false,
+    bool clearExtractedText = false,
+    bool clearCategory = false,
+    bool clearFileSize = false,
   }) {
     return ScreenshotItem(
       id: id,
       filePath: filePath ?? this.filePath,
-      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
-      extractedText: extractedText ?? this.extractedText,
-      category: category ?? this.category,
+      thumbnailPath: clearThumbnailPath
+          ? null
+          : (thumbnailPath ?? this.thumbnailPath),
+      extractedText: clearExtractedText
+          ? null
+          : (extractedText ?? this.extractedText),
+      category: clearCategory ? null : (category ?? this.category),
       createdAt: createdAt ?? this.createdAt,
-      fileSize: fileSize ?? this.fileSize,
+      fileSize: clearFileSize ? null : (fileSize ?? this.fileSize),
       isProcessed: isProcessed ?? this.isProcessed,
       isExpense: isExpense ?? this.isExpense,
     );

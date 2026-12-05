@@ -13,6 +13,54 @@ ScreenshotItem _item({String? category, required DateTime createdAt}) =>
     );
 
 void main() {
+  group('copyWith', () {
+    test('null arguments keep the existing values', () {
+      final item = ScreenshotItem(
+        id: 2,
+        filePath: '/tmp/a.png',
+        thumbnailPath: '/tmp/a_thumb.png',
+        extractedText: 'text',
+        category: 'Bills',
+        createdAt: DateTime.utc(2025, 1, 2),
+        fileSize: 100,
+        isProcessed: true,
+        isExpense: true,
+      );
+      final copy = item.copyWith();
+      expect(copy.thumbnailPath, '/tmp/a_thumb.png');
+      expect(copy.extractedText, 'text');
+      expect(copy.category, 'Bills');
+      expect(copy.fileSize, 100);
+    });
+
+    test('clear flags remove nullable fields without touching others', () {
+      final item = ScreenshotItem(
+        id: 2,
+        filePath: '/tmp/a.png',
+        thumbnailPath: '/tmp/a_thumb.png',
+        extractedText: 'text',
+        category: 'Bills',
+        createdAt: DateTime.utc(2025, 1, 2),
+        fileSize: 100,
+        isProcessed: true,
+        isExpense: true,
+      );
+      final copy = item.copyWith(
+        clearThumbnailPath: true,
+        clearExtractedText: true,
+        clearCategory: true,
+        clearFileSize: true,
+      );
+      expect(copy.thumbnailPath, isNull);
+      expect(copy.extractedText, isNull);
+      expect(copy.category, isNull);
+      expect(copy.fileSize, isNull);
+      expect(copy.filePath, '/tmp/a.png');
+      expect(copy.isProcessed, isTrue);
+      expect(copy.isExpense, isTrue);
+    });
+  });
+
   final now = DateTime.now();
   final startOfToday = DateTime(now.year, now.month, now.day);
 
