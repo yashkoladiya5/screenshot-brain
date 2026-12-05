@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/search_provider.dart';
 import '../../categories/providers/category_provider.dart';
 import '../../../shared/models/screenshot_model.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -232,7 +233,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 'Nothing matched "$query". Try fewer words, a merchant name, '
                 'or browse categories instead.',
             actionLabel: 'Browse Categories',
-            onAction: () => context.go('/categories'),
+            onAction: () => context.go(AppRoutes.categories),
             secondaryActionLabel: 'Clear search',
             onSecondaryAction: () {
               _searchController.clear();
@@ -292,7 +293,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           padding: const EdgeInsets.only(bottom: SBSpacing.md),
           child: SbCard(
             padding: EdgeInsets.zero,
-            onTap: () => context.push('/screenshots/${screenshot.id}'),
+            onTap: () => context.push(AppRoutes.screenshotDetail(screenshot.id.toString())),
             child: IntrinsicHeight(
               child: Row(
                 children: [

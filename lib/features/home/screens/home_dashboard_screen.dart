@@ -7,6 +7,7 @@ import '../../screenshots/providers/screenshot_provider.dart';
 import '../../expenses/models/expense_item.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/components/sb_stat_card.dart';
 import '../../../core/components/sb_section_header.dart';
@@ -101,7 +102,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                       child: SbSectionHeader(
                         title: 'Top Categories',
                         actionLabel: 'View All',
-                        onAction: () => context.push('/expenses'),
+                        onAction: () => context.push(AppRoutes.expenses),
                       ),
                     ),
                   ),
@@ -150,7 +151,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                       child: SbSectionHeader(
                         title: 'Recent Expenses',
                         actionLabel: 'View All',
-                        onAction: () => context.push('/expenses'),
+                        onAction: () => context.push(AppRoutes.expenses),
                       ),
                     ),
                   ),
@@ -217,7 +218,7 @@ class _SliverAppBar extends ConsumerWidget {
           ),
           child: IconButton(
             icon: const Icon(Icons.search_rounded, size: SBSizes.iconMd),
-            onPressed: () => context.push('/search'),
+            onPressed: () => context.push(AppRoutes.search),
             tooltip: 'Search',
           ),
         ),
@@ -230,7 +231,7 @@ class _SliverAppBar extends ConsumerWidget {
           ),
           child: IconButton(
             icon: const Icon(Icons.settings_rounded, size: SBSizes.iconMd),
-            onPressed: () => context.push('/settings'),
+            onPressed: () => context.push(AppRoutes.settings),
             tooltip: 'Settings',
           ),
         ),
@@ -256,7 +257,7 @@ class _StatsGrid extends StatelessWidget {
                 icon: Icons.photo_library_rounded,
                 label: 'Screenshots',
                 value: '${stats.screenshotCount}',
-                onTap: () => context.push('/screenshots'),
+                onTap: () => context.push(AppRoutes.screenshots),
               ),
             ),
             const SizedBox(width: SBSpacing.md),
@@ -463,13 +464,13 @@ class _QuickActions extends StatelessWidget {
         _ActionButton(
           icon: Icons.category_rounded,
           label: 'Categories',
-          onTap: () => context.push('/categories'),
+          onTap: () => context.push(AppRoutes.categories),
         ),
         const SizedBox(width: SBSpacing.md),
         _ActionButton(
           icon: Icons.receipt_rounded,
           label: 'Expenses',
-          onTap: () => context.push('/expenses'),
+          onTap: () => context.push(AppRoutes.expenses),
         ),
       ],
     );

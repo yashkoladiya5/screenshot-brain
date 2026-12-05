@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../categories/providers/category_provider.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/category_style.dart';
@@ -67,7 +68,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.search_rounded),
-            onPressed: () => context.push('/search'),
+            onPressed: () => context.push(AppRoutes.search),
           ),
         ],
       ),
@@ -197,7 +198,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
           ).color;
           return SbCard(
             padding: EdgeInsets.zero,
-            onTap: () => context.push('/screenshots/${screenshot.id}'),
+            onTap: () => context.push(AppRoutes.screenshotDetail(screenshot.id.toString())),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

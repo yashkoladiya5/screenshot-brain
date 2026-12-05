@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/category_provider.dart';
 import '../../screenshots/providers/screenshot_provider.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -153,7 +154,7 @@ class _CategoryCard extends StatelessWidget {
     final theme = Theme.of(context);
     return SbCard(
       padding: const EdgeInsets.all(SBSpacing.lg),
-      onTap: () => context.push('/categories/${Uri.encodeComponent(name)}'),
+      onTap: () => context.push(AppRoutes.category(name)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

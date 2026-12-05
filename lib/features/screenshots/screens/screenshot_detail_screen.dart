@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/app_colors.dart';
@@ -215,7 +216,7 @@ class _ScreenshotDetailScreenState
             screenshot: screenshot,
             textExpanded: _textExpanded,
             onToggleText: () => setState(() => _textExpanded = !_textExpanded),
-            onOpenViewer: () => context.push('/viewer/${widget.screenshotId}'),
+            onOpenViewer: () => context.push(AppRoutes.viewer(widget.screenshotId)),
             onShare: () => _share(screenshot),
           );
         },
