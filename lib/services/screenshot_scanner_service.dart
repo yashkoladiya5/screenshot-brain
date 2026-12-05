@@ -603,8 +603,13 @@ extension ScannedAssetBatch on Iterable<ScannedAsset> {
   }
 
   /// Batch ordered newest first, matching the library's default sort.
-  List<ScannedAsset> get newestFirst =>
-      toList()..sort((a, b) => b.modified.compareTo(a.modified));
+  /// Same-timestamp assets fall back to their path so two scans of the same
+  /// album produce an identical order.
+  List<ScannedAsset> get newestFirst => toList()
+    ..sort((a, b) {
+      final byTime = b.modified.compareTo(a.modified);
+      return byTime != 0 ? byTime : a.path.compareTo(b.path);
+    });
 
   /// The batch bounded to assets modified on or after [since].
   List<ScannedAsset> since(DateTime since) => [

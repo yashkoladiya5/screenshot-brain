@@ -220,7 +220,12 @@ List<MapEntry<String, int>> topCategoriesByCount(
 }) {
   if (limit <= 0) return const <MapEntry<String, int>>[];
   final entries = counts.entries.where((entry) => entry.value > 0).toList()
-    ..sort((a, b) => b.value.compareTo(a.value));
+    ..sort((a, b) {
+      final byCount = b.value.compareTo(a.value);
+      // Stable alphabetical tie-break: equal counts must not reorder
+      // between rebuilds depending on map insertion order.
+      return byCount != 0 ? byCount : a.key.compareTo(b.key);
+    });
   return entries.take(limit).toList(growable: false);
 }
 

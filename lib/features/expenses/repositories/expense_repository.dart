@@ -252,7 +252,10 @@ class ExpenseRepository {
       totals[key] = (totals[key] ?? 0) + (expense.amount ?? 0);
     }
     final ordered = totals.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+      ..sort((a, b) {
+        final byTotal = b.value.compareTo(a.value);
+        return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
+      });
     return {for (final entry in ordered) entry.key: entry.value.roundTo(2)};
   }
 

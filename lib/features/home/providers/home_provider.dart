@@ -72,7 +72,12 @@ class HomeStats {
   /// Categories ordered by spend, highest first.
   List<MapEntry<String, double>> get topCategories {
     final entries = expensesByCategory.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+      ..sort((a, b) {
+        final byTotal = b.value.compareTo(a.value);
+        // Name tie-break keeps the order stable for equal totals instead of
+        // inheriting whatever insertion order the map happened to have.
+        return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
+      });
     return entries;
   }
 
