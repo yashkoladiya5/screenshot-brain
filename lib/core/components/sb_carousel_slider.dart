@@ -36,7 +36,26 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
   }
 
   @override
+  void didUpdateWidget(covariant SbCarouselSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Turning autoplay on after the first frame (or swapping the item list)
+    // used to leave the carousel static, because the loop only started in
+    // initState.
+    if (widget.items.isEmpty) {
+      _isAutoPlaying = false;
+    } else if (widget.autoPlay && !_isAutoPlaying) {
+      _startAutoPlay();
+    } else if (!widget.autoPlay) {
+      _isAutoPlaying = false;
+    }
+    if (_currentPage >= widget.items.length) {
+      _currentPage = 0;
+    }
+  }
+
+  @override
   void dispose() {
+    _isAutoPlaying = false;
     _pageController.dispose();
     super.dispose();
   }
@@ -51,12 +70,12 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
     while (_isAutoPlaying && mounted) {
       await Future.delayed(widget.autoPlayInterval);
       if (!mounted) break;
-      
+
       int nextPage = _currentPage + 1;
       if (nextPage >= widget.items.length) {
         nextPage = 0;
       }
-      
+
       if (_pageController.hasClients) {
         _pageController.animateToPage(
           nextPage,
@@ -97,27 +116,36 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
           if (widget.showIndicators && widget.items.length > 1)
             Positioned(
               bottom: SBSpacing.sm,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: SBSpacing.sm, vertical: 4.0),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(SBRadius.full),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(widget.items.length, (index) {
-                    final isActive = _currentPage == index;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      margin: const EdgeInsets.symmetric(horizontal: 2.0),
-                      height: 6.0,
-                      width: isActive ? 16.0 : 6.0,
-                      decoration: BoxDecoration(
-                        color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(3.0),
-                      ),
-                    );
-                  }),
+              child: Semantics(
+                label: 'Page ${_currentPage + 1} of ${widget.items.length}',
+                excludeSemantics: true,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SBSpacing.sm,
+                    vertical: 4.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(widget.items.length, (index) {
+                      final isActive = _currentPage == index;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        margin: const EdgeInsets.symmetric(horizontal: 2.0),
+                        height: 6.0,
+                        width: isActive ? 16.0 : 6.0,
+                        decoration: BoxDecoration(
+                          color: isActive
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(3.0),
+                        ),
+                      );
+                    }),
+                  ),
                 ),
               ),
             ),

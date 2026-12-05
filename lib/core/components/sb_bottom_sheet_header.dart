@@ -27,7 +27,10 @@ class SbBottomSheetHeader extends StatelessWidget {
       children: [
         if (showDragHandle)
           Container(
-            margin: const EdgeInsets.only(top: SBSpacing.sm, bottom: SBSpacing.md),
+            margin: const EdgeInsets.only(
+              top: SBSpacing.sm,
+              bottom: SBSpacing.md,
+            ),
             width: 40,
             height: 4,
             decoration: BoxDecoration(
@@ -51,6 +54,8 @@ class SbBottomSheetHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onSurface,
@@ -60,6 +65,8 @@ class SbBottomSheetHeader extends StatelessWidget {
                       const SizedBox(height: SBSpacing.xxs),
                       Text(
                         subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -70,16 +77,25 @@ class SbBottomSheetHeader extends StatelessWidget {
               ),
               if (showCloseButton)
                 IconButton(
-                  icon: Icon(Icons.close_rounded, color: colorScheme.onSurfaceVariant),
-                  onPressed: onClose ?? () => Navigator.pop(context),
-                  splashRadius: 24,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  tooltip: 'Close',
+                  onPressed: onClose ?? () => Navigator.maybePop(context),
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
+                  constraints: const BoxConstraints(
+                    minWidth: SBSizes.minTouchTarget,
+                    minHeight: SBSizes.minTouchTarget,
+                  ),
                 ),
             ],
           ),
         ),
-        Divider(height: 1, color: colorScheme.outlineVariant.withValues(alpha: 0.3)),
+        Divider(
+          height: 1,
+          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+        ),
       ],
     );
   }

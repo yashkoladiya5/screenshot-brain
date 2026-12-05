@@ -37,15 +37,18 @@ class SbCreditCardDisplay extends StatelessWidget {
       return '**** **** **** $last4';
     }
 
-    // Add spaces every 4 digits for formatting if not masked
-    final buffer = StringBuffer();
-    for (int i = 0; i < digitsOnly.length; i++) {
-      buffer.write(digitsOnly[i]);
-      if ((i + 1) % 4 == 0 && i != digitsOnly.length - 1) {
-        buffer.write(' ');
-      }
+    // Group the visible digits into blocks of four and pad the remaining
+    // block(s) with bullets. The previous `padRight(...).replaceAll('*',
+    // '* ')` produced malformed spacing for short or 4-digit numbers.
+    final visible = digitsOnly.substring(0, digitsOnly.length.clamp(0, 16));
+    final groups = <String>[];
+    for (var i = 0; i < visible.length; i += 4) {
+      groups.add(visible.substring(i, (i + 4).clamp(0, visible.length)));
     }
-    return buffer.toString().padRight(19, '*').replaceAll('*', '* ');
+    while (groups.length < 4) {
+      groups.add('••••');
+    }
+    return groups.join(' ');
   }
 
   @override
@@ -62,6 +65,7 @@ class SbCreditCardDisplay extends StatelessWidget {
         : digits.padLeft(4, '*');
     return Semantics(
       label: 'Card ending $last4',
+      excludeSemantics: true,
       child: Container(
         width: double.infinity,
         height: height,

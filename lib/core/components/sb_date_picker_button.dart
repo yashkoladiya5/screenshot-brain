@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../design/tokens.dart';
 
+/// Fixed label locale so month names do not switch with the device locale.
+const String _dateLabelLocale = 'en_US';
+
 class SbDatePickerButton extends StatelessWidget {
   final DateTime? selectedDate;
   final ValueChanged<DateTime> onDateSelected;
@@ -28,8 +31,15 @@ class SbDatePickerButton extends StatelessWidget {
 
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
-    final first = firstDate ?? DateTime(now.year - 5);
-    final last = lastDate ?? DateTime(now.year + 5);
+    var first = firstDate ?? DateTime(now.year - 5);
+    var last = lastDate ?? DateTime(now.year + 5);
+    if (first.isAfter(last)) {
+      // A reversed window would assert inside showDatePicker; swap it into a
+      // valid range instead of crashing the tap.
+      final swap = first;
+      first = last;
+      last = swap;
+    }
     // showDatePicker asserts that initialDate lies inside firstDate..lastDate.
     // A stored date outside the window - any expense older than the default
     // five-year span - therefore threw the moment the button was tapped.
@@ -49,7 +59,7 @@ class SbDatePickerButton extends StatelessWidget {
               primary: Theme.of(context).colorScheme.primary,
             ),
           ),
-          child: child!,
+          child: child ?? const SizedBox.shrink(),
         );
       },
     );
@@ -69,7 +79,7 @@ class SbDatePickerButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: hasDate
-          ? 'Date: ${DateFormat('MMM d, yyyy').format(selectedDate!)}'
+          ? 'Date: ${DateFormat('MMM d, yyyy', _dateLabelLocale).format(selectedDate!)}'
           : placeholder,
       child: InkWell(
         onTap: () => _pickDate(context),
@@ -97,7 +107,10 @@ class SbDatePickerButton extends StatelessWidget {
               const SizedBox(width: SBSpacing.sm),
               Text(
                 hasDate
-                    ? DateFormat('MMM d, yyyy').format(selectedDate!)
+                    ? DateFormat(
+                        'MMM d, yyyy',
+                        _dateLabelLocale,
+                      ).format(selectedDate!)
                     : placeholder,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: hasDate
@@ -108,13 +121,20 @@ class SbDatePickerButton extends StatelessWidget {
               ),
               if (hasDate && onClear != null) ...[
                 const SizedBox(width: SBSpacing.xs),
-                InkWell(
-                  onTap: onClear,
-                  borderRadius: BorderRadius.circular(SBRadius.full),
-                  child: Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: colorScheme.onSurfaceVariant,
+                Semantics(
+                  button: true,
+                  label: 'Clear date',
+                  child: InkWell(
+                    onTap: onClear,
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                    child: Padding(
+                      padding: const EdgeInsets.all(SBSpacing.xxs),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ),
               ],

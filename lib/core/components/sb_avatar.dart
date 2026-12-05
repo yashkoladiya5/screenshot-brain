@@ -14,6 +14,10 @@ class SbAvatar extends StatelessWidget {
   /// Accessibility label; defaults to the initials.
   final String? semanticLabel;
 
+  /// Optional spoken description of [statusColor], e.g. 'online'. Without it
+  /// the status dot is purely visual.
+  final String? statusSemanticLabel;
+
   const SbAvatar({
     super.key,
     this.imageUrl,
@@ -23,6 +27,7 @@ class SbAvatar extends StatelessWidget {
     this.foregroundColor,
     this.statusColor,
     this.semanticLabel,
+    this.statusSemanticLabel,
   }) : assert(
          imageUrl != null || initials != null,
          'Either imageUrl or initials must be provided',
@@ -60,9 +65,14 @@ class SbAvatar extends StatelessWidget {
       );
     }
 
+    final baseLabel = semanticLabel ?? initials;
+    final statusLabel = statusSemanticLabel;
     final labelled = Semantics(
-      label: semanticLabel ?? initials,
+      label: statusLabel == null || statusLabel.isEmpty
+          ? baseLabel
+          : '${baseLabel ?? 'Avatar'}, $statusLabel',
       image: true,
+      excludeSemantics: true,
       child: circle,
     );
 
