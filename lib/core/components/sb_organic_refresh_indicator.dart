@@ -97,16 +97,21 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
         );
 
     animation.addListener(() {
-      setState(() {
-        _pullDistance = animation.value;
-      });
+      if (mounted) {
+        setState(() {
+          _pullDistance = animation.value;
+        });
+      }
     });
 
     await _pullController.forward(from: 0.0);
+    if (!mounted) return;
 
     await widget.onRefresh();
+    if (!mounted) return;
 
     await _snapBack();
+    if (!mounted) return;
 
     setState(() {
       _isRefreshing = false;
@@ -121,9 +126,11 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
     );
 
     animation.addListener(() {
-      setState(() {
-        _pullDistance = animation.value;
-      });
+      if (mounted) {
+        setState(() {
+          _pullDistance = animation.value;
+        });
+      }
     });
 
     await _pullController.forward(from: 0.0);

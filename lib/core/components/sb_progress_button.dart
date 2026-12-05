@@ -26,36 +26,44 @@ class SbProgressButton extends StatefulWidget {
   State<SbProgressButton> createState() => _SbProgressButtonState();
 }
 
-class _SbProgressButtonState extends State<SbProgressButton> with TickerProviderStateMixin {
+class _SbProgressButtonState extends State<SbProgressButton>
+    with TickerProviderStateMixin {
   ButtonState _state = ButtonState.idle;
-  
+
   late AnimationController _widthController;
   late Animation<double> _widthAnimation;
-  
+
   late AnimationController _colorController;
   late Animation<Color?> _colorAnimation;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Controls shrinking to a circle
     _widthController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
-    _widthAnimation = Tween<double>(begin: widget.width, end: widget.height).animate(
-      CurvedAnimation(parent: _widthController, curve: Curves.easeInOutCubic),
-    );
+
+    _widthAnimation = Tween<double>(begin: widget.width, end: widget.height)
+        .animate(
+          CurvedAnimation(
+            parent: _widthController,
+            curve: Curves.easeInOutCubic,
+          ),
+        );
 
     // Controls color transitions for success/error
     _colorController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
-    _colorAnimation = ColorTween(begin: widget.baseColor, end: Colors.green).animate(_colorController);
+
+    _colorAnimation = ColorTween(
+      begin: widget.baseColor,
+      end: Colors.green,
+    ).animate(_colorController);
   }
 
   @override
@@ -71,30 +79,40 @@ class _SbProgressButtonState extends State<SbProgressButton> with TickerProvider
     setState(() {
       _state = ButtonState.loading;
     });
-    
+
     // Shrink button to circle
     await _widthController.forward();
-    
+    if (!mounted) return;
+
     try {
       await widget.onPressed();
+      if (!mounted) return;
       // Success!
-      _colorAnimation = ColorTween(begin: widget.baseColor, end: Colors.green).animate(_colorController);
+      _colorAnimation = ColorTween(
+        begin: widget.baseColor,
+        end: Colors.green,
+      ).animate(_colorController);
       _colorController.forward();
       setState(() {
         _state = ButtonState.success;
       });
     } catch (e) {
+      if (!mounted) return;
       // Error!
-      _colorAnimation = ColorTween(begin: widget.baseColor, end: Colors.red).animate(_colorController);
+      _colorAnimation = ColorTween(
+        begin: widget.baseColor,
+        end: Colors.red,
+      ).animate(_colorController);
       _colorController.forward();
       setState(() {
         _state = ButtonState.error;
       });
     }
-    
+
     // Expand back to full width
     await _widthController.reverse();
-    
+    if (!mounted) return;
+
     // Wait for user to read the message, then reset
     await Future.delayed(const Duration(seconds: 2));
     if (mounted) {
@@ -120,15 +138,15 @@ class _SbProgressButtonState extends State<SbProgressButton> with TickerProvider
               borderRadius: BorderRadius.circular(widget.height / 2),
               boxShadow: [
                 BoxShadow(
-                  color: (_colorAnimation.value ?? Colors.black).withValues(alpha: 0.3),
+                  color: (_colorAnimation.value ?? Colors.black).withValues(
+                    alpha: 0.3,
+                  ),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
-                )
-              ]
+                ),
+              ],
             ),
-            child: Center(
-              child: _buildContent(),
-            ),
+            child: Center(child: _buildContent()),
           ),
         );
       },
@@ -141,18 +159,15 @@ class _SbProgressButtonState extends State<SbProgressButton> with TickerProvider
       return const SizedBox(
         width: 24,
         height: 24,
-        child: CircularProgressIndicator(
-          color: Colors.white,
-          strokeWidth: 3,
-        ),
+        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
       );
     }
-    
+
     // Only show text when fully expanded (or mostly expanded)
     if (_widthController.value < 0.2) {
       String text = widget.idleText;
       IconData? icon;
-      
+
       if (_state == ButtonState.success) {
         text = widget.successText;
         icon = Icons.check;
@@ -184,7 +199,7 @@ class _SbProgressButtonState extends State<SbProgressButton> with TickerProvider
         ],
       );
     }
-    
+
     return const SizedBox.shrink(); // Empty during transition
   }
 }

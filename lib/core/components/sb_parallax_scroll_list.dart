@@ -76,7 +76,7 @@ class _ParallaxListItem extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 5),
-          )
+          ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -89,7 +89,7 @@ class _ParallaxListItem extends StatelessWidget {
               backgroundImageKey: _backgroundImageKey,
             ),
           ),
-          
+
           // A gradient overlay for text readability
           Positioned.fill(
             child: Container(
@@ -212,29 +212,41 @@ class _ParallaxFlowDelegate extends FlowDelegate {
     // Calculate the position of this list item within the viewport
     final scrollableBox = scrollable?.context.findRenderObject() as RenderBox?;
     final listItemBox = listItemContext.findRenderObject() as RenderBox?;
-    
+
     if (scrollableBox != null && listItemBox != null) {
       // Get the Y offset of this item relative to the scrollable viewport
       final listItemOffset = listItemBox.localToGlobal(
-          listItemBox.size.centerLeft(Offset.zero),
-          ancestor: scrollableBox);
+        listItemBox.size.centerLeft(Offset.zero),
+        ancestor: scrollableBox,
+      );
 
       // Determine percentage position (0.0 is top of viewport, 1.0 is bottom)
       final viewportDimension = scrollable!.position.viewportDimension;
-      final scrollFraction = (listItemOffset.dy / viewportDimension).clamp(0.0, 1.0);
+      final scrollFraction = (listItemOffset.dy / viewportDimension).clamp(
+        0.0,
+        1.0,
+      );
 
       // Calculate the vertical alignment for the image based on the scroll fraction
       // The image is taller than the container, so we shift it up/down based on scroll
       final verticalAlignment = Alignment(0.0, scrollFraction * 2 - 1);
-      
+
       // Calculate how many pixels we need to shift the image internally
       // context.size is the size of the Flow widget (the list item)
-      // context.getChildSize(0) is the size of the Image (taller than the list item)
-      final backgroundSize = context.getChildSize(0)!;
+      // context.getChildSize(0) is the size of the Image (taller than the
+      // list item); it can briefly be null while the flow is laid out with
+      // no children, and the old force-unwrap crashed that frame.
+      final backgroundSize = context.getChildSize(0);
       final listItemSize = context.size;
-      
+      if (backgroundSize == null) {
+        context.paintChild(0);
+        return;
+      }
+
       final childRect = verticalAlignment.inscribe(
-          backgroundSize, Offset.zero & listItemSize);
+        backgroundSize,
+        Offset.zero & listItemSize,
+      );
 
       context.paintChild(
         0,
@@ -251,7 +263,7 @@ class _ParallaxFlowDelegate extends FlowDelegate {
   @override
   bool shouldRepaint(covariant _ParallaxFlowDelegate oldDelegate) {
     return scrollable != oldDelegate.scrollable ||
-           listItemContext != oldDelegate.listItemContext ||
-           backgroundImageKey != oldDelegate.backgroundImageKey;
+        listItemContext != oldDelegate.listItemContext ||
+        backgroundImageKey != oldDelegate.backgroundImageKey;
   }
 }

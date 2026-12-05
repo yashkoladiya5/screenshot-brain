@@ -58,7 +58,8 @@ class SbAnimatedToastMessage extends StatefulWidget {
   State<SbAnimatedToastMessage> createState() => _SbAnimatedToastMessageState();
 }
 
-class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage> with SingleTickerProviderStateMixin {
+class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _slideAnimation;
   late Animation<double> _scaleAnimation;
@@ -76,7 +77,11 @@ class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage> with Si
     _slideAnimation = Tween<double>(begin: -100.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack), // Bouncy entrance
+        curve: const Interval(
+          0.0,
+          0.6,
+          curve: Curves.easeOutBack,
+        ), // Bouncy entrance
       ),
     );
 
@@ -102,16 +107,18 @@ class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage> with Si
   Future<void> _playSequence() async {
     // 1. Animate in
     await _controller.animateTo(0.6);
-    
+
     // 2. Wait for display duration
     await Future.delayed(widget.displayDuration);
-    
+
     // 3. Ensure we are still mounted before animating out
-    if (mounted) {
-      // Animate out (fade and slide up slightly)
-      await _controller.animateTo(1.0);
-      widget.onDismissed();
-    }
+    if (!mounted) return;
+    // Animate out (fade and slide up slightly)
+    await _controller.animateTo(1.0);
+    // The route can be popped while the exit animation runs; calling
+    // onDismissed then would mutate a dead element tree.
+    if (!mounted) return;
+    widget.onDismissed();
   }
 
   @override
@@ -126,8 +133,11 @@ class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage> with Si
       animation: _controller,
       builder: (context, child) {
         // If we are in the second half of animation (leaving), we slide up slightly
-        final double currentSlide = _controller.value > 0.6 
-            ? Tween<double>(begin: 0.0, end: -30.0).transform((_controller.value - 0.6) / 0.4)
+        final double currentSlide = _controller.value > 0.6
+            ? Tween<double>(
+                begin: 0.0,
+                end: -30.0,
+              ).transform((_controller.value - 0.6) / 0.4)
             : _slideAnimation.value;
 
         return Transform.translate(
@@ -136,11 +146,14 @@ class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage> with Si
             scale: _controller.value > 0.6 ? 1.0 : _scaleAnimation.value,
             child: Opacity(
               // Only fade when leaving or entering
-              opacity: _controller.value < 0.2 
-                  ? (_controller.value / 0.2) 
+              opacity: _controller.value < 0.2
+                  ? (_controller.value / 0.2)
                   : _opacityAnimation.value,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 16.0,
+                ),
                 decoration: BoxDecoration(
                   color: widget.backgroundColor,
                   borderRadius: BorderRadius.circular(30.0),
@@ -149,16 +162,13 @@ class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage> with Si
                       color: Colors.black.withValues(alpha: 0.2),
                       blurRadius: 15,
                       offset: const Offset(0, 10),
-                    )
-                  ]
+                    ),
+                  ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      widget.icon,
-                      color: widget.textColor,
-                    ),
+                    Icon(widget.icon, color: widget.textColor),
                     const SizedBox(width: 12),
                     Flexible(
                       child: Text(

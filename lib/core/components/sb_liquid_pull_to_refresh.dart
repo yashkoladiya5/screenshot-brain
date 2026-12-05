@@ -87,6 +87,7 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh>
     if (mounted) {
       // Animate away
       await _controller.animateTo(0.0, curve: Curves.easeIn);
+      if (!mounted) return;
       setState(() {
         _pullDistance = 0.0;
         _isRefreshing = false;
