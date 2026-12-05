@@ -41,12 +41,11 @@ class SbSectionHeader extends StatelessWidget {
         ? TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(
-                horizontal: SBSpacing.md,
-                vertical: SBSpacing.xs,
-              ),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md),
+              // Keep the visual text compact but the touch target accessible:
+              // a zero-height minimumSize made the action a ~20px strip.
+              minimumSize: const Size(0, SBSizes.minTouchTarget),
+              tapTargetSize: MaterialTapTargetSize.padded,
               visualDensity: VisualDensity.compact,
             ),
             child: Row(

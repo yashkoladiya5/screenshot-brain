@@ -17,6 +17,15 @@ class SbCard extends StatelessWidget {
   /// Draws a soft ambient shadow to separate the card from the background.
   final bool elevated;
 
+  /// Optional screen-reader description for the whole card. When omitted the
+  /// card's text children are announced normally.
+  final String? semanticLabel;
+
+  /// Marks the card as an actionable button for assistive technology even
+  /// when only [onLongPress] is wired (InkWell alone announces a button only
+  /// for a tap handler).
+  final bool? semanticButton;
+
   const SbCard({
     super.key,
     required this.child,
@@ -28,6 +37,8 @@ class SbCard extends StatelessWidget {
     this.color,
     this.outlined = true,
     this.elevated = false,
+    this.semanticLabel,
+    this.semanticButton,
   });
 
   @override
@@ -61,21 +72,34 @@ class SbCard extends StatelessWidget {
     final marginPadding = margin ?? EdgeInsets.zero;
 
     if (onTap != null || onLongPress != null) {
-      return Padding(
-        padding: marginPadding,
+      final interactive = Semantics(
+        container: true,
+        button: semanticButton ?? true,
+        label: semanticLabel,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
             onLongPress: onLongPress,
             borderRadius: BorderRadius.circular(SBRadius.xl),
-            child: card,
+            child: ExcludeSemantics(
+              excluding: semanticLabel != null,
+              child: card,
+            ),
           ),
         ),
       );
+      return Padding(padding: marginPadding, child: interactive);
     }
 
-    return Padding(padding: marginPadding, child: card);
+    final staticCard = semanticLabel == null
+        ? card
+        : Semantics(
+            container: true,
+            label: semanticLabel,
+            child: ExcludeSemantics(child: card),
+          );
+    return Padding(padding: marginPadding, child: staticCard);
   }
 }
 

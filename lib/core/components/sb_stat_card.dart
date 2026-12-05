@@ -41,88 +41,106 @@ class SbStatCard extends StatelessWidget {
     final padding = EdgeInsets.all(compact ? SBSpacing.md : SBSpacing.lg);
     final radius = BorderRadius.circular(compact ? SBRadius.sm : SBRadius.md);
     final trend = trendPercent;
-    final trendPositive = trend != null && trend >= 0;
-    final trendColor = trendPositive ? colorScheme.tertiary : colorScheme.error;
+    final trendPositive = trend != null && trend > 0;
+    final trendFlat = trend != null && trend == 0;
+    final trendColor = trendFlat
+        ? colorScheme.onSurfaceVariant
+        : trendPositive
+        ? colorScheme.tertiary
+        : colorScheme.error;
+    final trendIcon = trendFlat
+        ? Icons.trending_flat_rounded
+        : trendPositive
+        ? Icons.trending_up_rounded
+        : Icons.trending_down_rounded;
 
-    return SbCard(
-      onTap: onTap,
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: EdgeInsets.all(compact ? SBSpacing.xs : SBSpacing.sm),
-            decoration: BoxDecoration(
-              color: accentColor.withValues(alpha: 0.12),
-              borderRadius: radius,
-            ),
-            child: Icon(
-              icon,
-              color: accentColor,
-              size: compact ? SBSizes.iconMd : SBSizes.iconXl,
-            ),
-          ),
-          SizedBox(height: compact ? SBSpacing.sm : SBSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+    return Semantics(
+      container: true,
+      label: [
+        '$label: $value',
+        ?caption,
+        if (trend != null)
+          trendFlat
+              ? 'unchanged'
+              : '${trendPositive ? 'up' : 'down'} '
+                    '${trend.abs().toStringAsFixed(0)} percent',
+      ].join('. '),
+      child: ExcludeSemantics(
+        child: SbCard(
+          onTap: onTap,
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    style:
-                        (compact
-                                ? textTheme.titleLarge
-                                : textTheme.displaySmall)
-                            ?.copyWith(
-                              color: colorScheme.onSurface,
-                              fontWeight: SBTypography.weightBold,
-                            ),
-                  ),
+              Container(
+                padding: EdgeInsets.all(compact ? SBSpacing.xs : SBSpacing.sm),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.12),
+                  borderRadius: radius,
+                ),
+                child: Icon(
+                  icon,
+                  color: accentColor,
+                  size: compact ? SBSizes.iconMd : SBSizes.iconXl,
                 ),
               ),
-              if (trend != null) ...[
-                const SizedBox(width: SBSpacing.xs),
-                Icon(
-                  trendPositive
-                      ? Icons.trending_up_rounded
-                      : Icons.trending_down_rounded,
-                  size: SBSizes.iconSm,
-                  color: trendColor,
+              SizedBox(height: compact ? SBSpacing.sm : SBSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        style:
+                            (compact
+                                    ? textTheme.titleLarge
+                                    : textTheme.displaySmall)
+                                ?.copyWith(
+                                  color: colorScheme.onSurface,
+                                  fontWeight: SBTypography.weightBold,
+                                ),
+                      ),
+                    ),
+                  ),
+                  if (trend != null) ...[
+                    const SizedBox(width: SBSpacing.xs),
+                    Icon(trendIcon, size: SBSizes.iconSm, color: trendColor),
+                    Text(
+                      trendFlat ? '—' : '${trend.abs().toStringAsFixed(0)}%',
+                      style: textTheme.labelSmall?.copyWith(color: trendColor),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: SBSpacing.xxs),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
+              ),
+              if (caption != null) ...[
+                const SizedBox(height: SBSpacing.xxs),
                 Text(
-                  '${trend.abs().toStringAsFixed(0)}%',
-                  style: textTheme.labelSmall?.copyWith(color: trendColor),
+                  caption!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                  ),
                 ),
               ],
             ],
           ),
-          const SizedBox(height: SBSpacing.xxs),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (caption != null) ...[
-            const SizedBox(height: SBSpacing.xxs),
-            Text(
-              caption!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
