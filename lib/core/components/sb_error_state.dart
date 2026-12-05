@@ -32,7 +32,7 @@ class SbErrorState extends StatelessWidget {
       container: true,
       label: title == null ? message : '$title. $message',
       child: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(SBSpacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,

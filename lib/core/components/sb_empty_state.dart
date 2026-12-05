@@ -26,38 +26,56 @@ class SbEmptyState extends StatelessWidget {
     final textTheme = theme.textTheme;
     final paddingValue = const EdgeInsets.all(SBSpacing.xl);
     final borderRadius = BorderRadius.circular(SBRadius.xxl);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: SBSpacing.xxxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: paddingValue,
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                borderRadius: borderRadius,
+    return Semantics(
+      container: true,
+      label: [
+        title,
+        ?subtitle,
+        if (actionLabel != null) actionLabel,
+      ].join('. '),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: SBSpacing.xxxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: paddingValue,
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: borderRadius,
+                ),
+                child: Icon(
+                  icon,
+                  size: 40,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                ),
               ),
-              child: Icon(icon, size: 40, color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
-            ),
-            const SizedBox(height: SBSpacing.xl),
-            Text(title, style: textTheme.headlineSmall, textAlign: TextAlign.center),
-            if (subtitle != null) ...[
-              const SizedBox(height: SBSpacing.sm),
+              const SizedBox(height: SBSpacing.xl),
               Text(
-                subtitle!,
-                style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+                title,
+                style: textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
+              if (subtitle != null) ...[
+                const SizedBox(height: SBSpacing.sm),
+                Text(
+                  subtitle!,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (action != null) ...[
+                const SizedBox(height: SBSpacing.xxl),
+                action!,
+              ] else if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: SBSpacing.xxl),
+                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+              ],
             ],
-            if (action != null) ...[
-              const SizedBox(height: SBSpacing.xxl),
-              action!,
-            ] else if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: SBSpacing.xxl),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
+          ),
         ),
       ),
     );
