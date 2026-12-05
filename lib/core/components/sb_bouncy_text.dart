@@ -12,37 +12,38 @@ class SbBouncyText extends StatefulWidget {
     this.style,
     this.letterDelay = const Duration(milliseconds: 50),
     this.autoPlay = true,
-  });
+  }) : assert(letterDelay >= Duration.zero, 'letterDelay must not be negative');
 
   @override
   State<SbBouncyText> createState() => _SbBouncyTextState();
 }
 
-class _SbBouncyTextState extends State<SbBouncyText> with SingleTickerProviderStateMixin {
+class _SbBouncyTextState extends State<SbBouncyText>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late List<Animation<double>> _animations;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Total duration depends on number of letters and delay
     final totalDuration = Duration(
-      milliseconds: 600 + (widget.text.length * widget.letterDelay.inMilliseconds)
+      milliseconds:
+          600 + (widget.text.length * widget.letterDelay.inMilliseconds),
     );
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: totalDuration,
-    );
+    _controller = AnimationController(vsync: this, duration: totalDuration);
 
     _animations = [];
     final characters = widget.text.characters.toList();
-    
+
     // Create staggered animations for each letter
     for (int i = 0; i < characters.length; i++) {
       // Calculate start and end times for this specific letter
-      final double startTime = (i * widget.letterDelay.inMilliseconds) / totalDuration.inMilliseconds;
+      final double startTime =
+          (i * widget.letterDelay.inMilliseconds) /
+          totalDuration.inMilliseconds;
       // Each letter takes 600ms to bounce
       final double endTime = startTime + (600 / totalDuration.inMilliseconds);
 
@@ -50,20 +51,26 @@ class _SbBouncyTextState extends State<SbBouncyText> with SingleTickerProviderSt
         TweenSequence<double>([
           // Jump up
           TweenSequenceItem(
-            tween: Tween<double>(begin: 0.0, end: -15.0)
-                .chain(CurveTween(curve: Curves.easeOutQuad)),
+            tween: Tween<double>(
+              begin: 0.0,
+              end: -15.0,
+            ).chain(CurveTween(curve: Curves.easeOutQuad)),
             weight: 30.0,
           ),
           // Fall down past the baseline (squish)
           TweenSequenceItem(
-            tween: Tween<double>(begin: -15.0, end: 5.0)
-                .chain(CurveTween(curve: Curves.easeInQuad)),
+            tween: Tween<double>(
+              begin: -15.0,
+              end: 5.0,
+            ).chain(CurveTween(curve: Curves.easeInQuad)),
             weight: 30.0,
           ),
           // Settle back to baseline
           TweenSequenceItem(
-            tween: Tween<double>(begin: 5.0, end: 0.0)
-                .chain(CurveTween(curve: Curves.elasticOut)),
+            tween: Tween<double>(
+              begin: 5.0,
+              end: 0.0,
+            ).chain(CurveTween(curve: Curves.elasticOut)),
             weight: 40.0,
           ),
         ]).animate(
@@ -79,7 +86,7 @@ class _SbBouncyTextState extends State<SbBouncyText> with SingleTickerProviderSt
       _controller.forward();
     }
   }
-  
+
   void triggerAnimation() {
     _controller.forward(from: 0.0);
   }
@@ -93,7 +100,7 @@ class _SbBouncyTextState extends State<SbBouncyText> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final characters = widget.text.characters.toList();
-    
+
     return GestureDetector(
       onTap: triggerAnimation,
       child: Row(
@@ -104,7 +111,7 @@ class _SbBouncyTextState extends State<SbBouncyText> with SingleTickerProviderSt
           if (char == ' ') {
             return Text(' ', style: widget.style);
           }
-          
+
           return AnimatedBuilder(
             animation: _animations[index],
             builder: (context, child) {
@@ -113,10 +120,7 @@ class _SbBouncyTextState extends State<SbBouncyText> with SingleTickerProviderSt
                 child: child,
               );
             },
-            child: Text(
-              char,
-              style: widget.style,
-            ),
+            child: Text(char, style: widget.style),
           );
         }),
       ),

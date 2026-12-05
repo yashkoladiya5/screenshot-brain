@@ -16,7 +16,8 @@ class SbLiquidSwipePage extends StatefulWidget {
   State<SbLiquidSwipePage> createState() => _SbLiquidSwipePageState();
 }
 
-class _SbLiquidSwipePageState extends State<SbLiquidSwipePage> with SingleTickerProviderStateMixin {
+class _SbLiquidSwipePageState extends State<SbLiquidSwipePage>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   double _dragOffset = 0.0;
   double _screenWidth = 0.0;
@@ -59,7 +60,9 @@ class _SbLiquidSwipePageState extends State<SbLiquidSwipePage> with SingleTicker
 
   void _onPanEnd(DragEndDetails details) {
     final double velocity = details.primaryVelocity ?? 0.0;
-    final double normalizedOffset = _dragOffset / _screenWidth;
+    final double normalizedOffset = _screenWidth <= 0
+        ? 0
+        : _dragOffset / _screenWidth;
 
     // If dragged past 40% or swiped fast left
     if (normalizedOffset > 0.4 || velocity < -500) {
@@ -74,15 +77,14 @@ class _SbLiquidSwipePageState extends State<SbLiquidSwipePage> with SingleTicker
     final animation = Tween<double>(
       begin: _dragOffset,
       end: targetOffset,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     animation.addListener(() {
-      setState(() {
-        _dragOffset = animation.value;
-      });
+      if (mounted) {
+        setState(() {
+          _dragOffset = animation.value;
+        });
+      }
     });
 
     _controller.forward(from: 0.0);
@@ -100,7 +102,7 @@ class _SbLiquidSwipePageState extends State<SbLiquidSwipePage> with SingleTicker
       children: [
         // 1. The base page
         widget.child,
-        
+
         // 2. The liquid clip path containing the next page
         if (showLiquid)
           ClipPath(
@@ -125,7 +127,7 @@ class _SbLiquidSwipePageState extends State<SbLiquidSwipePage> with SingleTicker
               ),
             ),
           ),
-          
+
         // 3. Invisible gesture detector to capture the swipe from the right edge
         Positioned(
           right: 0,
@@ -161,12 +163,12 @@ class _LiquidSwipeClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
-    
+
     // If no drag, nothing is clipped (meaning the next page is hidden)
     if (dragOffset <= 0) {
       return path; // Empty path
     }
-    
+
     // If fully dragged, show everything
     if (dragOffset >= screenWidth) {
       path.addRect(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -176,33 +178,40 @@ class _LiquidSwipeClipper extends CustomClipper<Path> {
     // The liquid droplet curve
     // We start from the top right
     path.moveTo(size.width, 0);
-    
+
     // Line down to where the curve starts (above drag point)
-    final double curveRadius = screenHeight * 0.3; // How wide the liquid droplet is
+    final double curveRadius =
+        screenHeight * 0.3; // How wide the liquid droplet is
     final double startY = (dragY - curveRadius).clamp(0.0, size.height);
     path.lineTo(size.width, startY);
-    
+
     // The curve pointing leftwards
     // We use a cubic bezier to make a nice droplet shape
     final double peakX = size.width - dragOffset; // How far we dragged left
     final double endY = (dragY + curveRadius).clamp(0.0, size.height);
-    
+
     // Control points for organic droplet shape
     path.cubicTo(
-      size.width - (dragOffset * 0.3), startY + (curveRadius * 0.2), // CP1
-      peakX, dragY - (curveRadius * 0.2), // CP2
-      peakX, dragY, // End point (peak)
+      size.width - (dragOffset * 0.3),
+      startY + (curveRadius * 0.2), // CP1
+      peakX,
+      dragY - (curveRadius * 0.2), // CP2
+      peakX,
+      dragY, // End point (peak)
     );
-    
+
     path.cubicTo(
-      peakX, dragY + (curveRadius * 0.2), // CP1
-      size.width - (dragOffset * 0.3), endY - (curveRadius * 0.2), // CP2
-      size.width, endY, // End point (bottom of droplet)
+      peakX,
+      dragY + (curveRadius * 0.2), // CP1
+      size.width - (dragOffset * 0.3),
+      endY - (curveRadius * 0.2), // CP2
+      size.width,
+      endY, // End point (bottom of droplet)
     );
-    
+
     // Finish path to bottom right
     path.lineTo(size.width, size.height);
-    
+
     // We need to enclose the area to the right of the path
     path.lineTo(size.width * 2, size.height);
     path.lineTo(size.width * 2, 0);

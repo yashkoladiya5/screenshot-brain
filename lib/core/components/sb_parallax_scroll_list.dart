@@ -222,10 +222,11 @@ class _ParallaxFlowDelegate extends FlowDelegate {
 
       // Determine percentage position (0.0 is top of viewport, 1.0 is bottom)
       final viewportDimension = scrollable!.position.viewportDimension;
-      final scrollFraction = (listItemOffset.dy / viewportDimension).clamp(
-        0.0,
-        1.0,
-      );
+      // Before the first layout the viewport can be zero, and 0/0 produced a
+      // NaN fraction that reached Alignment and blanked the item.
+      final scrollFraction = viewportDimension <= 0
+          ? 0.0
+          : (listItemOffset.dy / viewportDimension).clamp(0.0, 1.0);
 
       // Calculate the vertical alignment for the image based on the scroll fraction
       // The image is taller than the container, so we shift it up/down based on scroll

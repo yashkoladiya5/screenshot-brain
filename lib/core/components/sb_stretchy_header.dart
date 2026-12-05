@@ -58,11 +58,13 @@ class _SbStretchyHeaderState extends State<SbStretchyHeader> {
     final double scale = 1.0 + (overscroll / stretchBase);
 
     // How much the header should slide up under the status bar when scrolling down
+    // A collapsed header taller than the expanded one made the upper clamp
+    // bound negative, which throws; collapse to zero travel instead.
+    final double collapseTravel = widget.expandedHeight > widget.collapsedHeight
+        ? widget.expandedHeight - widget.collapsedHeight
+        : 0.0;
     final double headerTranslationY = _scrollOffset > 0
-        ? -_scrollOffset.clamp(
-            0.0,
-            widget.expandedHeight - widget.collapsedHeight,
-          )
+        ? -_scrollOffset.clamp(0.0, collapseTravel)
         : 0.0;
 
     return Stack(

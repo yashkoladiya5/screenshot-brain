@@ -21,7 +21,8 @@ class SbAnimatedRotarySlider extends StatefulWidget {
     this.strokeWidth = 15.0,
     this.activeColor = Colors.deepPurpleAccent,
     this.inactiveColor = const Color(0xFFE0E0E0),
-  });
+  }) : assert(max > min, 'max must be greater than min'),
+       assert(radius > 0, 'radius must be positive');
 
   @override
   State<SbAnimatedRotarySlider> createState() => _SbAnimatedRotarySliderState();
@@ -32,85 +33,94 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
 
   void _onPanUpdate(DragUpdateDetails details, Offset center) {
     final Offset position = details.localPosition;
-    
+
     double angle = math.atan2(position.dy - center.dy, position.dx - center.dx);
-    
+
     angle = angle - _startAngle;
     if (angle < 0) {
       angle += 2 * math.pi;
     }
 
-    final double percentage = angle / (2 * math.pi);
-    
+    final double percentage = (angle / (2 * math.pi)).clamp(0.0, 1.0);
+
     final double valueRange = widget.max - widget.min;
+    if (valueRange <= 0) return;
     final double newValue = widget.min + (percentage * valueRange);
-    
+
     widget.onChanged(newValue.clamp(widget.min, widget.max));
   }
 
   @override
   Widget build(BuildContext context) {
-    final double percentage = (widget.value - widget.min) / (widget.max - widget.min);
-    
+    final double range = widget.max - widget.min;
+    final double percentage = range <= 0
+        ? 0.0
+        : ((widget.value - widget.min) / range).clamp(0.0, 1.0);
+
     final double currentAngle = _startAngle + (percentage * 2 * math.pi);
-    final double thumbX = widget.radius + (widget.radius * math.cos(currentAngle));
-    final double thumbY = widget.radius + (widget.radius * math.sin(currentAngle));
-    
+    final double thumbX =
+        widget.radius + (widget.radius * math.cos(currentAngle));
+    final double thumbY =
+        widget.radius + (widget.radius * math.sin(currentAngle));
+
     final double diameter = widget.radius * 2;
 
-    return GestureDetector(
-      onPanUpdate: (details) => _onPanUpdate(details, Offset(widget.radius, widget.radius)),
-      child: SizedBox(
-        width: diameter + widget.strokeWidth * 2,
-        height: diameter + widget.strokeWidth * 2,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            CustomPaint(
-              size: Size(diameter, diameter),
-              painter: _RotarySliderPainter(
-                percentage: percentage,
-                strokeWidth: widget.strokeWidth,
-                activeColor: widget.activeColor,
-                inactiveColor: widget.inactiveColor,
+    return Semantics(
+      slider: true,
+      label: 'Rotary slider',
+      value: widget.value.toStringAsFixed(0),
+      child: GestureDetector(
+        onPanUpdate: (details) =>
+            _onPanUpdate(details, Offset(widget.radius, widget.radius)),
+        child: SizedBox(
+          width: diameter + widget.strokeWidth * 2,
+          height: diameter + widget.strokeWidth * 2,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CustomPaint(
+                size: Size(diameter, diameter),
+                painter: _RotarySliderPainter(
+                  percentage: percentage,
+                  strokeWidth: widget.strokeWidth,
+                  activeColor: widget.activeColor,
+                  inactiveColor: widget.inactiveColor,
+                ),
               ),
-            ),
-            
-            Positioned(
-              left: thumbX,
-              top: thumbY,
-              child: Container(
-                width: widget.strokeWidth * 2,
-                height: widget.strokeWidth * 2,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 5,
-                      spreadRadius: 1,
-                    )
-                  ],
-                  border: Border.all(
-                    color: widget.activeColor,
-                    width: 2,
+
+              Positioned(
+                left: thumbX,
+                top: thumbY,
+                child: Container(
+                  width: widget.strokeWidth * 2,
+                  height: widget.strokeWidth * 2,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 5,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                    border: Border.all(color: widget.activeColor, width: 2),
                   ),
                 ),
               ),
-            ),
-            
-            Center(
-              child: Text(
-                '${widget.value.toInt()}',
-                style: TextStyle(
-                  fontSize: widget.radius * 0.4,
-                  fontWeight: FontWeight.bold,
-                  color: widget.activeColor,
+
+              Center(
+                child: Text(
+                  '${widget.value.toInt()}',
+                  style: TextStyle(
+                    fontSize: widget.radius * 0.4,
+                    fontWeight: FontWeight.bold,
+                    color: widget.activeColor,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -140,7 +150,7 @@ class _RotarySliderPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-      
+
     canvas.drawCircle(center, radius, inactivePaint);
 
     final Paint activePaint = Paint()
@@ -150,12 +160,12 @@ class _RotarySliderPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final double sweepAngle = percentage * 2 * math.pi;
-    
+
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
-      -math.pi / 2, 
-      sweepAngle,   
-      false,        
+      -math.pi / 2,
+      sweepAngle,
+      false,
       activePaint,
     );
   }
@@ -163,7 +173,7 @@ class _RotarySliderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RotarySliderPainter oldDelegate) {
     return oldDelegate.percentage != percentage ||
-           oldDelegate.activeColor != activeColor ||
-           oldDelegate.inactiveColor != inactiveColor;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.inactiveColor != inactiveColor;
   }
 }
