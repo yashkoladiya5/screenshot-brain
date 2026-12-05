@@ -20,14 +20,28 @@ class SbShimmerText extends StatefulWidget {
   State<SbShimmerText> createState() => _SbShimmerTextState();
 }
 
-class _SbShimmerTextState extends State<SbShimmerText> with SingleTickerProviderStateMixin {
+class _SbShimmerTextState extends State<SbShimmerText>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration)
-      ..repeat();
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
@@ -50,11 +64,7 @@ class _SbShimmerTextState extends State<SbShimmerText> with SingleTickerProvider
                 widget.highlightColor,
                 widget.baseColor,
               ],
-              stops: const [
-                0.0,
-                0.5,
-                1.0,
-              ],
+              stops: const [0.0, 0.5, 1.0],
               begin: Alignment(-1.0 + (_controller.value * 3), 0.0),
               end: Alignment(1.0 + (_controller.value * 3), 0.0),
             ).createShader(bounds);
@@ -62,10 +72,7 @@ class _SbShimmerTextState extends State<SbShimmerText> with SingleTickerProvider
           child: child,
         );
       },
-      child: Text(
-        widget.text,
-        style: widget.style,
-      ),
+      child: Text(widget.text, style: widget.style),
     );
   }
 }

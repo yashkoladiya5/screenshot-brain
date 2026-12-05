@@ -19,8 +19,10 @@ class SbBouncingBallLoader extends StatefulWidget {
   State<SbBouncingBallLoader> createState() => _SbBouncingBallLoaderState();
 }
 
-class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader> with SingleTickerProviderStateMixin {
+class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -28,7 +30,20 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader> with Single
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
@@ -45,22 +60,26 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader> with Single
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
-          final double time = _controller.value;
-          
+          // Reduced motion shows a still, mid-bounce frame instead of a
+          // looping animation.
+          final double time = _reduceMotion ? 0.5 : _controller.value;
+
           // 1. Calculate physics variables based on time (0.0 to 1.0)
-          
+
           // The bounce is a parabola (y = ax^2 + bx + c)
           // We can approximate a gravity arc with an absolute sine wave,
           // but a true gravity arc looks like this: -4 * (t-0.5)^2 + 1
-          final double arc = 1.0 - (4.0 * math.pow(time - 0.5, 2)); // 0.0 at edges, 1.0 at center
-          
+          final double arc =
+              1.0 -
+              (4.0 * math.pow(time - 0.5, 2)); // 0.0 at edges, 1.0 at center
+
           // Y translation (0 at floor, -bounceHeight at peak)
           final double translateY = -arc * widget.bounceHeight;
-          
+
           // 2. Squash and Stretch Physics
           double stretchY = 1.0;
           double stretchX = 1.0;
-          
+
           // If time is very close to 0.0 or 1.0, the ball is hitting the ground.
           // It needs to violently squash, then instantly rebound.
           if (time < 0.1) {
@@ -80,7 +99,7 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader> with Single
             stretchY = 1.0 + (velocity * 0.2); // Stretch up to 120%
             stretchX = 1.0 - (velocity * 0.1); // Thin down to 90%
           }
-          
+
           // 3. Platform Physics (it bends under the weight of the ball)
           // The platform should only bend when the ball hits it (time < 0.1 or time > 0.9)
           double platformBend = 0.0;
@@ -116,10 +135,12 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader> with Single
                       borderRadius: BorderRadius.circular(widget.size * 0.2),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: shadowOpacity * 0.5),
+                          color: Colors.black.withValues(
+                            alpha: shadowOpacity * 0.5,
+                          ),
                           blurRadius: 10 * (1.0 - arc),
-                        )
-                      ]
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -144,7 +165,8 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader> with Single
                   transform: Matrix4.identity()
                     ..translateByDouble(0.0, translateY, 0.0, 1.0)
                     ..scaleByDouble(stretchX, stretchY, stretchX, 1.0),
-                  alignment: Alignment.bottomCenter, // Anchor at the very bottom
+                  alignment:
+                      Alignment.bottomCenter, // Anchor at the very bottom
                   child: Container(
                     width: ballRadius * 2,
                     height: ballRadius * 2,
@@ -154,18 +176,25 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader> with Single
                         colors: [
                           widget.ballColor.withValues(alpha: 0.8), // Highlight
                           widget.ballColor,
-                          widget.ballColor.withValues(red: (widget.ballColor.r * 0.5), green: (widget.ballColor.g * 0.5), blue: (widget.ballColor.b * 0.5)), // Shadow
+                          widget.ballColor.withValues(
+                            red: (widget.ballColor.r * 0.5),
+                            green: (widget.ballColor.g * 0.5),
+                            blue: (widget.ballColor.b * 0.5),
+                          ), // Shadow
                         ],
                         stops: const [0.0, 0.4, 1.0],
-                        center: const Alignment(-0.3, -0.3), // Top-left highlight
+                        center: const Alignment(
+                          -0.3,
+                          -0.3,
+                        ), // Top-left highlight
                       ),
                       boxShadow: [
                         BoxShadow(
                           color: widget.ballColor.withValues(alpha: 0.4),
                           blurRadius: 15,
                           offset: const Offset(0, 5),
-                        )
-                      ]
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -182,61 +211,63 @@ class _PlatformPainter extends CustomPainter {
   final Color color;
   final double bendOffset;
 
-  _PlatformPainter({
-    required this.color,
-    required this.bendOffset,
-  });
+  _PlatformPainter({required this.color, required this.bendOffset});
 
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
-      
+
     final Paint highlightPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.2)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
     final Path path = Path();
-    
+
     // Draw a pill shape that bends in the middle
     path.moveTo(0, size.height / 2);
-    
+
     // Top curve (bends down in the middle)
     path.quadraticBezierTo(
-      size.width / 2, size.height / 2 + bendOffset, 
-      size.width, size.height / 2
+      size.width / 2,
+      size.height / 2 + bendOffset,
+      size.width,
+      size.height / 2,
     );
-    
+
     // Right cap
     path.quadraticBezierTo(
-      size.width + 10, size.height / 2, 
-      size.width, size.height
+      size.width + 10,
+      size.height / 2,
+      size.width,
+      size.height,
     );
-    
+
     // Bottom curve (also bends down)
     path.quadraticBezierTo(
-      size.width / 2, size.height + bendOffset, 
-      0, size.height
+      size.width / 2,
+      size.height + bendOffset,
+      0,
+      size.height,
     );
-    
+
     // Left cap
-    path.quadraticBezierTo(
-      -10, size.height / 2, 
-      0, size.height / 2
-    );
-    
+    path.quadraticBezierTo(-10, size.height / 2, 0, size.height / 2);
+
     path.close();
 
     canvas.drawPath(path, paint);
-    
+
     // Draw a highlight line on the top edge to make it pop
     final Path highlightPath = Path();
     highlightPath.moveTo(0, size.height / 2);
     highlightPath.quadraticBezierTo(
-      size.width / 2, size.height / 2 + bendOffset, 
-      size.width, size.height / 2
+      size.width / 2,
+      size.height / 2 + bendOffset,
+      size.width,
+      size.height / 2,
     );
     canvas.drawPath(highlightPath, highlightPaint);
   }

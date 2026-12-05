@@ -21,38 +21,46 @@ class SbPulsingAvatar extends StatefulWidget {
   State<SbPulsingAvatar> createState() => _SbPulsingAvatarState();
 }
 
-class _SbPulsingAvatarState extends State<SbPulsingAvatar> with SingleTickerProviderStateMixin {
+class _SbPulsingAvatarState extends State<SbPulsingAvatar>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  bool _reduceMotion = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
-    
-    _animation = Tween<double>(begin: 1.0, end: 1.4).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
-
-    if (widget.isPulsing) {
+  void _syncPulse() {
+    if (_reduceMotion || !widget.isPulsing) {
+      _controller
+        ..stop()
+        ..reset();
+    } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _syncPulse();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+
+    _animation = Tween<double>(
+      begin: 1.0,
+      end: 1.4,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+    _syncPulse();
+  }
+
+  @override
   void didUpdateWidget(SbPulsingAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isPulsing != oldWidget.isPulsing) {
-      if (widget.isPulsing) {
-        _controller.repeat();
-      } else {
-        _controller.stop();
-        _controller.reset();
-      }
-    }
+    if (widget.isPulsing != oldWidget.isPulsing) _syncPulse();
   }
 
   @override
@@ -72,8 +80,9 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar> with SingleTickerProv
             builder: (context, child) {
               final scale = _animation.value;
               // Fade out as it expands
-              final opacity = (1.4 - scale).clamp(0.0, 0.4) / 0.4; // 1.0 down to 0.0
-              
+              final opacity =
+                  (1.4 - scale).clamp(0.0, 0.4) / 0.4; // 1.0 down to 0.0
+
               return Container(
                 width: widget.size * scale,
                 height: widget.size * scale,
@@ -84,10 +93,7 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar> with SingleTickerProv
               );
             },
           ),
-        SbCircularAvatar(
-          imageUrl: widget.imageUrl,
-          size: widget.size,
-        ),
+        SbCircularAvatar(imageUrl: widget.imageUrl, size: widget.size),
       ],
     );
   }

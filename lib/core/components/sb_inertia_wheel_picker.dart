@@ -191,12 +191,15 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
   }
 
   void _handleDragStart(DragStartDetails d) {
+    if (widget.items.isEmpty) return;
     _stopTicker();
     _velocity = 0;
     _phase = _SbWheelPhase.drag;
   }
 
   void _handleDragUpdate(DragUpdateDetails d) {
+    // clamp(0, -1) throws for an empty wheel, and there is nothing to scroll.
+    if (widget.items.isEmpty || widget.itemExtent <= 0) return;
     // Direct manipulation: the surface follows the finger, so a downward
     // drag lowers the continuous position index.
     _position = (_position - d.delta.dy / widget.itemExtent).clamp(
@@ -208,6 +211,20 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
   }
 
   void _handleDragEnd(DragEndDetails d) {
+    if (widget.items.isEmpty) return;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion) {
+      // No coasting or spring under reduced motion: land on the nearest
+      // detent immediately.
+      final int upper = math.max(0, widget.items.length - 1);
+      _position = _position.round().clamp(0, upper).toDouble();
+      _velocity = 0;
+      _phase = _SbWheelPhase.idle;
+      _stopTicker();
+      _emitSelectionIfNeeded();
+      setState(() {});
+      return;
+    }
     final double vy = d.velocity.pixelsPerSecond.dy;
     // Convert linear finger velocity to wheel velocity in items/second.
     _velocity = (-vy / widget.itemExtent).clamp(
@@ -299,35 +316,60 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: SizedBox(
-        height: widget.height,
-        width: double.infinity,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragStart: _handleDragStart,
-          onVerticalDragUpdate: _handleDragUpdate,
-          onVerticalDragEnd: _handleDragEnd,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              ..._buildWheelItems(),
-              // Selection indicator sits above the wheel at the focal line.
-              IgnorePointer(
-                child: Container(
-                  height: widget.itemExtent,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(widget.itemExtent / 2),
-                    border: Border.all(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.35),
-                      width: 1.5,
+    final interactive = widget.items.isNotEmpty;
+    final int upper = math.max(0, widget.items.length - 1);
+    final int safeIndex = _selectedIndex.clamp(0, upper);
+    final String current = interactive ? widget.items[safeIndex] : '';
+    final String increased = interactive
+        ? widget.items[(safeIndex + 1).clamp(0, upper)]
+        : '';
+    final String decreased = interactive
+        ? widget.items[(safeIndex - 1).clamp(0, upper)]
+        : '';
+    return Semantics(
+      slider: true,
+      label: 'Wheel picker',
+      value: current,
+      increasedValue: increased,
+      decreasedValue: decreased,
+      onIncrease: interactive && _selectedIndex < upper
+          ? () => _animateTo(_selectedIndex + 1)
+          : null,
+      onDecrease: interactive && _selectedIndex > 0
+          ? () => _animateTo(_selectedIndex - 1)
+          : null,
+      child: ClipRect(
+        child: SizedBox(
+          height: widget.height,
+          width: double.infinity,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: _handleDragStart,
+            onVerticalDragUpdate: _handleDragUpdate,
+            onVerticalDragEnd: _handleDragEnd,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                ..._buildWheelItems(),
+                // Selection indicator sits above the wheel at the focal line.
+                IgnorePointer(
+                  child: Container(
+                    height: widget.itemExtent,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(
+                        widget.itemExtent / 2,
+                      ),
+                      border: Border.all(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.35),
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
