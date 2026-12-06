@@ -23,6 +23,7 @@ class SbKaleidoscopeBackground extends StatefulWidget {
 
 class _SbKaleidoscopeBackgroundState extends State<SbKaleidoscopeBackground> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -35,7 +36,20 @@ class _SbKaleidoscopeBackgroundState extends State<SbKaleidoscopeBackground> wit
       duration: Duration(
         seconds: (20 / math.max(0.01, widget.animationSpeed)).round(),
       ),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

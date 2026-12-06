@@ -19,6 +19,7 @@ class SbPulsingCircle extends StatefulWidget {
 class _SbPulsingCircleState extends State<SbPulsingCircle> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -26,11 +27,25 @@ class _SbPulsingCircleState extends State<SbPulsingCircle> with SingleTickerProv
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
-    )..repeat();
+    );
 
     _animation = Tween<double>(begin: 0.5, end: 1.5).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Hold a single mid-pulse frame instead of breathing forever.
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

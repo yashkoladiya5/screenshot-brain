@@ -44,6 +44,7 @@ class SbRippleBackground extends StatefulWidget {
 
 class _SbRippleBackgroundState extends State<SbRippleBackground> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final List<SbRipple> _ripples = [];
   final math.Random _random = math.Random();
   Size _currentSize = Size.zero;
@@ -57,8 +58,19 @@ class _SbRippleBackgroundState extends State<SbRippleBackground> with SingleTick
     )..addListener(() {
         _updateRipples();
       });
-      
-    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

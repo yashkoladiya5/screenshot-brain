@@ -23,6 +23,7 @@ class SbQuantumLoadingSpinner extends StatefulWidget {
 
 class _SbQuantumLoadingSpinnerState extends State<SbQuantumLoadingSpinner> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -30,7 +31,20 @@ class _SbQuantumLoadingSpinnerState extends State<SbQuantumLoadingSpinner> with 
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3000), // One full cycle every 3 seconds
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

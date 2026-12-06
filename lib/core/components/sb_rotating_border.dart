@@ -31,6 +31,7 @@ class SbRotatingBorder extends StatefulWidget {
 
 class _SbRotatingBorderState extends State<SbRotatingBorder> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -38,7 +39,20 @@ class _SbRotatingBorderState extends State<SbRotatingBorder> with SingleTickerPr
     _controller = AnimationController(
       vsync: this,
       duration: widget.animationDuration,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

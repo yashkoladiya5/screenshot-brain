@@ -58,6 +58,7 @@ class SbParticlesBackground extends StatefulWidget {
 
 class _SbParticlesBackgroundState extends State<SbParticlesBackground> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final List<SbParticle> _particles = [];
   final math.Random _random = math.Random();
   Size _lastSize = Size.zero;
@@ -73,22 +74,38 @@ class _SbParticlesBackgroundState extends State<SbParticlesBackground> with Sing
           _updateParticles();
         }
       });
-      
-    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Freeze the field: particles still draw, but stop drifting and
+      // scheduling a setState on every frame.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _initParticles(Size size) {
-    _particles.clear();
-    for (int i = 0; i < widget.particleCount; i++) {
-      _particles.add(SbParticle(
-        x: _random.nextDouble() * size.width,
-        y: _random.nextDouble() * size.height,
-        vx: (_random.nextDouble() * 2 - 1) * widget.maxSpeed,
-        vy: (_random.nextDouble() * 2 - 1) * widget.maxSpeed,
-        radius: _random.nextDouble() * 2 + 1.5,
-        color: widget.particleColor,
-      ));
-    }
+    if (!mounted) return;
+    setState(() {
+      _particles.clear();
+      for (int i = 0; i < widget.particleCount; i++) {
+        _particles.add(SbParticle(
+          x: _random.nextDouble() * size.width,
+          y: _random.nextDouble() * size.height,
+          vx: (_random.nextDouble() * 2 - 1) * widget.maxSpeed,
+          vy: (_random.nextDouble() * 2 - 1) * widget.maxSpeed,
+          radius: _random.nextDouble() * 2 + 1.5,
+          color: widget.particleColor,
+        ));
+      }
+    });
   }
 
   void _updateParticles() {
