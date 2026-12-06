@@ -28,6 +28,7 @@ class SbWaveSlider extends StatefulWidget {
 class _SbWaveSliderState extends State<SbWaveSlider>
     with SingleTickerProviderStateMixin {
   late AnimationController _waveController;
+  bool _reduceMotion = false;
   bool _isDragging = false;
   double _currentValue = 0.0;
 
@@ -39,6 +40,13 @@ class _SbWaveSliderState extends State<SbWaveSlider>
       vsync: this,
       duration: const Duration(seconds: 2),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) _waveController.stop();
   }
 
   @override
@@ -93,7 +101,7 @@ class _SbWaveSliderState extends State<SbWaveSlider>
             behavior: HitTestBehavior.opaque,
             onHorizontalDragStart: (details) {
               setState(() => _isDragging = true);
-              _waveController.repeat();
+              if (!_reduceMotion) _waveController.repeat();
               _updateValue(details.localPosition.dx, width);
             },
             onHorizontalDragUpdate: (details) {
@@ -105,7 +113,7 @@ class _SbWaveSliderState extends State<SbWaveSlider>
             },
             onTapDown: (details) {
               setState(() => _isDragging = true);
-              _waveController.repeat();
+              if (!_reduceMotion) _waveController.repeat();
               _updateValue(details.localPosition.dx, width);
             },
             onTapUp: (_) {

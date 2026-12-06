@@ -21,6 +21,7 @@ class SbInteractiveMagneticParticles extends StatefulWidget {
 
 class _SbInteractiveMagneticParticlesState extends State<SbInteractiveMagneticParticles> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   List<_Particle> _particles = [];
   Offset? _touchPosition;
   bool _isExploding = false;
@@ -32,6 +33,19 @@ class _SbInteractiveMagneticParticlesState extends State<SbInteractiveMagneticPa
       vsync: this,
       duration: const Duration(milliseconds: 16),
     )..addListener(_updatePhysics);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (_particles.isNotEmpty && !_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _initParticles(Size size) {
@@ -52,7 +66,7 @@ class _SbInteractiveMagneticParticlesState extends State<SbInteractiveMagneticPa
         mass: 0.5 + random.nextDouble() * 1.5,
       );
     });
-    _controller.repeat();
+    if (!_reduceMotion) _controller.repeat();
   }
 
   void _updatePhysics() {

@@ -23,6 +23,7 @@ class SbGlitchImage extends StatefulWidget {
 
 class _SbGlitchImageState extends State<SbGlitchImage> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final math.Random _random = math.Random();
 
   @override
@@ -32,8 +33,18 @@ class _SbGlitchImageState extends State<SbGlitchImage> with SingleTickerProvider
       vsync: this,
       duration: widget.glitchFrequency,
     );
+  }
 
-    if (widget.isGlitching) {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Keep the un-glitched image instead of a flickering slice effect.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (widget.isGlitching && !_controller.isAnimating) {
       _controller.repeat();
     }
   }
@@ -42,7 +53,7 @@ class _SbGlitchImageState extends State<SbGlitchImage> with SingleTickerProvider
   void didUpdateWidget(SbGlitchImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isGlitching != oldWidget.isGlitching) {
-      if (widget.isGlitching) {
+      if (widget.isGlitching && !_reduceMotion) {
         _controller.repeat();
       } else {
         _controller.stop();

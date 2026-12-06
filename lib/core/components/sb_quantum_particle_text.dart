@@ -21,6 +21,7 @@ class SbQuantumParticleText extends StatefulWidget {
 
 class _SbQuantumParticleTextState extends State<SbQuantumParticleText> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final List<_Particle> _particles = [];
   bool _isExploded = false;
   
@@ -34,6 +35,17 @@ class _SbQuantumParticleTextState extends State<SbQuantumParticleText> with Sing
       vsync: this,
       duration: const Duration(milliseconds: 16),
     )..addListener(_updatePhysics);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    }
   }
 
   @override
@@ -120,7 +132,7 @@ class _SbQuantumParticleTextState extends State<SbQuantumParticleText> with Sing
   void _toggleExplosion() {
     if (_particles.isEmpty) {
       _generateParticles();
-      _controller.repeat();
+      if (!_reduceMotion) _controller.repeat();
     }
     
     setState(() {

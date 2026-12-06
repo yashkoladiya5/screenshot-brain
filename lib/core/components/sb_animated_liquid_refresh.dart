@@ -23,6 +23,7 @@ class SbAnimatedLiquidRefresh extends StatefulWidget {
 class _SbAnimatedLiquidRefreshState extends State<SbAnimatedLiquidRefresh>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   double _dragOffset = 0.0;
   bool _isRefreshing = false;
   final double _maxDrag = 150.0;
@@ -34,6 +35,12 @@ class _SbAnimatedLiquidRefreshState extends State<SbAnimatedLiquidRefresh>
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -69,7 +76,9 @@ class _SbAnimatedLiquidRefreshState extends State<SbAnimatedLiquidRefresh>
       _dragOffset = _maxDrag * 0.5;
     });
 
-    _controller.repeat();
+    // The refresh itself still runs; only the liquid animation is skipped
+    // when motion is disabled.
+    if (!_reduceMotion) _controller.repeat();
 
     await widget.onRefresh();
 

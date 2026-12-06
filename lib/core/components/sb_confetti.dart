@@ -74,6 +74,7 @@ class SbConfetti extends StatefulWidget {
 
 class _SbConfettiState extends State<SbConfetti> with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
+  bool _reduceMotion = false;
   final List<SbConfettiParticle> _particles = [];
   final math.Random _random = math.Random();
 
@@ -89,6 +90,20 @@ class _SbConfettiState extends State<SbConfetti> with SingleTickerProviderStateM
     
     if (widget.controller.isPlaying) {
       _startBurst();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // A celebration burst is decorative; with motion disabled nothing is
+      // emitted rather than freezing a half-exploded cloud on screen.
+      _animationController.stop();
+      if (_particles.isNotEmpty) {
+        setState(() => _particles.clear());
+      }
     }
   }
 
@@ -111,6 +126,7 @@ class _SbConfettiState extends State<SbConfetti> with SingleTickerProviderStateM
   }
 
   void _startBurst() {
+    if (_reduceMotion) return;
     _particles.clear();
     // Start explosion from bottom center-ish
     final startX = 0.5; // Normalized relative to width
