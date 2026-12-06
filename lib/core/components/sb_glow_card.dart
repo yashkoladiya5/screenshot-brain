@@ -26,6 +26,7 @@ class SbGlowCard extends StatefulWidget {
 
 class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   Offset _mousePosition = Offset.zero;
   bool _isHovering = false;
 
@@ -36,7 +37,20 @@ class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateM
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 4),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

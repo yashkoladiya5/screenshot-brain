@@ -34,6 +34,7 @@ class SbGlowingBorderCard extends StatefulWidget {
 
 class _SbGlowingBorderCardState extends State<SbGlowingBorderCard> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -41,7 +42,20 @@ class _SbGlowingBorderCardState extends State<SbGlowingBorderCard> with SingleTi
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

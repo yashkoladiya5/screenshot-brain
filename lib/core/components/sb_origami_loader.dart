@@ -19,6 +19,7 @@ class SbOrigamiLoader extends StatefulWidget {
 
 class _SbOrigamiLoaderState extends State<SbOrigamiLoader> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -27,7 +28,21 @@ class _SbOrigamiLoaderState extends State<SbOrigamiLoader> with SingleTickerProv
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Hold a half-folded, still frame so the loader stays recognisable.
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
