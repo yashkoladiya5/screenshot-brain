@@ -19,6 +19,7 @@ class SbSkeleton extends StatefulWidget {
 
 class _SbSkeletonState extends State<SbSkeleton> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   late Animation<double> _animation;
 
   @override
@@ -27,11 +28,25 @@ class _SbSkeletonState extends State<SbSkeleton> with SingleTickerProviderStateM
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
+    );
     
     _animation = Tween<double>(begin: 0.3, end: 0.7).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

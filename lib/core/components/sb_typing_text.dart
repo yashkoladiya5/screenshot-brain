@@ -36,6 +36,7 @@ class _SbTypingTextState extends State<SbTypingText>
   Timer? _typingTimer;
 
   late AnimationController _cursorController;
+  bool _reduceMotion = false;
   late Animation<double> _cursorAnimation;
 
   @override
@@ -47,7 +48,7 @@ class _SbTypingTextState extends State<SbTypingText>
     _cursorController = AnimationController(
       vsync: this,
       duration: widget.cursorBlinkSpeed,
-    )..repeat(reverse: true);
+    );
 
     _cursorAnimation = Tween<double>(
       begin: 0.0,
@@ -55,6 +56,20 @@ class _SbTypingTextState extends State<SbTypingText>
     ).animate(CurvedAnimation(parent: _cursorController, curve: Curves.linear));
 
     _startTyping();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _cursorController
+        ..stop()
+        ..value = 0.5;
+    } else if (!_cursorController.isAnimating) {
+      _cursorController.repeat();
+    }
   }
 
   @override

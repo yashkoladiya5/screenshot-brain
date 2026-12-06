@@ -32,6 +32,7 @@ class _SbNeonButtonState extends State<SbNeonButton>
   late Animation<double> _glowAnimation;
   bool _isHovered = false;
   bool _isPressed = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -45,8 +46,18 @@ class _SbNeonButtonState extends State<SbNeonButton>
       begin: 0.6,
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
 
-    if (widget.isPulsing) {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // A steady glow at its mid-point keeps the neon look without pulsing.
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (widget.isPulsing && !_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
   }
@@ -55,7 +66,7 @@ class _SbNeonButtonState extends State<SbNeonButton>
   void didUpdateWidget(SbNeonButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isPulsing != oldWidget.isPulsing) {
-      if (widget.isPulsing) {
+      if (widget.isPulsing && !_reduceMotion) {
         _controller.repeat(reverse: true);
       } else {
         _controller.stop();

@@ -23,6 +23,7 @@ class SbShakingIcon extends StatefulWidget {
 
 class _SbShakingIconState extends State<SbShakingIcon> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -31,7 +32,19 @@ class _SbShakingIconState extends State<SbShakingIcon> with SingleTickerProvider
       vsync: this,
       duration: widget.duration,
     );
-    if (widget.isShaking) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Keep the icon still: the shake is purely decorative, and the widget
+      // remains visible at its resting pose.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (widget.isShaking && !_controller.isAnimating) {
       _controller.repeat();
     }
   }
@@ -40,7 +53,7 @@ class _SbShakingIconState extends State<SbShakingIcon> with SingleTickerProvider
   void didUpdateWidget(SbShakingIcon oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isShaking != oldWidget.isShaking) {
-      if (widget.isShaking) {
+      if (widget.isShaking && !_reduceMotion) {
         _controller.repeat();
       } else {
         _controller.stop();
