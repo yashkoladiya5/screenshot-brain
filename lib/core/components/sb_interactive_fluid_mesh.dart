@@ -27,6 +27,11 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
   late AnimationController _controller;
   bool _reduceMotion = false;
   late List<List<_MeshNode>> _grid;
+
+  /// True once the first layout pass has built the node grid. Physics ticks
+  /// can arrive before then (the controller starts in didChangeDependencies),
+  /// and touching a `late` grid there threw a LateError.
+  bool _gridReady = false;
   
   Offset? _touchPosition;
   double _touchVelocity = 0;
@@ -67,11 +72,12 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
         );
       });
     });
+    _gridReady = true;
     if (!_reduceMotion) _controller.repeat();
   }
 
   void _updatePhysics() {
-    if (!mounted) return;
+    if (!mounted || !_gridReady) return;
     setState(() {
       for (int col = 0; col < widget.columns; col++) {
         for (int row = 0; row < widget.rows; row++) {
@@ -137,7 +143,7 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
     return LayoutBuilder(
       builder: (context, constraints) {
         // Initialize grid on first build
-        if (!_controller.isAnimating) {
+        if (!_gridReady) {
           _initGrid(Size(constraints.maxWidth, constraints.maxHeight));
         }
         
