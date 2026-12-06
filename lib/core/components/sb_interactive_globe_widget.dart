@@ -21,6 +21,7 @@ class SbInteractiveGlobeWidget extends StatefulWidget {
 
 class _SbInteractiveGlobeWidgetState extends State<SbInteractiveGlobeWidget> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   double _rotationX = 0.0; // Up/down rotation
   double _rotationY = 0.0; // Left/right rotation
   
@@ -35,12 +36,22 @@ class _SbInteractiveGlobeWidgetState extends State<SbInteractiveGlobeWidget> wit
       vsync: this,
       duration: const Duration(milliseconds: 16), // ~60fps
     )..addListener(_updatePhysics);
-    
-    // Start continuous physics loop
-    _controller.repeat();
-    
+
     // Initial gentle spin
     _velocityY = 0.005;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _updatePhysics() {

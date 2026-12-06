@@ -19,6 +19,7 @@ class SbInteractiveBlackHole extends StatefulWidget {
 
 class _SbInteractiveBlackHoleState extends State<SbInteractiveBlackHole> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   List<_SpaceParticle> _particles = [];
   
   Offset _holePosition = Offset(200, 400); // Default, updated on layout
@@ -34,6 +35,19 @@ class _SbInteractiveBlackHoleState extends State<SbInteractiveBlackHole> with Si
       vsync: this,
       duration: const Duration(milliseconds: 16), // 60fps
     )..addListener(_updatePhysics);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _initSpace(Size size) {
@@ -53,7 +67,7 @@ class _SbInteractiveBlackHoleState extends State<SbInteractiveBlackHole> with Si
       );
     });
     
-    _controller.repeat();
+    if (!_reduceMotion) _controller.repeat();
   }
 
   void _updatePhysics() {

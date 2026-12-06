@@ -24,6 +24,7 @@ class SbFloatingPhysicsBubbles extends StatefulWidget {
 
 class _SbFloatingPhysicsBubblesState extends State<SbFloatingPhysicsBubbles> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final List<_PhysicsBubble> _bubbles = [];
   final math.Random _random = math.Random();
   
@@ -39,11 +40,22 @@ class _SbFloatingPhysicsBubblesState extends State<SbFloatingPhysicsBubbles> wit
       vsync: this,
       duration: const Duration(milliseconds: 16), // ~60fps physics loop
     )..addListener(_updatePhysics);
-    
+
     // We can't generate the bubbles properly until we know the screen size,
     // so we'll do it in didChangeDependencies or the first build.
-    // For now, we just start the loop.
-    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _initBubbles(Size size) {

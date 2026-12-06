@@ -23,6 +23,7 @@ class SbParticleGravityMesh extends StatefulWidget {
 
 class _SbParticleGravityMeshState extends State<SbParticleGravityMesh> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final List<_Particle> _particles = [];
   final math.Random _random = math.Random();
   
@@ -35,8 +36,19 @@ class _SbParticleGravityMeshState extends State<SbParticleGravityMesh> with Sing
       vsync: this,
       duration: const Duration(milliseconds: 16), // ~60fps
     )..addListener(_updatePhysics);
-    
-    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _initParticles(Size size) {

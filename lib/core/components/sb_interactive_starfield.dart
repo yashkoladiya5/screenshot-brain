@@ -22,6 +22,7 @@ class SbInteractiveStarfield extends StatefulWidget {
 
 class _SbInteractiveStarfieldState extends State<SbInteractiveStarfield> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final List<_Star> _stars = [];
   final math.Random _random = math.Random();
   
@@ -35,8 +36,19 @@ class _SbInteractiveStarfieldState extends State<SbInteractiveStarfield> with Si
       vsync: this,
       duration: const Duration(milliseconds: 16),
     )..addListener(_updatePhysics);
-    
-    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _initStars(Size size) {

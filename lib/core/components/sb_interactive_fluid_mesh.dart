@@ -25,6 +25,7 @@ class SbInteractiveFluidMesh extends StatefulWidget {
 
 class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   late List<List<_MeshNode>> _grid;
   
   Offset? _touchPosition;
@@ -40,6 +41,19 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
     )..addListener(_updatePhysics);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
   void _initGrid(Size size) {
     _grid = List.generate(widget.columns, (col) {
       return List.generate(widget.rows, (row) {
@@ -53,7 +67,7 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
         );
       });
     });
-    _controller.repeat();
+    if (!_reduceMotion) _controller.repeat();
   }
 
   void _updatePhysics() {
