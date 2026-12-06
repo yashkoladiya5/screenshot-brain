@@ -23,8 +23,8 @@ class SbAnimatedMarquee extends StatefulWidget {
 class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
     with SingleTickerProviderStateMixin {
   late ScrollController _scrollController;
-  late AnimationController _animationController;
   bool _needsScrolling = false;
+  bool _reduceMotion = false;
 
   /// Guards against starting a second scroll loop when the widget is
   /// re-checked (e.g. after a text change) while the first is still running.
@@ -34,11 +34,29 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    _animationController = AnimationController(vsync: this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkScrollability();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion == _reduceMotion) return;
+    _reduceMotion = reduceMotion;
+    if (_reduceMotion) {
+      _scrolling = false;
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(0);
+      }
+    } else {
+      // Motion was re-enabled; measure again and start the loop if needed.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkScrollability();
+      });
+    }
   }
 
   @override
@@ -73,7 +91,7 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
   }
 
   Future<void> _startScrolling() async {
-    if (!mounted || _scrolling) return;
+    if (!mounted || _scrolling || _reduceMotion) return;
     _scrolling = true;
 
     await Future.delayed(widget.pauseDuration);
@@ -109,7 +127,6 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
   void dispose() {
     _scrolling = false;
     _scrollController.dispose();
-    _animationController.dispose();
     super.dispose();
   }
 
@@ -121,8 +138,18 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
           widget.text,
           style: widget.style,
           maxLines: 1,
-          overflow: TextOverflow.visible,
+          // With motion disabled the label cannot slide, so it clips with an
+          // ellipsis instead of silently overflowing off-screen.
+          overflow:
+              _reduceMotion ? TextOverflow.ellipsis : TextOverflow.visible,
         );
+
+        if (_reduceMotion) {
+          return Align(
+            alignment: Alignment.centerLeft,
+            child: textWidget,
+          );
+        }
 
         return SingleChildScrollView(
           controller: _scrollController,

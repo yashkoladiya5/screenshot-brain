@@ -24,6 +24,7 @@ class SbBreathingBackground extends StatefulWidget {
 
 class _SbBreathingBackgroundState extends State<SbBreathingBackground> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -31,7 +32,22 @@ class _SbBreathingBackgroundState extends State<SbBreathingBackground> with Sing
     _controller = AnimationController(
       vsync: this,
       duration: widget.cycleDuration,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // A still frame (no breathing, no rotation) is the calm background
+      // reduced-motion users asked for; the gradients and blur stay intact.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

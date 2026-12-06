@@ -25,6 +25,7 @@ class SbAnimatedWaveBackground extends StatefulWidget {
 class _SbAnimatedWaveBackgroundState extends State<SbAnimatedWaveBackground>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -32,7 +33,22 @@ class _SbAnimatedWaveBackgroundState extends State<SbAnimatedWaveBackground>
     _controller = AnimationController(
       vsync: this,
       duration: widget.animationDuration,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Freeze the waves at their starting phase; the silhouette of the
+      // background is unchanged, it simply stops rolling.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

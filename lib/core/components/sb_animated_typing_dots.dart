@@ -21,6 +21,7 @@ class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with Single
   late Animation<double> _dot1Animation;
   late Animation<double> _dot2Animation;
   late Animation<double> _dot3Animation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -28,7 +29,7 @@ class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with Single
     _controller = AnimationController(
       vsync: this,
       duration: widget.animationDuration,
-    )..repeat();
+    );
 
     _dot1Animation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
@@ -50,6 +51,19 @@ class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with Single
         curve: const Interval(0.4, 0.8, curve: Curves.easeInOutSine),
       ),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
