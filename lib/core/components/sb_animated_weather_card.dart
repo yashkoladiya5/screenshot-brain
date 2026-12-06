@@ -128,6 +128,8 @@ class _SbAnimatedWeatherCardState extends State<SbAnimatedWeatherCard> with Sing
               children: [
                 Text(
                   widget.location,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 24,
@@ -153,13 +155,21 @@ class _SbAnimatedWeatherCardState extends State<SbAnimatedWeatherCard> with Sing
                         ]
                       ),
                     ),
-                    Text(
-                      widget.weatherType.name.toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 2.0,
+                    // `spaceBetween` alone let a long condition label push the
+                    // row past the card edge (31px at the default 300px card);
+                    // the flexible label now ellipsises instead of overflowing.
+                    Flexible(
+                      child: Text(
+                        widget.weatherType.name.toUpperCase(),
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2.0,
+                        ),
                       ),
                     ),
                   ],
