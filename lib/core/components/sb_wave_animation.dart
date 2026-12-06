@@ -24,6 +24,7 @@ class SbWaveAnimation extends StatefulWidget {
 class _SbWaveAnimationState extends State<SbWaveAnimation>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -34,7 +35,21 @@ class _SbWaveAnimationState extends State<SbWaveAnimation>
       duration: Duration(
         milliseconds: (2000 / math.max(0.01, widget.speed)).round(),
       ),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

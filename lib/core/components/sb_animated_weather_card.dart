@@ -25,6 +25,7 @@ class SbAnimatedWeatherCard extends StatefulWidget {
 
 class _SbAnimatedWeatherCardState extends State<SbAnimatedWeatherCard> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -32,7 +33,21 @@ class _SbAnimatedWeatherCardState extends State<SbAnimatedWeatherCard> with Sing
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 4),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

@@ -21,6 +21,7 @@ class SbMorphingShape extends StatefulWidget {
 
 class _SbMorphingShapeState extends State<SbMorphingShape> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -32,7 +33,21 @@ class _SbMorphingShapeState extends State<SbMorphingShape> with SingleTickerProv
       duration: Duration(
         milliseconds: (4000 / math.max(0.01, widget.speedMultiplier)).round(),
       ),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
