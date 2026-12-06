@@ -23,6 +23,7 @@ class SbKineticTypography extends StatefulWidget {
 
 class _SbKineticTypographyState extends State<SbKineticTypography> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -30,7 +31,21 @@ class _SbKineticTypographyState extends State<SbKineticTypography> with SingleTi
     _controller = AnimationController(
       vsync: this,
       duration: widget.animationDuration,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

@@ -25,16 +25,46 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
 
   double _textWidth = 0.0;
   bool _needsScroll = false;
+  bool _reduceMotion = false;
+
+  /// Current scroll distance of one full pass. Kept as a field so the single
+  /// animation listener can read it without re-registering per loop.
+  double _scrollDistance = 0.0;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
     _animationController = AnimationController(vsync: this);
-    
+    // Register the tick listener exactly once. Previously _startAnimation()
+    // added a new listener every cycle, so listeners piled up on every pass
+    // and each forced another jumpTo per frame.
+    _animationController.addListener(_syncScroll);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _calculateScroll();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion == _reduceMotion) return;
+    _reduceMotion = reduceMotion;
+    if (_reduceMotion) {
+      _animationController.stop();
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(0);
+      }
+    } else if (_needsScroll) {
+      _startAnimation();
+    }
+  }
+
+  void _syncScroll() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.jumpTo(_animationController.value * _scrollDistance);
   }
 
   @override
@@ -67,7 +97,7 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
         _needsScroll = _textWidth > containerWidth;
       });
 
-      if (_needsScroll) {
+      if (_needsScroll && !_reduceMotion) {
         _startAnimation();
       } else {
         _animationController.stop();
@@ -91,19 +121,14 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
 
     _animationController.duration =
         Duration(milliseconds: durationMs < 1 ? 1 : durationMs);
-    
+    _scrollDistance = distance;
+
     _animationController.forward().then((_) {
-      if (mounted && _needsScroll) {
+      if (mounted && _needsScroll && !_reduceMotion) {
         if (_scrollController.hasClients) {
           _scrollController.jumpTo(0);
         }
         _startAnimation();
-      }
-    });
-
-    _animationController.addListener(() {
-      if (_scrollController.hasClients) {
-        _scrollController.jumpTo(_animationController.value * distance);
       }
     });
   }
@@ -120,6 +145,16 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
     return LayoutBuilder(
       key: _key,
       builder: (context, constraints) {
+        if (_reduceMotion) {
+          // Without motion the duplicated scrolling row would just clip
+          // mid-word; show one ellipsised line instead.
+          return Text(
+            widget.text,
+            style: widget.style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          );
+        }
         if (!_needsScroll) {
           return Text(
             widget.text,
