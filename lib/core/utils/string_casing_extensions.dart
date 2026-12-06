@@ -136,9 +136,9 @@ extension PreferenceKeyLabels on String {
   /// `ocrOnWifiOnly` -> `Ocr on wi-fi only`; splits camelCase and applies
   /// sentence case for a settings row title.
   String get preferenceLabel {
-    final words = replaceAll(
+    final words = replaceAllMapped(
       RegExp(r'([a-z0-9])([A-Z])'),
-      r'$1 $2',
+      (match) => '${match[1]} ${match[2]}',
     ).replaceAll('_', ' ').toLowerCase().trim();
     if (words.isEmpty) return words;
     return '${words[0].toUpperCase()}${words.substring(1)}';
