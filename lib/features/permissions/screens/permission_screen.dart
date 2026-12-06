@@ -66,6 +66,7 @@ class _PermissionScreenState extends State<PermissionScreen>
   bool _isBusy = false;
   late final AnimationController _animController;
   late final Animation<double> _fadeIn;
+  bool _reduceMotion = false;
 
   GalleryPermissionCheck get _check =>
       widget.checkPermission ?? PermissionService.checkGalleryPermission;
@@ -85,10 +86,24 @@ class _PermissionScreenState extends State<PermissionScreen>
       duration: const Duration(milliseconds: 600),
     );
     _fadeIn = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
-    _animController.forward();
+    // The intro fade starts in didChangeDependencies so a reduced-motion
+    // user sees the permission card at full opacity from the first frame.
     // First paint: CHECK only. Never request here — that is what would
     // double-prompt the system dialog on entry.
     _recheck(navigateWhenReadable: true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _animController
+        ..stop()
+        ..value = 1;
+    } else if (!_animController.isAnimating && _animController.value == 0) {
+      _animController.forward();
+    }
   }
 
   @override

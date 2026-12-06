@@ -23,6 +23,7 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> _scale;
   Timer? _navigationTimer;
   bool _navigated = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -39,11 +40,25 @@ class _SplashScreenState extends State<SplashScreen>
       begin: 0.85,
       end: 1,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
-    _animController.forward();
+    // The intro animation starts in didChangeDependencies so reduced-motion
+    // users get the fully composed splash immediately instead of a fade.
     // Cancelable timer instead of Future.delayed: disposed with the widget so
     // no pending Timer outlives the screen (or a widget test that tears it
     // down before the delay elapses).
     _navigationTimer = Timer(_splashDelay, _navigate);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _animController
+        ..stop()
+        ..value = 1;
+    } else if (!_animController.isAnimating && _animController.value == 0) {
+      _animController.forward();
+    }
   }
 
   @override

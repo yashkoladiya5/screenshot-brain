@@ -29,9 +29,6 @@ class HomeStats {
     this.expensesByCategory = const {},
   });
 
-  /// True when there is nothing to show yet (fresh install or a scan that
-  /// found no expenses). Drives the dashboard's empty state.
-
   /// True when there is nothing worth showing on the dashboard yet, used to
   /// route to the first-run empty state instead of an all-zero grid.
   bool get isEmpty => screenshotCount == 0 && expenseCount == 0;
@@ -151,12 +148,13 @@ class HomeStats {
   }
 
   /// The processed count as a 0..100 integer, for compact ring labels.
-  int get processedPercentage => (processedRatio * 100).round();
+  /// Alias of [processedPercent] kept for callers that read the longer name.
+  int get processedPercentage => processedPercent;
 
   /// True when every screenshot has been processed and there is at least
   /// one, i.e. the dashboard can show a success state instead of a progress
-  /// bar.
-  bool get isLibraryUpToDate => screenshotCount > 0 && unprocessedCount <= 0;
+  /// bar. Alias of [isFullyProcessed].
+  bool get isLibraryUpToDate => isFullyProcessed;
 
   /// Average spend per category in [expensesByCategory]; 0 when empty.
   double get averageCategorySpend {
