@@ -24,6 +24,7 @@ class _SbScrollingTextTickerState extends State<SbScrollingTextTicker>
   late ScrollController _scrollController;
   Timer? _timer;
   bool _isScrolling = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -34,8 +35,23 @@ class _SbScrollingTextTickerState extends State<SbScrollingTextTicker>
     });
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _timer?.cancel();
+      _isScrolling = false;
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    } else if (!_isScrolling) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startScrolling();
+      });
+    }
+  }
+
   void _startScrolling() {
-    if (_isScrolling || !mounted) return;
+    if (_isScrolling || _reduceMotion || !mounted) return;
     _isScrolling = true;
     _scroll();
   }
@@ -100,6 +116,16 @@ class _SbScrollingTextTickerState extends State<SbScrollingTextTicker>
 
   @override
   Widget build(BuildContext context) {
+    if (_reduceMotion) {
+      // Auto-scrolling is motion; without it the label is clipped with an
+      // ellipsis instead of showing a duplicated, off-screen copy.
+      return Text(
+        widget.text,
+        style: widget.style ?? Theme.of(context).textTheme.bodyLarge,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
     return SingleChildScrollView(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,

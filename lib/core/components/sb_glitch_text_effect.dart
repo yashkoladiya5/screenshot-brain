@@ -38,6 +38,7 @@ class _SbGlitchTextEffectState extends State<SbGlitchTextEffect> {
   
   Timer? _glitchTimer;
   Timer? _sliceTimer;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -48,10 +49,21 @@ class _SbGlitchTextEffectState extends State<SbGlitchTextEffect> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _stopGlitch();
+    } else if (widget.isGlitching && _glitchTimer == null) {
+      _startGlitch();
+    }
+  }
+
+  @override
   void didUpdateWidget(SbGlitchTextEffect oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isGlitching != oldWidget.isGlitching) {
-      if (widget.isGlitching) {
+      if (widget.isGlitching && !_reduceMotion) {
         _startGlitch();
       } else {
         _stopGlitch();

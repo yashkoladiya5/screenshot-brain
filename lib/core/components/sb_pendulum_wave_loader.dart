@@ -107,6 +107,7 @@ class SbPendulumWaveLoader extends StatefulWidget {
 class _SbPendulumWaveLoaderState extends State<SbPendulumWaveLoader>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
+  bool _reduceMotion = false;
   Duration _lastElapsed = Duration.zero;
 
   /// Accumulated simulation time, seconds.
@@ -115,7 +116,19 @@ class _SbPendulumWaveLoaderState extends State<SbPendulumWaveLoader>
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Freeze the ensemble at its release pose; every bob stays visible.
+      if (_ticker.isActive) _ticker.stop();
+    } else if (!_ticker.isActive) {
+      _ticker.start();
+    }
   }
 
   @override

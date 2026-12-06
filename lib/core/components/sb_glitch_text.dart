@@ -23,6 +23,7 @@ class SbGlitchText extends StatefulWidget {
 class _SbGlitchTextState extends State<SbGlitchText> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   Timer? _glitchTimer;
+  bool _reduceMotion = false;
   final math.Random _random = math.Random();
   
   bool _isGlitching = false;
@@ -46,8 +47,21 @@ class _SbGlitchTextState extends State<SbGlitchText> with SingleTickerProviderSt
           });
         }
       });
-      
-    if (widget.isAnimated) {
+
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // A still, un-offset glyph is the whole point of reduced motion here;
+      // the periodic burst would otherwise keep re-triggering the controller.
+      _glitchTimer?.cancel();
+      _controller.stop();
+      _isGlitching = false;
+      _offset1 = _offset2 = _offset3 = 0;
+    } else if (widget.isAnimated && _glitchTimer == null) {
       _startGlitchCycle();
     }
   }
@@ -56,7 +70,7 @@ class _SbGlitchTextState extends State<SbGlitchText> with SingleTickerProviderSt
   void didUpdateWidget(SbGlitchText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isAnimated != oldWidget.isAnimated) {
-      if (widget.isAnimated) {
+      if (widget.isAnimated && !_reduceMotion) {
         _startGlitchCycle();
       } else {
         _glitchTimer?.cancel();

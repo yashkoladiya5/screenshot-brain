@@ -92,6 +92,7 @@ class SbMagneticFieldLines extends StatefulWidget {
 class _SbMagneticFieldLinesState extends State<SbMagneticFieldLines>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
+  bool _reduceMotion = false;
   Duration _lastElapsed = Duration.zero;
 
   /// Accumulated animation time, drives the dash flow phase.
@@ -112,7 +113,18 @@ class _SbMagneticFieldLinesState extends State<SbMagneticFieldLines>
   void initState() {
     super.initState();
     _magnetCenter = Offset(widget.size / 2, widget.size / 2);
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      if (_ticker.isActive) _ticker.stop();
+    } else if (!_ticker.isActive) {
+      _ticker.start();
+    }
   }
 
   @override

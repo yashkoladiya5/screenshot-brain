@@ -107,6 +107,7 @@ class SbLissajousPlotter extends StatefulWidget {
 class _SbLissajousPlotterState extends State<SbLissajousPlotter>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
+  bool _reduceMotion = false;
   Duration _lastElapsed = Duration.zero;
 
   /// Accumulated plot time.
@@ -128,7 +129,18 @@ class _SbLissajousPlotterState extends State<SbLissajousPlotter>
   void initState() {
     super.initState();
     _phase = widget.phase;
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      if (_ticker.isActive) _ticker.stop();
+    } else if (!_ticker.isActive) {
+      _ticker.start();
+    }
   }
 
   @override
