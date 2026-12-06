@@ -78,6 +78,7 @@ class SbParticleText extends StatefulWidget {
 
 class _SbParticleTextState extends State<SbParticleText> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final List<SbTextParticle> _particles = [];
   Offset? _mousePos;
 
@@ -98,8 +99,20 @@ class _SbParticleTextState extends State<SbParticleText> with SingleTickerProvid
     // Instead of reading pixels from a canvas (which is very hard in Flutter without dart:ui Image),
     // we will procedurally generate particles for a few specific characters for this demo.
     _generateParticles();
-    
-    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // The generated glyph particles remain visible in their initial layout.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   void _generateParticles() {

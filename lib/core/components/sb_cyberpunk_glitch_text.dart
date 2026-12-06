@@ -19,6 +19,7 @@ class SbCyberpunkGlitchText extends StatefulWidget {
 
 class _SbCyberpunkGlitchTextState extends State<SbCyberpunkGlitchText> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   final math.Random _random = math.Random();
 
   @override
@@ -28,8 +29,18 @@ class _SbCyberpunkGlitchTextState extends State<SbCyberpunkGlitchText> with Sing
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
-    if (widget.isGlitching) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion keeps the text legible and steady instead of glitching.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (widget.isGlitching && !_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
   }
@@ -38,7 +49,7 @@ class _SbCyberpunkGlitchTextState extends State<SbCyberpunkGlitchText> with Sing
   void didUpdateWidget(SbCyberpunkGlitchText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isGlitching != oldWidget.isGlitching) {
-      if (widget.isGlitching) {
+      if (widget.isGlitching && !_reduceMotion) {
         _controller.repeat(reverse: true);
       } else {
         _controller.stop();

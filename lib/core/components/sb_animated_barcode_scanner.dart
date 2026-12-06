@@ -22,6 +22,7 @@ class SbAnimatedBarcodeScanner extends StatefulWidget {
 
 class _SbAnimatedBarcodeScannerState extends State<SbAnimatedBarcodeScanner> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -30,8 +31,18 @@ class _SbAnimatedBarcodeScannerState extends State<SbAnimatedBarcodeScanner> wit
       vsync: this,
       duration: const Duration(milliseconds: 2000),
     );
-    
-    if (widget.isScanning) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // The scanning frame stays visible, but the laser line stops sweeping.
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (widget.isScanning && !_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
   }
@@ -40,7 +51,7 @@ class _SbAnimatedBarcodeScannerState extends State<SbAnimatedBarcodeScanner> wit
   void didUpdateWidget(SbAnimatedBarcodeScanner oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isScanning != oldWidget.isScanning) {
-      if (widget.isScanning) {
+      if (widget.isScanning && !_reduceMotion) {
         _controller.repeat(reverse: true);
       } else {
         _controller.stop();

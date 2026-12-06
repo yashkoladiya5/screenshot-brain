@@ -24,6 +24,7 @@ class SbFileUploadZone extends StatefulWidget {
 
 class _SbFileUploadZoneState extends State<SbFileUploadZone> with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -32,7 +33,17 @@ class _SbFileUploadZoneState extends State<SbFileUploadZone> with SingleTickerPr
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     );
-    if (widget.isUploading) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _pulseController
+        ..stop()
+        ..value = 0.0;
+    } else if (widget.isUploading && !_pulseController.isAnimating) {
       _pulseController.repeat(reverse: true);
     }
   }
@@ -41,7 +52,7 @@ class _SbFileUploadZoneState extends State<SbFileUploadZone> with SingleTickerPr
   void didUpdateWidget(SbFileUploadZone oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isUploading != oldWidget.isUploading) {
-      if (widget.isUploading) {
+      if (widget.isUploading && !_reduceMotion) {
         _pulseController.repeat(reverse: true);
       } else {
         _pulseController.stop();

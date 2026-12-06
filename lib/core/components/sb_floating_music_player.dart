@@ -30,6 +30,7 @@ class SbFloatingMusicPlayer extends StatefulWidget {
 class _SbFloatingMusicPlayerState extends State<SbFloatingMusicPlayer> with SingleTickerProviderStateMixin {
   late bool _isPlaying;
   late AnimationController _spinController;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -39,8 +40,19 @@ class _SbFloatingMusicPlayerState extends State<SbFloatingMusicPlayer> with Sing
       vsync: this,
       duration: const Duration(seconds: 10),
     );
+  }
 
-    if (_isPlaying) {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Playback controls still work; only the spinning record disc is free of
+      // continuous motion for users who asked for it.
+      _spinController
+        ..stop()
+        ..value = 0.5;
+    } else if (_isPlaying && !_spinController.isAnimating) {
       _spinController.repeat();
     }
   }
@@ -51,7 +63,7 @@ class _SbFloatingMusicPlayerState extends State<SbFloatingMusicPlayer> with Sing
     if (widget.initialPlayingState != oldWidget.initialPlayingState) {
       setState(() {
         _isPlaying = widget.initialPlayingState;
-        if (_isPlaying) {
+        if (_isPlaying && !_reduceMotion) {
           _spinController.repeat();
         } else {
           _spinController.stop();
@@ -69,7 +81,7 @@ class _SbFloatingMusicPlayerState extends State<SbFloatingMusicPlayer> with Sing
   void _handlePlayPause() {
     setState(() {
       _isPlaying = !_isPlaying;
-      if (_isPlaying) {
+      if (_isPlaying && !_reduceMotion) {
         _spinController.repeat();
       } else {
         _spinController.stop();
