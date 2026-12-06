@@ -22,6 +22,7 @@ class _SbCyberButtonState extends State<SbCyberButton> with SingleTickerProvider
   bool _isHovered = false;
   bool _isPressed = false;
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -29,7 +30,21 @@ class _SbCyberButtonState extends State<SbCyberButton> with SingleTickerProvider
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

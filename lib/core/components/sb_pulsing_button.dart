@@ -35,6 +35,7 @@ class SbPulsingButton extends StatefulWidget {
 class _SbPulsingButtonState extends State<SbPulsingButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   late Animation<double> _scaleAnimation;
   late Animation<double> _opacityAnimation;
 
@@ -42,7 +43,7 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: widget.duration)
-      ..repeat();
+      ;
 
     _scaleAnimation = Tween<double>(
       begin: 1.0,
@@ -53,6 +54,20 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
       begin: 0.6,
       end: 0.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

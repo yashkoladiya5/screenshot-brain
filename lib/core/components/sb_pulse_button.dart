@@ -22,6 +22,7 @@ class SbPulseButton extends StatefulWidget {
 
 class _SbPulseButtonState extends State<SbPulseButton> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   
   @override
   void initState() {
@@ -29,7 +30,21 @@ class _SbPulseButtonState extends State<SbPulseButton> with SingleTickerProvider
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
