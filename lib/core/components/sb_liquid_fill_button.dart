@@ -31,6 +31,7 @@ class _SbLiquidFillButtonState extends State<SbLiquidFillButton>
     with TickerProviderStateMixin {
   late AnimationController _fillController;
   late AnimationController _waveController;
+  bool _reduceMotion = false;
 
   bool _isFilled = false;
 
@@ -54,7 +55,22 @@ class _SbLiquidFillButtonState extends State<SbLiquidFillButton>
     _waveController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Filling the button is user-initiated progress, so _fillController is
+      // untouched; only the idle wave stops sloshing.
+      _waveController
+        ..stop()
+        ..value = 0.5;
+    } else if (!_waveController.isAnimating) {
+      _waveController.repeat();
+    }
   }
 
   @override

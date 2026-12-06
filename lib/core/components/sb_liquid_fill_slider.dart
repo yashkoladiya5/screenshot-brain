@@ -26,6 +26,7 @@ class SbLiquidFillSlider extends StatefulWidget {
 class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
     with SingleTickerProviderStateMixin {
   late AnimationController _waveController;
+  bool _reduceMotion = false;
 
   double _value = 0.5; // 0.0 to 1.0
   double _dragVelocity = 0.0;
@@ -40,7 +41,21 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
     _waveController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // The fill level tracks the finger; only the surface wave is frozen.
+      _waveController
+        ..stop()
+        ..value = 0.5;
+    } else if (!_waveController.isAnimating) {
+      _waveController.repeat();
+    }
   }
 
   @override

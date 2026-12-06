@@ -21,6 +21,7 @@ class SbPlasmaGlobeButton extends StatefulWidget {
 
 class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
   
   // Track where the user is touching the globe
   Offset? _touchPosition;
@@ -45,8 +46,19 @@ class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTi
         speed: 0.02 + random.nextDouble() * 0.03,
       ));
     }
-    
-    _controller.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

@@ -26,6 +26,7 @@ class SbLiquidSlider extends StatefulWidget {
 class _SbLiquidSliderState extends State<SbLiquidSlider> with TickerProviderStateMixin {
   late AnimationController _stretchController;
   late AnimationController _wobbleController;
+  bool _reduceMotion = false;
   
   double _dragVelocity = 0.0;
   double _lastDragPosition = 0.0;
@@ -46,7 +47,22 @@ class _SbLiquidSliderState extends State<SbLiquidSlider> with TickerProviderStat
     _wobbleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Only the idle liquid wobble is frozen; dragging still stretches the
+      // thumb and updates the value.
+      _wobbleController
+        ..stop()
+        ..value = 0.5;
+    } else if (!_wobbleController.isAnimating) {
+      _wobbleController.repeat();
+    }
   }
 
   @override

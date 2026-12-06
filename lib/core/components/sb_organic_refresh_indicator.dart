@@ -28,6 +28,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
     with TickerProviderStateMixin {
   late AnimationController _waveController;
   late AnimationController _pullController;
+  bool _reduceMotion = false;
 
   double _pullDistance = 0.0;
   bool _isRefreshing = false;
@@ -49,6 +50,21 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // The pull-to-refresh gesture and its progress still work; only the
+      // ambient wobble is frozen.
+      _waveController
+        ..stop()
+        ..value = 0.5;
+    } else if (!_waveController.isAnimating) {
+      _waveController.repeat();
+    }
   }
 
   @override
