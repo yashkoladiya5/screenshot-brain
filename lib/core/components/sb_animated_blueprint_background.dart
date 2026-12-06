@@ -24,6 +24,7 @@ class _SbAnimatedBlueprintBackgroundState
     extends State<SbAnimatedBlueprintBackground>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -32,7 +33,22 @@ class _SbAnimatedBlueprintBackgroundState
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 20),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // A still blueprint keeps the grid and colours; only the camera pan is
+      // suppressed for reduced-motion users.
+      _controller
+        ..stop()
+        ..value = 0.0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

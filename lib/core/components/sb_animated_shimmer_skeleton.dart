@@ -35,12 +35,25 @@ class SbAnimatedShimmerSkeleton extends StatefulWidget {
 class _SbAnimatedShimmerSkeletonState extends State<SbAnimatedShimmerSkeleton>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration)
-      ..repeat();
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
@@ -57,7 +70,7 @@ class _SbAnimatedShimmerSkeletonState extends State<SbAnimatedShimmerSkeleton>
     // kept pulsing at the original rate.
     if (oldWidget.duration != widget.duration) {
       _controller.duration = widget.duration;
-      _controller.repeat();
+      if (!_reduceMotion) _controller.repeat();
     }
   }
 

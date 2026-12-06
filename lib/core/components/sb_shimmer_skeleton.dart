@@ -40,6 +40,7 @@ class SbShimmerSkeleton extends StatefulWidget {
 
 class _SbShimmerSkeletonState extends State<SbShimmerSkeleton> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -47,7 +48,20 @@ class _SbShimmerSkeletonState extends State<SbShimmerSkeleton> with SingleTicker
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
