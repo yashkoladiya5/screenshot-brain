@@ -27,6 +27,7 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard>
 
   // Normalized mouse position: -1.0 to 1.0 (0,0 is center)
   Offset _normalizedPointer = Offset.zero;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -50,6 +51,7 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard>
   }
 
   void _onPointerMove(Offset localPosition) {
+    if (_reduceMotion) return;
     if (_resetController.isAnimating) {
       _resetController.stop();
     }
@@ -73,12 +75,23 @@ class _SbTiltParallaxCardState extends State<SbTiltParallaxCard>
   }
 
   void _onPointerExit() {
+    if (_reduceMotion) {
+      setState(() => _normalizedPointer = Offset.zero);
+      return;
+    }
     // Animate smoothly back to flat (0,0)
     _resetAnimation = Tween<Offset>(begin: _normalizedPointer, end: Offset.zero)
         .animate(
           CurvedAnimation(parent: _resetController, curve: Curves.easeOutBack),
         );
     _resetController.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

@@ -33,6 +33,7 @@ class _Sb3DCardState extends State<Sb3DCard>
 
   Offset _currentPointerPosition = Offset.zero;
   bool _isHovering = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -63,6 +64,7 @@ class _Sb3DCardState extends State<Sb3DCard>
   }
 
   void _onPointerMove(PointerEvent event) {
+    if (_reduceMotion) return;
     if (_resetController.isAnimating) {
       _resetController.stop();
     }
@@ -76,6 +78,10 @@ class _Sb3DCardState extends State<Sb3DCard>
     setState(() {
       _isHovering = false;
     });
+    if (_reduceMotion) {
+      _currentPointerPosition = Offset(widget.width / 2, widget.height / 2);
+      return;
+    }
 
     _resetAnimation =
         Tween<Offset>(
@@ -86,6 +92,13 @@ class _Sb3DCardState extends State<Sb3DCard>
         );
 
     _resetController.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

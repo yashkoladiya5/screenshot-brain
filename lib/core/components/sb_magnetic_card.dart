@@ -25,6 +25,7 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
   late AnimationController _resetController;
   late Animation<Offset> _resetAnimation;
   bool _isHovering = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -48,6 +49,7 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
   }
 
   void _onPointerMove(Offset localPosition) {
+    if (_reduceMotion) return;
     if (_resetController.isAnimating) {
       _resetController.stop();
     }
@@ -74,6 +76,10 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
     setState(() {
       _isHovering = false;
     });
+    if (_reduceMotion) {
+      _currentOffset = Offset.zero;
+      return;
+    }
     
     // Spring back to center
     _resetAnimation = Tween<Offset>(
@@ -85,6 +91,13 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
     ));
     
     _resetController.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

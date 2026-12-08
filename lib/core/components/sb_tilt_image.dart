@@ -33,6 +33,7 @@ class _SbTiltImageState extends State<SbTiltImage>
 
   Offset _tiltOffset = Offset.zero;
   bool _isHovering = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -63,6 +64,7 @@ class _SbTiltImageState extends State<SbTiltImage>
   }
 
   void _onPointerMove(PointerEvent event, Size size) {
+    if (_reduceMotion) return;
     if (_resetController.isAnimating) {
       _resetController.stop();
     }
@@ -83,6 +85,10 @@ class _SbTiltImageState extends State<SbTiltImage>
     setState(() {
       _isHovering = false;
     });
+    if (_reduceMotion) {
+      _tiltOffset = Offset.zero;
+      return;
+    }
 
     _resetAnimation = Tween<Offset>(begin: _tiltOffset, end: Offset.zero)
         .animate(
@@ -90,6 +96,13 @@ class _SbTiltImageState extends State<SbTiltImage>
         );
 
     _resetController.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

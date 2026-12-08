@@ -30,6 +30,7 @@ class _SbTiltCardState extends State<SbTiltCard>
   late AnimationController _controller;
   Offset _tiltOffset = Offset.zero;
   bool _isHovered = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -57,7 +58,7 @@ class _SbTiltCardState extends State<SbTiltCard>
   }
 
   void _onHover(PointerEvent event) {
-    if (!mounted) return;
+    if (!mounted || _reduceMotion) return;
 
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
@@ -88,6 +89,13 @@ class _SbTiltCardState extends State<SbTiltCard>
       _isHovered = false;
     });
     _controller.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

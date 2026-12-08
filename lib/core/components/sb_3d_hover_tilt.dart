@@ -23,6 +23,7 @@ class _Sb3DHoverTiltState extends State<Sb3DHoverTilt>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   Offset _tilt = Offset.zero;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -47,7 +48,7 @@ class _Sb3DHoverTiltState extends State<Sb3DHoverTilt>
   }
 
   void _onHover(PointerEvent event) {
-    if (!mounted) return;
+    if (!mounted || _reduceMotion) return;
 
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
@@ -74,7 +75,18 @@ class _Sb3DHoverTiltState extends State<Sb3DHoverTilt>
   }
 
   void _onExit(PointerExitEvent event) {
+    if (_reduceMotion) {
+      setState(() => _tilt = Offset.zero);
+      return;
+    }
     _controller.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
