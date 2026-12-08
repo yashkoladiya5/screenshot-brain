@@ -41,6 +41,7 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle>
   late AnimationController _controller;
   late Animation<Alignment> _alignmentAnimation;
   late Animation<Color?> _colorAnimation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -63,6 +64,7 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final colorScheme = Theme.of(context).colorScheme;
 
     _colorAnimation = ColorTween(
@@ -75,7 +77,9 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle>
   void didUpdateWidget(SbAnimatedToggle oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != oldWidget.value) {
-      if (widget.value) {
+      if (_reduceMotion) {
+        _controller.value = widget.value ? 1.0 : 0.0;
+      } else if (widget.value) {
         _controller.forward();
       } else {
         _controller.reverse();

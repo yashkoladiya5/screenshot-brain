@@ -34,6 +34,7 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
   late Animation<double> _checkAnimation;
 
   bool _isHovered = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -85,6 +86,13 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
     widget.onChanged(!widget.value);
   }
 
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -93,8 +101,12 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
       onTap: _toggle,
       excludeSemantics: true,
       child: MouseRegion(
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
+        onEnter: (_) {
+          if (!_reduceMotion) setState(() => _isHovered = true);
+        },
+        onExit: (_) {
+          if (!_reduceMotion) setState(() => _isHovered = false);
+        },
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           onTap: _toggle,

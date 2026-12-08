@@ -27,6 +27,7 @@ class _SbFlipCardState extends State<SbFlipCard> with SingleTickerProviderStateM
   late AnimationController _controller;
   late Animation<double> _animation;
   late bool _isFront;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -55,12 +56,21 @@ class _SbFlipCardState extends State<SbFlipCard> with SingleTickerProviderStateM
   void flip() {
     setState(() {
       _isFront = !_isFront;
-      if (_isFront) {
+      if (_reduceMotion) {
+        _controller.value = _isFront ? 0.0 : 1.0;
+      } else if (_isFront) {
         _controller.reverse();
       } else {
         _controller.forward();
       }
     });
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

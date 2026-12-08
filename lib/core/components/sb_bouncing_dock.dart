@@ -35,8 +35,16 @@ class SbBouncingDock extends StatefulWidget {
 
 class _SbBouncingDockState extends State<SbBouncingDock> {
   int? _hoveredIndex;
+  bool _reduceMotion = false;
   // We use this to smoothly interpolate the sizes of adjacent icons
   double _mouseX = -1;
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +53,7 @@ class _SbBouncingDockState extends State<SbBouncingDock> {
 
     return MouseRegion(
       onHover: (event) {
+        if (_reduceMotion) return;
         setState(() {
           _mouseX = event.localPosition.dx;
         });
@@ -94,7 +103,11 @@ class _SbBouncingDockState extends State<SbBouncingDock> {
             }
 
             return MouseRegion(
-              onEnter: (_) => setState(() => _hoveredIndex = index),
+              onEnter: (_) {
+                if (!_reduceMotion) {
+                  setState(() => _hoveredIndex = index);
+                }
+              },
               child: GestureDetector(
                 onTap: item.onTap,
                 child: TweenAnimationBuilder<double>(

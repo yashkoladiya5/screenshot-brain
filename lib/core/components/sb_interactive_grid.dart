@@ -24,8 +24,10 @@ class SbInteractiveGrid extends StatefulWidget {
 
 class _SbInteractiveGridState extends State<SbInteractiveGrid> {
   Offset _pointerPosition = const Offset(-1000, -1000); // Start far off screen
+  bool _reduceMotion = false;
 
   void _onPointerMove(Offset position) {
+    if (_reduceMotion) return;
     setState(() {
       _pointerPosition = position;
     });
@@ -35,6 +37,13 @@ class _SbInteractiveGridState extends State<SbInteractiveGrid> {
     setState(() {
       _pointerPosition = const Offset(-1000, -1000);
     });
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

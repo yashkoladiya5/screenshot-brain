@@ -27,6 +27,7 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
 
   // The absolute rotation angle of the entire carousel (in radians)
   double _currentAngle = 0.0;
+  bool _reduceMotion = false;
   @override
   void initState() {
     super.initState();
@@ -77,6 +78,11 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
     int nearestIndex = (targetAngle / anglePerItem).round();
     double finalAngle = nearestIndex * anglePerItem;
 
+    if (_reduceMotion) {
+      setState(() => _currentAngle = finalAngle);
+      return;
+    }
+
     _springAnimation = Tween<double>(begin: _currentAngle, end: finalAngle)
         .animate(
           CurvedAnimation(
@@ -86,6 +92,13 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
         );
 
     _springController.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
