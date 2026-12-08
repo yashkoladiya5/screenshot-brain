@@ -28,6 +28,7 @@ class _SbParallaxBackgroundState extends State<SbParallaxBackground> with Single
   late AnimationController _controller;
   Offset _pointerOffset = Offset.zero;
   bool _isHovering = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -53,7 +54,7 @@ class _SbParallaxBackgroundState extends State<SbParallaxBackground> with Single
   }
 
   void _onPointerMove(Offset globalPosition, Size screenSize) {
-    if (!mounted) return;
+    if (!mounted || _reduceMotion) return;
     
     // Normalize coordinates to -1.0 to 1.0 based on screen size, where 0,0 is center
     final double normalizedX = (globalPosition.dx / screenSize.width) * 2 - 1;
@@ -75,8 +76,19 @@ class _SbParallaxBackgroundState extends State<SbParallaxBackground> with Single
     setState(() {
       _isHovering = false;
     });
+    if (_reduceMotion) {
+      _pointerOffset = Offset.zero;
+      return;
+    }
     // Trigger spring back to center
     _controller.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

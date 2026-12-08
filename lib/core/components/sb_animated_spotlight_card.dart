@@ -26,14 +26,17 @@ class SbAnimatedSpotlightCard extends StatefulWidget {
 class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
   Offset _mousePosition = Offset.zero;
   bool _isHovering = false;
+  bool _reduceMotion = false;
 
   void _onHover(PointerEvent details) {
+    if (_reduceMotion) return;
     setState(() {
       _mousePosition = details.localPosition;
     });
   }
 
   void _onEnter(PointerEnterEvent details) {
+    if (_reduceMotion) return;
     setState(() {
       _isHovering = true;
     });
@@ -43,6 +46,13 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
     setState(() {
       _isHovering = false;
     });
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

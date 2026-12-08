@@ -32,6 +32,7 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
   late Animation<double> _fadeAnimation;
 
   Offset _pointerPosition = Offset.zero;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -54,6 +55,7 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
   }
 
   void _onPointerMove(PointerEvent event) {
+    if (_reduceMotion) return;
     setState(() {
       _pointerPosition = event.localPosition;
     });
@@ -63,7 +65,15 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
   }
 
   void _onPointerExit(PointerEvent event) {
+    if (_reduceMotion) return;
     _fadeController.reverse();
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

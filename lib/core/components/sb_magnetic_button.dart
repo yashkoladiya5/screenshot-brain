@@ -38,6 +38,7 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
 
   Offset _magnetOffset = Offset.zero;
   bool _isHovering = false;
+  bool _reduceMotion = false;
   final GlobalKey _buttonKey = GlobalKey();
 
   @override
@@ -69,6 +70,7 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
   }
 
   void _onPointerMove(PointerEvent event) {
+    if (_reduceMotion) return;
     final RenderBox? renderBox =
         _buttonKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
@@ -105,6 +107,13 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
         );
 
     _resetController.forward(from: 0.0);
+  }
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override

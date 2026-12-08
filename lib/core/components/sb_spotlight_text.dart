@@ -21,9 +21,10 @@ class SbSpotlightText extends StatefulWidget {
 class _SbSpotlightTextState extends State<SbSpotlightText> {
   Offset _mousePosition = Offset.zero;
   bool _isHovering = false;
+  bool _reduceMotion = false;
 
   void _onHover(PointerEvent event) {
-    if (!mounted) return;
+    if (!mounted || _reduceMotion) return;
 
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final localPosition = renderBox.globalToLocal(event.position);
@@ -33,10 +34,19 @@ class _SbSpotlightTextState extends State<SbSpotlightText> {
     });
   }
 
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      onEnter: (_) => setState(() => _isHovering = true),
+      onEnter: (_) {
+        if (!_reduceMotion) setState(() => _isHovering = true);
+      },
       onHover: _onHover,
       onExit: (_) => setState(() => _isHovering = false),
       child: ShaderMask(
