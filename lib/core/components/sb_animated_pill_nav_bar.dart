@@ -25,6 +25,9 @@ class SbAnimatedPillNavBar extends StatefulWidget {
 class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
   @override
   Widget build(BuildContext context) {
+    final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
     return Container(
       height: 70,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -54,7 +57,7 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
               onTap: () => widget.onItemSelected(index),
               behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: duration,
                 curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16.0,
@@ -77,7 +80,7 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
                       size: 24,
                     ),
                     AnimatedSize(
-                      duration: const Duration(milliseconds: 300),
+                      duration: duration,
                       curve: Curves.easeOutCubic,
                       child: SizedBox(
                         width: isSelected ? null : 0,
@@ -113,5 +116,9 @@ class SbNavBarItem {
   final IconData? activeIcon;
   final String title;
 
-  SbNavBarItem({required this.icon, this.activeIcon, required this.title});
+  const SbNavBarItem({
+    required this.icon,
+    this.activeIcon,
+    required this.title,
+  });
 }

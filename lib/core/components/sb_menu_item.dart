@@ -33,44 +33,54 @@ class SbMenuItem extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final color = isDestructive ? colorScheme.error : colorScheme.onSurface;
+    final label = subtitle == null || subtitle!.isEmpty
+        ? this.label
+        : '${this.label}. $subtitle';
 
-    return InkWell(
+    return Semantics(
+      button: onTap != null,
+      enabled: enabled,
+      label: label,
       onTap: enabled ? onTap : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SBSpacing.md,
-          vertical: SBSpacing.sm,
-        ),
-        child: Row(
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: SBSizes.iconSm, color: color),
-              const SizedBox(width: SBSpacing.sm),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: enabled ? color : color.withValues(alpha: 0.45),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (subtitle case final subtitle?)
+      excludeSemantics: trailing == null,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SBSpacing.md,
+            vertical: SBSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: SBSizes.iconSm, color: color),
+                const SizedBox(width: SBSpacing.sm),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      label,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: enabled ? color : color.withValues(alpha: 0.45),
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                ],
+                    if (subtitle case final subtitle?)
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            ?trailing,
-          ],
+              ?trailing,
+            ],
+          ),
         ),
       ),
     );

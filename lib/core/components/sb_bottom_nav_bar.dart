@@ -33,6 +33,10 @@ class SbBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final duration = SBAnimations.respectReducedMotion(
+      context,
+      SBAnimations.fast,
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -61,11 +65,12 @@ class SbBottomNavBar extends StatelessWidget {
                 selected: isSelected,
                 button: true,
                 label: item.label,
+                excludeSemantics: true,
                 child: InkWell(
                   onTap: () => onTap(index),
                   borderRadius: BorderRadius.circular(SBRadius.full),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: duration,
                     curve: Curves.easeInOut,
                     padding: const EdgeInsets.symmetric(
                       horizontal: SBSpacing.lg,
