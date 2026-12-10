@@ -302,6 +302,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           padding: const EdgeInsets.only(bottom: SBSpacing.md),
           child: SbCard(
             padding: EdgeInsets.zero,
+            semanticLabel: '$bucket screenshot, $dateStr',
             onTap: () => context.push(
               AppRoutes.screenshotDetail(screenshot.id.toString()),
             ),
@@ -464,6 +465,11 @@ class _HighlightedText extends StatelessWidget {
     return RichText(
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
+      // RichText does not inherit the ambient scaler/direction the way Text
+      // does; without these the highlighted preview ignored the user's font
+      // scale and rendered LTR inside an RTL screen.
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
       text: TextSpan(style: baseStyle, children: children),
     );
   }

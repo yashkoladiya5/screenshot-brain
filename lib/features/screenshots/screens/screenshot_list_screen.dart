@@ -233,13 +233,17 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                           ),
                           fit: BoxFit.cover,
                           width: double.infinity,
-                          errorBuilder: (_, _, _) => Container(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerHighest,
-                            child: const Icon(
-                              Icons.broken_image_rounded,
-                              size: 48,
+                          errorBuilder: (_, _, _) => Semantics(
+                            label: 'Preview unavailable',
+                            image: true,
+                            child: Container(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest,
+                              child: const Icon(
+                                Icons.broken_image_rounded,
+                                size: 48,
+                              ),
                             ),
                           ),
                         ),

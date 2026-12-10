@@ -209,13 +209,19 @@ class _CategoryCard extends StatelessWidget {
                 // childAspectRatio; an unconstrained bar overflowed the card
                 // by ~2px on narrow phones.
                 Flexible(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(SBRadius.full),
-                    child: LinearProgressIndicator(
-                      value: share,
-                      minHeight: 3,
-                      backgroundColor: color.withValues(alpha: 0.12),
-                      valueColor: AlwaysStoppedAnimation<Color>(color),
+                  child: Semantics(
+                    label:
+                        '$name share, ${(share * 100).round()} percent of the '
+                        'library',
+                    excludeSemantics: true,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(SBRadius.full),
+                      child: LinearProgressIndicator(
+                        value: share,
+                        minHeight: 3,
+                        backgroundColor: color.withValues(alpha: 0.12),
+                        valueColor: AlwaysStoppedAnimation<Color>(color),
+                      ),
                     ),
                   ),
                 ),

@@ -349,10 +349,23 @@ class _GalleryPagerState extends ConsumerState<_GalleryPager> {
     // parent rebuilds with a shorter list while `_items` is still the copy
     // taken in initState: the pager kept rendering removed rows, and
     // `_currentIndex` could end up past the new end. Only the data is synced
-    // here - no jumpToPage, which would snap back a swipe in flight.
+    // here - no jumpToPage for a normal swipe, which would snap it back.
+    final previousIndex = _currentIndex;
     _items = List.of(widget.screenshots);
     if (_items.isEmpty) return;
-    if (_currentIndex >= _items.length) _currentIndex = _items.length - 1;
+    if (_currentIndex >= _items.length) {
+      _currentIndex = _items.length - 1;
+    }
+    // The PageController still points at the old page; when that page no
+    // longer exists the viewport goes blank until the next swipe. Jump only
+    // in the clamped case, after layout, so an in-flight swipe is untouched.
+    if (previousIndex != _currentIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(_currentIndex);
+        }
+      });
+    }
   }
 
   void _onCurrentDeleted(int deletedId) {
@@ -510,10 +523,16 @@ class _ZoomableImageState extends State<_ZoomableImage> {
     _previousOffset = _offset;
   }
 
-  void _onScaleUpdate(ScaleUpdateDetails details) {
+  void _onScaleUpdate(ScaleUpdateDetails details, Size viewport) {
     setState(() {
       _scale = (_previousScale * details.scale).clamp(_minScale, _maxScale);
-      _offset = _previousOffset + details.focalPointDelta;
+      final next = _previousOffset + details.focalPointDelta;
+      // Clamp panning to the scaled image's overflow. Without this a pinch
+      // and drag could push the screenshot entirely off-screen, leaving a
+      // black canvas with no way back except the reset button.
+      final maxX = (viewport.width * (_scale - 1)) / 2;
+      final maxY = (viewport.height * (_scale - 1)) / 2;
+      _offset = Offset(next.dx.clamp(-maxX, maxX), next.dy.clamp(-maxY, maxY));
     });
   }
 
@@ -555,47 +574,57 @@ class _ZoomableImageState extends State<_ZoomableImage> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onScaleStart: _onScaleStart,
-      onScaleUpdate: _onScaleUpdate,
-      onScaleEnd: _onScaleEnd,
-      onDoubleTap: _onDoubleTap,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Center(
-            child: Hero(
-              tag: widget.heroTag,
-              child: Transform(
-                transform: Matrix4.identity()
-                  ..translateByDouble(_offset.dx, _offset.dy, 0.0, 1.0)
-                  ..scaleByDouble(_scale, _scale, 1.0, 1.0),
-                alignment: Alignment.center,
-                child: Image.file(
-                  File(widget.filePath),
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.broken_image_rounded,
-                    color: Colors.white54,
-                    size: 64,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = constraints.biggest;
+        return Semantics(
+          image: true,
+          label:
+              'Screenshot preview. Pinch to zoom, double tap to toggle zoom.',
+          child: GestureDetector(
+            onScaleStart: _onScaleStart,
+            onScaleUpdate: (details) => _onScaleUpdate(details, viewport),
+            onScaleEnd: _onScaleEnd,
+            onDoubleTap: _onDoubleTap,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: Hero(
+                    tag: widget.heroTag,
+                    child: Transform(
+                      transform: Matrix4.identity()
+                        ..translateByDouble(_offset.dx, _offset.dy, 0.0, 1.0)
+                        ..scaleByDouble(_scale, _scale, 1.0, 1.0),
+                      alignment: Alignment.center,
+                      child: Image.file(
+                        File(widget.filePath),
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.broken_image_rounded,
+                          color: Colors.white54,
+                          size: 64,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                if (_isZoomed)
+                  Positioned(
+                    right: SBSpacing.md,
+                    bottom: SBSpacing.xxl,
+                    child: IconButton.filledTonal(
+                      key: const Key('resetZoomButton'),
+                      icon: const Icon(Icons.zoom_out_map_rounded),
+                      tooltip: 'Reset zoom',
+                      onPressed: _resetZoom,
+                    ),
+                  ),
+              ],
             ),
           ),
-          if (_isZoomed)
-            Positioned(
-              right: SBSpacing.md,
-              bottom: SBSpacing.xxl,
-              child: IconButton.filledTonal(
-                key: const Key('resetZoomButton'),
-                icon: const Icon(Icons.zoom_out_map_rounded),
-                tooltip: 'Reset zoom',
-                onPressed: _resetZoom,
-              ),
-            ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

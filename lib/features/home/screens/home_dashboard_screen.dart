@@ -268,6 +268,7 @@ class _StatsGrid extends StatelessWidget {
                 icon: Icons.receipt_long_rounded,
                 label: 'Expenses',
                 value: '${stats.expenseCount}',
+                onTap: () => context.push(AppRoutes.expenses),
               ),
             ),
           ],
@@ -530,6 +531,9 @@ class _ActionButton extends StatelessWidget {
               const SizedBox(height: SBSpacing.sm),
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),
@@ -584,7 +588,10 @@ class _RecentExpensesList extends StatelessWidget {
                       // amount anchored right instead of overflowing the
                       // row or inflating the tile height.
                       Text(
-                        expense.merchant ?? 'Unknown',
+                        // The extractor can store an empty merchant/category
+                        // string; the display getters fold those into
+                        // "Unknown"/"Other" instead of rendering a blank row.
+                        expense.merchantDisplay,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -593,7 +600,7 @@ class _RecentExpensesList extends StatelessWidget {
                       ),
                       const SizedBox(height: SBSpacing.xxs),
                       Text(
-                        '${expense.category ?? "Other"} \u2022 ${expense.dateDisplay}',
+                        '${expense.categoryDisplay} \u2022 ${expense.dateDisplay}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
@@ -664,28 +671,35 @@ class _ScanningBanner extends StatelessWidget {
         SBSpacing.lg,
         0,
       ),
-      child: SbCard(
-        padding: const EdgeInsets.all(SBSpacing.lg),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2, color: primary),
-            ),
-            const SizedBox(width: SBSpacing.md),
-            // Row children must be bounded: an unbounded Text here overflowed
-            // the fixed-width card once the banner label + spinner exceeded
-            // the row (large font scales on small phones).
-            Expanded(
-              child: Text(
-                'Scanning for screenshots...',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium,
+      child: Semantics(
+        liveRegion: true,
+        label: 'Scanning for screenshots',
+        child: SbCard(
+          padding: const EdgeInsets.all(SBSpacing.lg),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: primary,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: SBSpacing.md),
+              // Row children must be bounded: an unbounded Text here overflowed
+              // the fixed-width card once the banner label + spinner exceeded
+              // the row (large font scales on small phones).
+              Expanded(
+                child: Text(
+                  'Scanning for screenshots...',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

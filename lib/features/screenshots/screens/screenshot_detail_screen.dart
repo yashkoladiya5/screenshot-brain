@@ -233,26 +233,33 @@ class _DetailBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Screenshot preview
-          GestureDetector(
-            onTap: onOpenViewer,
-            child: SbCard(
-              padding: EdgeInsets.zero,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(SBRadius.xl),
-                child: Image(
-                  image: ResizeImage(
-                    FileImage(File(screenshot.filePath)),
-                    width: _previewDecodeWidth,
-                  ),
-                  width: double.infinity,
-                  height: 300,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => Container(
-                    height: 200,
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    child: const Center(
-                      child: Icon(Icons.broken_image_rounded, size: 64),
+          // Screenshot preview. The gesture target is announced as a button;
+          // the raw image alone gave screen readers no hint that tapping it
+          // opens the fullscreen viewer.
+          Semantics(
+            button: true,
+            label: 'Open screenshot fullscreen',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onOpenViewer,
+              child: SbCard(
+                padding: EdgeInsets.zero,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(SBRadius.xl),
+                  child: Image(
+                    image: ResizeImage(
+                      FileImage(File(screenshot.filePath)),
+                      width: _previewDecodeWidth,
+                    ),
+                    width: double.infinity,
+                    height: 300,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => Container(
+                      height: 200,
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      child: const Center(
+                        child: Icon(Icons.broken_image_rounded, size: 64),
+                      ),
                     ),
                   ),
                 ),
