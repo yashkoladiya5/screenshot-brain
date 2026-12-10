@@ -32,6 +32,9 @@ class SbAccordion extends StatelessWidget {
     return Theme(
       data: theme.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
+        // ExpansionTile caches its initial state; keying the tile to the
+        // requested initial value lets a parent reset sections.
+        key: ValueKey('$initiallyExpanded-$title'),
         title: Text(
           title,
           style: textTheme.titleSmall?.copyWith(

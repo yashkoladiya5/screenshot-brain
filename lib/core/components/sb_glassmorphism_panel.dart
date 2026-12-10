@@ -22,32 +22,38 @@ class SbGlassmorphismPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(16.0);
-    
+    final sigma = blur.isFinite && blur > 0 ? blur : 0.0;
+    final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
+    final safeWidth = width < 0 ? 0.0 : width;
+    final safeHeight = height < 0 ? 0.0 : height;
+
     return ClipRRect(
       borderRadius: effectiveBorderRadius,
       child: SizedBox(
-        width: width,
-        height: height,
+        width: safeWidth,
+        height: safeHeight,
         child: Stack(
           children: [
             // Backdrop Filter for the blur effect
             BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+              filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
               child: Container(
-                width: width,
-                height: height,
+                width: safeWidth,
+                height: safeHeight,
                 decoration: BoxDecoration(
                   borderRadius: effectiveBorderRadius,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.2), // Subtle white border
+                    color: Colors.white.withValues(
+                      alpha: 0.2,
+                    ), // Subtle white border
                     width: 1.5,
                   ),
                   // Slight white tint to make the glass visible
-                  color: Colors.white.withValues(alpha: opacity),
+                  color: Colors.white.withValues(alpha: alpha),
                 ),
               ),
             ),
-            
+
             // Adding a subtle gradient reflection (shine) to sell the glass look
             Container(
               decoration: BoxDecoration(
@@ -63,7 +69,7 @@ class SbGlassmorphismPanel extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             // The content
             Center(child: child),
           ],

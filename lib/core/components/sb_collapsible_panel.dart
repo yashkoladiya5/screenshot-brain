@@ -49,6 +49,15 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel>
   }
 
   @override
+  void didUpdateWidget(covariant SbCollapsiblePanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initiallyExpanded != oldWidget.initiallyExpanded) {
+      _isExpanded = widget.initiallyExpanded;
+      _controller.value = _isExpanded ? 1.0 : 0.0;
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;

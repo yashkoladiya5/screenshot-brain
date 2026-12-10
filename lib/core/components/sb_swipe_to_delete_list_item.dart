@@ -7,16 +7,22 @@ class SbSwipeToDeleteListItem extends StatefulWidget {
   final String deleteText;
   final IconData deleteIcon;
 
+  /// Key handed to the underlying [Dismissible]; pass the row id when the
+  /// item is in a list so a rebuild cannot reset an in-flight swipe.
+  final Key? dismissibleKey;
+
   const SbSwipeToDeleteListItem({
     super.key,
     required this.child,
     required this.onDelete,
     this.deleteText = 'Delete',
     this.deleteIcon = Icons.delete_outline_rounded,
+    this.dismissibleKey,
   });
 
   @override
-  State<SbSwipeToDeleteListItem> createState() => _SbSwipeToDeleteListItemState();
+  State<SbSwipeToDeleteListItem> createState() =>
+      _SbSwipeToDeleteListItemState();
 }
 
 class _SbSwipeToDeleteListItemState extends State<SbSwipeToDeleteListItem> {
@@ -32,7 +38,7 @@ class _SbSwipeToDeleteListItemState extends State<SbSwipeToDeleteListItem> {
     }
 
     return Dismissible(
-      key: UniqueKey(),
+      key: widget.dismissibleKey ?? widget.key ?? ObjectKey(widget.child),
       direction: DismissDirection.endToStart,
       onDismissed: (direction) {
         setState(() {
@@ -50,11 +56,7 @@ class _SbSwipeToDeleteListItemState extends State<SbSwipeToDeleteListItem> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              widget.deleteIcon,
-              color: colorScheme.onError,
-              size: 28,
-            ),
+            Icon(widget.deleteIcon, color: colorScheme.onError, size: 28),
             const SizedBox(height: 4),
             Text(
               widget.deleteText,
@@ -75,9 +77,11 @@ class _SbSwipeToDeleteListItemState extends State<SbSwipeToDeleteListItem> {
               color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 4,
               offset: const Offset(0, 2),
-            )
+            ),
           ],
-          border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+          border: Border.all(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
         child: widget.child,
       ),

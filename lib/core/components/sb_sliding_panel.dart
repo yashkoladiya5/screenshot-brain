@@ -17,10 +17,12 @@ class SbSlidingPanel extends StatefulWidget {
   State<SbSlidingPanel> createState() => _SbSlidingPanelState();
 }
 
-class _SbSlidingPanelState extends State<SbSlidingPanel> with SingleTickerProviderStateMixin {
+class _SbSlidingPanelState extends State<SbSlidingPanel>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _slideAnimation;
   bool _isOpen = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -29,9 +31,16 @@ class _SbSlidingPanelState extends State<SbSlidingPanel> with SingleTickerProvid
       vsync: this,
       duration: const Duration(milliseconds: 350),
     );
-    _slideAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
+    _slideAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -43,7 +52,9 @@ class _SbSlidingPanelState extends State<SbSlidingPanel> with SingleTickerProvid
   void _togglePanel() {
     setState(() {
       _isOpen = !_isOpen;
-      if (_isOpen) {
+      if (_reduceMotion) {
+        _controller.value = _isOpen ? 1.0 : 0.0;
+      } else if (_isOpen) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -55,11 +66,12 @@ class _SbSlidingPanelState extends State<SbSlidingPanel> with SingleTickerProvid
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final panelHeight = widget.panelHeight < 0 ? 0.0 : widget.panelHeight;
 
     return Stack(
       children: [
         widget.child,
-        
+
         // Backdrop overlay
         if (_isOpen || _controller.isAnimating)
           AnimatedBuilder(
@@ -67,16 +79,24 @@ class _SbSlidingPanelState extends State<SbSlidingPanel> with SingleTickerProvid
             builder: (context, child) {
               return IgnorePointer(
                 ignoring: !_isOpen,
-                child: GestureDetector(
+                child: Semantics(
+                  button: true,
+                  label: 'Close panel',
                   onTap: _togglePanel,
-                  child: Container(
-                    color: Colors.black.withValues(alpha: 0.3 * _controller.value),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: _togglePanel,
+                    child: Container(
+                      color: Colors.black.withValues(
+                        alpha: 0.3 * _controller.value,
+                      ),
+                    ),
                   ),
                 ),
               );
             },
           ),
-          
+
         // The Sliding Panel
         Align(
           alignment: Alignment.bottomCenter,
@@ -89,7 +109,7 @@ class _SbSlidingPanelState extends State<SbSlidingPanel> with SingleTickerProvid
               );
             },
             child: Container(
-              height: widget.panelHeight,
+              height: panelHeight,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: colorScheme.surface,
@@ -102,32 +122,41 @@ class _SbSlidingPanelState extends State<SbSlidingPanel> with SingleTickerProvid
                     color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 20,
                     offset: const Offset(0, -5),
-                  )
+                  ),
                 ],
               ),
               child: Column(
                 children: [
-                  GestureDetector(
+                  Semantics(
+                    button: true,
+                    expanded: _isOpen,
+                    label: _isOpen ? 'Close panel' : 'Open panel',
                     onTap: _togglePanel,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: SBSpacing.md),
-                      child: Center(
-                        child: Container(
-                          width: 40,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: colorScheme.outlineVariant,
-                            borderRadius: BorderRadius.circular(SBRadius.full),
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: _togglePanel,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: SBSpacing.md,
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: 40,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: colorScheme.outlineVariant,
+                              borderRadius: BorderRadius.circular(
+                                SBRadius.full,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: widget.panelContent,
-                  ),
+                  Expanded(child: widget.panelContent),
                 ],
               ),
             ),
