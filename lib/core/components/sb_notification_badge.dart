@@ -28,6 +28,7 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   int _previousCount = 0;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -56,11 +57,22 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void didUpdateWidget(SbNotificationBadge oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.count != oldWidget.count) {
       if (widget.count > _previousCount) {
-        _controller.forward(from: 0.0);
+        if (_reduceMotion) {
+          // Show the bumped badge at its resting scale immediately.
+          _controller.value = 1.0;
+        } else {
+          _controller.forward(from: 0.0);
+        }
       }
       _previousCount = widget.count;
     }

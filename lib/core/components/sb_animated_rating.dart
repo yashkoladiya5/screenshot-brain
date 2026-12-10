@@ -36,6 +36,7 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
   late List<AnimationController> _controllers;
   late List<Animation<double>> _scaleAnimations;
   late List<Animation<double>> _rotationAnimations;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -73,6 +74,12 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     for (var controller in _controllers) {
       controller.dispose();
@@ -92,7 +99,11 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
     });
 
     for (int i = 0; i < widget.maxRating; i++) {
-      if (i < _currentRating) {
+      if (_reduceMotion) {
+        // Jump straight to the final filled/empty frame instead of playing
+        // the pop-and-rotate sequence.
+        _controllers[i].value = i < _currentRating ? 1.0 : 0.0;
+      } else if (i < _currentRating) {
         _controllers[i].forward(from: 0.0);
       } else {
         _controllers[i].reverse();
@@ -108,7 +119,9 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
   Widget build(BuildContext context) {
     final max = widget.maxRating <= 0 ? 0 : widget.maxRating;
     return Semantics(
-      label: widget.semanticLabel ?? '${_currentRating.clamp(0, max)} of $max stars',
+      label:
+          widget.semanticLabel ??
+          '${_currentRating.clamp(0, max)} of $max stars',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: List.generate(max, (index) {

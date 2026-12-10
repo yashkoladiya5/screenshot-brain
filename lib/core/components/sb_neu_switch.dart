@@ -22,10 +22,12 @@ class SbNeuSwitch extends StatefulWidget {
   State<SbNeuSwitch> createState() => _SbNeuSwitchState();
 }
 
-class _SbNeuSwitchState extends State<SbNeuSwitch> with SingleTickerProviderStateMixin {
+class _SbNeuSwitchState extends State<SbNeuSwitch>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Alignment> _alignmentAnimation;
   late Animation<Color?> _colorAnimation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -36,28 +38,47 @@ class _SbNeuSwitchState extends State<SbNeuSwitch> with SingleTickerProviderStat
       value: widget.value ? 1.0 : 0.0,
     );
 
-    _alignmentAnimation = AlignmentTween(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutCubic,
-    ));
+    _alignmentAnimation =
+        AlignmentTween(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
+        );
 
-    _colorAnimation = ColorTween(
-      begin: Colors.grey.shade400,
-      end: widget.activeColor,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutCubic,
-    ));
+    _colorAnimation =
+        ColorTween(
+          begin: Colors.grey.shade400,
+          end: widget.activeColor,
+        ).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
+        );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
   void didUpdateWidget(SbNeuSwitch oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.activeColor != oldWidget.activeColor) {
+      // The color tween captured the original active colour in initState;
+      // rebuild it so theme changes are reflected on the next toggle.
+      _colorAnimation =
+          ColorTween(
+            begin: Colors.grey.shade400,
+            end: widget.activeColor,
+          ).animate(
+            CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
+          );
+    }
     if (widget.value != oldWidget.value) {
-      if (widget.value) {
+      if (_reduceMotion) {
+        _controller.value = widget.value ? 1.0 : 0.0;
+      } else if (widget.value) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -77,70 +98,81 @@ class _SbNeuSwitchState extends State<SbNeuSwitch> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      toggled: widget.value,
+      label: 'Toggle',
       onTap: _toggle,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return Container(
-            width: widget.width,
-            height: widget.height,
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            decoration: BoxDecoration(
-              color: widget.backgroundColor,
-              borderRadius: BorderRadius.circular(widget.height / 2),
-              // Simulating inner shadow with standard shadows or just plain track
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  offset: const Offset(2, 2),
-                  blurRadius: 4,
-                ),
-              ],
-            ),
-            child: Align(
-              alignment: _alignmentAnimation.value,
-              child: Container(
-                width: widget.height - 8,
-                height: widget.height - 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: widget.backgroundColor,
-                  // Drop shadow effect for the thumb to make it pop out
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.white,
-                      offset: const Offset(-3, -3),
-                      blurRadius: 5,
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      offset: const Offset(3, 3),
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Container(
-                    width: (widget.height - 8) * 0.4,
-                    height: (widget.height - 8) * 0.4,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _colorAnimation.value,
-                      boxShadow: widget.value ? [
-                        BoxShadow(
-                          color: _colorAnimation.value!.withValues(alpha: 0.5),
-                          blurRadius: 5,
-                          spreadRadius: 1,
-                        )
-                      ] : [],
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _toggle,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return Container(
+              width: widget.width,
+              height: widget.height,
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              decoration: BoxDecoration(
+                color: widget.backgroundColor,
+                borderRadius: BorderRadius.circular(widget.height / 2),
+                // Simulating inner shadow with standard shadows or just plain track
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    offset: const Offset(2, 2),
+                    blurRadius: 4,
+                  ),
+                ],
+              ),
+              child: Align(
+                alignment: _alignmentAnimation.value,
+                child: Container(
+                  width: widget.height - 8,
+                  height: widget.height - 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.backgroundColor,
+                    // Drop shadow effect for the thumb to make it pop out
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.white,
+                        offset: const Offset(-3, -3),
+                        blurRadius: 5,
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        offset: const Offset(3, 3),
+                        blurRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: (widget.height - 8) * 0.4,
+                      height: (widget.height - 8) * 0.4,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _colorAnimation.value,
+                        boxShadow: widget.value
+                            ? [
+                                BoxShadow(
+                                  color: _colorAnimation.value!.withValues(
+                                    alpha: 0.5,
+                                  ),
+                                  blurRadius: 5,
+                                  spreadRadius: 1,
+                                ),
+                              ]
+                            : [],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
