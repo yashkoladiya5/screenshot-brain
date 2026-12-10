@@ -18,13 +18,14 @@ class SbPriceTag extends StatelessWidget {
   });
 
   String _formatCurrency(double amount) {
+    final safeAmount = amount.isFinite ? amount : 0.0;
     return NumberFormat.currency(
       // Pin the locale: a generic component must not switch grouping and
       // decimal separators per device.
       locale: 'en_US',
       symbol: currencySymbol,
-      decimalDigits: amount.truncateToDouble() == amount ? 0 : 2,
-    ).format(amount);
+      decimalDigits: safeAmount.truncateToDouble() == safeAmount ? 0 : 2,
+    ).format(safeAmount);
   }
 
   @override
@@ -32,10 +33,14 @@ class SbPriceTag extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final hasDiscount = originalPrice != null && originalPrice! > price;
-    final priceStr = _formatCurrency(price);
+    final safePrice = price.isFinite ? price : 0.0;
+    final safeOriginal = originalPrice != null && originalPrice!.isFinite
+        ? originalPrice
+        : null;
+    final hasDiscount = safeOriginal != null && safeOriginal > safePrice;
+    final priceStr = _formatCurrency(safePrice);
     final discountColor = AppColors.successFor(theme.brightness);
-    final originalStr = hasDiscount ? _formatCurrency(originalPrice!) : null;
+    final originalStr = hasDiscount ? _formatCurrency(safeOriginal) : null;
 
     return Semantics(
       label: originalStr == null

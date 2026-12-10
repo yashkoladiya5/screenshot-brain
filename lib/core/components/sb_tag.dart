@@ -26,7 +26,10 @@ class SbTag extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final tagColor = color ?? colorScheme.secondaryContainer;
-    final onTagColor = colorScheme.onSecondaryContainer;
+    final onTagColor =
+        ThemeData.estimateBrightnessForColor(tagColor) == Brightness.dark
+        ? Colors.white
+        : colorScheme.onSecondaryContainer;
 
     return Semantics(
       label: onDeleted == null ? label : '$label, remove',
@@ -62,15 +65,21 @@ class SbTag extends StatelessWidget {
             ),
             if (onDeleted != null) ...[
               const SizedBox(width: SBSpacing.xxs),
-              InkWell(
+              Semantics(
+                button: true,
+                label: 'Remove $label',
                 onTap: onDeleted,
-                borderRadius: BorderRadius.circular(SBRadius.full),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: Icon(
-                    Icons.close_rounded,
-                    size: SBSizes.iconSm,
-                    color: onTagColor.withValues(alpha: 0.7),
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: onDeleted,
+                  borderRadius: BorderRadius.circular(SBRadius.full),
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: SBSizes.iconSm,
+                      color: onTagColor.withValues(alpha: 0.7),
+                    ),
                   ),
                 ),
               ),
