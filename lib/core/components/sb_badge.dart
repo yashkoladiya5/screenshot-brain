@@ -14,6 +14,9 @@ class SbBadge extends StatelessWidget {
   /// labels that repeat down a list.
   final bool soft;
 
+  /// Optional screen-reader label when [label] is abbreviated.
+  final String? semanticLabel;
+
   const SbBadge({
     super.key,
     required this.label,
@@ -21,6 +24,7 @@ class SbBadge extends StatelessWidget {
     this.textColor,
     this.icon,
     this.soft = false,
+    this.semanticLabel,
   });
 
   @override
@@ -33,34 +37,38 @@ class SbBadge extends StatelessWidget {
     final background = soft ? accent.withValues(alpha: 0.14) : accent;
     final foreground = textColor ?? (soft ? accent : colorScheme.onPrimary);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SBSpacing.sm,
-        vertical: SBSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(SBRadius.full),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 12, color: foreground),
-            const SizedBox(width: SBSpacing.xxs),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.bold,
+    return Semantics(
+      label: semanticLabel ?? label,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.sm,
+          vertical: SBSpacing.xxs,
+        ),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(SBRadius.full),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 12, color: foreground),
+              const SizedBox(width: SBSpacing.xxs),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

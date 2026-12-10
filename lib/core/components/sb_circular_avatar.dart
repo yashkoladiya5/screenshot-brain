@@ -16,6 +16,9 @@ class SbCircularAvatar extends StatelessWidget {
   /// Optional spoken description of [statusColor], e.g. 'online'.
   final String? statusSemanticLabel;
 
+  /// Optional tap handler; makes the avatar an announced button.
+  final VoidCallback? onTap;
+
   const SbCircularAvatar({
     super.key,
     this.imageUrl,
@@ -26,16 +29,19 @@ class SbCircularAvatar extends StatelessWidget {
     this.statusColor,
     this.semanticLabel,
     this.statusSemanticLabel,
+    this.onTap,
   });
 
   String _getInitials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts[0].isEmpty) return '';
-    if (parts.length == 1) {
-      return parts[0].substring(0, 1).toUpperCase();
-    }
-    return '${parts[0].substring(0, 1)}${parts[1].substring(0, 1)}'
-        .toUpperCase();
+    final cleaned = name.trim();
+    if (cleaned.isEmpty) return '?';
+    final parts = cleaned.split(RegExp(r'\s+'));
+    String firstLetter(String part) =>
+        part.characters.take(1).toString().toUpperCase();
+    if (parts.length == 1) return firstLetter(parts[0]);
+    // Grapheme clusters, not UTF-16 units: substring(0, 1) split emoji and
+    // Indic conjuncts in half and rendered replacement characters.
+    return '${firstLetter(parts[0])}${firstLetter(parts[1])}';
   }
 
   @override
@@ -85,13 +91,17 @@ class SbCircularAvatar extends StatelessWidget {
     final status = statusColor;
     final baseLabel = semanticLabel ?? name ?? 'Avatar';
     final statusLabel = statusSemanticLabel;
+    final tappable = onTap == null
+        ? avatar
+        : GestureDetector(onTap: onTap, child: avatar);
     final labelled = Semantics(
       label: statusLabel == null || statusLabel.isEmpty
           ? baseLabel
           : '$baseLabel, $statusLabel',
       image: true,
+      button: onTap != null,
       excludeSemantics: true,
-      child: avatar,
+      child: tappable,
     );
     if (status == null) return labelled;
     final dot = (size * 0.28).clamp(8.0, 16.0);

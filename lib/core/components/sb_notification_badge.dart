@@ -59,7 +59,11 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion && !_reduceMotion && _controller.isAnimating) {
+      _controller.value = 1.0;
+    }
+    _reduceMotion = reduceMotion;
   }
 
   @override
@@ -106,6 +110,7 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge>
             top: widget.offset.dy,
             child: Semantics(
               container: true,
+              liveRegion: true,
               label: safeCount == 1
                   ? '1 notification'
                   : '$safeCount notifications',

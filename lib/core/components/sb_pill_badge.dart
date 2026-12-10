@@ -36,7 +36,11 @@ class SbPillBadge extends StatelessWidget {
       ),
     );
 
-    final labelled = Semantics(label: semanticLabel ?? text, child: badge);
+    final labelled = Semantics(
+      label: semanticLabel ?? text,
+      excludeSemantics: true,
+      child: badge,
+    );
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (isPulsing && !reduceMotion) {
       return _PulsingWrapper(child: labelled);

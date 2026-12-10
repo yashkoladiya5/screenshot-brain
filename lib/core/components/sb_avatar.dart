@@ -18,6 +18,9 @@ class SbAvatar extends StatelessWidget {
   /// the status dot is purely visual.
   final String? statusSemanticLabel;
 
+  /// Optional tap handler; makes the avatar an announced button.
+  final VoidCallback? onTap;
+
   const SbAvatar({
     super.key,
     this.imageUrl,
@@ -28,6 +31,7 @@ class SbAvatar extends StatelessWidget {
     this.statusColor,
     this.semanticLabel,
     this.statusSemanticLabel,
+    this.onTap,
   }) : assert(
          imageUrl != null || initials != null,
          'Either imageUrl or initials must be provided',
@@ -71,13 +75,17 @@ class SbAvatar extends StatelessWidget {
 
     final baseLabel = semanticLabel ?? initials;
     final statusLabel = statusSemanticLabel;
+    final tappable = onTap == null
+        ? circle
+        : GestureDetector(onTap: onTap, child: circle);
     final labelled = Semantics(
       label: statusLabel == null || statusLabel.isEmpty
           ? baseLabel
           : '${baseLabel ?? 'Avatar'}, $statusLabel',
       image: true,
+      button: onTap != null,
       excludeSemantics: true,
-      child: circle,
+      child: tappable,
     );
 
     final status = statusColor;
