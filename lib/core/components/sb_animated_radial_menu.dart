@@ -6,10 +6,14 @@ class SbRadialMenuItem {
   final VoidCallback onTap;
   final Color? color;
 
+  /// Accessibility label for the icon-only action.
+  final String? label;
+
   const SbRadialMenuItem({
     required this.icon,
     required this.onTap,
     this.color,
+    this.label,
   });
 }
 
@@ -33,9 +37,11 @@ class SbAnimatedRadialMenu extends StatefulWidget {
   State<SbAnimatedRadialMenu> createState() => _SbAnimatedRadialMenuState();
 }
 
-class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu> with SingleTickerProviderStateMixin {
+class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isOpen = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -44,6 +50,12 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu> with Single
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -56,8 +68,10 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu> with Single
     setState(() {
       _isOpen = !_isOpen;
     });
-    
-    if (_isOpen) {
+
+    if (_reduceMotion) {
+      _controller.value = _isOpen ? 1.0 : 0.0;
+    } else if (_isOpen) {
       _controller.forward();
     } else {
       _controller.reverse();
@@ -68,10 +82,12 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu> with Single
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mainBtnColor = widget.mainColor ?? theme.colorScheme.primary;
+    final radius = widget.radius < 0 ? 0.0 : widget.radius;
+    final buttonSize = widget.buttonSize < 0 ? 0.0 : widget.buttonSize;
 
     return SizedBox(
-      width: widget.radius * 2 + widget.buttonSize,
-      height: widget.radius * 2 + widget.buttonSize,
+      width: radius * 2 + buttonSize,
+      height: radius * 2 + buttonSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -79,13 +95,15 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu> with Single
           ...List.generate(widget.items.length, (index) {
             final item = widget.items[index];
             // Calculate angle: evenly distributed across a full circle
-            final double angle = (index * (2 * math.pi / widget.items.length)) - (math.pi / 2);
-            
+            final double angle =
+                (index * (2 * math.pi / widget.items.length)) - (math.pi / 2);
+
             return _RadialMenuButton(
               controller: _controller,
               angle: angle,
-              radius: widget.radius,
+              radius: radius,
               icon: item.icon,
+              label: item.label,
               color: item.color ?? theme.colorScheme.secondary,
               onTap: () {
                 _toggleMenu();
@@ -93,7 +111,7 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu> with Single
               },
             );
           }),
-          
+
           // Render main toggle button on top
           AnimatedBuilder(
             animation: _controller,
@@ -102,6 +120,8 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu> with Single
               return Transform.rotate(
                 angle: _controller.value * math.pi / 4,
                 child: FloatingActionButton(
+                  heroTag: null,
+                  tooltip: _isOpen ? 'Close menu' : 'Open menu',
                   elevation: 8,
                   backgroundColor: mainBtnColor,
                   onPressed: _toggleMenu,
@@ -124,6 +144,7 @@ class _RadialMenuButton extends StatelessWidget {
   final double angle;
   final double radius;
   final IconData icon;
+  final String? label;
   final Color color;
   final VoidCallback onTap;
 
@@ -132,6 +153,7 @@ class _RadialMenuButton extends StatelessWidget {
     required this.angle,
     required this.radius,
     required this.icon,
+    this.label,
     required this.color,
     required this.onTap,
   });
@@ -147,23 +169,30 @@ class _RadialMenuButton extends StatelessWidget {
           parent: controller,
           curve: Curves.easeOutBack,
         );
-        
+
         final double currentRadius = curve.value * radius;
         final double dx = math.cos(angle) * currentRadius;
         final double dy = math.sin(angle) * currentRadius;
-        
+
         return Transform.translate(
           offset: Offset(dx, dy),
           child: Transform.scale(
             scale: curve.value,
             child: Opacity(
               opacity: controller.value.clamp(0.0, 1.0),
-              child: FloatingActionButton.small(
-                heroTag: null, // Prevent hero tag collisions
-                elevation: 4,
-                backgroundColor: color,
-                onPressed: onTap,
-                child: Icon(icon, color: Colors.white),
+              child: Semantics(
+                button: true,
+                label: label ?? 'Menu item',
+                onTap: onTap,
+                excludeSemantics: true,
+                child: FloatingActionButton.small(
+                  heroTag: null, // Prevent hero tag collisions
+                  tooltip: label,
+                  elevation: 4,
+                  backgroundColor: color,
+                  onPressed: onTap,
+                  child: Icon(icon, color: Colors.white),
+                ),
               ),
             ),
           ),

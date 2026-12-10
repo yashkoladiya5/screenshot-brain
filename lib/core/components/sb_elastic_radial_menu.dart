@@ -47,6 +47,17 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
   }
 
   @override
+  void didUpdateWidget(covariant SbElasticRadialMenu oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animationDuration != oldWidget.animationDuration) {
+      _controller.duration = widget.animationDuration;
+      if (_isOpen && !_reduceMotion && !_controller.isAnimating) {
+        _controller.forward();
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -68,10 +79,15 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
 
   @override
   Widget build(BuildContext context) {
+    final radius = widget.radius < 0 ? 0.0 : widget.radius;
+    final itemSize = widget.menuItemSize < 0 ? 0.0 : widget.menuItemSize;
+    final centerSize = widget.centerButtonSize < 0
+        ? 0.0
+        : widget.centerButtonSize;
     return Container(
       color: widget.backgroundColor,
-      width: (widget.radius * 2) + widget.menuItemSize,
-      height: (widget.radius * 2) + widget.menuItemSize,
+      width: (radius * 2) + itemSize,
+      height: (radius * 2) + itemSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -96,7 +112,7 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
                   _controller.value,
                 );
 
-                final double currentRadius = widget.radius * curvedValue;
+                final double currentRadius = radius * curvedValue;
                 final double x = currentRadius * math.cos(adjustedAngle);
                 final double y = currentRadius * math.sin(adjustedAngle);
 
@@ -111,8 +127,8 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
                     child: Opacity(
                       opacity: opacity,
                       child: SizedBox(
-                        width: widget.menuItemSize,
-                        height: widget.menuItemSize,
+                        width: itemSize,
+                        height: itemSize,
                         child: widget.menuItems[index],
                       ),
                     ),
@@ -136,8 +152,8 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
                   return Transform.rotate(
                     angle: rotation,
                     child: SizedBox(
-                      width: widget.centerButtonSize,
-                      height: widget.centerButtonSize,
+                      width: centerSize,
+                      height: centerSize,
                       child: widget.centerButton,
                     ),
                   );

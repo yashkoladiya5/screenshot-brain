@@ -6,10 +6,14 @@ class SbGooeyMenuItem {
   final VoidCallback onTap;
   final Color? color;
 
+  /// Accessibility label for the icon-only action.
+  final String? label;
+
   const SbGooeyMenuItem({
     required this.icon,
     required this.onTap,
     this.color,
+    this.label,
   });
 }
 
@@ -33,9 +37,11 @@ class SbGooeyMenu extends StatefulWidget {
   State<SbGooeyMenu> createState() => _SbGooeyMenuState();
 }
 
-class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStateMixin {
+class _SbGooeyMenuState extends State<SbGooeyMenu>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isOpen = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -44,6 +50,12 @@ class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStat
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -56,8 +68,10 @@ class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStat
     setState(() {
       _isOpen = !_isOpen;
     });
-    
-    if (_isOpen) {
+
+    if (_reduceMotion) {
+      _controller.value = _isOpen ? 1.0 : 0.0;
+    } else if (_isOpen) {
       _controller.forward();
     } else {
       _controller.reverse();
@@ -68,10 +82,12 @@ class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mainBtnColor = widget.mainColor ?? theme.colorScheme.primary;
+    final radius = widget.radius < 0 ? 0.0 : widget.radius;
+    final buttonSize = widget.buttonSize < 0 ? 0.0 : widget.buttonSize;
 
     return SizedBox(
-      width: widget.radius * 2 + widget.buttonSize,
-      height: widget.radius * 2 + widget.buttonSize,
+      width: radius * 2 + buttonSize,
+      height: radius * 2 + buttonSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -87,48 +103,57 @@ class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStat
                       1, 0, 0, 0, 0,
                       0, 1, 0, 0, 0,
                       0, 0, 1, 0, 0,
-                      0, 0, 0, 20, -1000, // Alpha thresholding (sharpens blurred edges)
+                      0,
+                      0,
+                      0,
+                      20,
+                      -1000, // Alpha thresholding (sharpens blurred edges)
                     ]),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         // The central blob
                         Container(
-                          width: widget.buttonSize,
-                          height: widget.buttonSize,
+                          width: buttonSize,
+                          height: buttonSize,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: mainBtnColor,
                           ),
                         ),
-                        
+
                         // The escaping child blobs
                         ...List.generate(widget.items.length, (index) {
                           // Angle based on items
-                          final double angle = (index * (2 * math.pi / widget.items.length)) - (math.pi / 2);
-                          
+                          final double angle =
+                              (index * (2 * math.pi / widget.items.length)) -
+                              (math.pi / 2);
+
                           // Use an elastic curve for the gooey stretch
                           final CurvedAnimation curve = CurvedAnimation(
                             parent: _controller,
                             curve: Interval(
-                              (index / widget.items.length) * 0.5, // Stagger start times
+                              (index / widget.items.length) *
+                                  0.5, // Stagger start times
                               1.0,
                               curve: Curves.elasticOut,
                             ),
                           );
-                          
-                          final double currentRadius = curve.value * widget.radius;
+
+                          final double currentRadius = curve.value * radius;
                           final double dx = math.cos(angle) * currentRadius;
                           final double dy = math.sin(angle) * currentRadius;
-                          
+
                           return Transform.translate(
                             offset: Offset(dx, dy),
                             child: Container(
-                              width: widget.buttonSize * 0.8,
-                              height: widget.buttonSize * 0.8,
+                              width: buttonSize * 0.8,
+                              height: buttonSize * 0.8,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: widget.items[index].color ?? theme.colorScheme.secondary,
+                                color:
+                                    widget.items[index].color ??
+                                    theme.colorScheme.secondary,
                               ),
                             ),
                           );
@@ -140,12 +165,13 @@ class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStat
               ),
             ),
           ),
-          
+
           // 2. The Interactive Icons (no blur, positioned exactly over the blobs)
           ...List.generate(widget.items.length, (index) {
             final item = widget.items[index];
-            final double angle = (index * (2 * math.pi / widget.items.length)) - (math.pi / 2);
-            
+            final double angle =
+                (index * (2 * math.pi / widget.items.length)) - (math.pi / 2);
+
             return AnimatedBuilder(
               animation: _controller,
               builder: (context, child) {
@@ -157,26 +183,42 @@ class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStat
                     curve: Curves.elasticOut,
                   ),
                 );
-                
-                final double currentRadius = curve.value * widget.radius;
+
+                final double currentRadius = curve.value * radius;
                 final double dx = math.cos(angle) * currentRadius;
                 final double dy = math.sin(angle) * currentRadius;
-                
+
                 return Transform.translate(
                   offset: Offset(dx, dy),
                   child: Transform.scale(
-                    scale: curve.value.clamp(0.0, 1.0), // Don't let icon get too big during elastic bounce
+                    scale: curve.value.clamp(
+                      0.0,
+                      1.0,
+                    ), // Don't let icon get too big during elastic bounce
                     child: Opacity(
                       opacity: curve.value.clamp(0.0, 1.0),
-                      child: GestureDetector(
+                      child: Semantics(
+                        button: true,
+                        label: item.label ?? 'Menu item',
                         onTap: () {
                           _toggleMenu();
                           item.onTap();
                         },
-                        child: SizedBox(
-                          width: widget.buttonSize * 0.8,
-                          height: widget.buttonSize * 0.8,
-                          child: Icon(item.icon, color: Colors.white, size: 20),
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                          onTap: () {
+                            _toggleMenu();
+                            item.onTap();
+                          },
+                          child: SizedBox(
+                            width: buttonSize * 0.8,
+                            height: buttonSize * 0.8,
+                            child: Icon(
+                              item.icon,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -185,22 +227,29 @@ class _SbGooeyMenuState extends State<SbGooeyMenu> with SingleTickerProviderStat
               },
             );
           }),
-          
+
           // 3. Main Center Icon
           AnimatedBuilder(
             animation: _controller,
             builder: (context, child) {
               return Transform.rotate(
                 angle: _controller.value * math.pi / 4, // Rotate to make X
-                child: GestureDetector(
+                child: Semantics(
+                  button: true,
+                  expanded: _isOpen,
+                  label: _isOpen ? 'Close menu' : 'Open menu',
                   onTap: _toggleMenu,
-                  child: Container(
-                    width: widget.buttonSize,
-                    height: widget.buttonSize,
-                    color: Colors.transparent, // Capture taps
-                    child: Icon(
-                      widget.mainIcon,
-                      color: theme.colorScheme.onPrimary,
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: _toggleMenu,
+                    child: Container(
+                      width: buttonSize,
+                      height: buttonSize,
+                      color: Colors.transparent, // Capture taps
+                      child: Icon(
+                        widget.mainIcon,
+                        color: theme.colorScheme.onPrimary,
+                      ),
                     ),
                   ),
                 ),
