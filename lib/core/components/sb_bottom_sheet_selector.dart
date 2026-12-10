@@ -127,49 +127,60 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
               itemBuilder: (context, index) {
                 final option = options[index];
                 final isSelected = option.value == selectedValue;
+                final label =
+                    option.subtitle == null || option.subtitle!.isEmpty
+                    ? option.label
+                    : '${option.label}. ${option.subtitle}';
 
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: SBSpacing.lg,
-                  ),
-                  leading: option.icon != null
-                      ? Icon(
-                          option.icon,
-                          color: isSelected
-                              ? colorScheme.primary
-                              : colorScheme.onSurfaceVariant,
-                        )
-                      : null,
-                  title: Text(
-                    option.label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: isSelected
-                          ? colorScheme.primary
-                          : colorScheme.onSurface,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                    ),
-                  ),
-                  subtitle: option.subtitle != null
-                      ? Text(
-                          option.subtitle!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        )
-                      : null,
-                  trailing: isSelected
-                      ? Icon(
-                          Icons.check_circle_rounded,
-                          color: colorScheme.primary,
-                        )
-                      : null,
+                return Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: label,
                   onTap: () => onSelected(option.value),
+                  excludeSemantics: true,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: SBSpacing.lg,
+                    ),
+                    leading: option.icon != null
+                        ? Icon(
+                            option.icon,
+                            color: isSelected
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
+                          )
+                        : null,
+                    title: Text(
+                      option.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: isSelected
+                            ? colorScheme.primary
+                            : colorScheme.onSurface,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                    subtitle: option.subtitle != null
+                        ? Text(
+                            option.subtitle!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          )
+                        : null,
+                    trailing: isSelected
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            color: colorScheme.primary,
+                          )
+                        : null,
+                    onTap: () => onSelected(option.value),
+                  ),
                 );
               },
             ),

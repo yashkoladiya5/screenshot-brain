@@ -31,12 +31,14 @@ class SbFloatingActionMenu extends StatefulWidget {
   State<SbFloatingActionMenu> createState() => _SbFloatingActionMenuState();
 }
 
-class _SbFloatingActionMenuState extends State<SbFloatingActionMenu> with SingleTickerProviderStateMixin {
+class _SbFloatingActionMenuState extends State<SbFloatingActionMenu>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _expandAnimation;
   late Animation<double> _rotateAnimation;
 
   bool _isOpen = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -49,9 +51,16 @@ class _SbFloatingActionMenuState extends State<SbFloatingActionMenu> with Single
       parent: _controller,
       curve: Curves.easeOutBack,
     );
-    _rotateAnimation = Tween<double>(begin: 0.0, end: 0.5).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _rotateAnimation = Tween<double>(
+      begin: 0.0,
+      end: 0.5,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -63,7 +72,9 @@ class _SbFloatingActionMenuState extends State<SbFloatingActionMenu> with Single
   void _toggleMenu() {
     setState(() {
       _isOpen = !_isOpen;
-      if (_isOpen) {
+      if (_reduceMotion) {
+        _controller.value = _isOpen ? 1.0 : 0.0;
+      } else if (_isOpen) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -84,58 +95,75 @@ class _SbFloatingActionMenuState extends State<SbFloatingActionMenu> with Single
           final item = widget.items[index];
           final itemColor = item.color ?? colorScheme.primary;
 
-          return ScaleTransition(
-            scale: _expandAnimation,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: SBSpacing.md),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: SBSpacing.sm, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surface,
-                      borderRadius: BorderRadius.circular(SBRadius.sm),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colorScheme.shadow.withValues(alpha: 0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
+          return IgnorePointer(
+            ignoring: !_isOpen,
+            child: ExcludeSemantics(
+              excluding: !_isOpen,
+              child: ScaleTransition(
+                scale: _expandAnimation,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: SBSpacing.md),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SBSpacing.sm,
+                          vertical: 4,
                         ),
-                      ],
-                    ),
-                    child: Text(
-                      item.label,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
+                        decoration: BoxDecoration(
+                          color: colorScheme.surface,
+                          borderRadius: BorderRadius.circular(SBRadius.sm),
+                          boxShadow: [
+                            BoxShadow(
+                              color: colorScheme.shadow.withValues(alpha: 0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          item.label,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: SBSpacing.sm),
+                      FloatingActionButton.small(
+                        // Two menus on one screen shared 'fab_$index' and
+                        // 'fab_main', which crashes hero flights between routes.
+                        heroTag: 'fab_${identityHashCode(this)}_$index',
+                        tooltip: item.label,
+                        onPressed: () {
+                          _toggleMenu();
+                          item.onTap();
+                        },
+                        backgroundColor: itemColor,
+                        foregroundColor: colorScheme.onPrimary,
+                        child: Icon(item.icon),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: SBSpacing.sm),
-                  FloatingActionButton.small(
-                    heroTag: 'fab_$index',
-                    onPressed: () {
-                      _toggleMenu();
-                      item.onTap();
-                    },
-                    backgroundColor: itemColor,
-                    foregroundColor: colorScheme.onPrimary,
-                    child: Icon(item.icon),
-                  ),
-                ],
+                ),
               ),
             ),
           );
         }),
-        FloatingActionButton(
-          heroTag: 'fab_main',
-          onPressed: _toggleMenu,
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          child: RotationTransition(
-            turns: _rotateAnimation,
-            child: Icon(_isOpen ? widget.activeIcon : widget.mainIcon),
+        Semantics(
+          button: true,
+          expanded: _isOpen,
+          child: FloatingActionButton(
+            heroTag: 'fab_main_${identityHashCode(this)}',
+            tooltip: _isOpen ? 'Close actions' : 'Open actions',
+            onPressed: _toggleMenu,
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
+            child: RotationTransition(
+              turns: _rotateAnimation,
+              child: Icon(_isOpen ? widget.activeIcon : widget.mainIcon),
+            ),
           ),
         ),
       ],

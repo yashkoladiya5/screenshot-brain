@@ -25,7 +25,12 @@ class SbSnackbar {
         ? colorScheme.onError
         : colorScheme.inversePrimary;
 
-    ScaffoldMessenger.of(context)
+    // ScaffoldMessenger.of throws when the caller has no messenger ancestor;
+    // a snackbar is non-critical feedback, so skip silently instead.
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
@@ -42,11 +47,12 @@ class SbSnackbar {
           duration: duration,
           showCloseIcon: showCloseIcon || isError,
           dismissDirection: DismissDirection.horizontal,
-          action: actionLabel != null
+          // A label without a callback rendered a dead action button.
+          action: actionLabel != null && onAction != null
               ? SnackBarAction(
                   label: actionLabel,
                   textColor: actionColor,
-                  onPressed: onAction ?? () {},
+                  onPressed: onAction,
                 )
               : null,
         ),

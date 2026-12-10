@@ -27,17 +27,20 @@ class SbBottomSheetAction extends StatelessWidget {
         ? colorScheme.errorContainer.withValues(alpha: 0.2)
         : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
 
+    void handleTap() {
+      // maybePop never throws when the action is reused outside a sheet
+      // or the route is already gone; the plain pop did.
+      Navigator.maybePop(context);
+      onTap();
+    }
+
     return Semantics(
       button: true,
       label: label,
+      onTap: handleTap,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () {
-          // maybePop never throws when the action is reused outside a sheet
-          // or the route is already gone; the plain pop did.
-          Navigator.maybePop(context);
-          onTap();
-        },
+        onTap: handleTap,
         borderRadius: BorderRadius.circular(SBRadius.md),
         child: Container(
           padding: const EdgeInsets.symmetric(
