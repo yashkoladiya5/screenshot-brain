@@ -41,8 +41,7 @@ class _SbWaveAnimationState extends State<SbWaveAnimation>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -71,21 +70,33 @@ class _SbWaveAnimationState extends State<SbWaveAnimation>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      width: double.infinity,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return CustomPaint(
-            painter: _WavePainter(
-              animationValue: _controller.value,
-              color: widget.color,
-              amplitude: widget.amplitude,
-              waveFrequency: widget.waveFrequency,
-            ),
-          );
-        },
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final amplitude = widget.amplitude.isFinite
+        ? widget.amplitude.clamp(0.0, height)
+        : 0.0;
+    final frequency = widget.waveFrequency.isFinite
+        ? widget.waveFrequency
+        : 1.5;
+    return Semantics(
+      image: true,
+      label: 'Animated wave',
+      excludeSemantics: true,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return CustomPaint(
+              painter: _WavePainter(
+                animationValue: _controller.value,
+                color: widget.color,
+                amplitude: amplitude,
+                waveFrequency: frequency,
+              ),
+            );
+          },
+        ),
       ),
     );
   }

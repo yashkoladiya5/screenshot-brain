@@ -62,13 +62,14 @@ class _SbWaveProgressState extends State<SbWaveProgress>
         ? widget.progress.clamp(0.0, 1.0)
         : 0.0;
     final percent = (safeProgress * 100).round();
+    final size = widget.size < 0 ? 0.0 : widget.size;
 
     return Semantics(
       label: '$percent% complete',
       value: '$percent%',
       child: Container(
-        width: widget.size,
-        height: widget.size,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: bgColor,

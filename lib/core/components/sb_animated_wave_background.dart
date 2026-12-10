@@ -52,6 +52,15 @@ class _SbAnimatedWaveBackgroundState extends State<SbAnimatedWaveBackground>
   }
 
   @override
+  void didUpdateWidget(covariant SbAnimatedWaveBackground oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animationDuration != oldWidget.animationDuration) {
+      _controller.duration = widget.animationDuration;
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -59,6 +68,7 @@ class _SbAnimatedWaveBackgroundState extends State<SbAnimatedWaveBackground>
 
   @override
   Widget build(BuildContext context) {
+    final waveHeight = widget.waveHeight < 0 ? 0.0 : widget.waveHeight;
     return Stack(
       children: [
         // Base Background Color
@@ -71,7 +81,7 @@ class _SbAnimatedWaveBackgroundState extends State<SbAnimatedWaveBackground>
             right: 0,
             bottom: 0,
             // Stagger the height slightly for each wave layer
-            height: widget.waveHeight + (index * 20.0),
+            height: waveHeight + (index * 20.0),
             child: AnimatedBuilder(
               animation: _controller,
               builder: (context, child) {

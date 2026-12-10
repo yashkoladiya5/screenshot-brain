@@ -51,27 +51,34 @@ class _SbSplitFlapDisplayState extends State<SbSplitFlapDisplay> {
     final int maxLength = math.max(currentText.length, previousText.length);
     currentText = currentText.padRight(maxLength, ' ');
     previousText = previousText.padRight(maxLength, ' ');
+    final width = widget.widthPerChar < 0 ? 0.0 : widget.widthPerChar;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final spacing = widget.spacing < 0 ? 0.0 : widget.spacing;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(maxLength, (index) {
-        final char = currentText[index];
-        final oldChar = previousText[index];
+    return Semantics(
+      label: widget.text,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(maxLength, (index) {
+          final char = currentText[index];
+          final oldChar = previousText[index];
 
-        return Padding(
-          padding: EdgeInsets.only(
-            right: index == maxLength - 1 ? 0 : widget.spacing,
-          ),
-          child: _SplitFlapCharacter(
-            character: char,
-            oldCharacter: oldChar,
-            width: widget.widthPerChar,
-            height: widget.height,
-            textStyle: widget.textStyle,
-            backgroundColor: widget.backgroundColor,
-          ),
-        );
-      }),
+          return Padding(
+            padding: EdgeInsets.only(
+              right: index == maxLength - 1 ? 0 : spacing,
+            ),
+            child: _SplitFlapCharacter(
+              character: char,
+              oldCharacter: oldChar,
+              width: width,
+              height: height,
+              textStyle: widget.textStyle,
+              backgroundColor: widget.backgroundColor,
+            ),
+          );
+        }),
+      ),
     );
   }
 }
