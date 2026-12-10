@@ -33,9 +33,11 @@ class SbBadgeOverlay extends StatelessWidget {
 
     final bColor = badgeColor ?? colorScheme.error;
     final tColor = textColor ?? colorScheme.onError;
+    final hasLabel = label != null && label!.trim().isNotEmpty;
 
     return Semantics(
       container: true,
+      liveRegion: true,
       label: semanticLabel ?? label,
       // A caller-supplied announcement already describes the badge; keeping
       // the child's semantics too would read the state twice.
@@ -48,20 +50,20 @@ class SbBadgeOverlay extends StatelessWidget {
             top: offset.dy,
             right: offset.dx,
             child: Container(
-              padding: EdgeInsets.all(label == null ? 4.0 : 2.0).copyWith(
-                left: label == null ? 4.0 : 6.0,
-                right: label == null ? 4.0 : 6.0,
+              padding: EdgeInsets.all(hasLabel ? 2.0 : 4.0).copyWith(
+                left: hasLabel ? 6.0 : 4.0,
+                right: hasLabel ? 6.0 : 4.0,
               ),
               decoration: BoxDecoration(
                 color: bColor,
-                shape: label == null ? BoxShape.circle : BoxShape.rectangle,
-                borderRadius: label == null
-                    ? null
-                    : BorderRadius.circular(SBRadius.full),
+                shape: hasLabel ? BoxShape.rectangle : BoxShape.circle,
+                borderRadius: hasLabel
+                    ? BorderRadius.circular(SBRadius.full)
+                    : null,
                 border: Border.all(color: colorScheme.surface, width: 1.5),
               ),
               constraints: const BoxConstraints(minWidth: 10, minHeight: 10),
-              child: label != null
+              child: hasLabel
                   ? Text(
                       label!,
                       style: theme.textTheme.labelSmall?.copyWith(

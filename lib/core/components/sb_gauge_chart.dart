@@ -23,50 +23,58 @@ class SbGaugeChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final active = activeColor ?? colorScheme.primary;
     final bg = backgroundColor ?? colorScheme.surfaceContainerHighest;
+    final gaugeSize = size < 0 ? 0.0 : size;
+    final stroke = strokeWidth < 0 ? 0.0 : strokeWidth;
+    final safeValue = value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+    final percent = (safeValue * 100).round();
 
-    return SizedBox(
-      width: size,
-      height: size / 2 + strokeWidth, // Half circle height + stroke
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          CustomPaint(
-            size: Size(size, size / 2),
-            painter: _GaugePainter(
-              value: value,
-              activeColor: active,
-              backgroundColor: bg,
-              strokeWidth: strokeWidth,
+    return Semantics(
+      label: label == null ? '$percent%' : '$label: $percent%',
+      value: '$percent%',
+      child: SizedBox(
+        width: gaugeSize,
+        height: gaugeSize / 2 + stroke, // Half circle height + stroke
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            CustomPaint(
+              size: Size(gaugeSize, gaugeSize / 2),
+              painter: _GaugePainter(
+                value: safeValue,
+                activeColor: active,
+                backgroundColor: bg,
+                strokeWidth: stroke,
+              ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(bottom: strokeWidth),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  // round(), not toInt(): floating point products like
-                  // 0.29 * 100 == 28.999999999999996 would truncate to "28%".
-                  '${(value * 100).round()}%',
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                if (label != null)
+            Padding(
+              padding: EdgeInsets.only(bottom: stroke),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    label!,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                    // round(), not toInt(): floating point products like
+                    // 0.29 * 100 == 28.999999999999996 would truncate to "28%".
+                    '$percent%',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
                     ),
                   ),
-              ],
+                  if (label != null)
+                    Text(
+                      label!,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -108,7 +116,7 @@ class _GaugePainter extends CustomPainter {
     // Draw active track
     if (value > 0) {
       final sweepAngle = math.pi * value;
-      
+
       final activePaint = Paint()
         ..color = activeColor
         ..strokeWidth = strokeWidth
@@ -122,7 +130,7 @@ class _GaugePainter extends CustomPainter {
         false,
         activePaint,
       );
-      
+
       // Draw inner glow
       final glowPaint = Paint()
         ..color = activeColor.withValues(alpha: 0.3)
@@ -130,7 +138,7 @@ class _GaugePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
-        
+
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         math.pi,
@@ -144,8 +152,8 @@ class _GaugePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _GaugePainter oldDelegate) {
     return oldDelegate.value != value ||
-           oldDelegate.activeColor != activeColor ||
-           oldDelegate.backgroundColor != backgroundColor ||
-           oldDelegate.strokeWidth != strokeWidth;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.backgroundColor != backgroundColor ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }

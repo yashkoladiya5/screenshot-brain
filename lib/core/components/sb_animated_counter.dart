@@ -40,12 +40,13 @@ class SbAnimatedCounter extends StatelessWidget {
         Theme.of(
           context,
         ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold);
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       label: semanticLabel ?? '$prefix${_format(value)}$suffix',
       excludeSemantics: true,
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(begin: 0, end: value.toDouble()),
-        duration: duration,
+        duration: reduceMotion ? Duration.zero : duration,
         curve: Curves.easeOutCubic,
         builder: (context, val, child) {
           return Text(

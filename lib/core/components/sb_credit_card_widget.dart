@@ -47,70 +47,105 @@ class SbCreditCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cardColor = color ?? theme.colorScheme.primary;
+    final digits = cardNumber.replaceAll(RegExp(r'\D'), '');
+    final last4 = digits.length >= 4
+        ? digits.substring(digits.length - 4)
+        : digits.padLeft(4, '*');
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(SBSpacing.xl),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(SBRadius.xl),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            cardColor,
-            cardColor.withValues(alpha: 0.8),
-            cardColor.withValues(alpha: 0.6),
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: cardColor.withValues(alpha: 0.3),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              customLogo ??
-                  Icon(
-                    Icons.credit_card_rounded,
-                    color: Colors.white.withValues(alpha: 0.8),
-                    size: 32,
-                  ),
-              Icon(
-                Icons.contactless_rounded,
-                color: Colors.white.withValues(alpha: 0.8),
-                size: 28,
-              ),
+    return Semantics(
+      label: 'Card ending $last4, $cardHolder, expires $expiryDate',
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(SBSpacing.xl),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(SBRadius.xl),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              cardColor,
+              cardColor.withValues(alpha: 0.8),
+              cardColor.withValues(alpha: 0.6),
             ],
           ),
-          const SizedBox(height: SBSpacing.xxl),
-          Text(
-            _formatCardNumber(cardNumber, isObscured),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              letterSpacing: 2.5,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'monospace',
+          boxShadow: [
+            BoxShadow(
+              color: cardColor.withValues(alpha: 0.3),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
             ),
-          ),
-          const SizedBox(height: SBSpacing.lg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                customLogo ??
+                    Icon(
+                      Icons.credit_card_rounded,
+                      color: Colors.white.withValues(alpha: 0.8),
+                      size: 32,
+                    ),
+                Icon(
+                  Icons.contactless_rounded,
+                  color: Colors.white.withValues(alpha: 0.8),
+                  size: 28,
+                ),
+              ],
+            ),
+            const SizedBox(height: SBSpacing.xxl),
+            Text(
+              _formatCardNumber(cardNumber, isObscured),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                letterSpacing: 2.5,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'monospace',
+              ),
+            ),
+            const SizedBox(height: SBSpacing.lg),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'CARD HOLDER',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.6),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        cardHolder.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: SBSpacing.md),
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'CARD HOLDER',
+                      'EXPIRES',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.6),
                         fontSize: 10,
@@ -120,9 +155,7 @@ class SbCreditCardWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      cardHolder.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      expiryDate,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -132,35 +165,10 @@ class SbCreditCardWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: SBSpacing.md),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'EXPIRES',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    expiryDate,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

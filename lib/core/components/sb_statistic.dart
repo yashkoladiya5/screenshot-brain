@@ -32,6 +32,7 @@ class SbStatistic extends StatelessWidget {
 
     return Semantics(
       container: true,
+      liveRegion: true,
       label: [
         '$label: ${prefix ?? ''}$value${suffix ?? ''}',
         if (trendValue != null)
@@ -51,6 +52,8 @@ class SbStatistic extends StatelessWidget {
               ],
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
