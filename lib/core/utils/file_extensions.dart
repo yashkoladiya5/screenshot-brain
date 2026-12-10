@@ -23,6 +23,7 @@ extension FileSizeExtensions on int {
   /// promoted, so the string never shows a full 1024 of one suffix.
   String toReadableFileSize({int decimals = 1}) {
     if (this <= 0) return "0 B";
+    final safeDecimals = decimals.clamp(0, 20);
 
     const suffixes = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
     var i = (log(this) / log(1024)).floor();
@@ -38,12 +39,12 @@ extension FileSizeExtensions on int {
     // in the next unit (`1024.0 KB` -> `1.0 MB`). One promotion is enough:
     // the resized value sits just above 1.0.
     if (i < suffixes.length - 1 &&
-        double.parse(size.toStringAsFixed(decimals)) >= 1024) {
+        double.parse(size.toStringAsFixed(safeDecimals)) >= 1024) {
       i += 1;
       size = this / pow(1024, i);
     }
 
-    return '${size.toStringAsFixed(decimals)} ${suffixes[i]}';
+    return '${size.toStringAsFixed(safeDecimals)} ${suffixes[i]}';
   }
 
   /// Compact Indian-app style size: binary thresholds but short suffixes,
@@ -200,7 +201,7 @@ extension ScreenshotPathExtensions on String {
       // FormatException and kill the save flow; an unparseable counter is
       // simply not a counter, so start the sequence at (2).
       final counter = int.tryParse(trailing.group(2)!);
-      if (counter != null) {
+      if (counter != null && counter < 0x7FFFFFFFFFFFFFFF) {
         return '${trailing.group(1)} (${counter + 1})$ext';
       }
     }

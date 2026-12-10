@@ -144,10 +144,18 @@ class ScrollUtils {
   }) {
     var fired = false;
     return () {
-      if (!controller.hasClients) return;
-      final position = controller.positions.first;
-      if (!position.hasContentDimensions) return;
-      final nearEnd = position.maxScrollExtent - position.pixels <= threshold;
+      if (!controller.hasClients || controller.positions.isEmpty) return;
+      // Inspect every attached position like the rest of this class; using
+      // `positions.first` missed the end of a second pane driven by the same
+      // controller and could throw when that first position was detached.
+      var nearEnd = false;
+      for (final position in List<ScrollPosition>.of(controller.positions)) {
+        if (!position.hasContentDimensions) continue;
+        if (position.maxScrollExtent - position.pixels <= threshold) {
+          nearEnd = true;
+          break;
+        }
+      }
       if (nearEnd && !fired) {
         fired = true;
         onNearEnd();

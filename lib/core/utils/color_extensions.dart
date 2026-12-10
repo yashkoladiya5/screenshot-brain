@@ -50,14 +50,16 @@ extension ColorExtensions on Color {
   /// Unlike [withSafeOpacity] this keeps the RGB channels untouched, so it is
   /// safe to use on a color that already carries a non-1.0 alpha.
   Color withAlphaValue(double opacity) =>
-      withValues(alpha: opacity.clamp(0.0, 1.0));
+      withValues(alpha: opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.0);
 
   /// A slightly lifted variant used for hover and pressed states.
   ///
   /// Lifts towards white in dark mode and towards black in light mode so the
   /// state change is always visible against the surrounding surface.
-  Color stateLift({bool dark = true, double amount = 0.08}) =>
-      dark ? lighten(amount) : darken(amount);
+  Color stateLift({bool dark = true, double amount = 0.08}) {
+    final safeAmount = amount.isFinite ? amount.clamp(0.0, 1.0) : 0.0;
+    return dark ? lighten(safeAmount) : darken(safeAmount);
+  }
 
   /// The same hue at a lower saturation, approximated by mixing towards the
   /// neutral grey of equal luminance. Useful for muted chart series.

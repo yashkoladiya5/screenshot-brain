@@ -20,8 +20,12 @@ extension IntExtensions on int {
   /// `15.coerceIn(0, 10)` -> `10`.
   int coerceIn(int min, int max) {
     assert(min <= max, 'min ($min) must not exceed max ($max)');
-    if (this < min) return min;
-    if (this > max) return max;
+    // Release-safe swap: the assert is stripped, and returning `min` for a
+    // reversed range produced a value above `max` (e.g. 5.coerceIn(10, 0)).
+    final low = min <= max ? min : max;
+    final high = min <= max ? max : min;
+    if (this < low) return low;
+    if (this > high) return high;
     return this;
   }
 
@@ -32,7 +36,10 @@ extension IntExtensions on int {
   bool get isNonPositive => this <= 0;
 
   /// Returns this value capped at [max] (never below zero).
-  int cappedAt(int max) => this < 0 ? 0 : (this > max ? max : this);
+  int cappedAt(int max) {
+    if (max < 0) return 0;
+    return this < 0 ? 0 : (this > max ? max : this);
+  }
 
   /// Formats this integer with Indian digit grouping and a currency symbol.
   ///

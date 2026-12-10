@@ -13,7 +13,7 @@ extension DoubleExtensions on double {
     return NumberFormat.currency(
       locale: locale,
       symbol: symbol,
-      decimalDigits: decimalDigits,
+      decimalDigits: decimalDigits.clamp(0, 20),
     ).format(this);
   }
 
@@ -29,7 +29,9 @@ extension DoubleExtensions on double {
   /// Formats the double to a specified number of decimal places without trailing zeros.
   /// Example: 1.5000.toMaxDecimals(2) -> "1.5"
   String toMaxDecimals([int decimals = 2]) {
-    String formatted = toStringAsFixed(decimals);
+    // toStringAsFixed throws for a negative or >20 precision, which a stored
+    // preference could easily contain.
+    String formatted = toStringAsFixed(decimals.clamp(0, 20));
     if (formatted.contains('.')) {
       formatted = formatted.replaceAll(RegExp(r'0*$'), '');
       formatted = formatted.replaceAll(RegExp(r'\.$'), '');
@@ -66,7 +68,7 @@ extension DoubleExtensions on double {
   /// `NaN%`. Callers on a statically-`num` value get
   /// [NumExtensions.percentOf] instead, which takes the same arguments.
   double percentOf(double total, {double orElse = 0}) {
-    if (total <= 0 || !isFinite) return orElse;
+    if (total <= 0 || !total.isFinite || !isFinite) return orElse;
     return (this / total * 100).clampedBetween(0, 100);
   }
 

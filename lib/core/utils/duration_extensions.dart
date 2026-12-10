@@ -148,7 +148,14 @@ extension DurationExtensions on Duration {
   /// cannot produce a nonsensical negative delay.
   Duration scaled(double factor) {
     if (!factor.isFinite || factor <= 0) return Duration.zero;
-    return Duration(microseconds: (inMicroseconds * factor).round());
+    final scaledMicros = inMicroseconds * factor;
+    // `round()` throws for Infinity and Duration's constructor rejects a
+    // value outside the 64-bit microsecond range, so a huge animation speed
+    // multiplier used to crash instead of clamping.
+    if (!scaledMicros.isFinite || scaledMicros.abs() > 9e18) {
+      return Duration.zero;
+    }
+    return Duration(microseconds: scaledMicros.round());
   }
 }
 
@@ -158,7 +165,9 @@ extension ScheduledDurationLabels on Duration {
   /// `in 2 h`, `in 4 d`.
   String get untilLabel {
     if (this <= Duration.zero) return 'now';
-    if (inMinutes < 1) return 'in $inSeconds' 's';
+    if (inMinutes < 1) {
+      return 'in ${inSeconds}s';
+    }
     if (inHours < 1) return 'in ${inMinutes}m';
     if (inDays < 1) return 'in ${inHours}h';
     return 'in ${inDays}d';
