@@ -52,8 +52,10 @@ class _SbExpandingCardsState extends State<SbExpandingCards> {
         ? 0
         : _activeIndex.clamp(0, widget.items.length - 1);
 
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
     return SizedBox(
-      height: widget.height,
+      height: height,
       child: Row(
         children: List.generate(widget.items.length, (index) {
           final bool isActive = activeIndex == index;
@@ -91,7 +93,7 @@ class _SbExpandingCardsState extends State<SbExpandingCards> {
                     right: index == widget.items.length - 1 ? 0 : SBSpacing.sm,
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    borderRadius: BorderRadius.circular(radius),
                     image: DecorationImage(
                       image: item.image,
                       fit: BoxFit.cover,
@@ -113,7 +115,7 @@ class _SbExpandingCardsState extends State<SbExpandingCards> {
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    borderRadius: BorderRadius.circular(radius),
                     child: Stack(
                       children: [
                         // Gradient overlay at bottom for text readability
@@ -121,7 +123,7 @@ class _SbExpandingCardsState extends State<SbExpandingCards> {
                           bottom: 0,
                           left: 0,
                           right: 0,
-                          height: widget.height * 0.4,
+                          height: height * 0.4,
                           child: AnimatedOpacity(
                             opacity: isActive ? 1.0 : 0.0,
                             duration: fadeDuration,

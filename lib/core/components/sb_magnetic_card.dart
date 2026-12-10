@@ -20,7 +20,8 @@ class SbMagneticCard extends StatefulWidget {
   State<SbMagneticCard> createState() => _SbMagneticCardState();
 }
 
-class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProviderStateMixin {
+class _SbMagneticCardState extends State<SbMagneticCard>
+    with SingleTickerProviderStateMixin {
   Offset _currentOffset = Offset.zero;
   late AnimationController _resetController;
   late Animation<Offset> _resetAnimation;
@@ -34,7 +35,7 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    
+
     _resetController.addListener(() {
       setState(() {
         _currentOffset = _resetAnimation.value;
@@ -53,22 +54,32 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
     if (_resetController.isAnimating) {
       _resetController.stop();
     }
-    
+
     // Calculate the distance of the cursor from the absolute center of the card
-    final double centerX = widget.width / 2;
-    final double centerY = widget.height / 2;
-    
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final strength =
+        widget.magneticStrength.isFinite && widget.magneticStrength > 0
+        ? widget.magneticStrength
+        : 0.0;
+    final double centerX = width / 2;
+    final double centerY = height / 2;
+    if (centerX <= 0 || centerY <= 0) return;
+
     // Normalized distance from center (-1.0 to 1.0)
-    final double normalizedX = ((localPosition.dx - centerX) / centerX).clamp(-1.0, 1.0);
-    final double normalizedY = ((localPosition.dy - centerY) / centerY).clamp(-1.0, 1.0);
-    
+    final double normalizedX = ((localPosition.dx - centerX) / centerX).clamp(
+      -1.0,
+      1.0,
+    );
+    final double normalizedY = ((localPosition.dy - centerY) / centerY).clamp(
+      -1.0,
+      1.0,
+    );
+
     setState(() {
       _isHovering = true;
       // Multiply the normalized vector by the magnetic strength
-      _currentOffset = Offset(
-        normalizedX * widget.magneticStrength,
-        normalizedY * widget.magneticStrength,
-      );
+      _currentOffset = Offset(normalizedX * strength, normalizedY * strength);
     });
   }
 
@@ -80,19 +91,19 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
       _currentOffset = Offset.zero;
       return;
     }
-    
+
     // Spring back to center
-    _resetAnimation = Tween<Offset>(
-      begin: _currentOffset,
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _resetController,
-      curve: Curves.elasticOut, // Elastic curve for that bouncy magnetic snap
-    ));
-    
+    _resetAnimation = Tween<Offset>(begin: _currentOffset, end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _resetController,
+            curve: Curves
+                .elasticOut, // Elastic curve for that bouncy magnetic snap
+          ),
+        );
+
     _resetController.forward(from: 0.0);
   }
-
 
   @override
   void didChangeDependencies() {
@@ -102,6 +113,12 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final strength =
+        widget.magneticStrength.isFinite && widget.magneticStrength > 0
+        ? widget.magneticStrength
+        : 0.0;
     return MouseRegion(
       onHover: (event) => _onPointerMove(event.localPosition),
       onExit: (_) => _onPointerExit(),
@@ -109,28 +126,30 @@ class _SbMagneticCardState extends State<SbMagneticCard> with SingleTickerProvid
         onPanUpdate: (details) => _onPointerMove(details.localPosition),
         onPanEnd: (_) => _onPointerExit(),
         child: SizedBox(
-          width: widget.width + widget.magneticStrength * 2, // Give space for movement
-          height: widget.height + widget.magneticStrength * 2,
+          width: width + strength * 2, // Give space for movement
+          height: height + strength * 2,
           child: Center(
             child: Transform.translate(
               offset: _currentOffset,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 decoration: BoxDecoration(
                   color: widget.backgroundColor,
                   borderRadius: BorderRadius.circular(16.0),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: _isHovering ? 0.3 : 0.1),
+                      color: Colors.black.withValues(
+                        alpha: _isHovering ? 0.3 : 0.1,
+                      ),
                       blurRadius: _isHovering ? 20.0 : 10.0,
                       offset: Offset(
-                        -_currentOffset.dx * 0.5, 
-                        -_currentOffset.dy * 0.5 + (_isHovering ? 10.0 : 5.0)
+                        -_currentOffset.dx * 0.5,
+                        -_currentOffset.dy * 0.5 + (_isHovering ? 10.0 : 5.0),
                       ), // Shadow shifts opposite to movement
-                    )
-                  ]
+                    ),
+                  ],
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16.0),

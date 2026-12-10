@@ -77,7 +77,8 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
 
   void _onPanUpdate(DragUpdateDetails details) {
     setState(() {
-      _dragOffset += details.delta.dx;
+      final limit = _screenWidth <= 0 ? 0.0 : _screenWidth;
+      _dragOffset = (_dragOffset + details.delta.dx).clamp(-limit, limit);
     });
   }
 
@@ -86,15 +87,18 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
     final double normalizedOffset = _screenWidth <= 0
         ? 0
         : _dragOffset / _screenWidth;
+    final threshold = widget.threshold.isFinite
+        ? widget.threshold.clamp(0.0, 1.0)
+        : 0.4;
 
     // Check if swiped past threshold OR swiped fast enough
-    if (normalizedOffset > widget.threshold || velocity > 1000) {
+    if (normalizedOffset > threshold || velocity > 1000) {
       // Swiped Right
       _animateTo(_screenWidth, () {
         widget.onLeftSwipe(); // Swiping right reveals left action
         _reset();
       });
-    } else if (normalizedOffset < -widget.threshold || velocity < -1000) {
+    } else if (normalizedOffset < -threshold || velocity < -1000) {
       // Swiped Left
       _animateTo(-_screenWidth, () {
         widget.onRightSwipe(); // Swiping left reveals right action

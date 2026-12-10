@@ -37,7 +37,23 @@ class _SbParallaxCardsState extends State<SbParallaxCards> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: widget.viewportFraction);
+    _pageController = PageController(
+      viewportFraction: widget.viewportFraction.isFinite
+          ? widget.viewportFraction.clamp(0.1, 1.0)
+          : 0.85,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant SbParallaxCards oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.cards.length != oldWidget.cards.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(0);
+        }
+      });
+    }
   }
 
   @override
@@ -48,8 +64,10 @@ class _SbParallaxCardsState extends State<SbParallaxCards> {
 
   @override
   Widget build(BuildContext context) {
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    if (widget.cards.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: widget.height,
+      height: height,
       child: PageView.builder(
         controller: _pageController,
         itemCount: widget.cards.length,
@@ -61,14 +79,19 @@ class _SbParallaxCardsState extends State<SbParallaxCards> {
             builder: (context, child) {
               double pageOffset = 0.0;
               if (_pageController.position.haveDimensions) {
-                pageOffset = _pageController.page! - index;
+                pageOffset = (_pageController.page ?? index.toDouble()) - index;
               }
 
               // Parallax calculation
-              final double alignmentOffset = pageOffset * 0.5; // Controls the strength of the parallax effect
+              final double alignmentOffset =
+                  pageOffset *
+                  0.5; // Controls the strength of the parallax effect
 
               return Container(
-                margin: const EdgeInsets.symmetric(horizontal: SBSpacing.sm, vertical: SBSpacing.md),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: SBSpacing.sm,
+                  vertical: SBSpacing.md,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(SBRadius.xl),
                   boxShadow: [
@@ -76,7 +99,7 @@ class _SbParallaxCardsState extends State<SbParallaxCards> {
                       color: Colors.black.withValues(alpha: 0.15),
                       blurRadius: 12,
                       offset: const Offset(0, 8),
-                    )
+                    ),
                   ],
                 ),
                 child: ClipRRect(
@@ -91,17 +114,20 @@ class _SbParallaxCardsState extends State<SbParallaxCards> {
                         alignment: Alignment(alignmentOffset, 0),
                         errorBuilder: (context, error, stackTrace) => Container(
                           color: Colors.grey.shade800,
-                          child: const Center(child: Icon(Icons.image_not_supported, color: Colors.white, size: 50)),
+                          child: const Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              color: Colors.white,
+                              size: 50,
+                            ),
+                          ),
                         ),
                       ),
                       // Gradient overlay
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [
-                              Colors.transparent,
-                              card.overlayColor,
-                            ],
+                            colors: [Colors.transparent, card.overlayColor],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -116,23 +142,33 @@ class _SbParallaxCardsState extends State<SbParallaxCards> {
                           children: [
                             Text(
                               card.title,
-                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                shadows: [
-                                  const Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2))
-                                ],
-                              ),
+                              style: Theme.of(context).textTheme.headlineSmall
+                                  ?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    shadows: [
+                                      const Shadow(
+                                        color: Colors.black45,
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
                             ),
                             const SizedBox(height: SBSpacing.xs),
                             Text(
                               card.subtitle,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                shadows: [
-                                  const Shadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2))
-                                ],
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    shadows: [
+                                      const Shadow(
+                                        color: Colors.black45,
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
                             ),
                           ],
                         ),
