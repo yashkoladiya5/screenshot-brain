@@ -7,12 +7,20 @@ class SbPageHeader extends StatelessWidget {
   final Widget? trailing;
   final bool showBackButton;
 
+  /// Optional override for the back button; defaults to popping the route.
+  final VoidCallback? onBack;
+
+  /// Optional screen-reader label for the back button.
+  final String? backSemanticLabel;
+
   const SbPageHeader({
     super.key,
     required this.title,
     this.subtitle,
     this.trailing,
     this.showBackButton = true,
+    this.onBack,
+    this.backSemanticLabel,
   });
 
   @override
@@ -22,19 +30,28 @@ class SbPageHeader extends StatelessWidget {
     final canPop = Navigator.canPop(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: SBSpacing.md,
+        vertical: SBSpacing.md,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (showBackButton && canPop) ...[
             Container(
               decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
                 shape: BoxShape.circle,
               ),
               child: IconButton(
-                icon: Icon(Icons.arrow_back_rounded, color: colorScheme.onSurface),
-                onPressed: () => Navigator.pop(context),
+                tooltip: backSemanticLabel ?? 'Back',
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  color: colorScheme.onSurface,
+                ),
+                onPressed: onBack ?? () => Navigator.maybePop(context),
                 splashRadius: 24,
               ),
             ),
@@ -44,11 +61,16 @@ class SbPageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ),
                 if (subtitle != null) ...[

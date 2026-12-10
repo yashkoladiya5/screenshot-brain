@@ -88,9 +88,12 @@ class SbCheckboxListItem extends StatelessWidget {
     );
 
     return Semantics(
+      container: true,
       checked: value,
       enabled: enabled,
       label: subtitle == null ? title : '$title. $subtitle',
+      onTap: enabled ? () => onChanged(!value) : null,
+      excludeSemantics: true,
       child: Opacity(opacity: enabled ? 1 : 0.5, child: control),
     );
   }

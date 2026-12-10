@@ -33,7 +33,10 @@ class SbListItem extends StatelessWidget {
               ? title
               : '$title. $subtitle',
           onTap: onTap,
-          excludeSemantics: true,
+          // Hiding the subtree made an interactive trailing widget (switch,
+          // overflow menu) unreachable for screen readers; only suppress the
+          // text when there is no trailing control to preserve.
+          excludeSemantics: trailing == null,
           child: InkWell(
             onTap: onTap,
             child: Padding(

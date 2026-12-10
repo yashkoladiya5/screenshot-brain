@@ -31,62 +31,70 @@ class SbInfoRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: SBSpacing.xs),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              style:
-                  labelStyle ??
-                  theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          const SizedBox(width: SBSpacing.md),
-          Expanded(
-            flex: 3,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    value,
-                    textAlign: TextAlign.end,
-                    maxLines: maxValueLines,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        valueStyle ??
-                        theme.textTheme.bodyMedium?.copyWith(
-                          color: isDestructiveValue
-                              ? colorScheme.error
-                              : colorScheme.onSurface,
-                          fontWeight: FontWeight.w500,
-                        ),
-                  ),
-                ),
-                if (onCopy != null) ...[
-                  const SizedBox(width: SBSpacing.xs),
-                  IconButton(
-                    tooltip: 'Copy',
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints(
-                      minWidth: SBSizes.minTouchTarget,
-                      minHeight: SBSizes.minTouchTarget,
+    return Semantics(
+      container: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SBSpacing.xs),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 2,
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    labelStyle ??
+                    theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                    onPressed: onCopy,
-                    icon: const Icon(Icons.copy_rounded, size: SBSizes.iconSm),
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: SBSpacing.md),
+            Expanded(
+              flex: 3,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: Text(
+                      value,
+                      textAlign: TextAlign.end,
+                      maxLines: maxValueLines,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          valueStyle ??
+                          theme.textTheme.bodyMedium?.copyWith(
+                            color: isDestructiveValue
+                                ? colorScheme.error
+                                : colorScheme.onSurface,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                  ),
+                  if (onCopy != null) ...[
+                    const SizedBox(width: SBSpacing.xs),
+                    IconButton(
+                      tooltip: 'Copy $label',
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: SBSizes.minTouchTarget,
+                        minHeight: SBSizes.minTouchTarget,
+                      ),
+                      onPressed: onCopy,
+                      icon: const Icon(
+                        Icons.copy_rounded,
+                        size: SBSizes.iconSm,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
