@@ -19,7 +19,8 @@ class SbWaveProgress extends StatefulWidget {
   State<SbWaveProgress> createState() => _SbWaveProgressState();
 }
 
-class _SbWaveProgressState extends State<SbWaveProgress> with SingleTickerProviderStateMixin {
+class _SbWaveProgressState extends State<SbWaveProgress>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
@@ -55,31 +56,40 @@ class _SbWaveProgressState extends State<SbWaveProgress> with SingleTickerProvid
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final waveColor = widget.color ?? theme.colorScheme.primary;
-    final bgColor = widget.backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final bgColor =
+        widget.backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final safeProgress = widget.progress.isFinite
+        ? widget.progress.clamp(0.0, 1.0)
+        : 0.0;
+    final percent = (safeProgress * 100).round();
 
-    return Container(
-      width: widget.size,
-      height: widget.size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: bgColor,
-        border: Border.all(
-          color: waveColor.withValues(alpha: 0.3),
-          width: 4.0,
+    return Semantics(
+      label: '$percent% complete',
+      value: '$percent%',
+      child: Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: bgColor,
+          border: Border.all(
+            color: waveColor.withValues(alpha: 0.3),
+            width: 4.0,
+          ),
         ),
-      ),
-      child: ClipOval(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return CustomPaint(
-              painter: _WavePainter(
-                progress: widget.progress,
-                animationValue: _controller.value,
-                color: waveColor,
-              ),
-            );
-          },
+        child: ClipOval(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return CustomPaint(
+                painter: _WavePainter(
+                  progress: safeProgress,
+                  animationValue: _controller.value,
+                  color: waveColor,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -100,7 +110,7 @@ class _WavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (progress == 0.0) return;
-    
+
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
@@ -119,9 +129,13 @@ class _WavePainter extends CustomPainter {
 
     for (double i = 0.0; i < size.width; i++) {
       // Create two sine waves offset slightly and combine them for a more organic look
-      final wave1 = math.sin((i / size.width * 2 * math.pi) + (animationValue * 2 * math.pi));
-      final wave2 = math.cos((i / size.width * math.pi) + (animationValue * 2 * math.pi));
-      
+      final wave1 = math.sin(
+        (i / size.width * 2 * math.pi) + (animationValue * 2 * math.pi),
+      );
+      final wave2 = math.cos(
+        (i / size.width * math.pi) + (animationValue * 2 * math.pi),
+      );
+
       path.lineTo(i, baseHeight + (wave1 + wave2) * waveHeight);
     }
 
@@ -133,8 +147,8 @@ class _WavePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WavePainter oldDelegate) {
-    return oldDelegate.progress != progress || 
-           oldDelegate.animationValue != animationValue ||
-           oldDelegate.color != color;
+    return oldDelegate.progress != progress ||
+        oldDelegate.animationValue != animationValue ||
+        oldDelegate.color != color;
   }
 }

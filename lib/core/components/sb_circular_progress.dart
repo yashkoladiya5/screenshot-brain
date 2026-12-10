@@ -27,7 +27,8 @@ class SbCircularProgress extends StatefulWidget {
   State<SbCircularProgress> createState() => _SbCircularProgressState();
 }
 
-class _SbCircularProgressState extends State<SbCircularProgress> with SingleTickerProviderStateMixin {
+class _SbCircularProgressState extends State<SbCircularProgress>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
   double _previousValue = 0.0;
@@ -39,22 +40,27 @@ class _SbCircularProgressState extends State<SbCircularProgress> with SingleTick
       vsync: this,
       duration: widget.animationDuration,
     );
-    
-    _animation = Tween<double>(begin: _previousValue, end: widget.value).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
-    
+
+    _animation = Tween<double>(
+      begin: _previousValue,
+      end: widget.value,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
     _controller.forward();
   }
 
   @override
   void didUpdateWidget(SbCircularProgress oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.animationDuration != oldWidget.animationDuration) {
+      _controller.duration = widget.animationDuration;
+    }
     if (widget.value != oldWidget.value) {
       _previousValue = oldWidget.value;
-      _animation = Tween<double>(begin: _previousValue, end: widget.value).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-      );
+      _animation = Tween<double>(begin: _previousValue, end: widget.value)
+          .animate(
+            CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+          );
       _controller.forward(from: 0.0);
     }
   }
@@ -69,43 +75,51 @@ class _SbCircularProgressState extends State<SbCircularProgress> with SingleTick
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final active = widget.activeColor ?? colorScheme.primary;
     final bg = widget.backgroundColor ?? colorScheme.surfaceContainerHighest;
+    final safeValue = widget.value.isFinite
+        ? widget.value.clamp(0.0, 1.0)
+        : 0.0;
+    final percent = (safeValue * 100).round();
 
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: Size(widget.size, widget.size),
-                painter: _CircularProgressPainter(
-                  progress: _animation.value,
-                  activeColor: active,
-                  backgroundColor: bg,
-                  strokeWidth: widget.strokeWidth,
-                ),
-              ),
-              if (widget.centerChild != null)
-                widget.centerChild!
-              else if (widget.showPercent)
-                Text(
-                  // The sweep arc uses the animated value directly; truncating
-                  // the label made it sit a whole percent behind the ring.
-                  '${(_animation.value.clamp(0.0, 1.0) * 100).round()}%',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+    return Semantics(
+      label: '$percent% complete',
+      value: '$percent%',
+      child: SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: Size(widget.size, widget.size),
+                  painter: _CircularProgressPainter(
+                    progress: _animation.value,
+                    activeColor: active,
+                    backgroundColor: bg,
+                    strokeWidth: widget.strokeWidth,
                   ),
                 ),
-            ],
-          );
-        },
+                if (widget.centerChild != null)
+                  widget.centerChild!
+                else if (widget.showPercent)
+                  Text(
+                    // The sweep arc uses the animated value directly; truncating
+                    // the label made it sit a whole percent behind the ring.
+                    '${(_animation.value.clamp(0.0, 1.0) * 100).round()}%',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -128,13 +142,13 @@ class _CircularProgressPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width - strokeWidth) / 2;
-    
+
     // Draw background circle
     final bgPaint = Paint()
       ..color = backgroundColor
       ..strokeWidth = strokeWidth
       ..style = PaintingStyle.stroke;
-      
+
     canvas.drawCircle(center, radius, bgPaint);
 
     // Draw active arc
@@ -152,7 +166,7 @@ class _CircularProgressPainter extends CustomPainter {
         false,
         activePaint,
       );
-      
+
       // Draw glow
       final glowPaint = Paint()
         ..color = activeColor.withValues(alpha: 0.3)
@@ -160,7 +174,7 @@ class _CircularProgressPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0)
         ..strokeCap = StrokeCap.round;
-        
+
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         -math.pi / 2,
@@ -174,8 +188,8 @@ class _CircularProgressPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CircularProgressPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-           oldDelegate.activeColor != activeColor ||
-           oldDelegate.backgroundColor != backgroundColor ||
-           oldDelegate.strokeWidth != strokeWidth;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.backgroundColor != backgroundColor ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }

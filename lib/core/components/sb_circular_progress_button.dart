@@ -35,7 +35,7 @@ class SbCircularProgressButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      enabled: !isLoading,
+      enabled: !isLoading && onPressed != null,
       label: isLoading ? 'Loading' : (semanticLabel ?? 'Button'),
       onTap: isLoading ? null : onPressed,
       excludeSemantics: true,

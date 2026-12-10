@@ -30,7 +30,10 @@ class SbCircleProgress extends StatelessWidget {
     final progressColor = color ?? colorScheme.primary;
     final bgColor = colorScheme.surfaceContainerHighest.withValues(alpha: 0.3);
 
-    final percent = (progress.clamp(0.0, 1.0) * 100).round();
+    // NaN comparisons pass the constructor assert in release, then crash the
+    // progress indicator; normalize before both the value and label.
+    final safeProgress = progress.isFinite ? progress.clamp(0.0, 1.0) : 0.0;
+    final percent = (safeProgress * 100).round();
     return Semantics(
       label: semanticLabel ?? '$percent% complete',
       value: '$percent%',
@@ -41,7 +44,7 @@ class SbCircleProgress extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             CircularProgressIndicator(
-              value: progress,
+              value: safeProgress,
               strokeWidth: strokeWidth,
               backgroundColor: bgColor,
               valueColor: AlwaysStoppedAnimation<Color>(progressColor),

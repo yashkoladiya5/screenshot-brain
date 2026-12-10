@@ -67,6 +67,20 @@ class _SbProgressButtonState extends State<SbProgressButton>
   }
 
   @override
+  void didUpdateWidget(covariant SbProgressButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.width != oldWidget.width || widget.height != oldWidget.height) {
+      _widthAnimation = Tween<double>(begin: widget.width, end: widget.height)
+          .animate(
+            CurvedAnimation(
+              parent: _widthController,
+              curve: Curves.easeInOutCubic,
+            ),
+          );
+    }
+  }
+
+  @override
   void dispose() {
     _widthController.dispose();
     _colorController.dispose();
@@ -125,31 +139,44 @@ class _SbProgressButtonState extends State<SbProgressButton>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: Listenable.merge([_widthController, _colorController]),
-      builder: (context, child) {
-        return GestureDetector(
-          onTap: _handlePress,
-          child: Container(
-            width: _widthAnimation.value,
-            height: widget.height,
-            decoration: BoxDecoration(
-              color: _colorAnimation.value,
-              borderRadius: BorderRadius.circular(widget.height / 2),
-              boxShadow: [
-                BoxShadow(
-                  color: (_colorAnimation.value ?? Colors.black).withValues(
-                    alpha: 0.3,
+    final label = switch (_state) {
+      ButtonState.idle => widget.idleText,
+      ButtonState.loading => 'Loading',
+      ButtonState.success => widget.successText,
+      ButtonState.error => widget.errorText,
+    };
+    return Semantics(
+      button: true,
+      enabled: _state == ButtonState.idle,
+      liveRegion: _state != ButtonState.idle,
+      label: label,
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_widthController, _colorController]),
+        builder: (context, child) {
+          return GestureDetector(
+            onTap: _handlePress,
+            child: Container(
+              width: _widthAnimation.value,
+              height: widget.height,
+              decoration: BoxDecoration(
+                color: _colorAnimation.value,
+                borderRadius: BorderRadius.circular(widget.height / 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: (_colorAnimation.value ?? Colors.black).withValues(
+                      alpha: 0.3,
+                    ),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+                ],
+              ),
+              child: Center(child: _buildContent()),
             ),
-            child: Center(child: _buildContent()),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
