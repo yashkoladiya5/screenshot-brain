@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
 class SbBarChart3DData {
   final String label;
@@ -31,67 +32,78 @@ class SbBarChart3D extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final safeHeight = height < 0 ? 0.0 : height;
+    final safeMax = maxValue.isFinite && maxValue > 0 ? maxValue : 1.0;
+    final safeBarWidth = barWidth < 0 ? 0.0 : barWidth;
+    final safeDepth = depth < 0 ? 0.0 : depth;
+    final summary = data
+        .map((item) => '${item.label} ${item.value.toStringAsFixed(0)}')
+        .join(', ');
 
-    return SizedBox(
-      height: height,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: data.map((item) {
-          final percentage = (item.value / maxValue).clamp(0.0, 1.0);
-          final barHeight = percentage * (height - 40); // 40 for label
+    return Semantics(
+      label: 'Bar chart. $summary',
+      child: SizedBox(
+        height: safeHeight,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: data.map((item) {
+            final value = item.value.isFinite ? item.value : 0.0;
+            final percentage = (value / safeMax).clamp(0.0, 1.0);
+            final barHeight = percentage * (safeHeight - 40); // 40 for label
 
-          final baseColor = item.color ?? theme.colorScheme.primary;
+            final baseColor = item.color ?? theme.colorScheme.primary;
 
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              // Value label
-              Text(
-                item.value.toStringAsFixed(0),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurfaceVariant,
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // Value label
+                Text(
+                  value.toStringAsFixed(0),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
 
-              // 3D Bar
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: barHeight),
-                duration: const Duration(milliseconds: 1000),
-                // Elastic overshoot grow-in. The layout box stays at its final
-                // size while the painter animates, so the bounce renders
-                // without overflowing the surrounding Column.
-                curve: Curves.elasticOut,
-                builder: (context, val, child) {
-                  return SizedBox(
-                    width: barWidth + depth,
-                    height: barHeight + depth,
-                    child: CustomPaint(
-                      painter: _Bar3DPainter(
-                        color: baseColor,
-                        barWidth: barWidth,
-                        barHeight: val,
-                        fullBarHeight: barHeight,
-                        depth: depth,
+                // 3D Bar
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: barHeight),
+                  duration: const Duration(milliseconds: 1000),
+                  // Elastic overshoot grow-in. The layout box stays at its final
+                  // size while the painter animates, so the bounce renders
+                  // without overflowing the surrounding Column.
+                  curve: Curves.elasticOut,
+                  builder: (context, val, child) {
+                    return SizedBox(
+                      width: safeBarWidth + safeDepth,
+                      height: math.max(0.0, barHeight + safeDepth),
+                      child: CustomPaint(
+                        painter: _Bar3DPainter(
+                          color: baseColor,
+                          barWidth: safeBarWidth,
+                          barHeight: val,
+                          fullBarHeight: barHeight,
+                          depth: safeDepth,
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 8),
-              // Bottom label
-              Text(
-                item.label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                    );
+                  },
                 ),
-              ),
-            ],
-          );
-        }).toList(),
+
+                const SizedBox(height: 8),
+                // Bottom label
+                Text(
+                  item.label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            );
+          }).toList(),
+        ),
       ),
     );
   }

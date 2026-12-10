@@ -35,7 +35,8 @@ class SbBubbleChart extends StatefulWidget {
   State<SbBubbleChart> createState() => _SbBubbleChartState();
 }
 
-class _SbBubbleChartState extends State<SbBubbleChart> with SingleTickerProviderStateMixin {
+class _SbBubbleChartState extends State<SbBubbleChart>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -46,11 +47,8 @@ class _SbBubbleChartState extends State<SbBubbleChart> with SingleTickerProvider
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-    
-    _animation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.elasticOut,
-    );
+
+    _animation = CurvedAnimation(parent: _controller, curve: Curves.elasticOut);
 
     if (widget.animated) {
       _controller.forward();
@@ -58,7 +56,7 @@ class _SbBubbleChartState extends State<SbBubbleChart> with SingleTickerProvider
       _controller.value = 1.0;
     }
   }
-  
+
   @override
   void didUpdateWidget(SbBubbleChart oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -75,20 +73,30 @@ class _SbBubbleChartState extends State<SbBubbleChart> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      width: widget.width,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          return CustomPaint(
-            painter: _BubblePainter(
-              data: widget.data,
-              progress: _animation.value,
-              theme: Theme.of(context),
-            ),
-          );
-        },
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final summary = widget.data
+        .map((bubble) => bubble.label ?? bubble.size.toStringAsFixed(0))
+        .join(', ');
+    return Semantics(
+      label: summary.isEmpty ? 'Bubble chart' : 'Bubble chart. $summary',
+      child: SizedBox(
+        height: height,
+        width: width,
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            return CustomPaint(
+              painter: _BubblePainter(
+                data: widget.data,
+                progress: _animation.value,
+                theme: Theme.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                textDirection: Directionality.of(context),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -98,41 +106,55 @@ class _BubblePainter extends CustomPainter {
   final List<SbBubbleData> data;
   final double progress;
   final ThemeData theme;
+  final TextScaler textScaler;
+  final TextDirection textDirection;
 
   _BubblePainter({
     required this.data,
     required this.progress,
     required this.theme,
+    required this.textScaler,
+    required this.textDirection,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final textPainter = TextPainter(
-      textDirection: TextDirection.ltr,
+      textDirection: textDirection,
       textAlign: TextAlign.center,
+      textScaler: textScaler,
     );
 
     for (var bubble in data) {
+      if (!bubble.x.isFinite || !bubble.y.isFinite || !bubble.size.isFinite) {
+        continue;
+      }
       // Calculate center position
-      final centerX = bubble.x * size.width;
-      final centerY = size.height - (bubble.y * size.height); // Invert Y axis
-      
-      final currentRadius = bubble.size * progress;
-      
+      final centerX = bubble.x.clamp(0.0, 1.0) * size.width;
+      final centerY =
+          size.height -
+          (bubble.y.clamp(0.0, 1.0) * size.height); // Invert Y axis
+
+      final currentRadius = math.max(0.0, bubble.size) * progress;
+
       if (currentRadius <= 0) continue;
 
       // Draw shadow
       final shadowPaint = Paint()
         ..color = bubble.color.withValues(alpha: 0.3 * progress)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-      
-      canvas.drawCircle(Offset(centerX, centerY + 8), currentRadius * 0.9, shadowPaint);
+
+      canvas.drawCircle(
+        Offset(centerX, centerY + 8),
+        currentRadius * 0.9,
+        shadowPaint,
+      );
 
       // Draw bubble
       final paint = Paint()
         ..color = bubble.color
         ..style = PaintingStyle.fill;
-        
+
       // Add gradient to make it look like a 3D sphere
       final gradient = RadialGradient(
         center: const Alignment(-0.3, -0.3),
@@ -140,12 +162,17 @@ class _BubblePainter extends CustomPainter {
         colors: [
           Colors.white.withValues(alpha: 0.6),
           bubble.color,
-          bubble.color.withValues(alpha: 0.8), // using raw opacity here as we're mixing with base color
+          bubble.color.withValues(
+            alpha: 0.8,
+          ), // using raw opacity here as we're mixing with base color
         ],
         stops: const [0.0, 0.4, 1.0],
       );
-      
-      final rect = Rect.fromCircle(center: Offset(centerX, centerY), radius: currentRadius);
+
+      final rect = Rect.fromCircle(
+        center: Offset(centerX, centerY),
+        radius: currentRadius,
+      );
       paint.shader = gradient.createShader(rect);
 
       canvas.drawCircle(Offset(centerX, centerY), currentRadius, paint);
@@ -155,19 +182,25 @@ class _BubblePainter extends CustomPainter {
         textPainter.text = TextSpan(
           text: bubble.label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: bubble.color.computeLuminance() > 0.5 ? Colors.black87 : Colors.white,
+            color: bubble.color.computeLuminance() > 0.5
+                ? Colors.black87
+                : Colors.white,
             fontWeight: FontWeight.bold,
             fontSize: math.max(8, currentRadius / 3), // Scale text with bubble
           ),
         );
         textPainter.layout(maxWidth: currentRadius * 1.8); // Ensure it fits
-        
+
         textPainter.paint(
           canvas,
-          Offset(centerX - (textPainter.width / 2), centerY - (textPainter.height / 2)),
+          Offset(
+            centerX - (textPainter.width / 2),
+            centerY - (textPainter.height / 2),
+          ),
         );
       }
     }
+    textPainter.dispose();
   }
 
   @override

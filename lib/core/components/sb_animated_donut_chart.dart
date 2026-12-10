@@ -6,7 +6,7 @@ class SbDonutChartItem {
   final Color color;
   final String label;
 
-  SbDonutChartItem({
+  const SbDonutChartItem({
     required this.value,
     required this.color,
     required this.label,
@@ -31,7 +31,8 @@ class SbAnimatedDonutChart extends StatefulWidget {
   State<SbAnimatedDonutChart> createState() => _SbAnimatedDonutChartState();
 }
 
-class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart> with SingleTickerProviderStateMixin {
+class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   int? _hoveredIndex;
 
@@ -48,6 +49,9 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart> with Single
   @override
   void didUpdateWidget(SbAnimatedDonutChart oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.animationDuration != oldWidget.animationDuration) {
+      _controller.duration = widget.animationDuration;
+    }
     if (widget.items != oldWidget.items) {
       _controller.forward(from: 0.0);
     }
@@ -62,7 +66,7 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart> with Single
   void _onPanUpdate(Offset localPosition, Size size) {
     final Offset center = Offset(size.width / 2, size.height / 2);
     final Offset relativePosition = localPosition - center;
-    
+
     final double distance = relativePosition.distance;
     if (distance < widget.holeRadius || distance > widget.radius + 20) {
       if (_hoveredIndex != null) {
@@ -75,12 +79,17 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart> with Single
     angle = (angle + math.pi / 2) % (2 * math.pi);
     if (angle < 0) angle += 2 * math.pi;
 
-    double totalValue = widget.items.fold(0, (sum, item) => sum + item.value);
-    if (totalValue == 0) return;
+    final totalValue = widget.items.fold<double>(
+      0,
+      (sum, item) =>
+          sum + (item.value.isFinite && item.value > 0 ? item.value : 0),
+    );
+    if (totalValue <= 0) return;
 
     double currentAngle = 0;
     for (int i = 0; i < widget.items.length; i++) {
-      final double sweepAngle = (widget.items[i].value / totalValue) * 2 * math.pi;
+      final double sweepAngle =
+          (widget.items[i].value / totalValue) * 2 * math.pi;
       if (angle >= currentAngle && angle <= currentAngle + sweepAngle) {
         if (_hoveredIndex != i) {
           setState(() => _hoveredIndex = i);
@@ -93,30 +102,52 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart> with Single
 
   @override
   Widget build(BuildContext context) {
-    final double widgetSize = widget.radius * 2 + 40; 
+    final radius = widget.radius < 0 ? 0.0 : widget.radius;
+    final holeRadius = widget.holeRadius < 0 ? 0.0 : widget.holeRadius;
+    final widgetSize = radius * 2 + 40;
+    final total = widget.items.fold<double>(
+      0,
+      (sum, item) =>
+          sum + (item.value.isFinite && item.value > 0 ? item.value : 0),
+    );
+    final summary = widget.items
+        .where((item) => item.value.isFinite && item.value > 0)
+        .map(
+          (item) => total <= 0
+              ? item.label
+              : '${item.label} ${(item.value / total * 100).round()}%',
+        )
+        .join(', ');
 
-    return GestureDetector(
-      onPanDown: (details) => _onPanUpdate(details.localPosition, Size(widgetSize, widgetSize)),
-      onPanUpdate: (details) => _onPanUpdate(details.localPosition, Size(widgetSize, widgetSize)),
-      onPanEnd: (_) => setState(() => _hoveredIndex = null),
-      onPanCancel: () => setState(() => _hoveredIndex = null),
-      child: SizedBox(
-        width: widgetSize,
-        height: widgetSize,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return CustomPaint(
-              size: Size(widgetSize, widgetSize),
-              painter: _DonutChartPainter(
-                items: widget.items,
-                animationValue: Curves.easeOutCubic.transform(_controller.value),
-                hoveredIndex: _hoveredIndex,
-                radius: widget.radius,
-                holeRadius: widget.holeRadius,
-              ),
-            );
-          },
+    return Semantics(
+      label: summary.isEmpty ? 'Donut chart' : 'Donut chart. $summary',
+      child: GestureDetector(
+        onPanDown: (details) =>
+            _onPanUpdate(details.localPosition, Size(widgetSize, widgetSize)),
+        onPanUpdate: (details) =>
+            _onPanUpdate(details.localPosition, Size(widgetSize, widgetSize)),
+        onPanEnd: (_) => setState(() => _hoveredIndex = null),
+        onPanCancel: () => setState(() => _hoveredIndex = null),
+        child: SizedBox(
+          width: widgetSize,
+          height: widgetSize,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return CustomPaint(
+                size: Size(widgetSize, widgetSize),
+                painter: _DonutChartPainter(
+                  items: widget.items,
+                  animationValue: Curves.easeOutCubic.transform(
+                    _controller.value,
+                  ),
+                  hoveredIndex: _hoveredIndex,
+                  radius: radius,
+                  holeRadius: holeRadius,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -141,61 +172,68 @@ class _DonutChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Offset center = Offset(size.width / 2, size.height / 2);
-    final double totalValue = items.fold(0, (sum, item) => sum + item.value);
-    
-    if (totalValue == 0) return;
+    final double totalValue = items.fold<double>(
+      0,
+      (sum, item) =>
+          sum + (item.value.isFinite && item.value > 0 ? item.value : 0),
+    );
 
-    double currentAngle = -math.pi / 2; 
+    if (totalValue <= 0) return;
+
+    double currentAngle = -math.pi / 2;
 
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
-      final double sweepAngle = (item.value / totalValue) * 2 * math.pi;
+      final safeValue = item.value.isFinite && item.value > 0
+          ? item.value
+          : 0.0;
+      final double sweepAngle = (safeValue / totalValue) * 2 * math.pi;
       final double animatedSweepAngle = sweepAngle * animationValue;
 
       final bool isHovered = i == hoveredIndex;
       final double currentOuterRadius = isHovered ? radius + 15 : radius;
-      
+
       final Paint paint = Paint()
         ..color = item.color
         ..style = PaintingStyle.fill;
 
       final Path path = Path();
-      
+
       path.moveTo(
         center.dx + holeRadius * math.cos(currentAngle),
         center.dy + holeRadius * math.sin(currentAngle),
       );
-      
+
       path.lineTo(
         center.dx + currentOuterRadius * math.cos(currentAngle),
         center.dy + currentOuterRadius * math.sin(currentAngle),
       );
-      
+
       path.arcTo(
         Rect.fromCircle(center: center, radius: currentOuterRadius),
         currentAngle,
         animatedSweepAngle,
         false,
       );
-      
+
       path.lineTo(
         center.dx + holeRadius * math.cos(currentAngle + animatedSweepAngle),
         center.dy + holeRadius * math.sin(currentAngle + animatedSweepAngle),
       );
-      
+
       path.arcTo(
         Rect.fromCircle(center: center, radius: holeRadius),
         currentAngle + animatedSweepAngle,
-        -animatedSweepAngle, 
+        -animatedSweepAngle,
         false,
       );
-      
+
       path.close();
-      
+
       if (isHovered) {
         canvas.drawShadow(path, Colors.black, 8, true);
       }
-      
+
       canvas.drawPath(path, paint);
 
       currentAngle += sweepAngle;
@@ -205,7 +243,7 @@ class _DonutChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DonutChartPainter oldDelegate) {
     return oldDelegate.animationValue != animationValue ||
-           oldDelegate.hoveredIndex != hoveredIndex ||
-           oldDelegate.items != items;
+        oldDelegate.hoveredIndex != hoveredIndex ||
+        oldDelegate.items != items;
   }
 }

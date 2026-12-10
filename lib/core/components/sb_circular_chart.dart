@@ -35,7 +35,8 @@ class SbCircularChart extends StatefulWidget {
   State<SbCircularChart> createState() => _SbCircularChartState();
 }
 
-class _SbCircularChartState extends State<SbCircularChart> with SingleTickerProviderStateMixin {
+class _SbCircularChartState extends State<SbCircularChart>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -57,6 +58,9 @@ class _SbCircularChartState extends State<SbCircularChart> with SingleTickerProv
   void didUpdateWidget(SbCircularChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Simple re-trigger if data changes
+    if (widget.animationDuration != oldWidget.animationDuration) {
+      _controller.duration = widget.animationDuration;
+    }
     if (widget.data != oldWidget.data) {
       _controller.value = 0.0;
       _controller.forward();
@@ -71,34 +75,52 @@ class _SbCircularChartState extends State<SbCircularChart> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          AnimatedBuilder(
-            animation: _animation,
-            builder: (context, child) {
-              return CustomPaint(
-                size: Size(widget.size, widget.size),
-                painter: _CircularChartPainter(
-                  data: widget.data,
-                  progress: _animation.value,
-                  strokeWidth: widget.strokeWidth,
-                  gapDegrees: widget.gap,
-                ),
-              );
-            },
-          ),
-          if (widget.centerChild != null)
-            Container(
-              width: widget.size - (widget.strokeWidth * 2) - 16,
-              height: widget.size - (widget.strokeWidth * 2) - 16,
-              alignment: Alignment.center,
-              child: widget.centerChild!,
+    final size = widget.size < 0 ? 0.0 : widget.size;
+    final strokeWidth = widget.strokeWidth < 0 ? 0.0 : widget.strokeWidth;
+    final total = widget.data.fold<double>(
+      0,
+      (sum, item) =>
+          sum + (item.value.isFinite && item.value > 0 ? item.value : 0),
+    );
+    final summary = widget.data
+        .where((item) => item.value.isFinite && item.value > 0)
+        .map(
+          (item) => total <= 0
+              ? (item.label ?? item.value.toStringAsFixed(1))
+              : '${item.label ?? 'Segment'} ${(item.value / total * 100).round()}%',
+        )
+        .join(', ');
+    return Semantics(
+      label: summary.isEmpty ? 'Chart' : 'Chart. $summary',
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: _animation,
+              builder: (context, child) {
+                return CustomPaint(
+                  size: Size(size, size),
+                  painter: _CircularChartPainter(
+                    data: widget.data,
+                    progress: _animation.value,
+                    strokeWidth: strokeWidth,
+                    gapDegrees: widget.gap,
+                  ),
+                );
+              },
             ),
-        ],
+            if (widget.centerChild != null)
+              Container(
+                width: math.max(0.0, size - (strokeWidth * 2) - 16),
+                height: math.max(0.0, size - (strokeWidth * 2) - 16),
+                alignment: Alignment.center,
+                child: widget.centerChild!,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -128,15 +150,15 @@ class _CircularChartPainter extends CustomPainter {
     // Calculate total value
     double total = 0;
     for (var d in data) {
-      total += d.value;
+      if (d.value.isFinite && d.value > 0) total += d.value;
     }
-    if (total == 0) return;
+    if (total <= 0) return;
 
     final gapRadians = (gapDegrees * math.pi) / 180.0;
-    
+
     // If only one item, don't draw a gap
     final effectiveGap = data.length > 1 ? gapRadians : 0.0;
-    
+
     // Calculate total sweep available (2pi minus gaps)
     final totalAvailableRadians = (2 * math.pi) - (effectiveGap * data.length);
     if (totalAvailableRadians <= 0) return;
@@ -145,11 +167,14 @@ class _CircularChartPainter extends CustomPainter {
 
     for (var item in data) {
       // Calculate this segment's raw portion of the whole
-      final portion = item.value / total;
-      
+      final safeValue = item.value.isFinite && item.value > 0
+          ? item.value
+          : 0.0;
+      final portion = safeValue / total;
+
       // Calculate actual sweep angle based on available space and animation progress
       final sweepAngle = (portion * totalAvailableRadians) * progress;
-      
+
       if (sweepAngle > 0) {
         final paint = Paint()
           ..color = item.color
@@ -157,13 +182,7 @@ class _CircularChartPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round;
 
-        canvas.drawArc(
-          rect,
-          startAngle,
-          sweepAngle,
-          false,
-          paint,
-        );
+        canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
       }
 
       // Move start angle forward for the next segment, including the gap
@@ -175,8 +194,8 @@ class _CircularChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CircularChartPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-           oldDelegate.strokeWidth != strokeWidth ||
-           oldDelegate.gapDegrees != gapDegrees ||
-           oldDelegate.data != data;
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.gapDegrees != gapDegrees ||
+        oldDelegate.data != data;
   }
 }

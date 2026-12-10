@@ -18,18 +18,25 @@ class SbSparkline extends StatelessWidget {
 
     final theme = Theme.of(context);
     final lineColor = color ?? theme.colorScheme.primary;
+    final summary = data
+        .where((value) => value.isFinite)
+        .map((value) => value.toStringAsFixed(1))
+        .join(', ');
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return CustomPaint(
-          size: Size(constraints.maxWidth, constraints.maxHeight),
-          painter: _SparklinePainter(
-            data: data,
-            color: lineColor,
-            lineWidth: lineWidth,
-          ),
-        );
-      },
+    return Semantics(
+      label: summary.isEmpty ? 'Sparkline' : 'Sparkline. $summary',
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return CustomPaint(
+            size: Size(constraints.maxWidth, constraints.maxHeight),
+            painter: _SparklinePainter(
+              data: data,
+              color: lineColor,
+              lineWidth: lineWidth < 0 ? 0.0 : lineWidth,
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -61,24 +68,23 @@ class _SparklinePainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [
-          color.withValues(alpha: 0.3),
-          color.withValues(alpha: 0.0),
-        ],
+        colors: [color.withValues(alpha: 0.3), color.withValues(alpha: 0.0)],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
     final path = Path();
     final fillPath = Path();
 
-    final maxVal = data.reduce((a, b) => a > b ? a : b);
-    final minVal = data.reduce((a, b) => a < b ? a : b);
+    final values = data.where((value) => value.isFinite).toList();
+    if (values.length < 2) return;
+    final maxVal = values.reduce((a, b) => a > b ? a : b);
+    final minVal = values.reduce((a, b) => a < b ? a : b);
     final range = (maxVal - minVal) == 0 ? 1.0 : (maxVal - minVal);
 
-    final widthStep = size.width / (data.length - 1);
+    final widthStep = size.width / (values.length - 1);
 
-    for (int i = 0; i < data.length; i++) {
+    for (int i = 0; i < values.length; i++) {
       final x = i * widthStep;
-      final y = size.height - ((data[i] - minVal) / range) * size.height;
+      final y = size.height - ((values[i] - minVal) / range) * size.height;
 
       if (i == 0) {
         path.moveTo(x, y);
@@ -88,8 +94,8 @@ class _SparklinePainter extends CustomPainter {
         path.lineTo(x, y);
         fillPath.lineTo(x, y);
       }
-      
-      if (i == data.length - 1) {
+
+      if (i == values.length - 1) {
         fillPath.lineTo(x, size.height);
         fillPath.close();
       }
@@ -101,8 +107,8 @@ class _SparklinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SparklinePainter oldDelegate) {
-    return oldDelegate.data != data || 
-           oldDelegate.color != color || 
-           oldDelegate.lineWidth != lineWidth;
+    return oldDelegate.data != data ||
+        oldDelegate.color != color ||
+        oldDelegate.lineWidth != lineWidth;
   }
 }
