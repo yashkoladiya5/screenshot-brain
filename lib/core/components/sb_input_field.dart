@@ -16,12 +16,23 @@ class SbInputField extends StatelessWidget {
   /// "We never share this". Ignored while [errorText] is set.
   final String? helperText;
 
-  /// Text shown when the field is empty and unfocused, in addition to
-  /// [hintText].
-  final String? helperTextMaxLines;
+  /// Maximum number of lines the helper text may occupy.
+  final int helperTextMaxLines;
 
   /// Whether the label is required and marked with an asterisk.
   final bool isRequired;
+
+  /// Disables the field and dims the label.
+  final bool enabled;
+
+  /// Optional hard character limit.
+  final int? maxLength;
+
+  /// Keyboard action; defaults to `next` for single-line fields.
+  final TextInputAction? textInputAction;
+
+  /// Optional screen-reader label when [label] is abbreviated.
+  final String? semanticLabel;
 
   const SbInputField({
     super.key,
@@ -35,8 +46,12 @@ class SbInputField extends StatelessWidget {
     this.errorText,
     this.onChanged,
     this.helperText,
-    this.helperTextMaxLines,
+    this.helperTextMaxLines = 2,
     this.isRequired = false,
+    this.enabled = true,
+    this.maxLength,
+    this.textInputAction,
+    this.semanticLabel,
   });
 
   @override
@@ -55,7 +70,9 @@ class SbInputField extends StatelessWidget {
               label,
               style: textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
+                color: enabled
+                    ? colorScheme.onSurface
+                    : colorScheme.onSurface.withValues(alpha: 0.5),
               ),
             ),
             if (isRequired)
@@ -69,49 +86,60 @@ class SbInputField extends StatelessWidget {
           ],
         ),
         const SizedBox(height: SBSpacing.xs),
-        TextField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          onChanged: onChanged,
-          style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: textTheme.bodyLarge?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-            ),
-            errorText: errorText,
-            helperText: errorText == null ? helperText : null,
-            helperMaxLines: 2,
-            prefixIcon: prefixIcon,
-            suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: colorScheme.surfaceContainerHighest.withValues(
-              alpha: 0.5,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: SBSpacing.md,
-              vertical: SBSpacing.md,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide(color: colorScheme.primary, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide(color: colorScheme.error, width: 1.5),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide(color: colorScheme.error, width: 2),
+        Semantics(
+          textField: true,
+          label: semanticLabel ?? label,
+          child: TextField(
+            controller: controller,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            onChanged: onChanged,
+            enabled: enabled,
+            maxLength: maxLength,
+            textInputAction: textInputAction ?? TextInputAction.next,
+            style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: textTheme.bodyLarge?.copyWith(
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
+              errorText: errorText,
+              helperText: errorText == null ? helperText : null,
+              helperMaxLines: helperTextMaxLines.clamp(1, 6),
+              prefixIcon: prefixIcon,
+              suffixIcon: suffixIcon,
+              filled: true,
+              fillColor: colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.5,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: SBSpacing.md,
+                vertical: SBSpacing.md,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide.none,
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide(color: colorScheme.primary, width: 2),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide(color: colorScheme.error, width: 1.5),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide(color: colorScheme.error, width: 2),
+              ),
             ),
           ),
         ),

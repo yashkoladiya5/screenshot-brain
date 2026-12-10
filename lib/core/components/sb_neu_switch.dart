@@ -8,6 +8,12 @@ class SbNeuSwitch extends StatefulWidget {
   final double width;
   final double height;
 
+  /// Accessibility label; defaults to `Toggle`.
+  final String? semanticLabel;
+
+  /// Disables taps and dims the control.
+  final bool enabled;
+
   const SbNeuSwitch({
     super.key,
     required this.value,
@@ -16,6 +22,8 @@ class SbNeuSwitch extends StatefulWidget {
     this.backgroundColor = const Color(0xFFE0E5EC),
     this.width = 80.0,
     this.height = 40.0,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -93,6 +101,7 @@ class _SbNeuSwitchState extends State<SbNeuSwitch>
   }
 
   void _toggle() {
+    if (!widget.enabled) return;
     widget.onChanged(!widget.value);
   }
 
@@ -101,77 +110,81 @@ class _SbNeuSwitchState extends State<SbNeuSwitch>
     return Semantics(
       button: true,
       toggled: widget.value,
-      label: 'Toggle',
-      onTap: _toggle,
+      enabled: widget.enabled,
+      label: widget.semanticLabel ?? 'Toggle',
+      onTap: widget.enabled ? _toggle : null,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: _toggle,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Container(
-              width: widget.width,
-              height: widget.height,
-              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              decoration: BoxDecoration(
-                color: widget.backgroundColor,
-                borderRadius: BorderRadius.circular(widget.height / 2),
-                // Simulating inner shadow with standard shadows or just plain track
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    offset: const Offset(2, 2),
-                    blurRadius: 4,
-                  ),
-                ],
-              ),
-              child: Align(
-                alignment: _alignmentAnimation.value,
-                child: Container(
-                  width: widget.height - 8,
-                  height: widget.height - 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: widget.backgroundColor,
-                    // Drop shadow effect for the thumb to make it pop out
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.white,
-                        offset: const Offset(-3, -3),
-                        blurRadius: 5,
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        offset: const Offset(3, 3),
-                        blurRadius: 5,
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Container(
-                      width: (widget.height - 8) * 0.4,
-                      height: (widget.height - 8) * 0.4,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _colorAnimation.value,
-                        boxShadow: widget.value
-                            ? [
-                                BoxShadow(
-                                  color: _colorAnimation.value!.withValues(
-                                    alpha: 0.5,
+      child: Opacity(
+        opacity: widget.enabled ? 1 : 0.5,
+        child: GestureDetector(
+          onTap: widget.enabled ? _toggle : null,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return Container(
+                width: widget.width,
+                height: widget.height,
+                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                decoration: BoxDecoration(
+                  color: widget.backgroundColor,
+                  borderRadius: BorderRadius.circular(widget.height / 2),
+                  // Simulating inner shadow with standard shadows or just plain track
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      offset: const Offset(2, 2),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+                child: Align(
+                  alignment: _alignmentAnimation.value,
+                  child: Container(
+                    width: widget.height - 8,
+                    height: widget.height - 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: widget.backgroundColor,
+                      // Drop shadow effect for the thumb to make it pop out
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.white,
+                          offset: const Offset(-3, -3),
+                          blurRadius: 5,
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          offset: const Offset(3, 3),
+                          blurRadius: 5,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Container(
+                        width: (widget.height - 8) * 0.4,
+                        height: (widget.height - 8) * 0.4,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _colorAnimation.value,
+                          boxShadow: widget.value
+                              ? [
+                                  BoxShadow(
+                                    color: _colorAnimation.value!.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                    blurRadius: 5,
+                                    spreadRadius: 1,
                                   ),
-                                  blurRadius: 5,
-                                  spreadRadius: 1,
-                                ),
-                              ]
-                            : [],
+                                ]
+                              : [],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

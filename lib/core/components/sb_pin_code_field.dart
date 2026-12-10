@@ -7,11 +7,19 @@ class SbPinCodeField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String>? onCompleted;
 
+  /// Accessibility label for the group; defaults to `N-digit PIN`.
+  final String? semanticLabel;
+
+  /// Disables every box without changing the layout.
+  final bool enabled;
+
   const SbPinCodeField({
     super.key,
     this.length = 4,
     required this.onChanged,
     this.onCompleted,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -22,40 +30,82 @@ class _SbPinCodeFieldState extends State<SbPinCodeField> {
   late List<TextEditingController> _controllers;
   late List<FocusNode> _focusNodes;
 
+  /// Last full PIN reported, so editing a middle digit of an already-complete
+  /// code does not fire completion again with the same string.
+  String? _completedPin;
+
+  int get _length => widget.length < 1 ? 1 : widget.length;
+
+  void _allocate() {
+    _controllers = List.generate(_length, (index) => TextEditingController());
+    _focusNodes = List.generate(_length, (index) {
+      final node = FocusNode();
+      node.onKeyEvent = (_, event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.backspace &&
+            _controllers[index].text.isEmpty &&
+            index > 0) {
+          _focusNodes[index - 1].requestFocus();
+          _controllers[index - 1].clear();
+        }
+        return KeyEventResult.ignored;
+      };
+      return node;
+    });
+  }
+
+  void _disposeNodes() {
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    _controllers = List.generate(widget.length, (index) => TextEditingController());
-    _focusNodes = List.generate(widget.length, (index) => FocusNode());
+    _allocate();
+  }
+
+  @override
+  void didUpdateWidget(covariant SbPinCodeField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.length != oldWidget.length) {
+      // The old controllers/focus nodes were sized for the previous length;
+      // keeping them left missing boxes or an out-of-range index on backspace.
+      _disposeNodes();
+      _allocate();
+      _completedPin = null;
+    }
   }
 
   @override
   void dispose() {
-    for (var controller in _controllers) {
-      controller.dispose();
-    }
-    for (var node in _focusNodes) {
-      node.dispose();
-    }
+    _disposeNodes();
     super.dispose();
   }
 
   void _onChanged(String value, int index) {
     if (value.isNotEmpty) {
-      if (index < widget.length - 1) {
+      if (index < _length - 1) {
         _focusNodes[index + 1].requestFocus();
       } else {
         _focusNodes[index].unfocus();
       }
-    } else if (value.isEmpty && index > 0) {
+    } else if (index > 0) {
       _focusNodes[index - 1].requestFocus();
     }
 
     final fullPin = _controllers.map((e) => e.text).join();
     widget.onChanged(fullPin);
 
-    if (fullPin.length == widget.length) {
+    if (fullPin.length == _length && fullPin != _completedPin) {
+      _completedPin = fullPin;
       widget.onCompleted?.call(fullPin);
+    } else if (fullPin.length < _length) {
+      _completedPin = null;
     }
   }
 
@@ -64,42 +114,53 @@ class _SbPinCodeFieldState extends State<SbPinCodeField> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: List.generate(widget.length, (index) {
-        return Container(
-          width: 50,
-          height: 60,
-          margin: const EdgeInsets.symmetric(horizontal: SBSpacing.xs),
-          child: TextField(
-            controller: _controllers[index],
-            focusNode: _focusNodes[index],
-            keyboardType: TextInputType.number,
-            textAlign: TextAlign.center,
-            maxLength: 1,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
-            ),
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              counterText: '',
-              filled: true,
-              fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              contentPadding: EdgeInsets.zero,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(SBRadius.md),
-                borderSide: BorderSide(color: colorScheme.outlineVariant),
+    return Semantics(
+      container: true,
+      label: widget.semanticLabel ?? '$_length-digit PIN',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: List.generate(_length, (index) {
+          return Container(
+            width: 50,
+            height: 60,
+            margin: const EdgeInsets.symmetric(horizontal: SBSpacing.xs),
+            child: TextField(
+              controller: _controllers[index],
+              focusNode: _focusNodes[index],
+              enabled: widget.enabled,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              maxLength: 1,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onSurface,
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(SBRadius.md),
-                borderSide: BorderSide(color: colorScheme.primary, width: 2),
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                counterText: '',
+                filled: true,
+                fillColor: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.3,
+                ),
+                contentPadding: EdgeInsets.zero,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SBRadius.md),
+                  borderSide: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SBRadius.md),
+                  borderSide: BorderSide(color: colorScheme.outlineVariant),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SBRadius.md),
+                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
+                ),
               ),
+              onChanged: (val) => _onChanged(val, index),
             ),
-            onChanged: (val) => _onChanged(val, index),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 }
