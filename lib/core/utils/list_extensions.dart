@@ -30,6 +30,9 @@ extension ListExtensions<T> on List<T> {
   /// `[1, 2, 3, 4, 5].chunkBy(2)` -> `[[1, 2], [3, 4], [5]]`.
   List<List<T>> chunkBy(int size) {
     assert(size > 0, 'chunkBy requires a positive size, got $size');
+    // The assert is stripped in release builds; a zero size would make the
+    // loop below spin forever (start += 0), so bail out explicitly too.
+    if (size <= 0) return <List<T>>[];
     final chunks = <List<T>>[];
     for (var start = 0; start < length; start += size) {
       final end = start + size > length ? length : start + size;
@@ -110,14 +113,18 @@ extension NumListExtensions<T extends num> on List<T> {
   /// `[1, 2, 3, 4].movingAverage(2)` -> `[1.0, 1.5, 2.5, 3.5]`.
   List<double> movingAverage(int window) {
     assert(window > 0, 'movingAverage requires a positive window, got $window');
+    // Release-safe guard: a zero window would divide by zero and a negative
+    // one would read out of bounds. Empty input has no averages to emit.
+    if (window <= 0 || isEmpty) return <double>[];
+    // Rolling sum keeps this O(n) instead of re-summing the window at every
+    // index, which matters for month-long expense/spend series.
     final result = <double>[];
+    var sum = 0.0;
     for (var i = 0; i < length; i++) {
-      final start = i - window + 1 < 0 ? 0 : i - window + 1;
-      var sum = 0.0;
-      for (var j = start; j <= i; j++) {
-        sum += this[j];
-      }
-      result.add(sum / (i - start + 1));
+      sum += this[i];
+      if (i >= window) sum -= this[i - window];
+      final count = i + 1 < window ? i + 1 : window;
+      result.add(sum / count);
     }
     return result;
   }

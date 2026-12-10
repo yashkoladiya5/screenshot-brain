@@ -15,6 +15,9 @@ const _moneyLocale = 'en_US';
 /// A negative value renders the minus sign before the currency symbol.
 String formatIndianNumber(num value, {String symbol = '₹', int decimals = 0}) {
   assert(decimals >= 0 && decimals <= 15, 'decimals must be between 0 and 15');
+  // The assert disappears in release; clamp before `'0' * decimals` and
+  // `toStringAsFixed` so a corrupted setting cannot crash a money label.
+  final safeDecimals = decimals.clamp(0, 15);
   // NaN/infinity leak in from OCR results and ratio math; `toStringAsFixed`
   // throws on them, which crashed money labels. They render as zero.
   final sanitized = value is double && (value.isNaN || value.isInfinite)
@@ -24,9 +27,11 @@ String formatIndianNumber(num value, {String symbol = '₹', int decimals = 0}) 
   final abs = sanitized.abs();
   final String text;
   if (abs is int) {
-    text = decimals > 0 ? '${abs.toString()}.${'0' * decimals}' : '$abs';
+    text = safeDecimals > 0
+        ? '${abs.toString()}.${'0' * safeDecimals}'
+        : '$abs';
   } else {
-    text = abs.toDouble().toStringAsFixed(decimals);
+    text = abs.toDouble().toStringAsFixed(safeDecimals);
   }
   final dotIndex = text.indexOf('.');
   final integerPart = dotIndex == -1 ? text : text.substring(0, dotIndex);
@@ -70,6 +75,9 @@ extension NumExtensions on num {
 
   /// Formats the number to a compact string (e.g., 1.2k, 3M).
   String toCompact() {
+    // A NaN/infinite count (e.g. an OCR parse or a ratio) would render as
+    // "NaN" in a badge; treat it as zero instead.
+    if (!isFinite) return '0';
     final format = NumberFormat.compact(locale: _moneyLocale);
     return format.format(this);
   }
@@ -133,7 +141,7 @@ extension NumExtensions on num {
   /// This value as a percentage of [total]; [orElse] (default `0`) when
   /// [total] is zero. Example: `30.percentOf(120)` -> `25.0`.
   double percentOf(num total, {double orElse = 0}) {
-    if (total == 0) return orElse;
+    if (total == 0 || !total.isFinite || !isFinite) return orElse;
     return (this / total * 100).toDouble();
   }
 
@@ -161,7 +169,7 @@ extension NumExtensions on num {
   /// This number as a 0..1 progress value given a [total], clamped so a
   /// partial count can feed a progress bar directly.
   double progressOf(num total) {
-    if (total <= 0 || !isFinite) return 0;
+    if (total <= 0 || !total.isFinite || !isFinite) return 0;
     return (this / total).clamp(0.0, 1.0);
   }
 

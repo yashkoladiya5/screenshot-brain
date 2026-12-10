@@ -229,17 +229,25 @@ extension DeepSettingMaps on Map<String, dynamic> {
   Map<String, dynamic> withNested(String path, dynamic value) {
     final segments = path.split('.').where((s) => s.isNotEmpty).toList();
     if (segments.isEmpty) return this;
-    Map<String, dynamic> build(List<String> remaining) {
-      if (remaining.length == 1) {
-        return {...this, remaining.first: value};
-      }
+    // Recurse over the existing nested map, not over `this` at every level:
+    // the previous version copied the root keys into every intermediate map
+    // (`withNested('a.b', 1)` on `{x: 0}` produced `{a: {x: 0, b: 1}}` and
+    // repeated the leak for deeper paths).
+    Map<String, dynamic> build(
+      Map<String, dynamic> current,
+      List<String> remaining,
+    ) {
       final head = remaining.first;
-      return {
-        ...this,
-        head: build(remaining.sublist(1)),
-      };
+      if (remaining.length == 1) {
+        return {...current, head: value};
+      }
+      final existing = current[head];
+      final child = existing is Map<String, dynamic>
+          ? existing
+          : const <String, dynamic>{};
+      return {...current, head: build(child, remaining.sublist(1))};
     }
 
-    return build(segments);
+    return build(this, segments);
   }
 }

@@ -38,8 +38,11 @@ extension StringExtensions on String {
   /// corrupts whatever renders or encodes the result.
   String truncate(int length) {
     if (this.length <= length) return this;
+    // A negative budget used to reach `substring(0, negative)` and throw.
+    // Treat it like an empty prefix so truncation always returns a string.
+    if (length <= 0) return '...';
     var cut = length;
-    if (cut > 0 && _isLeadSurrogate(codeUnitAt(cut - 1))) cut -= 1;
+    if (_isLeadSurrogate(codeUnitAt(cut - 1))) cut -= 1;
     return '${substring(0, cut)}...';
   }
 
@@ -75,6 +78,8 @@ extension StringExtensions on String {
   /// may still be split between its members.
   String truncateWithEllipsis(int maxRunes, {String ellipsis = '…'}) {
     assert(maxRunes > 0, 'maxRunes must be positive, got $maxRunes');
+    // `runes.take` throws for a negative count once asserts are stripped.
+    if (maxRunes <= 0) return ellipsis;
     if (runes.length <= maxRunes) return this;
     final kept = String.fromCharCodes(runes.take(maxRunes));
     return '$kept$ellipsis';
@@ -204,24 +209,15 @@ extension StringExtensions on String {
   }) {
     final needle = query.trim();
     if (needle.isEmpty) return this;
-    final lower = toLowerCase();
-    final target = needle.toLowerCase();
-    final buffer = StringBuffer();
-    var index = 0;
-    while (index < length) {
-      final found = lower.indexOf(target, index);
-      if (found < 0) {
-        buffer.write(substring(index));
-        break;
-      }
-      buffer
-        ..write(substring(index, found))
-        ..write(start)
-        ..write(substring(found, found + needle.length))
-        ..write(end);
-      index = found + needle.length;
-    }
-    return buffer.toString();
+    // A case-insensitive RegExp handles Unicode case folding whose lowercase
+    // form changes length (e.g. 'İ'), where index arithmetic on the lowercased
+    // copy could slice the original at the wrong offsets.
+    final pattern = RegExp(
+      RegExp.escape(needle),
+      caseSensitive: false,
+      unicode: true,
+    );
+    return replaceAllMapped(pattern, (match) => '$start${match[0]}$end');
   }
 }
 

@@ -48,12 +48,34 @@ extension BuildContextExtensions on BuildContext {
   /// True on narrow phones where two-column layouts should collapse.
   bool get isCompactWidth => screenWidth < SBBreakpoints.compact;
 
+  /// True on tablet-sized viewports (wide enough for two panes, not enough
+  /// for the desktop rail).
+  bool get isTabletWidth =>
+      screenWidth >= SBBreakpoints.compact &&
+      screenWidth < SBBreakpoints.expanded;
+
   /// True on tablets/desktop widths where side-by-side layouts fit.
   bool get isExpandedWidth => screenWidth >= SBBreakpoints.expanded;
 
   /// Horizontal page padding that grows with the viewport, so content does
-  /// not hug the edges on tablets.
-  double get pagePadding => isExpandedWidth ? 32 : (isCompactWidth ? 16 : 24);
+  /// not hug the edges on tablets. Snapped to the shared spacing scale.
+  double get pagePadding => isExpandedWidth
+      ? SBSpacing.xxxl
+      : (isCompactWidth ? SBSpacing.lg : SBSpacing.xxl);
+
+  /// Top safe-area inset (status bar / notch).
+  double get topInset => MediaQuery.paddingOf(this).top;
+
+  /// Bottom safe-area inset (home indicator / gesture bar).
+  double get bottomInset => MediaQuery.paddingOf(this).bottom;
+
+  /// Padding for a screen body that respects both notches and the keyboard.
+  EdgeInsets get safeBodyPadding => EdgeInsets.fromLTRB(
+    pagePadding + viewPadding.left,
+    viewPadding.top,
+    pagePadding + viewPadding.right,
+    viewPadding.bottom,
+  );
 
   /// True on landscape phones, where vertical space is the scarce axis.
   bool get isLandscape => screenWidth > screenHeight;

@@ -105,7 +105,10 @@ extension DateTimeExtensions on DateTime {
       isAfter(reference ?? DateTime.now());
 
   /// True when this date is strictly before the start of today.
-  bool get isPast => isBefore(DateTime.now());
+  ///
+  /// Compares against midnight, not the current instant, so "today at 8 AM"
+  /// is not classified as past at 6 PM.
+  bool get isPast => isBefore(DateTime.now().startOfDay);
 
   /// Start of this date's calendar day (00:00:00.000).
   DateTime get startOfDay => DateTime(year, month, day);
@@ -132,9 +135,15 @@ extension DateTimeExtensions on DateTime {
   }
 
   /// Last instant of this date's week (Sunday 23:59:59.999).
-  DateTime get endOfWeek => startOfWeek
-      .add(const Duration(days: 7))
-      .subtract(const Duration(milliseconds: 1));
+  ///
+  /// Uses calendar-day arithmetic instead of `add(Duration(days: 7))`: across
+  /// a DST change the Duration form is 23/25 hours and lands on Saturday
+  /// 23:59:59.999 or Monday 00:59:59.999 instead of Sunday night.
+  DateTime get endOfWeek => DateTime(
+    startOfWeek.year,
+    startOfWeek.month,
+    startOfWeek.day + 7,
+  ).subtract(const Duration(milliseconds: 1));
 
   /// Number of days in this date's month (28..31).
   int get daysInMonth => DateTime(year, month + 1, 0).day;
