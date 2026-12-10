@@ -9,11 +9,19 @@ class SbDividerText extends StatelessWidget {
   /// model codes).
   final bool preserveCase;
 
+  /// Optional rule colour; defaults to the theme's divider colour.
+  final Color? color;
+
+  /// Optional accessibility label; defaults to the visible text.
+  final String? semanticLabel;
+
   const SbDividerText({
     super.key,
     required this.text,
     this.padding = SBSpacing.md,
     this.preserveCase = false,
+    this.color,
+    this.semanticLabel,
   });
 
   @override
@@ -23,8 +31,11 @@ class SbDividerText extends StatelessWidget {
 
     final divider = Expanded(
       child: Divider(
-        color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-        thickness: 1,
+        color:
+            color ??
+            theme.dividerTheme.color ??
+            colorScheme.outlineVariant.withValues(alpha: 0.5),
+        thickness: SBSizes.dividerThickness,
       ),
     );
 
@@ -33,16 +44,23 @@ class SbDividerText extends StatelessWidget {
       child: Row(
         children: [
           divider,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md),
-            child: Text(
-              preserveCase ? text : text.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md),
+              child: Semantics(
+                header: true,
+                label: semanticLabel ?? text,
+                excludeSemantics: true,
+                child: Text(
+                  preserveCase ? text : text.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
               ),
             ),
           ),

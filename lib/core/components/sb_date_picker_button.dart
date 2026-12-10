@@ -18,6 +18,12 @@ class SbDatePickerButton extends StatelessWidget {
   /// When true the trailing clear affordance is shown for a selected date.
   final VoidCallback? onClear;
 
+  /// Disables the picker without removing it from the layout.
+  final bool enabled;
+
+  /// Optional accessibility label overriding the date/placeholder copy.
+  final String? semanticLabel;
+
   const SbDatePickerButton({
     super.key,
     required this.selectedDate,
@@ -27,6 +33,8 @@ class SbDatePickerButton extends StatelessWidget {
     this.lastDate,
     this.icon = Icons.calendar_month_rounded,
     this.onClear,
+    this.enabled = true,
+    this.semanticLabel,
   });
 
   Future<void> _pickDate(BuildContext context) async {
@@ -78,67 +86,76 @@ class SbDatePickerButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: hasDate
-          ? 'Date: ${DateFormat('MMM d, yyyy', _dateLabelLocale).format(selectedDate!)}'
-          : placeholder,
+      enabled: enabled,
+      label:
+          semanticLabel ??
+          (hasDate
+              ? 'Date: ${DateFormat('MMM d, yyyy', _dateLabelLocale).format(selectedDate!)}'
+              : placeholder),
       child: InkWell(
-        onTap: () => _pickDate(context),
+        onTap: enabled ? () => _pickDate(context) : null,
         borderRadius: BorderRadius.circular(SBRadius.md),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SBSpacing.md,
-            vertical: SBSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(SBRadius.md),
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 20,
-                color: hasDate
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: SBSpacing.sm),
-              Text(
-                hasDate
-                    ? DateFormat(
-                        'MMM d, yyyy',
-                        _dateLabelLocale,
-                      ).format(selectedDate!)
-                    : placeholder,
-                style: theme.textTheme.bodyMedium?.copyWith(
+        child: Opacity(
+          opacity: enabled ? 1 : 0.5,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SBSpacing.md,
+              vertical: SBSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(SBRadius.md),
+              border: Border.all(color: colorScheme.outlineVariant),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 20,
                   color: hasDate
-                      ? colorScheme.onSurface
+                      ? colorScheme.primary
                       : colorScheme.onSurfaceVariant,
-                  fontWeight: hasDate ? FontWeight.w600 : FontWeight.normal,
                 ),
-              ),
-              if (hasDate && onClear != null) ...[
-                const SizedBox(width: SBSpacing.xs),
-                Semantics(
-                  button: true,
-                  label: 'Clear date',
-                  child: InkWell(
-                    onTap: onClear,
-                    borderRadius: BorderRadius.circular(SBRadius.full),
-                    child: Padding(
-                      padding: const EdgeInsets.all(SBSpacing.xxs),
-                      child: Icon(
-                        Icons.close_rounded,
-                        size: 16,
-                        color: colorScheme.onSurfaceVariant,
+                const SizedBox(width: SBSpacing.sm),
+                Text(
+                  hasDate
+                      ? DateFormat(
+                          'MMM d, yyyy',
+                          _dateLabelLocale,
+                        ).format(selectedDate!)
+                      : placeholder,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: hasDate
+                        ? colorScheme.onSurface
+                        : colorScheme.onSurfaceVariant,
+                    fontWeight: hasDate ? FontWeight.w600 : FontWeight.normal,
+                  ),
+                ),
+                if (hasDate && onClear != null) ...[
+                  const SizedBox(width: SBSpacing.xs),
+                  Semantics(
+                    button: true,
+                    label: 'Clear date',
+                    child: Tooltip(
+                      message: 'Clear date',
+                      child: InkWell(
+                        onTap: enabled ? onClear : null,
+                        borderRadius: BorderRadius.circular(SBRadius.full),
+                        child: Padding(
+                          padding: const EdgeInsets.all(SBSpacing.xxs),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 16,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-// Assuming this exists or falls back to basic
 
 class SbAvatarGroup extends StatelessWidget {
   final List<String> imageUrls;
@@ -9,12 +8,16 @@ class SbAvatarGroup extends StatelessWidget {
   /// Accessibility label for the whole cluster (e.g. "3 shared with").
   final String? semanticLabel;
 
+  /// Optional tap handler receiving the tapped avatar URL.
+  final ValueChanged<String>? onAvatarTapped;
+
   const SbAvatarGroup({
     super.key,
     required this.imageUrls,
     this.maxAvatars = 4,
     this.size = 40.0,
     this.semanticLabel,
+    this.onAvatarTapped,
   });
 
   @override
@@ -25,7 +28,14 @@ class SbAvatarGroup extends StatelessWidget {
     if (imageUrls.isEmpty) return const SizedBox.shrink();
     final limit = maxAvatars <= 0 ? 1 : maxAvatars;
     final displayUrls = imageUrls.take(limit).toList();
-    final remainingCount = imageUrls.length - limit;
+    final remainingCount = imageUrls.length > limit
+        ? imageUrls.length - limit
+        : 0;
+    // Stack sizes itself to its constraints, not to the positioned children;
+    // an unbounded parent therefore collapsed the cluster to zero width. Give
+    // it the exact width of the overlapped row.
+    final visibleCount = displayUrls.length + (remainingCount > 0 ? 1 : 0);
+    final width = size + (visibleCount - 1) * size * 0.7;
 
     return Semantics(
       label:
@@ -34,6 +44,7 @@ class SbAvatarGroup extends StatelessWidget {
               ? '${imageUrls.length} people, $remainingCount more'
               : '${imageUrls.length} people'),
       child: SizedBox(
+        width: width,
         height: size,
         child: Stack(
           alignment: Alignment.centerLeft,
@@ -41,16 +52,28 @@ class SbAvatarGroup extends StatelessWidget {
             for (int i = 0; i < displayUrls.length; i++)
               Positioned(
                 left: i * (size * 0.7), // Overlap effect
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: colorScheme.surface, width: 2),
-                  ),
-                  child: CircleAvatar(
-                    radius: (size - 4) / 2, // Account for border
-                    backgroundImage: NetworkImage(displayUrls[i]),
-                    onBackgroundImageError: (_, _) {},
-                    backgroundColor: colorScheme.surfaceContainerHighest,
+                child: Semantics(
+                  button: onAvatarTapped != null,
+                  label: 'Avatar ${i + 1}',
+                  child: GestureDetector(
+                    onTap: onAvatarTapped == null
+                        ? null
+                        : () => onAvatarTapped!(displayUrls[i]),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colorScheme.surface,
+                          width: 2,
+                        ),
+                      ),
+                      child: CircleAvatar(
+                        radius: (size - 4) / 2, // Account for border
+                        backgroundImage: NetworkImage(displayUrls[i]),
+                        onBackgroundImageError: (_, _) {},
+                        backgroundColor: colorScheme.surfaceContainerHighest,
+                      ),
+                    ),
                   ),
                 ),
               ),

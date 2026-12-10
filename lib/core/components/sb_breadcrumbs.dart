@@ -51,12 +51,16 @@ class SbBreadcrumbs extends StatelessWidget {
             final pathIndex = index ~/ 2;
 
             if (isSeparator) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: SBSpacing.xxs),
-                child: Icon(
-                  Icons.chevron_right_rounded,
-                  size: SBSizes.iconSm,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+              return ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SBSpacing.xxs,
+                  ),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    size: SBSizes.iconSm,
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                  ),
                 ),
               );
             }
@@ -82,15 +86,19 @@ class SbBreadcrumbs extends StatelessWidget {
                         ? 0
                         : paths.length - (visiblePaths.length - pathIndex))
                   : pathIndex;
-              return InkWell(
-                onTap: () => onPathTapped!(originalIndex),
-                borderRadius: BorderRadius.circular(SBRadius.sm),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SBSpacing.xxs,
-                    vertical: SBSpacing.xxs,
+              return Semantics(
+                button: true,
+                label: 'Go to ${visiblePaths[pathIndex]}',
+                child: InkWell(
+                  onTap: () => onPathTapped!(originalIndex),
+                  borderRadius: BorderRadius.circular(SBRadius.sm),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SBSpacing.xxs,
+                      vertical: SBSpacing.xxs,
+                    ),
+                    child: child,
                   ),
-                  child: child,
                 ),
               );
             }
