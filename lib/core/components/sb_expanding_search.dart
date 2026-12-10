@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
 class SbExpandingSearch extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
@@ -20,12 +21,14 @@ class SbExpandingSearch extends StatefulWidget {
   State<SbExpandingSearch> createState() => _SbExpandingSearchState();
 }
 
-class _SbExpandingSearchState extends State<SbExpandingSearch> with SingleTickerProviderStateMixin {
+class _SbExpandingSearchState extends State<SbExpandingSearch>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _widthAnimation;
   final TextEditingController _textController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   bool _isExpanded = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -47,6 +50,12 @@ class _SbExpandingSearchState extends State<SbExpandingSearch> with SingleTicker
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     _textController.dispose();
@@ -57,11 +66,16 @@ class _SbExpandingSearchState extends State<SbExpandingSearch> with SingleTicker
   void _toggleExpand() {
     setState(() {
       _isExpanded = !_isExpanded;
-      if (_isExpanded) {
+      if (_reduceMotion) {
+        _controller.value = _isExpanded ? 1.0 : 0.0;
+      } else if (_isExpanded) {
         _controller.forward();
-        _focusNode.requestFocus();
       } else {
         _controller.reverse();
+      }
+      if (_isExpanded) {
+        _focusNode.requestFocus();
+      } else {
         _focusNode.unfocus();
         _textController.clear();
         if (widget.onChanged != null) widget.onChanged!('');
@@ -73,28 +87,44 @@ class _SbExpandingSearchState extends State<SbExpandingSearch> with SingleTicker
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Assume maximum width if unconstrained, otherwise use constraint
-        final double maxWidth = constraints.maxWidth == double.infinity ? 300.0 : constraints.maxWidth;
+        // Assume maximum width if unconstrained, otherwise use constraint.
+        // Never go below the closed-circle width: a narrower parent used to
+        // produce a negative animated width and an inverted search field.
+        final double availableWidth = constraints.maxWidth == double.infinity
+            ? 300.0
+            : constraints.maxWidth;
         final double minWidth = 56.0; // Size of the closed circle button
+        final double maxWidth = math.max(minWidth, availableWidth);
 
         return AnimatedBuilder(
           animation: _widthAnimation,
           builder: (context, child) {
-            final double currentWidth = minWidth + (_widthAnimation.value * (maxWidth - minWidth));
-            final Color currentColor = Color.lerp(widget.inactiveColor, widget.activeColor, _widthAnimation.value) ?? widget.inactiveColor;
+            final double currentWidth =
+                minWidth + (_widthAnimation.value * (maxWidth - minWidth));
+            final Color currentColor =
+                Color.lerp(
+                  widget.inactiveColor,
+                  widget.activeColor,
+                  _widthAnimation.value,
+                ) ??
+                widget.inactiveColor;
 
             return Container(
               width: currentWidth,
               height: 56.0,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(28.0), // Always fully rounded ends
+                borderRadius: BorderRadius.circular(
+                  28.0,
+                ), // Always fully rounded ends
                 boxShadow: [
                   BoxShadow(
-                    color: currentColor.withValues(alpha: 0.2 + (_widthAnimation.value * 0.1)),
+                    color: currentColor.withValues(
+                      alpha: 0.2 + (_widthAnimation.value * 0.1),
+                    ),
                     blurRadius: 10.0 + (_widthAnimation.value * 10.0),
                     offset: const Offset(0, 4),
-                  )
+                  ),
                 ],
                 border: Border.all(
                   color: currentColor.withValues(alpha: 0.5),

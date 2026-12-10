@@ -19,19 +19,35 @@ class SbWaterRippleEffect extends StatefulWidget {
   State<SbWaterRippleEffect> createState() => _SbWaterRippleEffectState();
 }
 
-class _SbWaterRippleEffectState extends State<SbWaterRippleEffect> with TickerProviderStateMixin {
+class _SbWaterRippleEffectState extends State<SbWaterRippleEffect>
+    with TickerProviderStateMixin {
   final List<_RippleData> _ripples = [];
+  bool _reduceMotion = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
 
   void _handleTap(TapUpDetails details) {
     if (!mounted) return;
+    // A zero/negative budget would remove the ripple that was just added
+    // and then try to animate its disposed controller.
+    if (_reduceMotion || widget.maxRipples <= 0) return;
 
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final Size size = renderBox.size;
-    final Offset localPosition = renderBox.globalToLocal(details.globalPosition);
+    final Offset localPosition = renderBox.globalToLocal(
+      details.globalPosition,
+    );
 
     final double maxRadius = math.sqrt(
       math.pow(math.max(localPosition.dx, size.width - localPosition.dx), 2) +
-      math.pow(math.max(localPosition.dy, size.height - localPosition.dy), 2)
+          math.pow(
+            math.max(localPosition.dy, size.height - localPosition.dy),
+            2,
+          ),
     );
 
     final controller = AnimationController(
@@ -83,8 +99,11 @@ class _SbWaterRippleEffectState extends State<SbWaterRippleEffect> with TickerPr
             AnimatedBuilder(
               animation: ripple.controller,
               builder: (context, child) {
-                final double progress = Curves.easeOutCubic.transform(ripple.controller.value);
-                final double opacity = 1.0 - Curves.easeInQuint.transform(ripple.controller.value);
+                final double progress = Curves.easeOutCubic.transform(
+                  ripple.controller.value,
+                );
+                final double opacity =
+                    1.0 - Curves.easeInQuint.transform(ripple.controller.value);
                 final double currentRadius = ripple.maxRadius * progress;
 
                 return Positioned(
@@ -96,10 +115,14 @@ class _SbWaterRippleEffectState extends State<SbWaterRippleEffect> with TickerPr
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: widget.rippleColor.withValues(alpha: opacity * 0.8),
+                        color: widget.rippleColor.withValues(
+                          alpha: opacity * 0.8,
+                        ),
                         width: 2.0,
                       ),
-                      color: widget.rippleColor.withValues(alpha: opacity * 0.2),
+                      color: widget.rippleColor.withValues(
+                        alpha: opacity * 0.2,
+                      ),
                     ),
                   ),
                 );

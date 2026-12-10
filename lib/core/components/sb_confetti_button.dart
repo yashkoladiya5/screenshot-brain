@@ -44,30 +44,42 @@ class SbConfettiButton extends StatefulWidget {
     required this.onPressed,
     this.backgroundColor,
     this.borderRadius = SBRadius.md,
-    this.padding = const EdgeInsets.symmetric(horizontal: SBSpacing.xl, vertical: SBSpacing.md),
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: SBSpacing.xl,
+      vertical: SBSpacing.md,
+    ),
   });
 
   @override
   State<SbConfettiButton> createState() => _SbConfettiButtonState();
 }
 
-class _SbConfettiButtonState extends State<SbConfettiButton> with SingleTickerProviderStateMixin {
+class _SbConfettiButtonState extends State<SbConfettiButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   final List<SbConfettiParticle> _particles = [];
   final math.Random _random = math.Random();
-  
+
   // To track where the button is
   final GlobalKey _buttonKey = GlobalKey();
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2), // Max life of confetti
-    )..addListener(() {
-        _updateParticles();
-      });
+    _controller =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(seconds: 2), // Max life of confetti
+        )..addListener(() {
+          _updateParticles();
+        });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -77,7 +89,15 @@ class _SbConfettiButtonState extends State<SbConfettiButton> with SingleTickerPr
   }
 
   void _explode() {
-    final RenderBox? renderBox = _buttonKey.currentContext?.findRenderObject() as RenderBox?;
+    // Confetti is decorative: when motion is reduced, pass the press
+    // straight through without spawning particles or a 2s animation.
+    if (_reduceMotion) {
+      widget.onPressed();
+      return;
+    }
+
+    final RenderBox? renderBox =
+        _buttonKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) {
       widget.onPressed();
       return;
@@ -85,12 +105,15 @@ class _SbConfettiButtonState extends State<SbConfettiButton> with SingleTickerPr
 
     final size = renderBox.size;
     final position = renderBox.localToGlobal(Offset.zero);
-    
+
     // Calculate exact center of the button in global coordinates
-    final center = Offset(position.dx + size.width / 2, position.dy + size.height / 2);
+    final center = Offset(
+      position.dx + size.width / 2,
+      position.dy + size.height / 2,
+    );
 
     _particles.clear();
-    
+
     final List<Color> colors = [
       Colors.redAccent,
       Colors.blueAccent,
@@ -104,17 +127,19 @@ class _SbConfettiButtonState extends State<SbConfettiButton> with SingleTickerPr
       // Explode radially
       final angle = _random.nextDouble() * math.pi * 2;
       final velocity = _random.nextDouble() * 15 + 5;
-      
-      _particles.add(SbConfettiParticle(
-        x: center.dx, // Start exactly at button center
-        y: center.dy,
-        vx: math.cos(angle) * velocity,
-        vy: math.sin(angle) * velocity - 5, // Extra upward push
-        angle: _random.nextDouble() * math.pi * 2,
-        spinSpeed: (_random.nextDouble() - 0.5) * 0.5,
-        color: colors[_random.nextInt(colors.length)],
-        size: _random.nextDouble() * 8 + 4,
-      ));
+
+      _particles.add(
+        SbConfettiParticle(
+          x: center.dx, // Start exactly at button center
+          y: center.dy,
+          vx: math.cos(angle) * velocity,
+          vy: math.sin(angle) * velocity - 5, // Extra upward push
+          angle: _random.nextDouble() * math.pi * 2,
+          spinSpeed: (_random.nextDouble() - 0.5) * 0.5,
+          color: colors[_random.nextInt(colors.length)],
+          size: _random.nextDouble() * 8 + 4,
+        ),
+      );
     }
 
     // Pass the click through immediately
@@ -145,8 +170,8 @@ class _SbConfettiButtonState extends State<SbConfettiButton> with SingleTickerPr
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
-                // We use a custom painter that understands global coordinates 
-                // but draws relative to this stack's origin. 
+                // We use a custom painter that understands global coordinates
+                // but draws relative to this stack's origin.
                 painter: _ConfettiPainter(
                   particles: _particles,
                   // We need to offset the global particles back into local space
@@ -156,7 +181,7 @@ class _SbConfettiButtonState extends State<SbConfettiButton> with SingleTickerPr
               ),
             ),
           ),
-          
+
         // 2. The Button Layer
         ElevatedButton(
           key: _buttonKey,
@@ -202,7 +227,7 @@ class _ConfettiPainter extends CustomPainter {
       final paint = Paint()
         ..color = p.color.withValues(alpha: p.color.a * opacity)
         ..style = PaintingStyle.fill;
-        
+
       // Convert global particle coordinates to local canvas coordinates
       final localX = p.x - localOrigin.dx;
       final localY = p.y - localOrigin.dy;
@@ -210,13 +235,17 @@ class _ConfettiPainter extends CustomPainter {
       canvas.save();
       canvas.translate(localX, localY);
       canvas.rotate(p.angle);
-      
+
       // Draw a small rectangle for the confetti piece
       canvas.drawRect(
-        Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * 0.6), 
-        paint
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: p.size,
+          height: p.size * 0.6,
+        ),
+        paint,
       );
-      
+
       canvas.restore();
     }
   }

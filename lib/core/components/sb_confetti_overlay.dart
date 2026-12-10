@@ -19,20 +19,21 @@ class SbConfettiOverlay extends StatefulWidget {
   State<SbConfettiOverlay> createState() => _SbConfettiOverlayState();
 }
 
-class _SbConfettiOverlayState extends State<SbConfettiOverlay> with SingleTickerProviderStateMixin {
+class _SbConfettiOverlayState extends State<SbConfettiOverlay>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   final List<_ConfettiParticle> _particles = [];
   final math.Random _random = math.Random();
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..addListener(() {
-        if (mounted) setState(() {});
-      });
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 3))
+          ..addListener(() {
+            if (mounted) setState(() {});
+          });
 
     if (widget.isPlaying) {
       _generateParticles();
@@ -41,9 +42,19 @@ class _SbConfettiOverlayState extends State<SbConfettiOverlay> with SingleTicker
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
+  @override
   void didUpdateWidget(SbConfettiOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isPlaying && !oldWidget.isPlaying) {
+      if (_reduceMotion) return;
       _generateParticles();
       _controller.forward(from: 0.0);
     } else if (!widget.isPlaying && oldWidget.isPlaying) {
@@ -53,21 +64,30 @@ class _SbConfettiOverlayState extends State<SbConfettiOverlay> with SingleTicker
 
   void _generateParticles() {
     _particles.clear();
-    final colors = widget.colors ?? [
-      Colors.red, Colors.blue, Colors.green, Colors.yellow, Colors.purple, Colors.orange
-    ];
+    final colors =
+        widget.colors ??
+        [
+          Colors.red,
+          Colors.blue,
+          Colors.green,
+          Colors.yellow,
+          Colors.purple,
+          Colors.orange,
+        ];
 
     for (int i = 0; i < widget.count; i++) {
-      _particles.add(_ConfettiParticle(
-        x: _random.nextDouble(),
-        y: -0.1 - _random.nextDouble() * 0.2, // Start slightly above screen
-        vx: (_random.nextDouble() - 0.5) * 0.5, // Horizontal drift
-        vy: 0.5 + _random.nextDouble(), // Vertical fall speed
-        rotation: _random.nextDouble() * 2 * math.pi,
-        rotationSpeed: (_random.nextDouble() - 0.5) * 10,
-        color: colors[_random.nextInt(colors.length)],
-        size: 8.0 + _random.nextDouble() * 8.0,
-      ));
+      _particles.add(
+        _ConfettiParticle(
+          x: _random.nextDouble(),
+          y: -0.1 - _random.nextDouble() * 0.2, // Start slightly above screen
+          vx: (_random.nextDouble() - 0.5) * 0.5, // Horizontal drift
+          vy: 0.5 + _random.nextDouble(), // Vertical fall speed
+          rotation: _random.nextDouble() * 2 * math.pi,
+          rotationSpeed: (_random.nextDouble() - 0.5) * 10,
+          color: colors[_random.nextInt(colors.length)],
+          size: 8.0 + _random.nextDouble() * 8.0,
+        ),
+      );
     }
   }
 
@@ -82,7 +102,7 @@ class _SbConfettiOverlayState extends State<SbConfettiOverlay> with SingleTicker
     return Stack(
       children: [
         widget.child,
-        if (widget.isPlaying || _controller.isAnimating)
+        if (!_reduceMotion && (widget.isPlaying || _controller.isAnimating))
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
@@ -124,10 +144,7 @@ class _ConfettiPainter extends CustomPainter {
   final List<_ConfettiParticle> particles;
   final double progress;
 
-  _ConfettiPainter({
-    required this.particles,
-    required this.progress,
-  });
+  _ConfettiPainter({required this.particles, required this.progress});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -135,12 +152,17 @@ class _ConfettiPainter extends CustomPainter {
 
     for (var particle in particles) {
       // Calculate current position based on progress
-      final currentX = size.width * particle.x + (size.width * particle.vx * progress);
-      final currentY = size.height * particle.y + (size.height * particle.vy * progress);
-      final currentRotation = particle.rotation + (particle.rotationSpeed * progress);
+      final currentX =
+          size.width * particle.x + (size.width * particle.vx * progress);
+      final currentY =
+          size.height * particle.y + (size.height * particle.vy * progress);
+      final currentRotation =
+          particle.rotation + (particle.rotationSpeed * progress);
 
       // Only draw if within bounds
-      if (currentY > size.height + particle.size || currentX < -particle.size || currentX > size.width + particle.size) {
+      if (currentY > size.height + particle.size ||
+          currentX < -particle.size ||
+          currentX > size.width + particle.size) {
         continue;
       }
 
@@ -151,13 +173,17 @@ class _ConfettiPainter extends CustomPainter {
       canvas.save();
       canvas.translate(currentX, currentY);
       canvas.rotate(currentRotation);
-      
+
       // Draw a small rectangle for confetti
       canvas.drawRect(
-        Rect.fromCenter(center: Offset.zero, width: particle.size, height: particle.size * 0.6),
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: particle.size,
+          height: particle.size * 0.6,
+        ),
         paint,
       );
-      
+
       canvas.restore();
     }
   }

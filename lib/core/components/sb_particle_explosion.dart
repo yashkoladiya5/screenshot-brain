@@ -26,10 +26,12 @@ class SbParticleExplosion extends StatefulWidget {
   State<SbParticleExplosion> createState() => _SbParticleExplosionState();
 }
 
-class _SbParticleExplosionState extends State<SbParticleExplosion> with SingleTickerProviderStateMixin {
+class _SbParticleExplosionState extends State<SbParticleExplosion>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   List<_Particle> _particles = [];
   final math.Random _random = math.Random();
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -41,6 +43,12 @@ class _SbParticleExplosionState extends State<SbParticleExplosion> with SingleTi
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -48,14 +56,26 @@ class _SbParticleExplosionState extends State<SbParticleExplosion> with SingleTi
 
   void _triggerExplosion() {
     widget.onTap();
-    
+
+    // An empty palette would crash nextInt(0); reduced motion skips the
+    // burst entirely, so both paths bail out after the action fires.
+    if (_reduceMotion ||
+        widget.particleColors.isEmpty ||
+        widget.particleCount <= 0) {
+      return;
+    }
+
     // Generate new particles
     _particles = List.generate(widget.particleCount, (index) {
-      final double angle = _random.nextDouble() * 2 * math.pi; // Random 360 degrees
-      final double distance = 50.0 + _random.nextDouble() * 100.0; // Random distance 50-150px
-      final double size = 4.0 + _random.nextDouble() * 6.0; // Random size 4-10px
-      final Color color = widget.particleColors[_random.nextInt(widget.particleColors.length)];
-      
+      final double angle =
+          _random.nextDouble() * 2 * math.pi; // Random 360 degrees
+      final double distance =
+          50.0 + _random.nextDouble() * 100.0; // Random distance 50-150px
+      final double size =
+          4.0 + _random.nextDouble() * 6.0; // Random size 4-10px
+      final Color color =
+          widget.particleColors[_random.nextInt(widget.particleColors.length)];
+
       return _Particle(
         angle: angle,
         distance: distance,
@@ -69,71 +89,80 @@ class _SbParticleExplosionState extends State<SbParticleExplosion> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
       onTap: _triggerExplosion,
-      behavior: HitTestBehavior.opaque,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          // The particles
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              if (_controller.value == 0.0 || _controller.value == 1.0) {
-                return const SizedBox.shrink();
-              }
-              
-              return Stack(
-                clipBehavior: Clip.none,
-                children: _particles.map((particle) {
-                  // Easing curve for the distance (starts fast, slows down)
-                  final double progress = Curves.easeOutCirc.transform(_controller.value);
-                  
-                  // Calculate current X and Y based on angle and progress
-                  final double dx = math.cos(particle.angle) * particle.distance * progress;
-                  final double dy = math.sin(particle.angle) * particle.distance * progress;
-                  
-                  // Fade out in the second half of the animation
-                  final double opacity = _controller.value > 0.5 
-                      ? (1.0 - ((_controller.value - 0.5) * 2)).clamp(0.0, 1.0)
-                      : 1.0;
+      child: GestureDetector(
+        onTap: _triggerExplosion,
+        behavior: HitTestBehavior.opaque,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            // The particles
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                if (_controller.value == 0.0 || _controller.value == 1.0) {
+                  return const SizedBox.shrink();
+                }
 
-                  return Transform.translate(
-                    offset: Offset(dx, dy),
-                    child: Opacity(
-                      opacity: opacity,
-                      child: Container(
-                        width: particle.size,
-                        height: particle.size,
-                        decoration: BoxDecoration(
-                          color: particle.color,
-                          shape: BoxShape.circle,
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: _particles.map((particle) {
+                    // Easing curve for the distance (starts fast, slows down)
+                    final double progress = Curves.easeOutCirc.transform(
+                      _controller.value,
+                    );
+
+                    // Calculate current X and Y based on angle and progress
+                    final double dx =
+                        math.cos(particle.angle) * particle.distance * progress;
+                    final double dy =
+                        math.sin(particle.angle) * particle.distance * progress;
+
+                    // Fade out in the second half of the animation
+                    final double opacity = _controller.value > 0.5
+                        ? (1.0 - ((_controller.value - 0.5) * 2)).clamp(
+                            0.0,
+                            1.0,
+                          )
+                        : 1.0;
+
+                    return Transform.translate(
+                      offset: Offset(dx, dy),
+                      child: Opacity(
+                        opacity: opacity,
+                        child: Container(
+                          width: particle.size,
+                          height: particle.size,
+                          decoration: BoxDecoration(
+                            color: particle.color,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-          ),
-          
-          // The original widget (e.g. a button)
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              // Add a tiny bump animation to the button itself
-              final double scale = _controller.value == 0.0 || _controller.value == 1.0 
-                  ? 1.0 
-                  : 1.0 - (math.sin(_controller.value * math.pi) * 0.1);
-                  
-              return Transform.scale(
-                scale: scale,
-                child: widget.child,
-              );
-            },
-          ),
-        ],
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+
+            // The original widget (e.g. a button)
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                // Add a tiny bump animation to the button itself
+                final double scale =
+                    _controller.value == 0.0 || _controller.value == 1.0
+                    ? 1.0
+                    : 1.0 - (math.sin(_controller.value * math.pi) * 0.1);
+
+                return Transform.scale(scale: scale, child: widget.child);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
