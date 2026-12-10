@@ -22,51 +22,68 @@ class SbRadioButton<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isSelected = value == groupValue;
+    final semanticsLabel = subtitle == null || subtitle!.isEmpty
+        ? label
+        : '$label. $subtitle';
 
-    return InkWell(
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: isSelected,
+      label: semanticsLabel,
       onTap: () => onChanged(value),
-      borderRadius: BorderRadius.circular(SBRadius.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.sm),
-        child: Row(
-          children: [
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
-                  width: isSelected ? 6 : 2,
-                ),
-                color: Colors.transparent,
-              ),
-            ),
-            const SizedBox(width: SBSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    ),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => onChanged(value),
+        borderRadius: BorderRadius.circular(SBRadius.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SBSpacing.md,
+            vertical: SBSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isSelected
+                        ? colorScheme.primary
+                        : colorScheme.outlineVariant,
+                    width: isSelected ? 6 : 2,
                   ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: SBSpacing.xxs),
+                  color: Colors.transparent,
+                ),
+              ),
+              const SizedBox(width: SBSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitle!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      label,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: SBSpacing.xxs),
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -35,64 +35,71 @@ class SbActionCard extends StatelessWidget {
         ? colorScheme.errorContainer.withValues(alpha: 0.5)
         : colorScheme.primaryContainer.withValues(alpha: 0.5);
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SBRadius.md),
-        side: BorderSide(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: '$title. $description',
+      onTap: enabled ? onTap : null,
+      excludeSemantics: true,
+      child: Card(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SBRadius.md),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+          ),
         ),
-      ),
-      color: colorScheme.surface,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        child: Padding(
-          padding: const EdgeInsets.all(SBSpacing.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(SBSpacing.sm),
-                decoration: BoxDecoration(
-                  color: iconBgColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: iconColor, size: SBSizes.iconLg),
-              ),
-              const SizedBox(width: SBSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isDestructive
-                            ? colorScheme.error
-                            : colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: SBSpacing.xxs),
-                    Text(
-                      description,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: SBSpacing.sm),
-              trailing ??
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: colorScheme.onSurfaceVariant.withValues(
-                      alpha: enabled ? 0.5 : 0.25,
-                    ),
+        color: colorScheme.surface,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.all(SBSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(SBSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: iconBgColor,
+                    shape: BoxShape.circle,
                   ),
-            ],
+                  child: Icon(icon, color: iconColor, size: SBSizes.iconLg),
+                ),
+                const SizedBox(width: SBSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: isDestructive
+                              ? colorScheme.error
+                              : colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: SBSpacing.xxs),
+                      Text(
+                        description,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: SBSpacing.sm),
+                trailing ??
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: enabled ? 0.5 : 0.25,
+                      ),
+                    ),
+              ],
+            ),
           ),
         ),
       ),

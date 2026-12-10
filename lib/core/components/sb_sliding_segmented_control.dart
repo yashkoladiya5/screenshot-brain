@@ -21,7 +21,8 @@ class SbSlidingSegmentedControl extends StatefulWidget {
   });
 
   @override
-  State<SbSlidingSegmentedControl> createState() => _SbSlidingSegmentedControlState();
+  State<SbSlidingSegmentedControl> createState() =>
+      _SbSlidingSegmentedControlState();
 }
 
 class _SbSlidingSegmentedControlState extends State<SbSlidingSegmentedControl> {
@@ -30,7 +31,20 @@ class _SbSlidingSegmentedControlState extends State<SbSlidingSegmentedControl> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
+    _currentIndex = _clampIndex(widget.initialIndex);
+  }
+
+  @override
+  void didUpdateWidget(SbSlidingSegmentedControl oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.segments.length != widget.segments.length) {
+      _currentIndex = _clampIndex(_currentIndex);
+    }
+  }
+
+  int _clampIndex(int index) {
+    if (widget.segments.isEmpty) return 0;
+    return index.clamp(0, widget.segments.length - 1);
   }
 
   void _onSegmentTapped(int index) {
@@ -44,9 +58,18 @@ class _SbSlidingSegmentedControlState extends State<SbSlidingSegmentedControl> {
 
   @override
   Widget build(BuildContext context) {
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Duration motionDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 250);
+    final int safeIndex = _clampIndex(_currentIndex);
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double maxWidth = widget.width == double.infinity ? constraints.maxWidth : widget.width;
+        final double maxWidth = widget.width == double.infinity
+            ? constraints.maxWidth
+            : widget.width;
         // Empty segments divided to Infinity, and the thumb then used that as
         // both its width and its offset — layout asserts on a non-finite
         // constraint. Zero width keeps the bar inert until segments arrive.
@@ -66,9 +89,9 @@ class _SbSlidingSegmentedControlState extends State<SbSlidingSegmentedControl> {
             children: [
               // The sliding thumb
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 250),
+                duration: motionDuration,
                 curve: Curves.easeOutCubic,
-                left: _currentIndex * segmentWidth,
+                left: safeIndex * segmentWidth,
                 top: 0,
                 bottom: 0,
                 width: segmentWidth,
@@ -91,26 +114,37 @@ class _SbSlidingSegmentedControlState extends State<SbSlidingSegmentedControl> {
                   ),
                 ),
               ),
-              
+
               // The text labels
               Row(
                 children: List.generate(widget.segments.length, (index) {
-                  final bool isSelected = _currentIndex == index;
-                  
-                  return GestureDetector(
+                  final bool isSelected = safeIndex == index;
+
+                  return Semantics(
+                    button: true,
+                    selected: isSelected,
+                    label: widget.segments[index],
                     onTap: () => _onSegmentTapped(index),
-                    behavior: HitTestBehavior.opaque,
-                    child: SizedBox(
-                      width: segmentWidth,
-                      child: Center(
-                        child: AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 200),
-                          style: TextStyle(
-                            color: isSelected ? Colors.black : Colors.black54,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                            fontSize: 14.0,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: () => _onSegmentTapped(index),
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        width: segmentWidth,
+                        child: Center(
+                          child: AnimatedDefaultTextStyle(
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 200),
+                            style: TextStyle(
+                              color: isSelected ? Colors.black : Colors.black54,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              fontSize: 14.0,
+                            ),
+                            child: Text(widget.segments[index]),
                           ),
-                          child: Text(widget.segments[index]),
                         ),
                       ),
                     ),

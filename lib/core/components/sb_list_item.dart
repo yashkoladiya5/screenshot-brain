@@ -27,51 +27,64 @@ class SbListItem extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        InkWell(
+        Semantics(
+          button: onTap != null,
+          label: subtitle == null || subtitle!.isEmpty
+              ? title
+              : '$title. $subtitle',
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (leading != null) ...[
-                  leading!,
-                  const SizedBox(width: SBSpacing.md),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: SBSpacing.xxs),
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SBSpacing.md,
+                vertical: SBSpacing.md,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(width: SBSpacing.md),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          subtitle!,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
                           ),
                         ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: SBSpacing.xxs),
+                          Text(
+                            subtitle!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (trailing != null) ...[
-                  const SizedBox(width: SBSpacing.sm),
-                  trailing!,
-                ] else if (onTap != null) ...[
-                  const SizedBox(width: SBSpacing.sm),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: SBSpacing.sm),
+                    trailing!,
+                  ] else if (onTap != null) ...[
+                    const SizedBox(width: SBSpacing.sm),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -79,7 +92,9 @@ class SbListItem extends StatelessWidget {
           Divider(
             height: 1,
             color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-            indent: leading != null ? (SBSpacing.md * 2 + 40) : SBSpacing.md, // Approximate offset
+            indent: leading != null
+                ? (SBSpacing.md * 2 + 40)
+                : SBSpacing.md, // Approximate offset
             endIndent: SBSpacing.md,
           ),
       ],
