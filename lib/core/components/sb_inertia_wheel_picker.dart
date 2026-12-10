@@ -92,7 +92,13 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
   double _settleTarget = 0.0;
   int _selectedIndex = 0;
 
-  double get _radius => widget.itemExtent / widget.angularPitch;
+  double get _radius {
+    final extent = widget.itemExtent > 0 ? widget.itemExtent : 44.0;
+    final pitch = widget.angularPitch.isFinite && widget.angularPitch > 0
+        ? widget.angularPitch
+        : math.pi / 7;
+    return extent / pitch;
+  }
 
   @override
   void initState() {
@@ -250,7 +256,8 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
 
   List<Widget> _buildWheelItems() {
     final double r = _radius;
-    final double half = widget.height / 2;
+    final double extent = widget.itemExtent > 0 ? widget.itemExtent : 44.0;
+    final double half = (widget.height < 0 ? 0.0 : widget.height) / 2;
     final int center = _position.round();
     final int reach = (widget.angularPitch == 0)
         ? 0
@@ -264,7 +271,7 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
       final double phi = (i - _position) * widget.angularPitch;
       final double y = r * math.sin(phi);
       final double cos = math.cos(phi);
-      if (cos <= 0 || y.abs() > half + widget.itemExtent) continue;
+      if (cos <= 0 || y.abs() > half + extent) continue;
       final double scale = (0.55 + 0.45 * cos).clamp(0.55, 1.0);
       final double opacity = math.pow(cos, 1.6).toDouble().clamp(0.0, 1.0);
       if (y.abs() > half) continue;
@@ -272,7 +279,7 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
         Positioned(
           left: 0,
           right: 0,
-          top: half - widget.itemExtent / 2 + y,
+          top: half - extent / 2 + y,
           child: IgnorePointer(
             ignoring: opacity < 0.25,
             child: GestureDetector(
@@ -283,7 +290,7 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
                 child: Transform.scale(
                   scale: scale,
                   child: SizedBox(
-                    height: widget.itemExtent,
+                    height: extent,
                     child: Center(
                       child: Text(
                         widget.items[i],
@@ -317,6 +324,8 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
   @override
   Widget build(BuildContext context) {
     final interactive = widget.items.isNotEmpty;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final extent = widget.itemExtent > 0 ? widget.itemExtent : 44.0;
     final int upper = math.max(0, widget.items.length - 1);
     final int safeIndex = _selectedIndex.clamp(0, upper);
     final String current = interactive ? widget.items[safeIndex] : '';
@@ -340,7 +349,7 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
           : null,
       child: ClipRect(
         child: SizedBox(
-          height: widget.height,
+          height: height,
           width: double.infinity,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -354,11 +363,9 @@ class _SbInertiaWheelPickerState extends State<SbInertiaWheelPicker>
                 // Selection indicator sits above the wheel at the focal line.
                 IgnorePointer(
                   child: Container(
-                    height: widget.itemExtent,
+                    height: extent,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        widget.itemExtent / 2,
-                      ),
+                      borderRadius: BorderRadius.circular(extent / 2),
                       border: Border.all(
                         color: Theme.of(
                           context,

@@ -152,6 +152,7 @@ class _SbMonthPickerState extends State<SbMonthPicker> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
+                tooltip: 'Previous year',
                 icon: const Icon(Icons.chevron_left_rounded),
                 onPressed: () => _changeYear(-1),
                 color: colorScheme.onSurfaceVariant,
@@ -164,6 +165,7 @@ class _SbMonthPickerState extends State<SbMonthPicker> {
                 ),
               ),
               IconButton(
+                tooltip: 'Next year',
                 icon: const Icon(Icons.chevron_right_rounded),
                 onPressed: () => _changeYear(1),
                 color: colorScheme.onSurfaceVariant,

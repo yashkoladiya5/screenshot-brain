@@ -8,6 +8,9 @@ class SbFilePickerButton extends StatelessWidget {
   final VoidCallback onTap;
   final bool isUploading;
 
+  /// Optional determinate upload progress (0..1); null keeps the spinner.
+  final double? uploadProgress;
+
   const SbFilePickerButton({
     super.key,
     this.label = 'Select a file',
@@ -15,17 +18,25 @@ class SbFilePickerButton extends StatelessWidget {
     this.icon = Icons.cloud_upload_outlined,
     required this.onTap,
     this.isUploading = false,
+    this.uploadProgress,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final progress = uploadProgress != null && uploadProgress!.isFinite
+        ? uploadProgress!.clamp(0.0, 1.0)
+        : null;
+    final progressLabel = progress == null
+        ? 'Uploading'
+        : 'Uploading, ${(progress * 100).round()} percent';
 
     return Semantics(
       button: true,
       enabled: !isUploading,
-      label: [isUploading ? 'Uploading' : label, ?description].join('. '),
+      liveRegion: isUploading,
+      label: [isUploading ? progressLabel : label, ?description].join('. '),
       excludeSemantics: true,
       child: InkWell(
         onTap: isUploading ? null : onTap,
@@ -51,7 +62,10 @@ class SbFilePickerButton extends StatelessWidget {
                 SizedBox(
                   width: 48,
                   height: 48,
-                  child: CircularProgressIndicator(color: colorScheme.primary),
+                  child: CircularProgressIndicator(
+                    color: colorScheme.primary,
+                    value: progress,
+                  ),
                 )
               else
                 Container(

@@ -27,6 +27,7 @@ class SbColorPickerItem extends StatelessWidget {
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final String hex = color.toARGB32().toRadixString(16).padLeft(8, '0');
     final String label = 'Color #${hex.substring(2).toUpperCase()}';
+    final itemSize = size < 0 ? 0.0 : size;
 
     return Semantics(
       button: true,
@@ -41,8 +42,8 @@ class SbColorPickerItem extends StatelessWidget {
               ? Duration.zero
               : const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
-          width: size,
-          height: size,
+          width: itemSize,
+          height: itemSize,
           margin: const EdgeInsets.all(4.0),
           decoration: BoxDecoration(
             color: color,
@@ -67,7 +68,11 @@ class SbColorPickerItem extends StatelessWidget {
             ],
           ),
           child: isSelected
-              ? Icon(Icons.check_rounded, color: checkColor, size: size * 0.6)
+              ? Icon(
+                  Icons.check_rounded,
+                  color: checkColor,
+                  size: itemSize * 0.6,
+                )
               : null,
         ),
       ),

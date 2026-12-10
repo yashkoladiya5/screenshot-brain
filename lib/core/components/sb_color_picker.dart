@@ -24,6 +24,8 @@ class SbColorPicker extends StatelessWidget {
     final Duration motionDuration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 200);
+    final size = itemSize < 0 ? 0.0 : itemSize;
+    final gap = spacing < 0 ? 0.0 : spacing;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -41,14 +43,14 @@ class SbColorPicker extends StatelessWidget {
             onTap: () => onColorSelected(color),
             excludeSemantics: true,
             child: Padding(
-              padding: EdgeInsets.only(right: spacing),
+              padding: EdgeInsets.only(right: gap),
               child: GestureDetector(
                 onTap: () => onColorSelected(color),
                 child: AnimatedContainer(
                   duration: motionDuration,
                   curve: Curves.easeInOut,
-                  width: isSelected ? itemSize + 8 : itemSize,
-                  height: isSelected ? itemSize + 8 : itemSize,
+                  width: isSelected ? size + 8 : size,
+                  height: isSelected ? size + 8 : size,
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
@@ -75,7 +77,7 @@ class SbColorPicker extends StatelessWidget {
                   child: isSelected
                       ? Icon(
                           Icons.check_rounded,
-                          size: itemSize * 0.5,
+                          size: size * 0.5,
                           color: color.computeLuminance() > 0.5
                               ? Colors.black87
                               : Colors.white,
