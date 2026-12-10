@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
@@ -29,26 +31,35 @@ class SbProgressStep extends StatelessWidget {
 
     final active = activeColor ?? colorScheme.primary;
     final inactive = inactiveColor ?? colorScheme.surfaceContainerHighest;
+    final steps = totalSteps < 1 ? 1 : totalSteps;
+    final step = currentStep.clamp(0, steps);
+    final barHeight = height < 0 ? 0.0 : height;
+    final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
 
     return Semantics(
-      label: semanticLabel ?? 'Step $currentStep of $totalSteps',
+      container: true,
+      liveRegion: true,
+      label: semanticLabel ?? 'Step $step of $steps',
       child: LayoutBuilder(
         builder: (context, constraints) {
           final spacing = SBSpacing.xs;
           // Total width minus all the spacing gaps, divided by number of steps
-          final stepWidth =
-              (constraints.maxWidth - (spacing * (totalSteps - 1))) /
-              totalSteps;
+          final stepWidth = math.max(
+            0.0,
+            (constraints.maxWidth - (spacing * (steps - 1))) / steps,
+          );
 
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(totalSteps, (index) {
-              final isCompleted = index < currentStep;
+            children: List.generate(steps, (index) {
+              final isCompleted = index < step;
 
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: duration,
                 curve: Curves.easeInOut,
-                height: height,
+                height: barHeight,
                 width: stepWidth,
                 decoration: BoxDecoration(
                   color: isCompleted ? active : inactive,

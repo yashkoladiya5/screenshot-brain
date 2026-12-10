@@ -21,7 +21,8 @@ class SbWavyProgressBar extends StatefulWidget {
   State<SbWavyProgressBar> createState() => _SbWavyProgressBarState();
 }
 
-class _SbWavyProgressBarState extends State<SbWavyProgressBar> with SingleTickerProviderStateMixin {
+class _SbWavyProgressBarState extends State<SbWavyProgressBar>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
@@ -55,25 +56,34 @@ class _SbWavyProgressBarState extends State<SbWavyProgressBar> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: widget.width,
-      height: widget.height,
-      decoration: BoxDecoration(
-        color: widget.backgroundColor,
-        borderRadius: BorderRadius.circular(widget.height / 2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return CustomPaint(
-            painter: _WavePainter(
-              progress: widget.progress.clamp(0.0, 1.0),
-              animationValue: _controller.value,
-              waveColor: widget.waveColor,
-            ),
-          );
-        },
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final progress = widget.progress.isFinite
+        ? widget.progress.clamp(0.0, 1.0)
+        : 0.0;
+    return Semantics(
+      label: '${(progress * 100).round()}% complete',
+      value: '${(progress * 100).round()}%',
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: widget.backgroundColor,
+          borderRadius: BorderRadius.circular(height / 2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return CustomPaint(
+              painter: _WavePainter(
+                progress: progress,
+                animationValue: _controller.value,
+                waveColor: widget.waveColor,
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -97,27 +107,34 @@ class _WavePainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final path = Path();
-    
+
     // The width of the filled portion
     final fillWidth = size.width * progress;
-    
+
     // If progress is 0, don't draw anything
     if (fillWidth <= 0) return;
 
     path.moveTo(0, size.height); // Start bottom left
     path.lineTo(0, 0); // Up to top left
-    
+
     // Draw the top edge, waving
     for (double i = 0; i <= fillWidth; i++) {
       // The wave height is small relative to the bar
       final waveHeight = size.height * 0.15;
       // We use sin wave moving backwards (animationValue * 2pi)
-      final waveY = math.sin((i / size.width * 4 * math.pi) - (animationValue * 2 * math.pi)) * waveHeight;
+      final waveY =
+          math.sin(
+            (i / size.width * 4 * math.pi) - (animationValue * 2 * math.pi),
+          ) *
+          waveHeight;
       // We offset by waveHeight so it doesn't clip top edge, or just center it
       path.lineTo(i, waveHeight + waveY);
     }
 
-    path.lineTo(fillWidth, size.height); // Down to bottom right of filled section
+    path.lineTo(
+      fillWidth,
+      size.height,
+    ); // Down to bottom right of filled section
     path.close();
 
     canvas.drawPath(path, paint);
@@ -125,8 +142,8 @@ class _WavePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WavePainter oldDelegate) {
-    return oldDelegate.progress != progress || 
-           oldDelegate.animationValue != animationValue ||
-           oldDelegate.waveColor != waveColor;
+    return oldDelegate.progress != progress ||
+        oldDelegate.animationValue != animationValue ||
+        oldDelegate.waveColor != waveColor;
   }
 }

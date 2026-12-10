@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
+import '../theme/theme_extensions.dart';
 
 class SbProgressStep {
   final String title;
@@ -37,7 +38,7 @@ class SbProgressStepperVertical extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final active = activeColor ?? colorScheme.primary;
-    final completed = completedColor ?? Colors.green.shade600;
+    final completed = completedColor ?? context.sb.success;
     final inactive = inactiveColor ?? colorScheme.surfaceContainerHighest;
 
     return ListView.builder(

@@ -18,16 +18,20 @@ class SbStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final steps = totalSteps < 1 ? 1 : totalSteps;
+    final step = currentStep.clamp(0, steps);
 
     return Semantics(
-      label: 'Step $currentStep of $totalSteps',
+      container: true,
+      liveRegion: true,
+      label: 'Step $step of $steps',
       child: Row(
-        children: List.generate(totalSteps * 2 - 1, (index) {
+        children: List.generate(steps * 2 - 1, (index) {
           final stepIndex = index ~/ 2;
           final isLine = index % 2 != 0;
 
           if (isLine) {
-            final isCompleted = currentStep > stepIndex;
+            final isCompleted = step > stepIndex;
             return Expanded(
               child: Container(
                 height: 2,
@@ -38,8 +42,8 @@ class SbStepper extends StatelessWidget {
             );
           }
 
-          final isCompleted = currentStep > stepIndex;
-          final isCurrent = currentStep == stepIndex;
+          final isCompleted = step > stepIndex;
+          final isCurrent = step == stepIndex;
 
           final circleColor = isCompleted || isCurrent
               ? colorScheme.primary
