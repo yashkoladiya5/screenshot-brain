@@ -5,18 +5,44 @@ class SbBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<BottomNavigationBarItem> items;
 
+  /// Whether destination labels are always shown, never, or only for the
+  /// selected item. Defaults to Material's adaptive behaviour.
+  final NavigationDestinationLabelBehavior labelBehavior;
+
+  /// Bar height; null uses the Material default (80).
+  final double? height;
+
+  /// Optional elevation override; the theme keeps the bar flat by default.
+  final double? elevation;
+
+  /// Optional surface and indicator overrides for use over media.
+  final Color? backgroundColor;
+  final Color? indicatorColor;
+
+  /// Accessibility label for the whole bar, e.g. "Primary navigation".
+  final String? semanticsLabel;
+
   const SbBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
     required this.items,
+    this.labelBehavior = NavigationDestinationLabelBehavior.alwaysShow,
+    this.height,
+    this.elevation,
+    this.backgroundColor,
+    this.indicatorColor,
+    this.semanticsLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    
+    final colorScheme = Theme.of(context).colorScheme;
+    // A stale index after the destination list shrinks would assert inside
+    // NavigationBar; clamp it to the available range instead.
+    final maxIndex = items.isEmpty ? 0 : items.length - 1;
+    final safeIndex = currentIndex.clamp(0, maxIndex);
+
     return Container(
       decoration: BoxDecoration(
         boxShadow: [
@@ -27,18 +53,27 @@ class SbBottomNav extends StatelessWidget {
           ),
         ],
       ),
-      child: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: onTap,
-        backgroundColor: colorScheme.surface,
-        indicatorColor: colorScheme.primaryContainer,
-        destinations: items.map((item) {
-          return NavigationDestination(
-            icon: item.icon,
-            selectedIcon: item.activeIcon,
-            label: item.label ?? '',
-          );
-        }).toList(),
+      child: Semantics(
+        container: true,
+        label: semanticsLabel,
+        child: NavigationBar(
+          selectedIndex: safeIndex,
+          onDestinationSelected: items.isEmpty ? null : onTap,
+          height: height,
+          elevation: elevation,
+          labelBehavior: labelBehavior,
+          backgroundColor: backgroundColor ?? colorScheme.surface,
+          indicatorColor: indicatorColor ?? colorScheme.primaryContainer,
+          destinations: [
+            for (final item in items)
+              NavigationDestination(
+                icon: item.icon,
+                selectedIcon: item.activeIcon,
+                label: item.label ?? '',
+                tooltip: item.label,
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -10,11 +10,27 @@ class SbLoading extends StatelessWidget {
   /// Compact mode drops the vertical gap for inline use in cards.
   final bool compact;
 
+  /// Ring thickness; defaults to 3.
+  final double strokeWidth;
+
+  /// Optional indicator colour override; defaults to the primary tone.
+  final Color? color;
+
+  /// Determinate progress in `0..1`; null renders the indeterminate spinner.
+  final double? progress;
+
+  /// Accessibility announcement; defaults to the visible message.
+  final String? semanticsLabel;
+
   const SbLoading({
     super.key,
     this.message,
     this.size = 32,
     this.compact = false,
+    this.strokeWidth = 3,
+    this.color,
+    this.progress,
+    this.semanticsLabel,
   });
 
   @override
@@ -23,20 +39,31 @@ class SbLoading extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final heightBox = const SizedBox(height: SBSpacing.lg);
-    final sizeMin = MainAxisSize.min;
     final hasMessage = (message ?? '').trim().isNotEmpty;
+    final clampedProgress = progress?.clamp(0.0, 1.0);
+    final announcement =
+        semanticsLabel ??
+        (hasMessage
+            ? clampedProgress == null
+                  ? 'Loading. $message'
+                  : 'Loading. $message. ${(clampedProgress * 100).round()}%'
+            : 'Loading');
+
     return Semantics(
-      label: hasMessage ? 'Loading. $message' : 'Loading',
+      container: true,
+      liveRegion: true,
+      label: announcement,
       child: Center(
         child: Column(
-          mainAxisSize: sizeMin,
+          mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
               width: size,
               height: size,
               child: CircularProgressIndicator(
-                strokeWidth: 3,
-                color: colorScheme.primary,
+                strokeWidth: strokeWidth,
+                color: color ?? colorScheme.primary,
+                value: clampedProgress,
               ),
             ),
             if (hasMessage) ...[
@@ -44,6 +71,8 @@ class SbLoading extends StatelessWidget {
               Text(
                 message!,
                 textAlign: TextAlign.center,
+                maxLines: compact ? 1 : 3,
+                overflow: TextOverflow.ellipsis,
                 style: textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

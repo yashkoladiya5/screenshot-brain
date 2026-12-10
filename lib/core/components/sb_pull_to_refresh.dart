@@ -4,23 +4,60 @@ class SbPullToRefresh extends StatelessWidget {
   final Widget child;
   final Future<void> Function() onRefresh;
 
+  /// Disables the gesture without removing the wrapper from the tree, so a
+  /// screen can keep its scroll position while a previous refresh is running.
+  final bool enabled;
+
+  /// Optional brand overrides; both default to the surrounding color scheme.
+  final Color? color;
+  final Color? backgroundColor;
+
+  /// Distance the indicator travels before it settles at the top edge.
+  final double displacement;
+
+  /// How far the user must drag before the refresh triggers.
+  final double edgeOffset;
+
+  /// Which scrollable's notifications drive the indicator. Defaults to the
+  /// nearest descendant, which is right for a single-list screen.
+  final ScrollNotificationPredicate? notificationPredicate;
+
+  /// Accessibility announcement while a refresh is in flight.
+  final String? semanticsLabel;
+
   const SbPullToRefresh({
     super.key,
     required this.child,
     required this.onRefresh,
+    this.enabled = true,
+    this.color,
+    this.backgroundColor,
+    this.displacement = 40.0,
+    this.edgeOffset = 0.0,
+    this.notificationPredicate,
+    this.semanticsLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      color: colorScheme.primary,
-      backgroundColor: colorScheme.surface,
-      strokeWidth: 2.5,
-      child: child,
+    return Semantics(
+      label: semanticsLabel ?? 'Pull down to refresh',
+      child: RefreshIndicator(
+        color: color ?? colorScheme.primary,
+        backgroundColor: backgroundColor ?? colorScheme.surface,
+        strokeWidth: 2.5,
+        displacement: displacement,
+        edgeOffset: edgeOffset,
+        notificationPredicate:
+            notificationPredicate ?? defaultScrollNotificationPredicate,
+        // RefreshIndicator has no `enabled` flag; swapping the callback for a
+        // no-op keeps the scrollable's physics untouched while the gesture is
+        // disabled, and the zero-duration future never leaves the spinner up.
+        onRefresh: enabled ? onRefresh : () async {},
+        child: child,
+      ),
     );
   }
 }
