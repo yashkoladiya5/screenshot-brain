@@ -58,13 +58,14 @@ class SbCreditCardDisplay extends StatelessWidget {
 
     final gradientStart = startColor ?? colorScheme.primary;
     final gradientEnd = endColor ?? colorScheme.tertiary;
+    final height = this.height < 0 ? 0.0 : this.height;
 
     final digits = cardNumber.replaceAll(RegExp(r'\D'), '');
     final last4 = digits.length >= 4
         ? digits.substring(digits.length - 4)
         : digits.padLeft(4, '*');
     return Semantics(
-      label: 'Card ending $last4',
+      label: 'Card ending $last4, $cardHolderName, expires $expiryDate',
       excludeSemantics: true,
       child: Container(
         width: double.infinity,

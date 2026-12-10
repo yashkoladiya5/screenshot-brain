@@ -30,28 +30,35 @@ class SbGlassmorphismCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cardColor = color ?? theme.colorScheme.surface;
+    final sigma = blurSigma.isFinite && blurSigma > 0 ? blurSigma : 0.0;
+    final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
+    final radius = borderRadius < 0 ? 0.0 : borderRadius;
+    final safeWidth = width != null && width! < 0 ? 0.0 : width;
+    final safeHeight = height != null && height! < 0 ? 0.0 : height;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
+      borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: Container(
-          width: width,
-          height: height,
+          width: safeWidth,
+          height: safeHeight,
           padding: padding,
           decoration: BoxDecoration(
-            color: cardColor.withValues(alpha: opacity),
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: border ?? Border.all(
-              color: Colors.white.withValues(alpha: 0.2),
-              width: 1.5,
-            ),
+            color: cardColor.withValues(alpha: alpha),
+            borderRadius: BorderRadius.circular(radius),
+            border:
+                border ??
+                Border.all(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  width: 1.5,
+                ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 24,
                 spreadRadius: -12,
-              )
+              ),
             ],
           ),
           child: child,

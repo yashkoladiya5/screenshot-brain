@@ -26,27 +26,35 @@ class SbFrostedGlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(16.0);
+    final sigma = blur.isFinite && blur > 0 ? blur : 0.0;
+    final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
+    final topAlpha = (alpha + 0.1).clamp(0.0, 1.0);
+    final bottomAlpha = (alpha - 0.1).clamp(0.0, 1.0);
+    final safeWidth = width < 0 ? 0.0 : width;
+    final safeHeight = height < 0 ? 0.0 : height;
 
     return ClipRRect(
       borderRadius: effectiveBorderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: Container(
-          width: width,
-          height: height,
+          width: safeWidth,
+          height: safeHeight,
           decoration: BoxDecoration(
-            color: baseColor.withValues(alpha: opacity),
+            color: baseColor.withValues(alpha: alpha),
             borderRadius: effectiveBorderRadius,
-            border: border ?? Border.all(
-              color: Colors.white.withValues(alpha: 0.2), 
-              width: 1.5,
-            ),
+            border:
+                border ??
+                Border.all(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  width: 1.5,
+                ),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                baseColor.withValues(alpha: opacity + 0.1),
-                baseColor.withValues(alpha: opacity - 0.1 > 0 ? opacity - 0.1 : 0),
+                baseColor.withValues(alpha: topAlpha),
+                baseColor.withValues(alpha: bottomAlpha),
               ],
             ),
           ),

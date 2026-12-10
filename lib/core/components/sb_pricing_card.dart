@@ -27,8 +27,10 @@ class SbPricingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    final borderColor = isPopular ? colorScheme.primary : colorScheme.outlineVariant.withValues(alpha: 0.5);
+
+    final borderColor = isPopular
+        ? colorScheme.primary
+        : colorScheme.outlineVariant.withValues(alpha: 0.5);
     final borderWidth = isPopular ? 2.0 : 1.0;
 
     return Stack(
@@ -48,25 +50,30 @@ class SbPricingCard extends StatelessWidget {
                       color: colorScheme.primary.withValues(alpha: 0.15),
                       blurRadius: 24,
                       offset: const Offset(0, 12),
-                    )
+                    ),
                   ]
                 : [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
-                    )
+                    ),
                   ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: isPopular ? colorScheme.primary : colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: isPopular
+                        ? colorScheme.primary
+                        : colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(height: SBSpacing.sm),
@@ -103,36 +110,44 @@ class SbPricingCard extends StatelessWidget {
               const SizedBox(height: SBSpacing.lg),
               Divider(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
               const SizedBox(height: SBSpacing.lg),
-              ...features.map((feature) => Padding(
-                    padding: const EdgeInsets.only(bottom: SBSpacing.md),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          color: isPopular ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                          size: 20,
-                        ),
-                        const SizedBox(width: SBSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            feature,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurface,
-                            ),
+              ...features.map(
+                (feature) => Padding(
+                  padding: const EdgeInsets.only(bottom: SBSpacing.md),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: isPopular
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                        size: 20,
+                      ),
+                      const SizedBox(width: SBSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          feature,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface,
                           ),
                         ),
-                      ],
-                    ),
-                  )),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: SBSpacing.lg),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: onActionTap,
                   style: FilledButton.styleFrom(
-                    backgroundColor: isPopular ? colorScheme.primary : colorScheme.surfaceContainerHighest,
-                    foregroundColor: isPopular ? colorScheme.onPrimary : colorScheme.onSurface,
+                    backgroundColor: isPopular
+                        ? colorScheme.primary
+                        : colorScheme.surfaceContainerHighest,
+                    foregroundColor: isPopular
+                        ? colorScheme.onPrimary
+                        : colorScheme.onSurface,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(SBRadius.md),
@@ -140,7 +155,10 @@ class SbPricingCard extends StatelessWidget {
                   ),
                   child: Text(
                     actionText,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ),
@@ -160,15 +178,19 @@ class SbPricingCard extends StatelessWidget {
                     color: colorScheme.primary.withValues(alpha: 0.4),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
-                  )
+                  ),
                 ],
               ),
-              child: Text(
-                'MOST POPULAR',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onPrimary,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
+              child: Semantics(
+                label: 'Most popular plan',
+                excludeSemantics: true,
+                child: Text(
+                  'MOST POPULAR',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onPrimary,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.2,
+                  ),
                 ),
               ),
             ),

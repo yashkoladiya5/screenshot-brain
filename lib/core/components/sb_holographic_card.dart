@@ -34,6 +34,7 @@ class _SbHolographicCardState extends State<SbHolographicCard>
   // Animation controller for when the user releases the card, returning it to center
   late AnimationController _restoreController;
   late Animation<double> _restoreAnimation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -58,6 +59,17 @@ class _SbHolographicCardState extends State<SbHolographicCard>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _restoreController.stop();
+      _tiltX = 0;
+      _tiltY = 0;
+    }
+  }
+
+  @override
   void dispose() {
     _restoreController.dispose();
     super.dispose();
@@ -79,6 +91,13 @@ class _SbHolographicCardState extends State<SbHolographicCard>
   }
 
   void _onPanEnd(DragEndDetails details) {
+    if (_reduceMotion) {
+      setState(() {
+        _tiltX = 0;
+        _tiltY = 0;
+      });
+      return;
+    }
     _restoreController.forward(from: 0.0);
   }
 
@@ -89,97 +108,104 @@ class _SbHolographicCardState extends State<SbHolographicCard>
     final double gradientShiftX = -(_tiltY / 20.0);
     final double gradientShiftY = -(_tiltX / 20.0);
 
-    return GestureDetector(
-      onPanUpdate: _onPanUpdate,
-      onPanEnd: _onPanEnd,
-      onPanCancel: () => _onPanEnd(DragEndDetails()),
-      child: Transform(
-        // Apply 3D perspective and physical rotation
-        transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.001) // perspective
-          ..rotateX(_tiltX * math.pi / 180)
-          ..rotateY(_tiltY * math.pi / 180),
-        alignment: FractionalOffset.center,
-        child: Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            color: Colors.white,
-            boxShadow: [
-              // Dynamic shadow that moves opposite to the tilt direction
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 20 + (_tiltX.abs() + _tiltY.abs()) * 0.5,
-                spreadRadius: 2,
-                offset: Offset(_tiltY, _tiltX * 1.5),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // 1. The base child content
-              widget.child,
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    return Semantics(
+      container: true,
+      label: 'Holographic card',
+      child: GestureDetector(
+        onPanUpdate: _onPanUpdate,
+        onPanEnd: _onPanEnd,
+        onPanCancel: () => _onPanEnd(DragEndDetails()),
+        child: Transform(
+          // Apply 3D perspective and physical rotation
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.001) // perspective
+            ..rotateX(_tiltX * math.pi / 180)
+            ..rotateY(_tiltY * math.pi / 180),
+          alignment: FractionalOffset.center,
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              color: Colors.white,
+              boxShadow: [
+                // Dynamic shadow that moves opposite to the tilt direction
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 20 + (_tiltX.abs() + _tiltY.abs()) * 0.5,
+                  spreadRadius: 2,
+                  offset: Offset(_tiltY, _tiltX * 1.5),
+                ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // 1. The base child content
+                widget.child,
 
-              // 2. The holographic foil layer
-              // We use a sweep gradient combined with a linear gradient and BlendMode
-              // to create an iridescent foil effect that reacts to the tilt!
-              Positioned.fill(
-                child: BlendModeOverlay(
-                  blendMode: BlendMode.colorBurn,
+                // 2. The holographic foil layer
+                // We use a sweep gradient combined with a linear gradient and BlendMode
+                // to create an iridescent foil effect that reacts to the tilt!
+                Positioned.fill(
+                  child: BlendModeOverlay(
+                    blendMode: BlendMode.colorBurn,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment(
+                            gradientShiftX - 1.0,
+                            gradientShiftY - 1.0,
+                          ),
+                          end: Alignment(
+                            gradientShiftX + 1.0,
+                            gradientShiftY + 1.0,
+                          ),
+                          colors: [
+                            widget.foilColor1.withValues(alpha: 0.5),
+                            widget.foilColor2.withValues(alpha: 0.5),
+                            widget.foilColor3.withValues(alpha: 0.5),
+                            widget.foilColor1.withValues(alpha: 0.5),
+                          ],
+                          stops: const [0.0, 0.3, 0.6, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // 3. Glare/Shine overlay
+                // A sharp white diagonal line that sweeps across the card based on tilt
+                Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment(
-                          gradientShiftX - 1.0,
-                          gradientShiftY - 1.0,
+                          gradientShiftX - 1.5,
+                          gradientShiftY - 1.5,
                         ),
                         end: Alignment(
-                          gradientShiftX + 1.0,
-                          gradientShiftY + 1.0,
+                          gradientShiftX + 1.5,
+                          gradientShiftY + 1.5,
                         ),
                         colors: [
-                          widget.foilColor1.withValues(alpha: 0.5),
-                          widget.foilColor2.withValues(alpha: 0.5),
-                          widget.foilColor3.withValues(alpha: 0.5),
-                          widget.foilColor1.withValues(alpha: 0.5),
+                          Colors.white.withValues(alpha: 0.0),
+                          Colors.white.withValues(alpha: 0.0),
+                          Colors.white.withValues(alpha: 0.6),
+                          Colors.white.withValues(alpha: 0.0),
+                          Colors.white.withValues(alpha: 0.0),
                         ],
-                        stops: const [0.0, 0.3, 0.6, 1.0],
+                        stops: const [0.0, 0.4, 0.5, 0.6, 1.0],
                       ),
                     ),
                   ),
                 ),
-              ),
-
-              // 3. Glare/Shine overlay
-              // A sharp white diagonal line that sweeps across the card based on tilt
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment(
-                        gradientShiftX - 1.5,
-                        gradientShiftY - 1.5,
-                      ),
-                      end: Alignment(
-                        gradientShiftX + 1.5,
-                        gradientShiftY + 1.5,
-                      ),
-                      colors: [
-                        Colors.white.withValues(alpha: 0.0),
-                        Colors.white.withValues(alpha: 0.0),
-                        Colors.white.withValues(alpha: 0.6),
-                        Colors.white.withValues(alpha: 0.0),
-                        Colors.white.withValues(alpha: 0.0),
-                      ],
-                      stops: const [0.0, 0.4, 0.5, 0.6, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
