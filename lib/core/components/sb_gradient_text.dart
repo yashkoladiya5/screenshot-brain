@@ -12,6 +12,16 @@ class SbGradientText extends StatelessWidget {
   /// widget never falls back to the body colour and washes out the gradient.
   final bool useHeadlineDefault;
 
+  /// Optional screen-reader text when the painted [text] is decorative or
+  /// abbreviated; defaults to the visible text.
+  final String? semanticLabel;
+
+  /// Whether the text should soft-wrap when it exceeds [maxLines].
+  final bool softWrap;
+
+  /// Optional blend mode; `srcIn` keeps the glyph shapes (the default).
+  final BlendMode blendMode;
+
   const SbGradientText(
     this.text, {
     super.key,
@@ -21,27 +31,35 @@ class SbGradientText extends StatelessWidget {
     this.overflow,
     this.maxLines,
     this.useHeadlineDefault = true,
+    this.semanticLabel,
+    this.softWrap = true,
+    this.blendMode = BlendMode.srcIn,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) {
-        return gradient.createShader(
-          Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-        );
-      },
-      child: Text(
-        text,
-        style:
-            style ??
-            (useHeadlineDefault
-                ? Theme.of(context).textTheme.headlineMedium
-                : null),
-        textAlign: textAlign,
-        overflow: overflow,
-        maxLines: maxLines,
+    final label = semanticLabel ?? text;
+    return Semantics(
+      label: label,
+      child: ShaderMask(
+        blendMode: blendMode,
+        shaderCallback: (bounds) {
+          return gradient.createShader(
+            Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+          );
+        },
+        child: Text(
+          text,
+          style:
+              style ??
+              (useHeadlineDefault
+                  ? Theme.of(context).textTheme.headlineMedium
+                  : null),
+          textAlign: textAlign,
+          overflow: overflow,
+          maxLines: maxLines,
+          softWrap: softWrap,
+        ),
       ),
     );
   }

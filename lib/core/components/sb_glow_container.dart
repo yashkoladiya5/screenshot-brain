@@ -12,6 +12,16 @@ class SbGlowContainer extends StatelessWidget {
   /// Glow strength multiplier, 0..1. Defaults to 0.6 like the original.
   final double intensity;
 
+  /// Inner padding applied inside the glowing surface.
+  final EdgeInsetsGeometry? padding;
+
+  /// Whether the glow should tween between states; disable for lists where
+  /// dozens of simultaneous implicit animations would cost frames.
+  final bool animate;
+
+  /// Transition duration when [animate] is true.
+  final Duration duration;
+
   const SbGlowContainer({
     super.key,
     required this.child,
@@ -21,6 +31,9 @@ class SbGlowContainer extends StatelessWidget {
     this.borderRadius,
     this.isGlowing = true,
     this.intensity = 0.6,
+    this.padding,
+    this.animate = true,
+    this.duration = const Duration(milliseconds: 300),
   });
 
   @override
@@ -28,25 +41,27 @@ class SbGlowContainer extends StatelessWidget {
     final theme = Theme.of(context);
     final color = glowColor ?? theme.colorScheme.primary;
     final radius = borderRadius ?? BorderRadius.circular(SBRadius.lg);
+    final effectiveDuration = animate
+        ? SBAnimations.respectReducedMotion(context, duration)
+        : Duration.zero;
+    final decoration = BoxDecoration(
+      borderRadius: radius,
+      boxShadow: isGlowing
+          ? [
+              BoxShadow(
+                color: color.withValues(alpha: intensity.clamp(0.0, 1.0)),
+                blurRadius: blurRadius,
+                spreadRadius: spreadRadius,
+              ),
+            ]
+          : const <BoxShadow>[],
+    );
 
     return AnimatedContainer(
-      duration: SBAnimations.respectReducedMotion(
-        context,
-        const Duration(milliseconds: 300),
-      ),
+      duration: effectiveDuration,
       curve: Curves.easeInOut,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: isGlowing
-            ? [
-                BoxShadow(
-                  color: color.withValues(alpha: intensity.clamp(0.0, 1.0)),
-                  blurRadius: blurRadius,
-                  spreadRadius: spreadRadius,
-                ),
-              ]
-            : [],
-      ),
+      padding: padding,
+      decoration: decoration,
       child: child,
     );
   }

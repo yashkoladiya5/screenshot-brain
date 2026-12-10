@@ -29,11 +29,19 @@ class SbDivider extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final dividerColor = color ?? colorScheme.outlineVariant;
+    // Honour the app's divider theme (thickness/color) and only fall back to
+    // the color scheme when the theme leaves it unset, so a restyled theme
+    // does not need to patch every divider call site.
+    final themeDivider = theme.dividerTheme;
+    final dividerColor =
+        color ?? themeDivider.color ?? colorScheme.outlineVariant;
+    final dividerThickness = thickness == 1.0
+        ? (themeDivider.thickness ?? thickness)
+        : thickness;
 
     Widget divider = Divider(
       height: height,
-      thickness: thickness,
+      thickness: dividerThickness,
       color: dividerColor,
       indent: indent,
       endIndent: endIndent,
@@ -43,6 +51,8 @@ class SbDivider extends StatelessWidget {
       divider = Padding(padding: padding!, child: divider);
     }
 
-    return divider;
+    // A rule carries no information for assistive tech; announcing it just
+    // adds noise between list rows.
+    return ExcludeSemantics(child: divider);
   }
 }

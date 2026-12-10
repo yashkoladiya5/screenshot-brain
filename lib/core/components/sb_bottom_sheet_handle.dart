@@ -6,22 +6,32 @@ class SbBottomSheetHandle extends StatelessWidget {
   final double height;
   final Color? color;
 
+  /// Outer padding around the pill; defaults to a small vertical inset.
+  final EdgeInsetsGeometry padding;
+
+  /// Optional accessibility label. When null the handle is treated as
+  /// decorative and excluded from the semantics tree, since the sheet itself
+  /// already announces its purpose.
+  final String? semanticLabel;
+
   const SbBottomSheetHandle({
     super.key,
     this.width = 40.0,
     this.height = 4.0,
     this.color,
+    this.padding = const EdgeInsets.symmetric(vertical: SBSpacing.sm),
+    this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    return Container(
+
+    final handle = Container(
       width: double.infinity,
       alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(vertical: SBSpacing.sm),
+      padding: padding,
       child: Container(
         width: width,
         height: height,
@@ -31,5 +41,9 @@ class SbBottomSheetHandle extends StatelessWidget {
         ),
       ),
     );
+
+    final label = semanticLabel;
+    if (label == null) return ExcludeSemantics(child: handle);
+    return Semantics(label: label, child: handle);
   }
 }
