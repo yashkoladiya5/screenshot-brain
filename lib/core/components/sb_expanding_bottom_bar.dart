@@ -31,9 +31,14 @@ class SbExpandingBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final bg = backgroundColor ?? colorScheme.surface;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Duration motionDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
 
     return Container(
       decoration: BoxDecoration(
@@ -43,7 +48,7 @@ class SbExpandingBottomBar extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 15,
             offset: const Offset(0, -5),
-          )
+          ),
         ],
       ),
       padding: EdgeInsets.only(
@@ -58,45 +63,61 @@ class SbExpandingBottomBar extends StatelessWidget {
           final item = items[index];
           final isSelected = index == currentIndex;
 
-          return GestureDetector(
+          return Semantics(
+            button: true,
+            selected: isSelected,
+            label: item.label,
             onTap: () => onItemSelected(index),
-            behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutQuint,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              decoration: BoxDecoration(
-                color: isSelected ? item.activeColor.withValues(alpha: 0.15) : Colors.transparent,
-                borderRadius: BorderRadius.circular(SBRadius.full),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    item.icon,
-                    color: isSelected ? item.activeColor : colorScheme.onSurfaceVariant,
-                    size: 24,
-                  ),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutQuint,
-                    child: SizedBox(
-                      width: isSelected ? null : 0,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: isSelected ? 8.0 : 0.0),
-                        child: Text(
-                          item.label,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: item.activeColor,
-                            fontWeight: FontWeight.bold,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => onItemSelected(index),
+              behavior: HitTestBehavior.opaque,
+              child: AnimatedContainer(
+                duration: motionDuration,
+                curve: Curves.easeOutQuint,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? item.activeColor.withValues(alpha: 0.15)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(SBRadius.full),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      item.icon,
+                      color: isSelected
+                          ? item.activeColor
+                          : colorScheme.onSurfaceVariant,
+                      size: 24,
+                    ),
+                    AnimatedSize(
+                      duration: motionDuration,
+                      curve: Curves.easeOutQuint,
+                      child: SizedBox(
+                        width: isSelected ? null : 0,
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            left: isSelected ? 8.0 : 0.0,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
+                          child: Text(
+                            item.label,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: item.activeColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );

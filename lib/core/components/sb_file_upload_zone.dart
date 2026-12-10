@@ -22,7 +22,8 @@ class SbFileUploadZone extends StatefulWidget {
   State<SbFileUploadZone> createState() => _SbFileUploadZoneState();
 }
 
-class _SbFileUploadZoneState extends State<SbFileUploadZone> with SingleTickerProviderStateMixin {
+class _SbFileUploadZoneState extends State<SbFileUploadZone>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   bool _reduceMotion = false;
 
@@ -71,104 +72,130 @@ class _SbFileUploadZoneState extends State<SbFileUploadZone> with SingleTickerPr
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    return GestureDetector(
-      onTap: widget.isUploading ? null : () {
-        HapticFeedback.lightImpact();
-        widget.onTap();
-      },
-      child: AnimatedBuilder(
-        animation: _pulseController,
-        builder: (context, child) {
-          final scale = 1.0 + (_pulseController.value * 0.02);
-          
-          return Transform.scale(
-            scale: scale,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(SBSpacing.xxl),
-              decoration: BoxDecoration(
-                color: widget.isUploading 
-                    ? colorScheme.primaryContainer.withValues(alpha: 0.5) 
-                    : colorScheme.surface,
-                borderRadius: BorderRadius.circular(SBRadius.xl),
-                border: Border.all(
-                  color: widget.isUploading 
-                      ? colorScheme.primary 
-                      : colorScheme.outlineVariant,
-                  width: 2.0,
-                  style: BorderStyle.solid,
+    // CircularProgressIndicator asserts on values outside 0..1, and OCR or
+    // upload adapters can overshoot; clamp once for the bar and the label.
+    final double progress = widget.uploadProgress.clamp(0.0, 1.0);
+    final String semanticsLabel = widget.isUploading
+        ? 'Uploading, ${(progress * 100).round()}% complete'
+        : '${widget.title}. ${widget.subtitle}';
+
+    return Semantics(
+      button: true,
+      enabled: !widget.isUploading,
+      label: semanticsLabel,
+      onTap: widget.isUploading
+          ? null
+          : () {
+              HapticFeedback.lightImpact();
+              widget.onTap();
+            },
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: widget.isUploading
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                widget.onTap();
+              },
+        child: AnimatedBuilder(
+          animation: _pulseController,
+          builder: (context, child) {
+            final scale = 1.0 + (_pulseController.value * 0.02);
+
+            return Transform.scale(
+              scale: scale,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(SBSpacing.xxl),
+                decoration: BoxDecoration(
+                  color: widget.isUploading
+                      ? colorScheme.primaryContainer.withValues(alpha: 0.5)
+                      : colorScheme.surface,
+                  borderRadius: BorderRadius.circular(SBRadius.xl),
+                  border: Border.all(
+                    color: widget.isUploading
+                        ? colorScheme.primary
+                        : colorScheme.outlineVariant,
+                    width: 2.0,
+                    style: BorderStyle.solid,
+                  ),
+                  boxShadow: widget.isUploading
+                      ? [
+                          BoxShadow(
+                            color: colorScheme.primary.withValues(
+                              alpha: 0.15 * _pulseController.value,
+                            ),
+                            blurRadius: 20,
+                            spreadRadius: 5,
+                          ),
+                        ]
+                      : null,
                 ),
-                boxShadow: widget.isUploading
-                    ? [
-                        BoxShadow(
-                          color: colorScheme.primary.withValues(alpha: 0.15 * _pulseController.value),
-                          blurRadius: 20,
-                          spreadRadius: 5,
-                        )
-                      ]
-                    : null,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Icon Area
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (widget.isUploading)
-                        SizedBox(
-                          width: 64,
-                          height: 64,
-                          child: CircularProgressIndicator(
-                            value: widget.uploadProgress,
-                            strokeWidth: 4,
-                            backgroundColor: colorScheme.primary.withValues(alpha: 0.2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Icon Area
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (widget.isUploading)
+                          SizedBox(
+                            width: 64,
+                            height: 64,
+                            child: CircularProgressIndicator(
+                              value: progress,
+                              strokeWidth: 4,
+                              backgroundColor: colorScheme.primary.withValues(
+                                alpha: 0.2,
+                              ),
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            widget.isUploading
+                                ? Icons.cloud_upload_rounded
+                                : Icons.folder_open_rounded,
                             color: colorScheme.primary,
+                            size: 28,
                           ),
                         ),
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          widget.isUploading ? Icons.cloud_upload_rounded : Icons.folder_open_rounded,
-                          color: colorScheme.primary,
-                          size: 28,
-                        ),
+                      ],
+                    ),
+                    const SizedBox(height: SBSpacing.lg),
+                    // Text Area
+                    Text(
+                      widget.isUploading ? 'Uploading...' : widget.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: SBSpacing.lg),
-                  // Text Area
-                  Text(
-                    widget.isUploading ? 'Uploading...' : widget.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
                     ),
-                  ),
-                  const SizedBox(height: SBSpacing.xs),
-                  Text(
-                    widget.isUploading
-                        // Rounds against a clamped fraction: truncating showed
-                        // '34% complete' under a 35% bar, and a progress above
-                        // 1.0 rendered as '120% complete'.
-                        ? '${(widget.uploadProgress.clamp(0.0, 1.0) * 100).round()}% complete'
-                        : widget.subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                    const SizedBox(height: SBSpacing.xs),
+                    Text(
+                      widget.isUploading
+                          // Rounds against a clamped fraction: truncating showed
+                          // '34% complete' under a 35% bar, and a progress above
+                          // 1.0 rendered as '120% complete'.
+                          ? '${(progress * 100).round()}% complete'
+                          : widget.subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
