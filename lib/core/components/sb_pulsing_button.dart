@@ -13,6 +13,9 @@ class SbPulsingButton extends StatefulWidget {
   /// Screen-reader label for the button.
   final String? semanticLabel;
 
+  /// Disables the button.
+  final bool enabled;
+
   const SbPulsingButton({
     super.key,
     required this.child,
@@ -26,6 +29,7 @@ class SbPulsingButton extends StatefulWidget {
     this.pulseSpread = 20.0,
     this.duration = const Duration(milliseconds: 1500),
     this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -42,14 +46,29 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration)
-      ;
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
+    _buildAnimations();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  void _buildAnimations() {
     _scaleAnimation = Tween<double>(
       begin: 1.0,
-      end: 1.0 + (widget.pulseSpread / 20.0),
+      end: 1.0 + (widget.pulseSpread.clamp(0.0, 80.0) / 20.0),
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-
     _opacityAnimation = Tween<double>(
       begin: 0.6,
       end: 0.0,
@@ -57,16 +76,15 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (_reduceMotion) {
-      _controller
-        ..stop()
-        ..value = 0.5;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
+  void didUpdateWidget(covariant SbPulsingButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+    }
+    if (widget.duration != oldWidget.duration ||
+        widget.pulseSpread != oldWidget.pulseSpread) {
+      _buildAnimations();
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }
 
@@ -80,95 +98,101 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final buttonColor = widget.color ?? theme.colorScheme.primary;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
 
     return Semantics(
       button: true,
+      enabled: widget.enabled,
       label: widget.semanticLabel,
-      child: GestureDetector(
-        onTap: widget.onPressed,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                // Pulse Ring 1
-                Transform.scale(
-                  scale: _scaleAnimation.value,
-                  child: Opacity(
-                    opacity: _opacityAnimation.value,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: buttonColor,
-                        borderRadius: BorderRadius.circular(
-                          widget.borderRadius,
+      child: Opacity(
+        opacity: widget.enabled ? 1 : 0.5,
+        child: GestureDetector(
+          onTap: widget.enabled ? widget.onPressed : null,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Pulse Ring 1
+                  Transform.scale(
+                    scale: _scaleAnimation.value,
+                    child: Opacity(
+                      opacity: _opacityAnimation.value,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: buttonColor,
+                          borderRadius: BorderRadius.circular(radius),
                         ),
-                      ),
-                      // We need to size this based on the child, so we use a trick:
-                      // Paint a copy of the button layout but invisible
-                      child: Padding(
-                        padding: widget.padding,
-                        child: Opacity(opacity: 0.0, child: widget.child),
+                        // We need to size this based on the child, so we use a trick:
+                        // Paint a copy of the button layout but invisible
+                        child: Padding(
+                          padding: widget.padding,
+                          child: Opacity(opacity: 0.0, child: widget.child),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                // Pulse Ring 2 (delayed)
-                Transform.scale(
-                  scale: 1.0 + ((_scaleAnimation.value - 1.0) * 0.5),
-                  child: Opacity(
-                    opacity: (_opacityAnimation.value * 1.5).clamp(0.0, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: buttonColor,
-                        borderRadius: BorderRadius.circular(
-                          widget.borderRadius,
+                  // Pulse Ring 2 (delayed)
+                  Transform.scale(
+                    scale: 1.0 + ((_scaleAnimation.value - 1.0) * 0.5),
+                    child: Opacity(
+                      opacity: (_opacityAnimation.value * 1.5).clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: buttonColor,
+                          borderRadius: BorderRadius.circular(radius),
                         ),
-                      ),
-                      child: Padding(
-                        padding: widget.padding,
-                        child: Opacity(opacity: 0.0, child: widget.child),
+                        child: Padding(
+                          padding: widget.padding,
+                          child: Opacity(opacity: 0.0, child: widget.child),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                // Actual Button
-                Container(
-                  decoration: BoxDecoration(
-                    color: buttonColor,
-                    borderRadius: BorderRadius.circular(widget.borderRadius),
-                    boxShadow: [
-                      BoxShadow(
-                        color: buttonColor.withValues(alpha: 0.4),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: widget.onPressed,
+                  // Actual Button
+                  Container(
+                    decoration: BoxDecoration(
+                      color: buttonColor,
                       borderRadius: BorderRadius.circular(widget.borderRadius),
-                      child: Padding(
-                        padding: widget.padding,
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.labelLarge!.copyWith(
-                            color: theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.bold,
+                      boxShadow: [
+                        BoxShadow(
+                          color: buttonColor.withValues(alpha: 0.4),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: widget.enabled ? widget.onPressed : null,
+                        borderRadius: BorderRadius.circular(radius),
+                        child: Padding(
+                          padding: widget.padding,
+                          child: DefaultTextStyle(
+                            style:
+                                theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.colorScheme.onPrimary,
+                                  fontWeight: FontWeight.bold,
+                                ) ??
+                                TextStyle(
+                                  color: theme.colorScheme.onPrimary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                            child: widget.child,
                           ),
-                          child: widget.child,
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

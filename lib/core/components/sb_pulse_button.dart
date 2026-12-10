@@ -7,6 +7,9 @@ class SbPulseButton extends StatefulWidget {
   final double radius;
   final Duration duration;
 
+  /// Accessibility label; child text is read when omitted.
+  final String? semanticLabel;
+
   const SbPulseButton({
     super.key,
     required this.child,
@@ -14,6 +17,7 @@ class SbPulseButton extends StatefulWidget {
     this.pulseColor = Colors.blueAccent,
     this.radius = 30.0,
     this.duration = const Duration(seconds: 2),
+    this.semanticLabel,
   });
 
   @override
@@ -55,13 +59,16 @@ class _SbPulseButtonState extends State<SbPulseButton>
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
       _controller.duration = widget.duration;
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final radius = widget.radius < 0 ? 0.0 : widget.radius;
     return Semantics(
       button: true,
+      label: widget.semanticLabel,
       onTap: widget.onPressed,
       child: GestureDetector(
         onTap: widget.onPressed,
@@ -76,7 +83,7 @@ class _SbPulseButtonState extends State<SbPulseButton>
             return CustomPaint(
               painter: _PulsePainter(
                 color: widget.pulseColor,
-                radius: widget.radius,
+                radius: radius,
                 phases: [phase1, phase2, phase3],
               ),
               child: widget.child,

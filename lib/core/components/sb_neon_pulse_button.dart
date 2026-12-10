@@ -106,6 +106,8 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
     return Semantics(
       button: true,
       label: widget.semanticLabel ?? widget.text,
@@ -142,8 +144,8 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
             return Transform.scale(
               scale: scale,
               child: SizedBox(
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 child: Stack(
                   alignment: Alignment.center,
                   clipBehavior: Clip.none,
@@ -151,7 +153,7 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
                     // Layer 1: Ambient Outer Glow Flare
                     Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(widget.height / 2),
+                        borderRadius: BorderRadius.circular(height / 2),
                         boxShadow: [
                           BoxShadow(
                             color: widget.neonColor.withValues(
@@ -166,7 +168,7 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
 
                     // Layer 2: The physical wireframe border
                     CustomPaint(
-                      size: Size(widget.width, widget.height),
+                      size: Size(width, height),
                       painter: _NeonWireframePainter(
                         color: widget.neonColor,
                         glowIntensity: glowIntensity,
@@ -180,7 +182,7 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
                       widget.text,
                       style: TextStyle(
                         color: _isPressed ? Colors.white : widget.neonColor,
-                        fontSize: widget.height * 0.35,
+                        fontSize: height * 0.35,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 4.0,
                         shadows: [

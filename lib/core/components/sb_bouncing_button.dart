@@ -32,13 +32,16 @@ class _SbBouncingButtonState extends State<SbBouncingButton>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
+  double get _safeScale =>
+      widget.scaleFactor.isFinite ? widget.scaleFactor.clamp(0.5, 1.5) : 0.95;
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: widget.duration);
     _scaleAnimation = Tween<double>(
       begin: 1.0,
-      end: widget.scaleFactor,
+      end: _safeScale,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
@@ -61,7 +64,7 @@ class _SbBouncingButtonState extends State<SbBouncingButton>
     if (oldWidget.scaleFactor != widget.scaleFactor) {
       _scaleAnimation = Tween<double>(
         begin: 1.0,
-        end: widget.scaleFactor,
+        end: _safeScale,
       ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
     }
   }
@@ -85,6 +88,7 @@ class _SbBouncingButtonState extends State<SbBouncingButton>
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       button: true,
       enabled: widget.enabled,
@@ -94,9 +98,14 @@ class _SbBouncingButtonState extends State<SbBouncingButton>
         onTapCancel: _onTapCancel,
         behavior: HitTestBehavior.opaque,
         child: AnimatedOpacity(
-          duration: widget.duration,
+          duration: reduceMotion ? Duration.zero : widget.duration,
           opacity: widget.enabled ? 1 : 0.5,
-          child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
+          child: ScaleTransition(
+            scale: reduceMotion
+                ? const AlwaysStoppedAnimation<double>(1.0)
+                : _scaleAnimation,
+            child: widget.child,
+          ),
         ),
       ),
     );
