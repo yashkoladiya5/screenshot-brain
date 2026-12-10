@@ -88,7 +88,10 @@ class ExpenseRepository {
     final all = await getAllExpenses();
     double total = 0;
     for (final e in all) {
-      total += (e.amount ?? 0);
+      final amount = e.amount;
+      // Non-finite OCR values are skipped rather than folded into the total.
+      if (amount == null || !amount.isFinite) continue;
+      total += amount;
     }
     // Sum-then-round, like ExpenseSnapshot: a caller comparing this against a
     // displayed total would otherwise see 334.55999999999995 vs 334.56.
@@ -104,7 +107,11 @@ class ExpenseRepository {
       // AnalyticsService buckets on the trimmed value).
       final category = (e.category ?? '').trim();
       final cat = category.isEmpty ? 'Other' : category;
-      byCategory[cat] = (byCategory[cat] ?? 0) + (e.amount ?? 0);
+      final amount = e.amount;
+      // Non-finite OCR amounts would make the whole category (and the total
+      // that compares against it) non-finite.
+      if (amount == null || !amount.isFinite) continue;
+      byCategory[cat] = (byCategory[cat] ?? 0) + amount;
     }
     return byCategory;
   }
@@ -193,7 +200,7 @@ class ExpenseRepository {
     ExpenseModel? best;
     for (final model in models) {
       final amount = model.amount;
-      if (amount == null || amount <= 0) continue;
+      if (amount == null || !amount.isFinite || amount <= 0) continue;
       if (best == null ||
           amount > (best.amount ?? 0) ||
           (amount == best.amount && model.createdAt.isAfter(best.createdAt))) {
@@ -249,7 +256,9 @@ class ExpenseRepository {
     for (final expense in expenses) {
       final category = (expense.category ?? '').trim();
       final key = category.isEmpty ? 'Other' : category;
-      totals[key] = (totals[key] ?? 0) + (expense.amount ?? 0);
+      final amount = expense.amount;
+      if (amount == null || !amount.isFinite) continue;
+      totals[key] = (totals[key] ?? 0) + amount;
     }
     final ordered = totals.entries.toList()
       ..sort((a, b) {
@@ -261,8 +270,10 @@ class ExpenseRepository {
 
   /// Total spend in the calendar month containing [reference], rounded once.
   Future<double> getMonthTotal(DateTime reference) async {
-    final start = DateTime(reference.year, reference.month);
-    final end = DateTime(reference.year, reference.month + 1);
+    // getTotalForPeriod is inclusive at day granularity, so passing the first
+    // day of the next month as the end used to count that whole day as part
+    // of the previous month. Use the shared last-day window instead.
+    final (start, end) = monthQueryWindow(reference);
     final total = await getTotalForPeriod(start, end);
     return total.roundTo(2);
   }

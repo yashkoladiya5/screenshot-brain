@@ -46,7 +46,10 @@ class ExpenseSnapshot {
     final items = <ExpenseItem>[];
     for (final expense in source) {
       items.add(expense);
-      final amount = expense.amount ?? 0;
+      final rawAmount = expense.amount;
+      // One non-finite amount would poison the total, the monthly total and
+      // every category bucket derived from this single pass.
+      final amount = rawAmount != null && rawAmount.isFinite ? rawAmount : 0.0;
       total += amount;
       // Same trimming the model getters and ExpenseRepository apply: a
       // whitespace-only label became its own invisible bucket here while the
@@ -115,8 +118,11 @@ class ExpenseSnapshot {
   bool get hasMonthlySpend => monthlyTotal > 0;
 
   /// The largest single category total, or null when nothing is recorded.
+  ///
+  /// Uses [categoryRows] so a category whose spend nets to zero (or a refund
+  /// that went negative) is not presented as the top category.
   MapEntry<String, double>? get topCategory =>
-      byCategory.isEmpty ? null : byCategory.entries.first;
+      categoryRows.isEmpty ? null : categoryRows.first;
 
   /// The most recent expense, or null when the list is empty.
   ExpenseItem? get latest => recent.isEmpty ? null : recent.first;
@@ -132,8 +138,9 @@ class ExpenseSnapshot {
   ExpenseItem? get largestExpense {
     ExpenseItem? best;
     for (final expense in expenses) {
-      final amount = expense.amount ?? 0;
-      if (amount > 0 && (best == null || amount > (best.amount ?? 0))) {
+      if (!expense.hasAmount) continue;
+      final amount = expense.amount!;
+      if (best == null || amount > (best.amount ?? 0)) {
         best = expense;
       }
     }
@@ -262,7 +269,8 @@ ExpenseInsights buildExpenseInsights(
 
   final merchantTotals = <String, MerchantSpend>{};
   for (final expense in expenses) {
-    final amount = expense.amount ?? 0;
+    final rawAmount = expense.amount;
+    final amount = rawAmount != null && rawAmount.isFinite ? rawAmount : 0.0;
     final date = expense.expenseDate ?? expense.createdAt;
     final month = DateTime(date.year, date.month);
     if (monthTotals.containsKey(month)) {

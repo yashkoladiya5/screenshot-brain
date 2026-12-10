@@ -188,8 +188,16 @@ class AnalyticsService {
   static DateTime expenseDateOf(ExpenseModel expense) =>
       expense.expenseDate ?? expense.createdAt;
 
-  /// Effective amount of an expense (null treated as 0.0).
-  static double expenseAmountOf(ExpenseModel expense) => expense.amount ?? 0.0;
+  /// Effective amount of an expense (null and non-finite treated as 0.0).
+  ///
+  /// Every aggregate in this service funnels through this getter, so one
+  /// NaN/Infinity parsed by OCR used to poison totals, percentages, streaks
+  /// and chart buckets at once. Centralizing the guard keeps all of them
+  /// finite without repeating the check at each call site.
+  static double expenseAmountOf(ExpenseModel expense) {
+    final amount = expense.amount;
+    return amount != null && amount.isFinite ? amount : 0.0;
+  }
 
   /// The highest single expense amount in [expenses]; 0.0 when none.
   static double largestAmount(List<ExpenseModel> expenses) {

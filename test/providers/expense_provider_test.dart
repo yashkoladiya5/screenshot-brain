@@ -438,11 +438,52 @@ void main() {
       );
 
       // createdAt defaults to Jan 10 in the helper, inside the window.
-      expect(
-        insights.monthly.firstWhere((m) => m.month.month == 1).total,
-        60,
-      );
+      expect(insights.monthly.firstWhere((m) => m.month.month == 1).total, 60);
       expect(insights.topMerchants.map((m) => m.merchant), ['C', 'B']);
+    });
+  });
+  group('non-finite amounts', () {
+    test('are ignored by totals, categories and the largest row', () {
+      final snapshot = ExpenseSnapshot.from([
+        expense(id: 1, amount: double.infinity, category: 'Food'),
+        expense(id: 2, amount: 10, category: 'Food'),
+        expense(id: 3, amount: double.nan, category: 'Travel'),
+      ], now: january);
+      expect(snapshot.total, 10);
+      expect(snapshot.monthlyTotal, 10);
+      expect(snapshot.byCategory['Food'], 10);
+      // The zero-spend Travel row still gets its bucket, but it must be a
+      // finite zero rather than NaN.
+      expect(snapshot.byCategory['Travel'], 0);
+      expect(
+        snapshot.byCategory.values.every((value) => value.isFinite),
+        isTrue,
+      );
+      expect(snapshot.largestExpense?.id, 2);
+    });
+
+    test('do not poison the monthly trend or merchant totals', () {
+      final insights = buildExpenseInsights(
+        [
+          expense(
+            id: 1,
+            amount: double.infinity,
+            merchant: 'Cafe',
+            createdAt: DateTime.utc(2026, 1, 5),
+          ),
+          expense(
+            id: 2,
+            amount: 25,
+            merchant: 'Cafe',
+            createdAt: DateTime.utc(2026, 1, 6),
+          ),
+        ],
+        now: january,
+        months: 1,
+      );
+      expect(insights.monthly.single.total, 25);
+      expect(insights.topMerchants.single.total, 25);
+      expect(insights.averageMonthly, 25);
     });
   });
 }

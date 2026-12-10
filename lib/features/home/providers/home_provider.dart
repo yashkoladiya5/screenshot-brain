@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
+import '../../../core/utils/num_extensions.dart';
 import '../../../services/database_service.dart';
 import '../../../shared/models/screenshot_model.dart';
 import '../../expenses/models/expense_item.dart';
@@ -67,14 +68,21 @@ class HomeStats {
   }
 
   /// Categories ordered by spend, highest first.
+  ///
+  /// Only positive, finite totals are included: refund-only and zero buckets
+  /// used to head the breakdown (and feed percentage shares) even though the
+  /// dashboard's own expense snapshot filters them out.
   List<MapEntry<String, double>> get topCategories {
-    final entries = expensesByCategory.entries.toList()
-      ..sort((a, b) {
-        final byTotal = b.value.compareTo(a.value);
-        // Name tie-break keeps the order stable for equal totals instead of
-        // inheriting whatever insertion order the map happened to have.
-        return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
-      });
+    final entries =
+        [
+          for (final entry in expensesByCategory.entries)
+            if (entry.value > 0 && entry.value.isFinite) entry,
+        ]..sort((a, b) {
+          final byTotal = b.value.compareTo(a.value);
+          // Name tie-break keeps the order stable for equal totals instead of
+          // inheriting whatever insertion order the map happened to have.
+          return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
+        });
     return entries;
   }
 
@@ -143,7 +151,7 @@ class HomeStats {
 
   /// How many categories are hidden by [topCategoriesLimited].
   int hiddenCategoryCount([int limit = 3]) {
-    final hidden = expensesByCategory.length - limit;
+    final hidden = topCategories.length - limit;
     return hidden < 0 ? 0 : hidden;
   }
 
@@ -158,8 +166,9 @@ class HomeStats {
 
   /// Average spend per category in [expensesByCategory]; 0 when empty.
   double get averageCategorySpend {
-    if (expensesByCategory.isEmpty) return 0;
-    return totalExpenses / expensesByCategory.length;
+    final categories = topCategories;
+    if (categories.isEmpty) return 0;
+    return totalExpenses / categories.length;
   }
 
   /// A compact one-liner for the mini header: `₹4,320.00 this month · 85%
@@ -168,7 +177,10 @@ class HomeStats {
     if (isEmpty) return 'Nothing indexed yet';
     final processed = processedPercentage;
     if (hasMonthlySpend) {
-      return '₹${monthlyExpenses.toStringAsFixed(2)} this month · '
+      // Same Indian-grouped rupee formatting as every other money label;
+      // `toStringAsFixed(2)` rendered ₹129900.00 in the header next to
+      // ₹1,29,900.00 cards.
+      return '${monthlyExpenses.toIndianRupees()} this month · '
           '$processed% processed';
     }
     return '$processed% processed';

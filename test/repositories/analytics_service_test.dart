@@ -185,11 +185,7 @@ void main() {
       expect(sum, closeTo(100.0, 1e-9));
       // Deterministic allocation: equal remainders resolve by category name,
       // so the extra hundredth always lands on the same bucket.
-      expect(shares.map((s) => s.percentage).toList(), [
-        33.34,
-        33.33,
-        33.33,
-      ]);
+      expect(shares.map((s) => s.percentage).toList(), [33.34, 33.33, 33.33]);
     });
 
     test('shares sum to 100.00 with a negative category present', () {
@@ -469,6 +465,33 @@ void main() {
       expect(AnalyticsService.roundTo2(0.005), 0.01);
       expect(AnalyticsService.roundTo2(-1.2345), -1.23);
       expect(AnalyticsService.roundTo2(10), 10.0);
+    });
+  });
+  group('AnalyticsService.expenseAmountOf', () {
+    test('null and non-finite amounts fold to zero', () {
+      expect(AnalyticsService.expenseAmountOf(makeExpense(amount: null)), 0);
+      expect(
+        AnalyticsService.expenseAmountOf(makeExpense(amount: double.nan)),
+        0,
+      );
+      expect(
+        AnalyticsService.expenseAmountOf(makeExpense(amount: double.infinity)),
+        0,
+      );
+      expect(AnalyticsService.expenseAmountOf(makeExpense(amount: 12.5)), 12.5);
+    });
+
+    test('non-finite rows cannot poison totals or category shares', () {
+      final rows = [
+        makeExpense(amount: 10, category: 'Food'),
+        makeExpense(amount: double.infinity, category: 'Food'),
+        makeExpense(amount: double.nan, category: 'Travel'),
+      ];
+      expect(AnalyticsService.totalAmount(rows), 10);
+      final shares = AnalyticsService.categoryShares(rows);
+      expect(shares.length, 2);
+      expect(shares.first.category, 'Food');
+      expect(shares.first.percentage, 100);
     });
   });
 }
