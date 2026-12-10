@@ -10,6 +10,18 @@ class SbTextArea extends StatelessWidget {
   final String? errorText;
   final ValueChanged<String>? onChanged;
 
+  /// Disables the field without changing the layout.
+  final bool enabled;
+
+  /// Optional hard character limit, with the platform counter shown when set.
+  final int? maxLength;
+
+  /// Requests focus when the field is first shown.
+  final bool autofocus;
+
+  /// Optional accessibility label; defaults to [label].
+  final String? semanticLabel;
+
   const SbTextArea({
     super.key,
     required this.label,
@@ -19,6 +31,10 @@ class SbTextArea extends StatelessWidget {
     this.maxLines = 5,
     this.errorText,
     this.onChanged,
+    this.enabled = true,
+    this.maxLength,
+    this.autofocus = false,
+    this.semanticLabel,
   });
 
   @override
@@ -35,45 +51,60 @@ class SbTextArea extends StatelessWidget {
           label,
           style: textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: colorScheme.onSurface,
+            color: enabled
+                ? colorScheme.onSurface
+                : colorScheme.onSurface.withValues(alpha: 0.5),
           ),
         ),
         const SizedBox(height: SBSpacing.xs),
-        TextField(
-          controller: controller,
-          onChanged: onChanged,
-          minLines: minLines,
-          maxLines: maxLines,
-          keyboardType: TextInputType.multiline,
-          style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: textTheme.bodyLarge?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-            ),
-            errorText: errorText,
-            filled: true,
-            fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            contentPadding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: SBSpacing.md),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide(color: colorScheme.primary, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide(color: colorScheme.error, width: 1.5),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(SBRadius.md),
-              borderSide: BorderSide(color: colorScheme.error, width: 2),
+        Semantics(
+          textField: true,
+          label: semanticLabel ?? label,
+          child: TextField(
+            controller: controller,
+            onChanged: onChanged,
+            enabled: enabled,
+            autofocus: autofocus,
+            maxLength: maxLength,
+            minLines: minLines,
+            maxLines: maxLines,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: textTheme.bodyLarge?.copyWith(
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
+              errorText: errorText,
+              filled: true,
+              fillColor: colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.5,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: SBSpacing.md,
+                vertical: SBSpacing.md,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide(color: colorScheme.primary, width: 2),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide(color: colorScheme.error, width: 1.5),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(SBRadius.md),
+                borderSide: BorderSide(color: colorScheme.error, width: 2),
+              ),
             ),
           ),
         ),

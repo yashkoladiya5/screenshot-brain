@@ -6,7 +6,13 @@ class SbRadio<T> extends StatelessWidget {
   final T? groupValue;
   final ValueChanged<T?>? onChanged;
   final String? label;
+
+  /// Optional trailing description under the label.
+  final String? subtitle;
   final Color? activeColor;
+
+  /// Optional accessibility label when [label] is abbreviated.
+  final String? semanticLabel;
 
   const SbRadio({
     super.key,
@@ -14,7 +20,9 @@ class SbRadio<T> extends StatelessWidget {
     required this.groupValue,
     required this.onChanged,
     this.label,
+    this.subtitle,
     this.activeColor,
+    this.semanticLabel,
   });
 
   @override
@@ -33,15 +41,25 @@ class SbRadio<T> extends StatelessWidget {
       ),
     );
 
-    if (label == null) return radio;
+    if (label == null) {
+      final customLabel = semanticLabel;
+      if (customLabel == null) return radio;
+      return Semantics(
+        label: customLabel,
+        inMutuallyExclusiveGroup: true,
+        checked: value == groupValue,
+        child: radio,
+      );
+    }
 
     final enabled = onChanged != null;
+    final announcement = semanticLabel ?? label!;
     return Semantics(
       container: true,
       inMutuallyExclusiveGroup: true,
       checked: value == groupValue,
       enabled: enabled,
-      label: label,
+      label: subtitle == null ? announcement : '$announcement. $subtitle',
       excludeSemantics: true,
       child: InkWell(
         onTap: enabled ? () => onChanged!(value) : null,
@@ -57,13 +75,26 @@ class SbRadio<T> extends StatelessWidget {
               radio,
               const SizedBox(width: SBSpacing.sm),
               Flexible(
-                child: Text(
-                  label!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: enabled
-                        ? colorScheme.onSurface
-                        : colorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: enabled
+                            ? colorScheme.onSurface
+                            : colorScheme.onSurface.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

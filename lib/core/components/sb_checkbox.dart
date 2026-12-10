@@ -10,6 +10,9 @@ class SbCheckbox extends StatelessWidget {
   /// Optional trailing description under the label.
   final String? subtitle;
 
+  /// Optional accessibility label when [label] is abbreviated.
+  final String? semanticLabel;
+
   const SbCheckbox({
     super.key,
     required this.value,
@@ -17,6 +20,7 @@ class SbCheckbox extends StatelessWidget {
     this.label,
     this.activeColor,
     this.subtitle,
+    this.semanticLabel,
   });
 
   @override
@@ -34,45 +38,59 @@ class SbCheckbox extends StatelessWidget {
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
 
-    if (label == null) return checkbox;
+    if (label == null) {
+      final customLabel = semanticLabel;
+      if (customLabel == null) return checkbox;
+      return Semantics(label: customLabel, checked: value, child: checkbox);
+    }
 
-    return InkWell(
-      onTap: onChanged != null ? () => onChanged!(!value) : null,
-      borderRadius: BorderRadius.circular(SBRadius.sm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: SBSpacing.xs,
-          horizontal: SBSpacing.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            checkbox,
-            const SizedBox(width: SBSpacing.sm),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: onChanged != null
-                          ? colorScheme.onSurface
-                          : colorScheme.onSurface.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  if (subtitle != null)
+    final enabled = onChanged != null;
+    final announcement = semanticLabel ?? label!;
+    return Semantics(
+      container: true,
+      checked: value,
+      enabled: enabled,
+      label: subtitle == null ? announcement : '$announcement. $subtitle',
+      excludeSemantics: true,
+      onTap: enabled ? () => onChanged!(!value) : null,
+      child: InkWell(
+        onTap: enabled ? () => onChanged!(!value) : null,
+        borderRadius: BorderRadius.circular(SBRadius.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: SBSpacing.xs,
+            horizontal: SBSpacing.xxs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              checkbox,
+              const SizedBox(width: SBSpacing.sm),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      label!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: enabled
+                            ? colorScheme.onSurface
+                            : colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
-                ],
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

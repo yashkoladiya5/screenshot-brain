@@ -12,6 +12,12 @@ class SbRangeSlider extends StatefulWidget {
   final Color? activeColor;
   final Color? inactiveColor;
 
+  /// Number of discrete stops; null keeps the slider continuous.
+  final int? divisions;
+
+  /// Accessibility label for the pair of handles.
+  final String? semanticLabel;
+
   const SbRangeSlider({
     super.key,
     required this.min,
@@ -23,10 +29,9 @@ class SbRangeSlider extends StatefulWidget {
     this.suffixLabel,
     this.activeColor,
     this.inactiveColor,
-  }) : assert(min < max),
-       assert(initialStart >= min && initialStart <= max),
-       assert(initialEnd >= min && initialEnd <= max),
-       assert(initialStart <= initialEnd);
+    this.divisions,
+    this.semanticLabel,
+  });
 
   @override
   State<SbRangeSlider> createState() => _SbRangeSliderState();
@@ -35,95 +40,134 @@ class SbRangeSlider extends StatefulWidget {
 class _SbRangeSliderState extends State<SbRangeSlider> {
   late RangeValues _currentValues;
 
+  double get _lower => widget.min < widget.max ? widget.min : widget.max;
+  double get _upper => widget.min < widget.max ? widget.max : widget.min;
+
+  RangeValues _normalized(double start, double end) {
+    final lower = start.clamp(_lower, _upper);
+    final upper = end.clamp(_lower, _upper);
+    return lower <= upper
+        ? RangeValues(lower, upper)
+        : RangeValues(upper, lower);
+  }
+
   @override
   void initState() {
     super.initState();
-    _currentValues = RangeValues(widget.initialStart, widget.initialEnd);
+    _currentValues = _normalized(widget.initialStart, widget.initialEnd);
   }
+
+  @override
+  void didUpdateWidget(covariant SbRangeSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A parent that resets the filter (e.g. "Clear") updates initialStart /
+    // initialEnd; the old state kept the user's previous handles forever.
+    if (widget.initialStart != oldWidget.initialStart ||
+        widget.initialEnd != oldWidget.initialEnd ||
+        widget.min != oldWidget.min ||
+        widget.max != oldWidget.max) {
+      _currentValues = _normalized(widget.initialStart, widget.initialEnd);
+    }
+  }
+
+  String _display(double value) =>
+      '${widget.prefixLabel ?? ''}${value.toInt()}${widget.suffixLabel ?? ''}';
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    final active = widget.activeColor ?? colorScheme.primary;
-    final inactive = widget.inactiveColor ?? colorScheme.surfaceContainerHighest;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Top Labels
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              '${widget.prefixLabel ?? ''}${_currentValues.start.toInt()}${widget.suffixLabel ?? ''}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: active,
-              ),
-            ),
-            Text(
-              '${widget.prefixLabel ?? ''}${_currentValues.end.toInt()}${widget.suffixLabel ?? ''}',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: active,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: SBSpacing.sm),
-        
-        // Slider
-        SliderTheme(
-          data: SliderThemeData(
-            activeTrackColor: active,
-            inactiveTrackColor: inactive,
-            thumbColor: colorScheme.surface,
-            overlayColor: active.withValues(alpha: 0.2),
-            trackHeight: 8.0,
-            rangeThumbShape: _CustomRangeThumbShape(
-              thumbRadius: 12.0,
-              borderColor: active,
-              borderWidth: 3.0,
-            ),
-            rangeTrackShape: const RoundedRectRangeSliderTrackShape(),
-          ),
-          child: RangeSlider(
-            values: _currentValues,
-            min: widget.min,
-            max: widget.max,
-            onChanged: (RangeValues values) {
-              setState(() {
-                _currentValues = values;
-              });
-              widget.onChanged(values);
-            },
-          ),
-        ),
-        
-        // Min/Max Labels
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          child: Row(
+    final active = widget.activeColor ?? colorScheme.primary;
+    final inactive =
+        widget.inactiveColor ?? colorScheme.surfaceContainerHighest;
+    final divisions = widget.divisions == null || widget.divisions! > 0
+        ? widget.divisions
+        : null;
+
+    return Semantics(
+      container: true,
+      label:
+          widget.semanticLabel ??
+          'Range from ${_display(_currentValues.start)} to '
+              '${_display(_currentValues.end)}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Top Labels
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${widget.min.toInt()}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                _display(_currentValues.start),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: active,
                 ),
               ),
               Text(
-                '${widget.max.toInt()}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                _display(_currentValues.end),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: active,
                 ),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: SBSpacing.sm),
+
+          // Slider
+          SliderTheme(
+            data: SliderThemeData(
+              activeTrackColor: active,
+              inactiveTrackColor: inactive,
+              thumbColor: colorScheme.surface,
+              overlayColor: active.withValues(alpha: 0.2),
+              trackHeight: 8.0,
+              rangeThumbShape: _CustomRangeThumbShape(
+                thumbRadius: 12.0,
+                borderColor: active,
+                borderWidth: 3.0,
+              ),
+              rangeTrackShape: const RoundedRectRangeSliderTrackShape(),
+            ),
+            child: RangeSlider(
+              values: _currentValues,
+              min: _lower,
+              max: _upper,
+              divisions: divisions,
+              onChanged: (RangeValues values) {
+                setState(() {
+                  _currentValues = values;
+                });
+                widget.onChanged(values);
+              },
+            ),
+          ),
+
+          // Min/Max Labels
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${_lower.toInt()}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  '${_upper.toInt()}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

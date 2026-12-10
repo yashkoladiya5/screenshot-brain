@@ -10,6 +10,12 @@ class SbSwitch extends StatelessWidget {
   /// Optional trailing description under the label, for settings rows.
   final String? subtitle;
 
+  /// Optional accessibility label when [label] is abbreviated.
+  final String? semanticLabel;
+
+  /// Uses the platform-adaptive switch (Cupertino on iOS/macOS).
+  final bool adaptive;
+
   const SbSwitch({
     super.key,
     required this.value,
@@ -17,6 +23,8 @@ class SbSwitch extends StatelessWidget {
     this.label,
     this.activeColor,
     this.subtitle,
+    this.semanticLabel,
+    this.adaptive = false,
   });
 
   @override
@@ -24,23 +32,43 @@ class SbSwitch extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final switchWidget = Switch(
-      value: value,
-      onChanged: onChanged,
-      activeThumbColor: colorScheme.onPrimary,
-      activeTrackColor: activeColor ?? colorScheme.primary,
-      inactiveThumbColor: colorScheme.outline,
-      inactiveTrackColor: colorScheme.surfaceContainerHighest,
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    );
+    final switchWidget = adaptive
+        ? Switch.adaptive(
+            value: value,
+            onChanged: onChanged,
+            activeThumbColor: colorScheme.onPrimary,
+            activeTrackColor: activeColor ?? colorScheme.primary,
+            inactiveThumbColor: colorScheme.outline,
+            inactiveTrackColor: colorScheme.surfaceContainerHighest,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          )
+        : Switch(
+            value: value,
+            onChanged: onChanged,
+            activeThumbColor: colorScheme.onPrimary,
+            activeTrackColor: activeColor ?? colorScheme.primary,
+            inactiveThumbColor: colorScheme.outline,
+            inactiveTrackColor: colorScheme.surfaceContainerHighest,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          );
 
-    if (label == null) return switchWidget;
+    if (label == null) {
+      final customLabel = semanticLabel;
+      if (customLabel == null) return switchWidget;
+      return Semantics(
+        label: customLabel,
+        toggled: value,
+        enabled: onChanged != null,
+        child: switchWidget,
+      );
+    }
 
+    final announcement = semanticLabel ?? label!;
     return Semantics(
       container: true,
       toggled: value,
       enabled: onChanged != null,
-      label: subtitle == null ? label : '$label. $subtitle',
+      label: subtitle == null ? announcement : '$announcement. $subtitle',
       excludeSemantics: true,
       onTap: onChanged == null ? null : () => onChanged!(!value),
       child: InkWell(

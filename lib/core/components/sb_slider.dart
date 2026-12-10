@@ -12,6 +12,9 @@ class SbSlider extends StatelessWidget {
   /// Accessibility label describing what the slider controls.
   final String? semanticLabel;
 
+  /// Optional formatter for the announced value, e.g. `'$value minutes'`.
+  final String Function(double value)? semanticFormatter;
+
   const SbSlider({
     super.key,
     required this.value,
@@ -22,12 +25,21 @@ class SbSlider extends StatelessWidget {
     this.label,
     this.activeColor,
     this.semanticLabel,
+    this.semanticFormatter,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    // Release-safe normalization: a reversed/corrupt range or an out-of-range
+    // value would otherwise assert inside Slider and take the screen down.
+    final lower = min < max ? min : max;
+    final upper = min < max ? max : min;
+    final safeValue = value.clamp(lower, upper);
+    final safeDivisions = divisions == null || divisions! > 0
+        ? divisions
+        : null;
 
     return SliderTheme(
       data: SliderThemeData(
@@ -46,12 +58,13 @@ class SbSlider extends StatelessWidget {
         label: semanticLabel,
         slider: true,
         child: Slider(
-          value: value,
+          value: safeValue,
           onChanged: onChanged,
-          min: min,
-          max: max,
-          divisions: divisions,
+          min: lower,
+          max: upper,
+          divisions: safeDivisions,
           label: label,
+          semanticFormatterCallback: semanticFormatter,
         ),
       ),
     );
