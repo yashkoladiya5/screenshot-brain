@@ -30,22 +30,28 @@ class SbRatingBar extends StatelessWidget {
     final active = activeColor ?? Colors.amber.shade600;
     final inactive =
         inactiveColor ?? colorScheme.outlineVariant.withValues(alpha: 0.5);
+    final maxStars = maxRating < 1 ? 1 : maxRating;
+    final safeRating = rating.clamp(0, maxStars);
+    final size = iconSize < 0 ? 0.0 : iconSize;
+    final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
 
     return Semantics(
-      label: semanticLabel ?? '$rating of $maxRating stars',
+      label: semanticLabel ?? '$safeRating of $maxStars stars',
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: List.generate(maxRating, (index) {
-          final isFilled = index < rating;
+        children: List.generate(maxStars, (index) {
+          final isFilled = index < safeRating;
 
           return GestureDetector(
             onTap: onRatingChanged != null
                 ? () => onRatingChanged!(index + 1)
                 : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2.0),
+              padding: const EdgeInsets.all(2.0),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
+                duration: duration,
                 transitionBuilder: (child, animation) {
                   return ScaleTransition(scale: animation, child: child);
                 },
@@ -53,7 +59,7 @@ class SbRatingBar extends StatelessWidget {
                   isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
                   key: ValueKey<bool>(isFilled),
                   color: isFilled ? active : inactive,
-                  size: iconSize,
+                  size: size,
                 ),
               ),
             ),

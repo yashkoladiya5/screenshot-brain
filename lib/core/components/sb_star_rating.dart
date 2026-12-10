@@ -9,6 +9,9 @@ class SbStarRating extends StatefulWidget {
   final Color? inactiveColor;
   final bool allowHalfRating;
 
+  /// Optional accessibility label; defaults to `Rating`.
+  final String? semanticLabel;
+
   const SbStarRating({
     super.key,
     this.maxStars = 5,
@@ -18,6 +21,7 @@ class SbStarRating extends StatefulWidget {
     this.activeColor,
     this.inactiveColor,
     this.allowHalfRating = true,
+    this.semanticLabel,
   }) : assert(rating >= 0 && rating <= maxStars);
 
   @override
@@ -31,14 +35,23 @@ class _SbStarRatingState extends State<SbStarRating> {
   @override
   void initState() {
     super.initState();
-    _currentRating = widget.rating;
+    _currentRating = _clamp(widget.rating);
+  }
+
+  double _clamp(double value) {
+    if (!value.isFinite) return 0;
+    final max = widget.maxStars < 1 ? 1 : widget.maxStars.toDouble();
+    return value.clamp(0.0, max).toDouble();
   }
 
   @override
   void didUpdateWidget(SbStarRating oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.rating != oldWidget.rating && !_isDragging) {
-      _currentRating = widget.rating;
+      _currentRating = _clamp(widget.rating);
+    }
+    if (widget.maxStars != oldWidget.maxStars) {
+      _currentRating = _clamp(_currentRating);
     }
   }
 
@@ -47,12 +60,13 @@ class _SbStarRatingState extends State<SbStarRating> {
 
     final RenderBox box = context.findRenderObject() as RenderBox;
     final double dx = localPosition.dx;
-    
+
     // Calculate rating based on touch position relative to total width
     // We add spacing into account for more accurate touch detection
     final totalWidth = box.size.width;
+    if (totalWidth <= 0) return;
     double rawRating = (dx / totalWidth) * widget.maxStars;
-    
+
     rawRating = rawRating.clamp(0.0, widget.maxStars.toDouble());
 
     setState(() {
@@ -72,9 +86,16 @@ class _SbStarRatingState extends State<SbStarRating> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final active = widget.activeColor ?? Colors.amber.shade500;
-    final inactive = widget.inactiveColor ?? colorScheme.outlineVariant.withValues(alpha: 0.5);
+    final inactive =
+        widget.inactiveColor ??
+        colorScheme.outlineVariant.withValues(alpha: 0.5);
+    final maxStars = widget.maxStars < 1 ? 1 : widget.maxStars;
+    final starSize = widget.starSize < 0 ? 0.0 : widget.starSize;
+    final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
 
     final interactive = GestureDetector(
       onHorizontalDragStart: (details) {
@@ -92,30 +113,29 @@ class _SbStarRatingState extends State<SbStarRating> {
       },
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: List.generate(widget.maxStars, (index) {
+        children: List.generate(maxStars, (index) {
           final isFull = _currentRating >= index + 1;
-          final isHalf = widget.allowHalfRating && _currentRating > index && _currentRating < index + 1;
+          final isHalf =
+              widget.allowHalfRating &&
+              _currentRating > index &&
+              _currentRating < index + 1;
 
           return TweenAnimationBuilder<double>(
             tween: Tween<double>(
               begin: 0.0,
               end: isFull ? 1.0 : (isHalf ? 0.5 : 0.0),
             ),
-            duration: const Duration(milliseconds: 200),
+            duration: duration,
             builder: (context, value, child) {
               return Stack(
                 children: [
-                  Icon(
-                    Icons.star_rounded,
-                    color: inactive,
-                    size: widget.starSize,
-                  ),
+                  Icon(Icons.star_rounded, color: inactive, size: starSize),
                   ClipRect(
                     clipper: _HalfStarClipper(value),
                     child: Icon(
                       Icons.star_rounded,
                       color: active,
-                      size: widget.starSize,
+                      size: starSize,
                     ),
                   ),
                 ],
@@ -129,8 +149,8 @@ class _SbStarRatingState extends State<SbStarRating> {
     // Icon widgets exclude their glyphs from the semantics tree, so without
     // this wrapper the rating is invisible to screen readers.
     return Semantics(
-      label: 'Rating',
-      value: '${_currentRating.toStringAsFixed(1)} out of ${widget.maxStars} stars',
+      label: widget.semanticLabel ?? 'Rating',
+      value: '${_currentRating.toStringAsFixed(1)} out of $maxStars stars',
       child: interactive,
     );
   }

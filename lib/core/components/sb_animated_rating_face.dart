@@ -7,12 +7,16 @@ class SbAnimatedRatingFace extends StatefulWidget {
   final Color baseColor;
   final ValueChanged<double>? onRatingChanged;
 
+  /// Optional accessibility label; defaults to `Rating`.
+  final String? semanticLabel;
+
   const SbAnimatedRatingFace({
     super.key,
     required this.rating,
     this.size = 100.0,
     this.baseColor = Colors.amber,
     this.onRatingChanged,
+    this.semanticLabel,
   });
 
   @override
@@ -25,14 +29,18 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
   @override
   void initState() {
     super.initState();
-    _currentRating = widget.rating.clamp(0.0, 1.0);
+    _currentRating = widget.rating.isFinite
+        ? widget.rating.clamp(0.0, 1.0)
+        : 0.5;
   }
 
   @override
   void didUpdateWidget(SbAnimatedRatingFace oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.rating != widget.rating && widget.onRatingChanged == null) {
-      _currentRating = widget.rating.clamp(0.0, 1.0);
+      _currentRating = widget.rating.isFinite
+          ? widget.rating.clamp(0.0, 1.0)
+          : 0.5;
     }
   }
 
@@ -61,12 +69,13 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
   @override
   Widget build(BuildContext context) {
     final interactive = widget.onRatingChanged != null;
+    final size = widget.size < 0 ? 0.0 : widget.size;
     final percent = (_currentRating * 100).round();
     final up = ((_currentRating + 0.1).clamp(0.0, 1.0) * 100).round();
     final down = ((_currentRating - 0.1).clamp(0.0, 1.0) * 100).round();
     return Semantics(
       slider: true,
-      label: 'Rating',
+      label: widget.semanticLabel ?? 'Rating',
       value: '$percent percent',
       increasedValue: '$up percent',
       decreasedValue: '$down percent',
@@ -76,8 +85,8 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
       child: GestureDetector(
         onPanUpdate: widget.onRatingChanged != null ? _handlePanUpdate : null,
         child: SizedBox(
-          width: widget.size,
-          height: widget.size,
+          width: size,
+          height: size,
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: _currentRating, end: _currentRating),
             duration: const Duration(milliseconds: 300),
