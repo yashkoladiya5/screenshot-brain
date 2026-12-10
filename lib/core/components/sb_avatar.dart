@@ -51,15 +51,19 @@ class SbAvatar extends StatelessWidget {
         child: null,
       );
     } else {
+      // Take whole grapheme clusters instead of UTF-16 units: substring(0, 2)
+      // could cut an emoji/flag in half and render mojibake. Empty initials
+      // fall back to a placeholder rather than an invisible circle.
+      final rawInitials = (initials ?? '').trim();
+      final label = rawInitials.isEmpty
+          ? '?'
+          : rawInitials.characters.take(2).toString().toUpperCase();
       circle = CircleAvatar(
         radius: radius,
         backgroundColor: bg,
         foregroundColor: fg,
         child: Text(
-          (initials ?? '')
-              .trim()
-              .substring(0, (initials ?? '').trim().length.clamp(0, 2))
-              .toUpperCase(),
+          label,
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: radius * 0.8),
         ),
       );

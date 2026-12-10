@@ -33,6 +33,9 @@ class SbEmptyStateImage extends StatelessWidget {
               imagePath,
               height: imageHeight,
               fit: BoxFit.contain,
+              // The title and description already carry the meaning; without
+              // this the asset path/URL is announced as a meaningless image.
+              excludeFromSemantics: true,
               errorBuilder: (context, error, stackTrace) {
                 return Icon(
                   Icons.image_not_supported_rounded,
@@ -50,14 +53,16 @@ class SbEmptyStateImage extends StatelessWidget {
                 color: colorScheme.onSurface,
               ),
             ),
-            const SizedBox(height: SBSpacing.sm),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+            if (description.isNotEmpty) ...[
+              const SizedBox(height: SBSpacing.sm),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
+            ],
             if (action != null) ...[
               const SizedBox(height: SBSpacing.xl),
               action!,

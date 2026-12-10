@@ -38,7 +38,9 @@ class SbChip extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: selected,
-      label: label,
+      label: count == null ? label : '$label, $count',
+      onTap: onTap,
+      excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(

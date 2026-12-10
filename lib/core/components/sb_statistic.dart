@@ -33,7 +33,7 @@ class SbStatistic extends StatelessWidget {
     return Semantics(
       container: true,
       label: [
-        '$label: $value',
+        '$label: ${prefix ?? ''}$value${suffix ?? ''}',
         if (trendValue != null)
           '${isPositiveTrend ? 'up' : 'down'} $trendValue',
       ].join('. '),

@@ -78,7 +78,12 @@ class _SbSearchBarState extends State<SbSearchBar> {
   }
 
   void _clear() {
-    widget.controller?.clear();
+    final controller = widget.controller;
+    controller?.clear();
+    // Programmatic clear does not run TextField.onChanged, so the owning
+    // screen kept its stale query unless it also wired onClear. Notify both
+    // channels so the results always match the empty field.
+    widget.onChanged?.call('');
     widget.onClear?.call();
   }
 
