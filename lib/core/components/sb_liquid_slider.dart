@@ -23,11 +23,12 @@ class SbLiquidSlider extends StatefulWidget {
   State<SbLiquidSlider> createState() => _SbLiquidSliderState();
 }
 
-class _SbLiquidSliderState extends State<SbLiquidSlider> with TickerProviderStateMixin {
+class _SbLiquidSliderState extends State<SbLiquidSlider>
+    with TickerProviderStateMixin {
   late AnimationController _stretchController;
   late AnimationController _wobbleController;
   bool _reduceMotion = false;
-  
+
   double _dragVelocity = 0.0;
   double _lastDragPosition = 0.0;
   int _lastDragTime = 0;
@@ -36,13 +37,13 @@ class _SbLiquidSliderState extends State<SbLiquidSlider> with TickerProviderStat
   @override
   void initState() {
     super.initState();
-    
+
     // Controls the stretching of the thumb when dragged fast
     _stretchController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
+
     // Controls the organic wobble of the liquid edge
     _wobbleController = AnimationController(
       vsync: this,
@@ -73,27 +74,33 @@ class _SbLiquidSliderState extends State<SbLiquidSlider> with TickerProviderStat
   }
 
   void _updateValueFromPosition(double dx, double maxWidth) {
+    // A zero-width slider produced Infinity/NaN here, which reached
+    // onChanged as an invalid value.
+    if (maxWidth <= 0) return;
     // Convert touch X position to a 0.0 to 1.0 value
     double newValue = (dx / maxWidth).clamp(0.0, 1.0);
-    
+
     // Calculate drag velocity for physics
     final int currentTime = DateTime.now().millisecondsSinceEpoch;
     if (_lastDragTime > 0) {
       final double deltaDistance = dx - _lastDragPosition;
       final int deltaTime = currentTime - _lastDragTime;
-      
+
       if (deltaTime > 0) {
         final double velocity = deltaDistance / deltaTime;
         setState(() {
           _dragVelocity = velocity.clamp(-5.0, 5.0);
-          _stretchController.value = (_dragVelocity.abs() / 5.0).clamp(0.0, 1.0);
+          _stretchController.value = (_dragVelocity.abs() / 5.0).clamp(
+            0.0,
+            1.0,
+          );
         });
       }
     }
-    
+
     _lastDragPosition = dx;
     _lastDragTime = currentTime;
-    
+
     widget.onChanged(newValue);
   }
 
@@ -114,53 +121,79 @@ class _SbLiquidSliderState extends State<SbLiquidSlider> with TickerProviderStat
       _dragVelocity = 0.0;
       _lastDragTime = 0;
     });
-    
+
     // Bounce the stretch back to normal
-    _stretchController.reverse();
+    if (_reduceMotion) {
+      _stretchController.value = 0.0;
+    } else {
+      _stretchController.reverse();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return GestureDetector(
-          onPanStart: (details) => _onPanStart(details, constraints),
-          onPanUpdate: (details) => _onPanUpdate(details, constraints),
-          onPanEnd: _onPanEnd,
-          onPanCancel: () => _onPanEnd(DragEndDetails()),
-          child: Container(
-            width: widget.width,
-            height: widget.height,
-            decoration: BoxDecoration(
-              color: widget.backgroundColor,
-              borderRadius: BorderRadius.circular(widget.height / 2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 5),
-                )
-              ]
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_wobbleController, _stretchController]),
-              builder: (context, child) {
-                return CustomPaint(
-                  painter: _LiquidSliderPainter(
-                    value: widget.value,
-                    color: widget.liquidColor,
-                    wobbleValue: _wobbleController.value,
-                    stretchValue: _stretchController.value,
-                    dragVelocity: _dragVelocity,
-                    isDragging: _isDragging,
+    final int percent = (widget.value.clamp(0.0, 1.0) * 100).round();
+    final int increasedPercent = ((widget.value + 0.1).clamp(0.0, 1.0) * 100)
+        .round();
+    final int decreasedPercent = ((widget.value - 0.1).clamp(0.0, 1.0) * 100)
+        .round();
+
+    return Semantics(
+      slider: true,
+      label: 'Slider',
+      value: '$percent%',
+      increasedValue: '$increasedPercent%',
+      decreasedValue: '$decreasedPercent%',
+      onIncrease: widget.value >= 1.0
+          ? null
+          : () => widget.onChanged((widget.value + 0.1).clamp(0.0, 1.0)),
+      onDecrease: widget.value <= 0.0
+          ? null
+          : () => widget.onChanged((widget.value - 0.1).clamp(0.0, 1.0)),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return GestureDetector(
+            onPanStart: (details) => _onPanStart(details, constraints),
+            onPanUpdate: (details) => _onPanUpdate(details, constraints),
+            onPanEnd: _onPanEnd,
+            onPanCancel: () => _onPanEnd(DragEndDetails()),
+            child: Container(
+              width: widget.width,
+              height: widget.height,
+              decoration: BoxDecoration(
+                color: widget.backgroundColor,
+                borderRadius: BorderRadius.circular(widget.height / 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
                   ),
-                );
-              }
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: AnimatedBuilder(
+                animation: Listenable.merge([
+                  _wobbleController,
+                  _stretchController,
+                ]),
+                builder: (context, child) {
+                  return CustomPaint(
+                    painter: _LiquidSliderPainter(
+                      value: widget.value,
+                      color: widget.liquidColor,
+                      wobbleValue: _wobbleController.value,
+                      stretchValue: _stretchController.value,
+                      dragVelocity: _dragVelocity,
+                      isDragging: _isDragging,
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        );
-      }
+          );
+        },
+      ),
     );
   }
 }
@@ -170,7 +203,8 @@ class _LiquidSliderPainter extends CustomPainter {
   final Color color;
   final double wobbleValue; // 0.0 to 1.0 (continuous animation)
   final double stretchValue; // 0.0 to 1.0 (based on drag speed)
-  final double dragVelocity; // Negative = dragging left, Positive = dragging right
+  final double
+  dragVelocity; // Negative = dragging left, Positive = dragging right
   final bool isDragging;
 
   _LiquidSliderPainter({
@@ -187,77 +221,87 @@ class _LiquidSliderPainter extends CustomPainter {
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
-      
+
     final double fillWidth = size.width * value;
-    
+
     // If the slider is at 0, draw nothing
     if (fillWidth <= 0) return;
-    
+
     final Path path = Path();
-    
+
     // Start at top left
     path.moveTo(0, 0);
-    
+
     // If we aren't dragging, the edge just has a gentle organic wobble
     // If we are dragging, the edge stretches and leans in the direction of the drag
-    
+
     // Base X position of the edge
     final double edgeX = fillWidth;
-    
+
     // How much the liquid stretches forward or backward based on velocity
     // Velocity is capped at +/- 5.0, so this stretches up to 40px
-    final double dynamicStretch = dragVelocity * 8.0; 
-    
+    final double dynamicStretch = dragVelocity * 8.0;
+
     // We construct the vertical edge of the liquid.
     // We use a cubic bezier curve to make it look like a bulging droplet
-    
+
     // Top corner of the fill
     path.lineTo(edgeX, 0);
-    
+
     // The curve. We calculate control points.
     // If dragging right (positive stretch), the center bulges to the right.
     // If dragging left (negative stretch), the center bulges to the left.
     // The wobble adds a continuous breathing effect.
-    
+
     final double wobbleOffset = math.sin(wobbleValue * 2 * math.pi) * 5.0;
-    
+
     // We want the bulge to happen in the middle of the height
     final double middleY = size.height / 2;
-    
+
     // Total horizontal offset for the center point
-    final double centerOffsetX = edgeX + dynamicStretch + (isDragging ? 0 : wobbleOffset);
-    
+    final double centerOffsetX =
+        edgeX + dynamicStretch + (isDragging ? 0 : wobbleOffset);
+
     path.cubicTo(
-      edgeX + (dynamicStretch * 0.5), size.height * 0.2, // Control Point 1 (top curve)
-      centerOffsetX, size.height * 0.3, // Control Point 2 (entering the bulge)
-      centerOffsetX, middleY, // Center point of the bulge
+      edgeX + (dynamicStretch * 0.5),
+      size.height * 0.2, // Control Point 1 (top curve)
+      centerOffsetX,
+      size.height * 0.3, // Control Point 2 (entering the bulge)
+      centerOffsetX,
+      middleY, // Center point of the bulge
     );
-    
+
     path.cubicTo(
-      centerOffsetX, size.height * 0.7, // Control Point 1 (leaving the bulge)
-      edgeX + (dynamicStretch * 0.5), size.height * 0.8, // Control Point 2 (bottom curve)
-      edgeX, size.height, // Target: bottom corner of the fill
+      centerOffsetX,
+      size.height * 0.7, // Control Point 1 (leaving the bulge)
+      edgeX + (dynamicStretch * 0.5),
+      size.height * 0.8, // Control Point 2 (bottom curve)
+      edgeX,
+      size.height, // Target: bottom corner of the fill
     );
-    
+
     // Draw back to bottom left
     path.lineTo(0, size.height);
-    
+
     path.close();
-    
+
     canvas.drawPath(path, paint);
-    
+
     // Draw the Thumb (the circle indicator)
     final Paint thumbPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
-      
+
     final Paint thumbShadowPaint = Paint()
       ..color = Colors.black.withValues(alpha: 0.2)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-      
+
     // Thumb position tracks the center of the bulge!
-    final Offset thumbCenter = Offset(centerOffsetX.clamp(15.0, size.width - 15.0), middleY);
-    
+    final Offset thumbCenter = Offset(
+      centerOffsetX.clamp(15.0, size.width - 15.0),
+      middleY,
+    );
+
     canvas.drawCircle(thumbCenter, 15, thumbShadowPaint); // Shadow
     canvas.drawCircle(thumbCenter, 12, thumbPaint); // Inner circle
   }
@@ -265,9 +309,9 @@ class _LiquidSliderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _LiquidSliderPainter oldDelegate) {
     return oldDelegate.value != value ||
-           oldDelegate.wobbleValue != wobbleValue ||
-           oldDelegate.stretchValue != stretchValue ||
-           oldDelegate.dragVelocity != dragVelocity ||
-           oldDelegate.isDragging != isDragging;
+        oldDelegate.wobbleValue != wobbleValue ||
+        oldDelegate.stretchValue != stretchValue ||
+        oldDelegate.dragVelocity != dragVelocity ||
+        oldDelegate.isDragging != isDragging;
   }
 }

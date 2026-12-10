@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 class SbSwipeToActionCard extends StatefulWidget {
   final Widget child;
@@ -29,9 +30,12 @@ class SbSwipeToActionCard extends StatefulWidget {
 class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _animation;
   double _dragOffset = 0.0;
   double _screenWidth = 0.0;
+  double _animationFrom = 0.0;
+  double _animationTo = 0.0;
+  Curve _animationCurve = Curves.easeOutCubic;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -40,6 +44,22 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
+    // One listener for the controller's lifetime. The previous code attached
+    // a fresh listener through a new CurvedAnimation on every swipe, so each
+    // gesture leaked another setState callback.
+    _controller.addListener(() {
+      if (!mounted) return;
+      final t = _animationCurve.transform(_controller.value);
+      setState(() {
+        _dragOffset = _animationFrom + (_animationTo - _animationFrom) * t;
+      });
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -87,18 +107,19 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
   }
 
   void _animateTo(double targetOffset, VoidCallback onComplete) {
-    _animation = Tween<double>(
-      begin: _dragOffset,
-      end: targetOffset,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    if (_reduceMotion) {
+      // Reduced motion still performs the action, but the card snaps to its
+      // target instead of sliding off-screen first.
+      setState(() {
+        _dragOffset = targetOffset;
+      });
+      onComplete();
+      return;
+    }
 
-    _animation.addListener(() {
-      if (mounted) {
-        setState(() {
-          _dragOffset = _animation.value;
-        });
-      }
-    });
+    _animationFrom = _dragOffset;
+    _animationTo = targetOffset;
+    _animationCurve = Curves.easeOutCubic;
 
     _controller.forward(from: 0.0).then((_) {
       // The card can be removed by the action itself; calling setState or the
@@ -108,20 +129,16 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
   }
 
   void _reset() {
-    _animation = Tween<double>(begin: _dragOffset, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutBack, // Spring back physics
-      ),
-    );
+    if (_reduceMotion) {
+      setState(() {
+        _dragOffset = 0.0;
+      });
+      return;
+    }
 
-    _animation.addListener(() {
-      if (mounted) {
-        setState(() {
-          _dragOffset = _animation.value;
-        });
-      }
-    });
+    _animationFrom = _dragOffset;
+    _animationTo = 0.0;
+    _animationCurve = Curves.easeOutBack; // Spring back physics
 
     _controller.forward(from: 0.0);
   }
@@ -172,25 +189,35 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
         ),
 
         // The Foreground Draggable Card
-        GestureDetector(
-          onHorizontalDragStart: _onPanStart,
-          onHorizontalDragUpdate: _onPanUpdate,
-          onHorizontalDragEnd: _onPanEnd,
-          child: Transform.translate(
-            offset: Offset(_dragOffset, 0),
-            child: Container(
-              decoration: BoxDecoration(
-                boxShadow: _dragOffset != 0
-                    ? [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ]
-                    : [],
+        Semantics(
+          container: true,
+          label: 'Swipe action card',
+          customSemanticsActions: {
+            const CustomSemanticsAction(label: 'Activate left action'):
+                widget.onLeftSwipe,
+            const CustomSemanticsAction(label: 'Activate right action'):
+                widget.onRightSwipe,
+          },
+          child: GestureDetector(
+            onHorizontalDragStart: _onPanStart,
+            onHorizontalDragUpdate: _onPanUpdate,
+            onHorizontalDragEnd: _onPanEnd,
+            child: Transform.translate(
+              offset: Offset(_dragOffset, 0),
+              child: Container(
+                decoration: BoxDecoration(
+                  boxShadow: _dragOffset != 0
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ]
+                      : [],
+                ),
+                child: widget.child,
               ),
-              child: widget.child,
             ),
           ),
         ),

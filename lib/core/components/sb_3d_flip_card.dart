@@ -22,22 +22,35 @@ class Sb3DFlipCard extends StatefulWidget {
   State<Sb3DFlipCard> createState() => _Sb3DFlipCardState();
 }
 
-class _Sb3DFlipCardState extends State<Sb3DFlipCard> with SingleTickerProviderStateMixin {
+class _Sb3DFlipCardState extends State<Sb3DFlipCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
   bool _isFront = true;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
     _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutBack)
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutBack),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
+  void didUpdateWidget(Sb3DFlipCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+    }
   }
 
   @override
@@ -50,7 +63,9 @@ class _Sb3DFlipCardState extends State<Sb3DFlipCard> with SingleTickerProviderSt
     setState(() {
       _isFront = !_isFront;
     });
-    if (_isFront) {
+    if (_reduceMotion) {
+      _controller.value = _isFront ? 0.0 : 1.0;
+    } else if (_isFront) {
       _controller.reverse();
     } else {
       _controller.forward();
@@ -59,52 +74,58 @@ class _Sb3DFlipCardState extends State<Sb3DFlipCard> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: 'Flip card',
       onTap: _flip,
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (context, child) {
-            final double value = _animation.value;
-            // Angle in radians (0 to Pi)
-            final double angle = value * math.pi;
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _flip,
+        child: SizedBox(
+          width: widget.width,
+          height: widget.height,
+          child: AnimatedBuilder(
+            animation: _animation,
+            builder: (context, child) {
+              final double value = _animation.value;
+              // Angle in radians (0 to Pi)
+              final double angle = value * math.pi;
 
-            // Are we past the halfway point (90 degrees)?
-            final bool showBack = angle > (math.pi / 2);
+              // Are we past the halfway point (90 degrees)?
+              final bool showBack = angle > (math.pi / 2);
 
-            return Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.001) // perspective
-                ..rotateY(angle),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(SBRadius.md),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 15,
-                      offset: const Offset(0, 10),
-                    )
-                  ],
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.001) // perspective
+                  ..rotateY(angle),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(SBRadius.md),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 15,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(SBRadius.md),
+                    child: showBack
+                        ? Transform(
+                            // When showing the back, we need to flip it horizontally again
+                            // so the content isn't mirrored!
+                            alignment: Alignment.center,
+                            transform: Matrix4.rotationY(math.pi),
+                            child: widget.back,
+                          )
+                        : widget.front,
+                  ),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(SBRadius.md),
-                  child: showBack
-                      ? Transform(
-                          // When showing the back, we need to flip it horizontally again
-                          // so the content isn't mirrored!
-                          alignment: Alignment.center,
-                          transform: Matrix4.rotationY(math.pi),
-                          child: widget.back,
-                        )
-                      : widget.front,
-                ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
