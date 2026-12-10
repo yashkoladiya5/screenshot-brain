@@ -22,52 +22,60 @@ class SbEmptyStateImage extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(SBSpacing.xl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Image.asset(
-              imagePath,
-              height: imageHeight,
-              fit: BoxFit.contain,
-              // The title and description already carry the meaning; without
-              // this the asset path/URL is announced as a meaningless image.
-              excludeFromSemantics: true,
-              errorBuilder: (context, error, stackTrace) {
-                return Icon(
-                  Icons.image_not_supported_rounded,
-                  size: 100,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                );
-              },
-            ),
-            const SizedBox(height: SBSpacing.xl),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: description.isEmpty ? title : '$title. $description',
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(SBSpacing.xl),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Image.asset(
+                imagePath,
+                height: imageHeight,
+                fit: BoxFit.contain,
+                // The title and description already carry the meaning; without
+                // this the asset path/URL is announced as a meaningless image.
+                excludeFromSemantics: true,
+                errorBuilder: (context, error, stackTrace) {
+                  return Icon(
+                    Icons.image_not_supported_rounded,
+                    size: 100,
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  );
+                },
               ),
-            ),
-            if (description.isNotEmpty) ...[
-              const SizedBox(height: SBSpacing.sm),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+              const SizedBox(height: SBSpacing.xl),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
+              if (description.isNotEmpty) ...[
+                const SizedBox(height: SBSpacing.sm),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (action != null) ...[
+                const SizedBox(height: SBSpacing.xl),
+                action!,
+              ],
             ],
-            if (action != null) ...[
-              const SizedBox(height: SBSpacing.xl),
-              action!,
-            ],
-          ],
+          ),
         ),
       ),
     );

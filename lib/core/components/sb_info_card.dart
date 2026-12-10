@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
+import '../theme/theme_extensions.dart';
 
 enum SbInfoCardType { info, warning, success }
 
@@ -29,25 +30,25 @@ class SbInfoCard extends StatelessWidget {
     }
   }
 
-  Color _getIconColor(ColorScheme colorScheme) {
+  Color _getIconColor(BuildContext context, ColorScheme colorScheme) {
     switch (type) {
       case SbInfoCardType.info:
         return colorScheme.primary;
       case SbInfoCardType.warning:
-        return Colors.orange.shade800;
+        return context.sb.warning;
       case SbInfoCardType.success:
-        return Colors.green.shade700;
+        return context.sb.success;
     }
   }
 
-  Color _getBackgroundColor(ColorScheme colorScheme) {
+  Color _getBackgroundColor(BuildContext context, ColorScheme colorScheme) {
     switch (type) {
       case SbInfoCardType.info:
         return colorScheme.primaryContainer.withValues(alpha: 0.3);
       case SbInfoCardType.warning:
-        return Colors.orange.withValues(alpha: 0.1);
+        return context.sb.warningContainer;
       case SbInfoCardType.success:
-        return Colors.green.withValues(alpha: 0.1);
+        return context.sb.successContainer;
     }
   }
 
@@ -55,28 +56,21 @@ class SbInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    final iconColor = _getIconColor(colorScheme);
-    final bgColor = _getBackgroundColor(colorScheme);
+
+    final iconColor = _getIconColor(context, colorScheme);
+    final bgColor = _getBackgroundColor(context, colorScheme);
 
     return Container(
       padding: const EdgeInsets.all(SBSpacing.md),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(SBRadius.md),
-        border: Border.all(
-          color: iconColor.withValues(alpha: 0.3),
-          width: 1,
-        ),
+        border: Border.all(color: iconColor.withValues(alpha: 0.3), width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            _icon,
-            color: iconColor,
-            size: 24,
-          ),
+          Icon(_icon, color: iconColor, size: 24),
           const SizedBox(width: SBSpacing.md),
           Expanded(
             child: Column(

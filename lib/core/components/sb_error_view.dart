@@ -22,6 +22,7 @@ class SbErrorView extends StatelessWidget {
 
     return Semantics(
       container: true,
+      liveRegion: true,
       label: '$title. $description',
       child: Center(
         child: SingleChildScrollView(
@@ -43,12 +44,15 @@ class SbErrorView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: SBSpacing.xl),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
               const SizedBox(height: SBSpacing.sm),

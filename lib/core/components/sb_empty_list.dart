@@ -32,6 +32,7 @@ class SbEmptyList extends StatelessWidget {
     final accent = accentColor ?? colorScheme.onSurfaceVariant;
     return Semantics(
       container: true,
+      liveRegion: true,
       label: message == null ? title : '$title. $message',
       child: Center(
         child: Padding(
@@ -65,17 +66,20 @@ class SbEmptyList extends StatelessWidget {
                 ),
                 SizedBox(height: compact ? SBSpacing.md : SBSpacing.lg),
               ],
-              Text(
-                title,
-                style:
-                    (compact
-                            ? theme.textTheme.titleSmall
-                            : theme.textTheme.titleMedium)
-                        ?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                textAlign: TextAlign.center,
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style:
+                      (compact
+                              ? theme.textTheme.titleSmall
+                              : theme.textTheme.titleMedium)
+                          ?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                  textAlign: TextAlign.center,
+                ),
               ),
               if (message != null) ...[
                 const SizedBox(height: SBSpacing.xs),

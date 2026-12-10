@@ -22,6 +22,7 @@ class SbEmptyStateAlt extends StatelessWidget {
 
     return Semantics(
       container: true,
+      liveRegion: true,
       label: '$title. $description',
       child: Center(
         child: SingleChildScrollView(
@@ -46,12 +47,15 @@ class SbEmptyStateAlt extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: SBSpacing.lg),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
               const SizedBox(height: SBSpacing.sm),
