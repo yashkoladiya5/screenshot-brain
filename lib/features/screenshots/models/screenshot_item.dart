@@ -1,4 +1,5 @@
 import '../../../core/utils/date_extensions.dart';
+import '../../../core/utils/file_extensions.dart';
 
 class ScreenshotItem {
   final int id;
@@ -84,12 +85,11 @@ class ScreenshotItem {
   bool get isProcessedNonExpense => isProcessed && !isExpense;
 
   /// File size rendered for a detail row, or null when unknown.
-  String? get fileSizeDisplay {
-    if (!hasFileSize) return null;
-    final kb = fileSizeBytes / 1024;
-    if (kb < 1024) return '${kb.toStringAsFixed(0)} KB';
-    return '${(kb / 1024).toStringAsFixed(1)} MB';
-  }
+  ///
+  /// Delegates to the shared formatter: the old local math rounded 512 bytes
+  /// to `0 KB` and had no unit above MB.
+  String? get fileSizeDisplay =>
+      hasFileSize ? fileSizeBytes.toReadableFileSize() : null;
 
   /// Copy with selected fields replaced; used by optimistic list updates.
   ///
@@ -133,14 +133,30 @@ class ScreenshotItem {
       other is ScreenshotItem &&
           other.id == id &&
           other.filePath == filePath &&
+          // OCR text, thumbnail and size are part of the row's value: leaving
+          // them out made a re-scanned row compare equal to its unenriched
+          // self, so Riverpod skipped the rebuild that should reveal the new
+          // text and the list/detail screens kept the stale card.
+          other.thumbnailPath == thumbnailPath &&
+          other.extractedText == extractedText &&
           other.category == category &&
           other.createdAt == createdAt &&
+          other.fileSize == fileSize &&
           other.isProcessed == isProcessed &&
           other.isExpense == isExpense;
 
   @override
-  int get hashCode =>
-      Object.hash(id, filePath, category, createdAt, isProcessed, isExpense);
+  int get hashCode => Object.hash(
+    id,
+    filePath,
+    thumbnailPath,
+    extractedText,
+    category,
+    createdAt,
+    fileSize,
+    isProcessed,
+    isExpense,
+  );
 }
 
 /// Presentation helpers kept off the widget tree so list screens share one

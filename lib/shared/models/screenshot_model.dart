@@ -39,10 +39,14 @@ class ScreenshotModel {
     return h > w;
   }
 
-  /// Category trimmed, or `'Other'` when unset.
+  /// Category trimmed, or `'Uncategorized'` when unset.
+  ///
+  /// Matches [ScreenshotItem.categoryDisplay] and the analytics bucketing, so
+  /// the same row never reads 'Other' in one screen and 'Uncategorized' in
+  /// another.
   String get displayCategory {
     final value = category?.trim();
-    return value == null || value.isEmpty ? 'Other' : value;
+    return value == null || value.isEmpty ? 'Uncategorized' : value;
   }
 
   /// True when the screenshot was captured on the same calendar day as

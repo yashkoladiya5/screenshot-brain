@@ -35,17 +35,20 @@ class ExpenseModel {
     return value == null || value.isEmpty ? 'Other' : value;
   }
 
+  /// The date the expense is bucketed under: the extracted date when present,
+  /// otherwise the row's creation date. Matches [ExpenseModelBatch.inMonth],
+  /// which already falls back to `createdAt`.
+  DateTime get effectiveDate => expenseDate ?? createdAt;
+
   /// True when the expense falls inside the calendar month of [reference].
   bool isInMonthOf(DateTime reference) {
-    final date = expenseDate;
-    if (date == null) return false;
+    final date = effectiveDate;
     return date.year == reference.year && date.month == reference.month;
   }
 
   /// True when the expense was recorded on the same calendar day as [other].
   bool isOnSameDayAs(DateTime other) {
-    final date = expenseDate;
-    if (date == null) return false;
+    final date = effectiveDate;
     return date.year == other.year &&
         date.month == other.month &&
         date.day == other.day;
@@ -71,14 +74,12 @@ extension ExpenseModelBatch on Iterable<ExpenseModel> {
   List<ExpenseModel> inMonth(DateTime month) {
     final matches = [
       for (final row in this)
-        if ((row.expenseDate ?? row.createdAt).year == month.year &&
-            (row.expenseDate ?? row.createdAt).month == month.month)
+        if (row.effectiveDate.year == month.year &&
+            row.effectiveDate.month == month.month)
           row,
     ];
     matches.sort((a, b) {
-      final byDate = (b.expenseDate ?? b.createdAt).compareTo(
-        a.expenseDate ?? a.createdAt,
-      );
+      final byDate = b.effectiveDate.compareTo(a.effectiveDate);
       // Id tie-break keeps equal-date rows deterministic across queries.
       return byDate != 0 ? byDate : b.id.compareTo(a.id);
     });

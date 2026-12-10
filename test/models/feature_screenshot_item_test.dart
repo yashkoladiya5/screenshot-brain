@@ -104,6 +104,39 @@ void main() {
     });
   });
 
+  group('value equality and size formatting', () {
+    ScreenshotItem full({String? text, int? size}) => ScreenshotItem(
+      id: 1,
+      filePath: '/tmp/1.png',
+      thumbnailPath: '/tmp/1_thumb.png',
+      extractedText: text ?? 'Uber 143',
+      category: 'Travel',
+      createdAt: DateTime.utc(2025, 1, 2),
+      fileSize: size ?? 2048,
+      isProcessed: true,
+    );
+
+    test('OCR text and size participate in equality', () {
+      expect(full(), full());
+      expect(full().hashCode, full().hashCode);
+      expect(full(text: 'Uber 143') == full(text: 'Uber 144'), isFalse);
+      expect(full(size: 2048) == full(size: 4096), isFalse);
+    });
+
+    test('small and large sizes use the shared readable formatter', () {
+      expect(full(size: 512).fileSizeDisplay, '512.0 B');
+      expect(full(size: 1024).fileSizeDisplay, '1.0 KB');
+      expect(
+        ScreenshotItem(
+          id: 1,
+          filePath: '/tmp/1.png',
+          createdAt: DateTime.utc(2025),
+        ).fileSizeDisplay,
+        isNull,
+      );
+    });
+  });
+
   group('categoryDisplay', () {
     test(
       'falls back to the placeholder for null, empty and blank categories',

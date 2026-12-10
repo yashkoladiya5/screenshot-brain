@@ -171,10 +171,13 @@ class ExpenseItem {
 
   /// True when the expense was recorded in the same month as [reference]
   /// (defaults to now), matching the dashboard's month buckets.
-  bool isInMonthOf(DateTime reference) =>
-      expenseDate != null &&
-      expenseDate!.year == reference.year &&
-      expenseDate!.month == reference.month;
+  bool isInMonthOf(DateTime reference) {
+    // Use the same effective date as the dashboard's month buckets: rows
+    // without an extracted date are grouped by creation time there, and this
+    // predicate used to disagree for exactly those rows.
+    final date = expenseDate ?? createdAt;
+    return date.year == reference.year && date.month == reference.month;
+  }
 
   /// Merchant name or a placeholder when the extractor could not find one.
   String get merchantDisplay =>
@@ -250,15 +253,20 @@ class ExpenseItem {
     String? category,
     String? description,
     DateTime? createdAt,
+    bool clearAmount = false,
+    bool clearMerchant = false,
+    bool clearExpenseDate = false,
+    bool clearCategory = false,
+    bool clearDescription = false,
   }) {
     return ExpenseItem(
       id: id ?? this.id,
       screenshotId: screenshotId ?? this.screenshotId,
-      amount: amount ?? this.amount,
-      merchant: merchant ?? this.merchant,
-      expenseDate: expenseDate ?? this.expenseDate,
-      category: category ?? this.category,
-      description: description ?? this.description,
+      amount: clearAmount ? null : (amount ?? this.amount),
+      merchant: clearMerchant ? null : (merchant ?? this.merchant),
+      expenseDate: clearExpenseDate ? null : (expenseDate ?? this.expenseDate),
+      category: clearCategory ? null : (category ?? this.category),
+      description: clearDescription ? null : (description ?? this.description),
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -302,7 +310,10 @@ extension ExpenseItemCollection on Iterable<ExpenseItem> {
   double get amountTotal {
     var total = 0.0;
     for (final expense in this) {
-      total += expense.amount ?? 0;
+      final value = expense.amount;
+      // One NaN/Infinity from OCR used to poison every total that folds this
+      // collection, including the dashboard tiles and CSV export.
+      if (value != null && value.isFinite) total += value;
     }
     return total;
   }
@@ -324,8 +335,10 @@ extension ExpenseItemCollection on Iterable<ExpenseItem> {
   ExpenseItem? get largestByAmount {
     ExpenseItem? best;
     for (final expense in this) {
-      if ((expense.amount ?? 0) <= 0) continue;
-      if (best == null || (expense.amount ?? 0) > (best.amount ?? 0)) {
+      final value = expense.amount;
+      if (value == null || !value.isFinite || value <= 0) continue;
+      final bestValue = best?.amount;
+      if (best == null || value > (bestValue ?? 0)) {
         best = expense;
       }
     }

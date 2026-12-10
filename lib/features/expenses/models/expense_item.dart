@@ -38,8 +38,9 @@ class ExpenseItem {
   });
 
   String get amountDisplay {
-    if (amount == null) return 'N/A';
-    return _rupeeFormat.format(amount);
+    final value = amount;
+    if (value == null || !value.isFinite) return 'N/A';
+    return _rupeeFormat.format(value);
   }
 
   /// Merchant name, trimmed; 'Unknown' for null AND blank values — rows
@@ -74,7 +75,13 @@ class ExpenseItem {
   }
 
   /// True when the row carries a usable positive amount.
-  bool get hasAmount => amount != null && amount! > 0;
+  ///
+  /// Infinity is positive but not usable: `roundedAmount` would throw
+  /// `UnsupportedError` on it and totals would become non-finite.
+  bool get hasAmount {
+    final value = amount;
+    return value != null && value.isFinite && value > 0;
+  }
 
   /// Amount rounded to whole currency units, or null when absent. Used by
   /// chart labels that must not show paise.
