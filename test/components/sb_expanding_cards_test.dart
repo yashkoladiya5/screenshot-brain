@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_expanding_cards.dart';
 
@@ -57,7 +58,7 @@ void main() {
     await tester.tap(find.text('Two').first);
     await tester.pumpAndSettle();
     final node = tester.getSemantics(find.bySemanticsLabel('Two'));
-    expect(node.flagsCollection.isSelected, isTrue);
+    expect(node.flagsCollection.isSelected, Tristate.isTrue);
   });
 
   testWidgets('SbExpandingCards labels cards with their subtitle', (

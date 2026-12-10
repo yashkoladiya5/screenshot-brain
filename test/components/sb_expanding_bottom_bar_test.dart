@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_expanding_bottom_bar.dart';
 
@@ -70,7 +71,7 @@ void main() {
       ),
     );
     final node = tester.getSemantics(find.bySemanticsLabel('Search'));
-    expect(node.flagsCollection.isSelected, isTrue);
+    expect(node.flagsCollection.isSelected, Tristate.isTrue);
   });
 
   testWidgets('SbExpandingBottomBar labels unselected items as buttons', (
@@ -87,7 +88,7 @@ void main() {
     );
     final node = tester.getSemantics(find.bySemanticsLabel('Profile'));
     expect(node.flagsCollection.isButton, isTrue);
-    expect(node.flagsCollection.isSelected, isFalse);
+    expect(node.flagsCollection.isSelected, Tristate.isFalse);
   });
 
   testWidgets('SbExpandingBottomBar stays still with reduced motion', (

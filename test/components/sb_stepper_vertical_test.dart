@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_stepper_vertical.dart';
 
@@ -96,6 +97,6 @@ void main() {
     final node = tester.getSemantics(
       find.bySemanticsLabel('Step 3 of 3: Review'),
     );
-    expect(node.flagsCollection.isSelected, isTrue);
+    expect(node.flagsCollection.isSelected, Tristate.isTrue);
   });
 }

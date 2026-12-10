@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_sliding_segmented_control.dart';
 
@@ -68,7 +69,7 @@ void main() {
       ),
     );
     final node = tester.getSemantics(find.bySemanticsLabel('Week'));
-    expect(node.flagsCollection.isSelected, isTrue);
+    expect(node.flagsCollection.isSelected, Tristate.isTrue);
   });
 
   testWidgets('SbSlidingSegmentedControl stays still with reduced motion', (
