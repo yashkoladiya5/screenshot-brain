@@ -32,6 +32,12 @@ class SbSliderAlt extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final lower = min < max ? min : max;
+    final upper = min < max ? max : min;
+    final safeValue = value.isFinite ? value.clamp(lower, upper) : lower;
+    final safeDivisions = divisions == null || divisions! > 0
+        ? divisions
+        : null;
 
     return SliderTheme(
       data: SliderThemeData(
@@ -52,13 +58,13 @@ class SbSliderAlt extends StatelessWidget {
         label: semanticLabel,
         slider: true,
         child: Slider(
-          value: value,
-          min: min,
-          max: max,
-          divisions: divisions,
+          value: safeValue,
+          min: lower,
+          max: upper,
+          divisions: safeDivisions,
           label: labelFormatter != null
-              ? labelFormatter!(value)
-              : value.toStringAsFixed(1),
+              ? labelFormatter!(safeValue)
+              : safeValue.toStringAsFixed(1),
           onChanged: enabled ? onChanged : null,
           onChangeEnd: enabled ? onChangeEnd : null,
         ),

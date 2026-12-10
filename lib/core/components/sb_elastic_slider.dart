@@ -8,6 +8,9 @@ class SbElasticSlider extends StatefulWidget {
   final Color activeColor;
   final Color inactiveColor;
 
+  /// Accessibility label; defaults to `Slider`.
+  final String? semanticLabel;
+
   const SbElasticSlider({
     super.key,
     required this.value,
@@ -16,6 +19,7 @@ class SbElasticSlider extends StatefulWidget {
     this.max = 100.0,
     this.activeColor = Colors.blueAccent,
     this.inactiveColor = Colors.black12,
+    this.semanticLabel,
   }) : assert(max > min, 'max must be greater than min');
 
   @override
@@ -100,15 +104,20 @@ class _SbElasticSliderState extends State<SbElasticSlider>
     return LayoutBuilder(
       builder: (context, constraints) {
         final double width = constraints.maxWidth;
-        final double range = widget.max - widget.min;
+        final double lower = widget.min < widget.max ? widget.min : widget.max;
+        final double upper = widget.min < widget.max ? widget.max : widget.min;
+        final double safeValue = widget.value.isFinite
+            ? widget.value.clamp(lower, upper)
+            : lower;
+        final double range = upper - lower;
         final double normalizedValue = range <= 0
             ? 0.0
-            : ((widget.value - widget.min) / range).clamp(0.0, 1.0);
+            : ((safeValue - lower) / range).clamp(0.0, 1.0);
         final double thumbX = width * normalizedValue;
 
         return Semantics(
           slider: true,
-          label: 'Value',
+          label: widget.semanticLabel ?? 'Slider',
           value: '${(normalizedValue * 100).round()}%',
           child: GestureDetector(
             onPanStart: _onPanStart,

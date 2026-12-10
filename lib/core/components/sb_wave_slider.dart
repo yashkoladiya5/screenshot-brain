@@ -10,6 +10,12 @@ class SbWaveSlider extends StatefulWidget {
   final Color? inactiveColor;
   final double height;
 
+  /// Accessibility label; defaults to `Slider`.
+  final String? semanticLabel;
+
+  /// Disables dragging and taps.
+  final bool enabled;
+
   const SbWaveSlider({
     super.key,
     required this.value,
@@ -19,6 +25,8 @@ class SbWaveSlider extends StatefulWidget {
     this.activeColor,
     this.inactiveColor,
     this.height = 60.0,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -55,6 +63,12 @@ class _SbWaveSliderState extends State<SbWaveSlider>
     if (!_isDragging && widget.value != _currentValue) {
       _currentValue = widget.value;
     }
+    if (widget.min != oldWidget.min || widget.max != oldWidget.max) {
+      _currentValue = _currentValue.clamp(
+        widget.min < widget.max ? widget.min : widget.max,
+        widget.min < widget.max ? widget.max : widget.min,
+      );
+    }
   }
 
   @override
@@ -83,6 +97,7 @@ class _SbWaveSliderState extends State<SbWaveSlider>
     final active = widget.activeColor ?? theme.colorScheme.primary;
     final inactive =
         widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
+    final height = widget.height < 0 ? 0.0 : widget.height;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -95,37 +110,50 @@ class _SbWaveSliderState extends State<SbWaveSlider>
 
         return Semantics(
           slider: true,
-          label: 'Slider',
+          enabled: widget.enabled,
+          label: widget.semanticLabel ?? 'Slider',
           value: percentLabel,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (details) {
-              setState(() => _isDragging = true);
-              if (!_reduceMotion) _waveController.repeat();
-              _updateValue(details.localPosition.dx, width);
-            },
-            onHorizontalDragUpdate: (details) {
-              _updateValue(details.localPosition.dx, width);
-            },
-            onHorizontalDragEnd: (_) {
-              setState(() => _isDragging = false);
-              _waveController.stop();
-            },
-            onTapDown: (details) {
-              setState(() => _isDragging = true);
-              if (!_reduceMotion) _waveController.repeat();
-              _updateValue(details.localPosition.dx, width);
-            },
-            onTapUp: (_) {
-              setState(() => _isDragging = false);
-              _waveController.stop();
-            },
-            onTapCancel: () {
-              setState(() => _isDragging = false);
-              _waveController.stop();
-            },
+            onHorizontalDragStart: widget.enabled
+                ? (details) {
+                    setState(() => _isDragging = true);
+                    if (!_reduceMotion) _waveController.repeat();
+                    _updateValue(details.localPosition.dx, width);
+                  }
+                : null,
+            onHorizontalDragUpdate: widget.enabled
+                ? (details) {
+                    _updateValue(details.localPosition.dx, width);
+                  }
+                : null,
+            onHorizontalDragEnd: widget.enabled
+                ? (_) {
+                    setState(() => _isDragging = false);
+                    _waveController.stop();
+                  }
+                : null,
+            onTapDown: widget.enabled
+                ? (details) {
+                    setState(() => _isDragging = true);
+                    if (!_reduceMotion) _waveController.repeat();
+                    _updateValue(details.localPosition.dx, width);
+                  }
+                : null,
+            onTapUp: widget.enabled
+                ? (_) {
+                    setState(() => _isDragging = false);
+                    _waveController.stop();
+                  }
+                : null,
+            onTapCancel: widget.enabled
+                ? () {
+                    setState(() => _isDragging = false);
+                    _waveController.stop();
+                  }
+                : null,
             child: SizedBox(
-              height: widget.height,
+              height: height,
               width: width,
               child: AnimatedBuilder(
                 animation: _waveController,

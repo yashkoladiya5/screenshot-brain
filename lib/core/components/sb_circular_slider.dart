@@ -10,6 +10,12 @@ class SbCircularSlider extends StatefulWidget {
   final Color? inactiveColor;
   final Widget? child;
 
+  /// Accessibility label; defaults to `Circular slider`.
+  final String? semanticLabel;
+
+  /// Disables dragging.
+  final bool enabled;
+
   const SbCircularSlider({
     super.key,
     required this.value,
@@ -19,6 +25,8 @@ class SbCircularSlider extends StatefulWidget {
     this.activeColor,
     this.inactiveColor,
     this.child,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -31,14 +39,16 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
   @override
   void initState() {
     super.initState();
-    _currentValue = widget.value.clamp(0.0, 1.0);
+    _currentValue = widget.value.isFinite ? widget.value.clamp(0.0, 1.0) : 0.0;
   }
 
   @override
   void didUpdateWidget(SbCircularSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != _currentValue) {
-      _currentValue = widget.value.clamp(0.0, 1.0);
+      _currentValue = widget.value.isFinite
+          ? widget.value.clamp(0.0, 1.0)
+          : 0.0;
     }
   }
 
@@ -78,17 +88,22 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
     final inactive =
         widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
 
-    final double size = widget.radius * 2;
+    final radius = widget.radius < 0 ? 0.0 : widget.radius;
+    final strokeWidth = widget.strokeWidth < 0 ? 0.0 : widget.strokeWidth;
+    final double size = radius * 2;
 
     return Semantics(
       slider: true,
-      label: 'Circular slider',
+      enabled: widget.enabled,
+      label: widget.semanticLabel ?? 'Circular slider',
       value: '${(_currentValue * 100).round()}%',
       child: GestureDetector(
-        onPanDown: (details) =>
-            _handlePan(details.localPosition, Size(size, size)),
-        onPanUpdate: (details) =>
-            _handlePan(details.localPosition, Size(size, size)),
+        onPanDown: widget.enabled
+            ? (details) => _handlePan(details.localPosition, Size(size, size))
+            : null,
+        onPanUpdate: widget.enabled
+            ? (details) => _handlePan(details.localPosition, Size(size, size))
+            : null,
         child: SizedBox(
           width: size,
           height: size,
@@ -100,14 +115,14 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
                 size: Size(size, size),
                 painter: _CircularSliderPainter(
                   value: _currentValue,
-                  strokeWidth: widget.strokeWidth,
+                  strokeWidth: strokeWidth,
                   activeColor: active,
                   inactiveColor: inactive,
                 ),
               ),
 
               // Thumb
-              _buildThumb(size, active),
+              _buildThumb(size, active, radius, strokeWidth),
 
               // Child (usually text showing percentage)
               if (widget.child != null) widget.child!,
@@ -118,22 +133,24 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
     );
   }
 
-  Widget _buildThumb(double size, Color activeColor) {
+  Widget _buildThumb(
+    double size,
+    Color activeColor,
+    double radius,
+    double strokeWidth,
+  ) {
     // Angle in radians (0 at top, clockwise)
     final double angle = _currentValue * 2 * math.pi - (math.pi / 2);
 
     // The radius where the center of the thumb should sit
     // A stroke wider than the radius would put the thumb outside the box;
     // clamp to zero so the control still paints instead of asserting.
-    final double trackRadius = math.max(
-      0.0,
-      widget.radius - (widget.strokeWidth / 2),
-    );
+    final double trackRadius = math.max(0.0, radius - (strokeWidth / 2));
 
     final double dx = math.cos(angle) * trackRadius;
     final double dy = math.sin(angle) * trackRadius;
 
-    final double thumbRadius = widget.strokeWidth * 0.8;
+    final double thumbRadius = strokeWidth * 0.8;
 
     return Transform.translate(
       offset: Offset(dx, dy),

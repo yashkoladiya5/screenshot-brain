@@ -8,6 +8,9 @@ class SbMagneticSlider extends StatefulWidget {
   final Color activeColor;
   final Color inactiveColor;
 
+  /// Accessibility label; defaults to `Slider`.
+  final String? semanticLabel;
+
   const SbMagneticSlider({
     super.key,
     required this.value,
@@ -16,15 +19,17 @@ class SbMagneticSlider extends StatefulWidget {
     this.height = 60.0,
     this.activeColor = const Color(0xFFE91E63),
     this.inactiveColor = const Color(0xFFFCE4EC),
+    this.semanticLabel,
   });
 
   @override
   State<SbMagneticSlider> createState() => _SbMagneticSliderState();
 }
 
-class _SbMagneticSliderState extends State<SbMagneticSlider> with TickerProviderStateMixin {
+class _SbMagneticSliderState extends State<SbMagneticSlider>
+    with TickerProviderStateMixin {
   late AnimationController _springController;
-  
+
   double _dragVelocity = 0.0;
   double _lastDragPosition = 0.0;
   int _lastDragTime = 0;
@@ -52,26 +57,28 @@ class _SbMagneticSliderState extends State<SbMagneticSlider> with TickerProvider
   }
 
   void _updateValue(double dx, double maxWidth) {
+    if (maxWidth <= 0) return;
     double newValue = (dx / maxWidth).clamp(0.0, 1.0);
-    
+
     final int currentTime = DateTime.now().millisecondsSinceEpoch;
     if (_lastDragTime > 0) {
       final double deltaDistance = dx - _lastDragPosition;
       final int deltaTime = currentTime - _lastDragTime;
-      
+
       if (deltaTime > 0) {
         final double velocity = deltaDistance / deltaTime;
         _dragVelocity = velocity.clamp(-3.0, 3.0);
-        
+
         setState(() {
-          _magneticPull = _dragVelocity * 15.0; // Dynamic stretching based on speed
+          _magneticPull =
+              _dragVelocity * 15.0; // Dynamic stretching based on speed
         });
       }
     }
-    
+
     _lastDragPosition = dx;
     _lastDragTime = currentTime;
-    
+
     widget.onChanged(newValue);
   }
 
@@ -90,7 +97,7 @@ class _SbMagneticSliderState extends State<SbMagneticSlider> with TickerProvider
       _isDragging = false;
       _lastDragTime = 0;
     });
-    
+
     // Spring back to normal shape
     _springController.value = 1.0;
     _springController.animateTo(0.0, curve: Curves.elasticOut);
@@ -98,28 +105,37 @@ class _SbMagneticSliderState extends State<SbMagneticSlider> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final safeValue = widget.value.isFinite
+        ? widget.value.clamp(0.0, 1.0)
+        : 0.0;
+    final height = widget.height < 0 ? 0.0 : widget.height;
     return LayoutBuilder(
       builder: (context, constraints) {
-        return GestureDetector(
-          onPanStart: (details) => _onPanStart(details, constraints),
-          onPanUpdate: (details) => _onPanUpdate(details, constraints),
-          onPanEnd: _onPanEnd,
-          onPanCancel: () => _onPanEnd(DragEndDetails()),
-          child: SizedBox(
-            width: widget.width,
-            height: widget.height,
-            child: CustomPaint(
-              painter: _MagneticSliderPainter(
-                value: widget.value,
-                activeColor: widget.activeColor,
-                inactiveColor: widget.inactiveColor,
-                magneticPull: _magneticPull,
-                isDragging: _isDragging,
+        return Semantics(
+          slider: true,
+          label: widget.semanticLabel ?? 'Slider',
+          value: '${(safeValue * 100).round()}%',
+          child: GestureDetector(
+            onPanStart: (details) => _onPanStart(details, constraints),
+            onPanUpdate: (details) => _onPanUpdate(details, constraints),
+            onPanEnd: _onPanEnd,
+            onPanCancel: () => _onPanEnd(DragEndDetails()),
+            child: SizedBox(
+              width: widget.width,
+              height: height,
+              child: CustomPaint(
+                painter: _MagneticSliderPainter(
+                  value: safeValue,
+                  activeColor: widget.activeColor,
+                  inactiveColor: widget.inactiveColor,
+                  magneticPull: _magneticPull,
+                  isDragging: _isDragging,
+                ),
               ),
             ),
           ),
         );
-      }
+      },
     );
   }
 }
@@ -142,66 +158,81 @@ class _MagneticSliderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final double thumbRadius = size.height / 2;
-    
+
     // Draw inactive track
     final Paint inactivePaint = Paint()
       ..color = inactiveColor
       ..style = PaintingStyle.fill;
-      
+
     final RRect trackRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(0, size.height * 0.25, size.width, size.height * 0.5),
       Radius.circular(size.height * 0.25),
     );
     canvas.drawRRect(trackRect, inactivePaint);
 
-    final double thumbCenter = thumbRadius + (size.width - thumbRadius * 2) * value;
+    final double thumbCenter =
+        thumbRadius + (size.width - thumbRadius * 2) * value;
 
     // Draw active track that magnetically attaches to the thumb
     final Paint activePaint = Paint()
       ..color = activeColor
       ..style = PaintingStyle.fill;
-      
+
     final Path activePath = Path();
     activePath.moveTo(0, size.height * 0.25);
-    activePath.lineTo(thumbCenter - thumbRadius - magneticPull.abs(), size.height * 0.25);
-    
+    activePath.lineTo(
+      thumbCenter - thumbRadius - magneticPull.abs(),
+      size.height * 0.25,
+    );
+
     // Bezier curve to magnetic thumb
     activePath.cubicTo(
-      thumbCenter - thumbRadius, size.height * 0.25, 
-      thumbCenter - thumbRadius, 0, 
-      thumbCenter + magneticPull, 0
+      thumbCenter - thumbRadius,
+      size.height * 0.25,
+      thumbCenter - thumbRadius,
+      0,
+      thumbCenter + magneticPull,
+      0,
     );
-    
+
     activePath.lineTo(thumbCenter + magneticPull, size.height);
-    
+
     activePath.cubicTo(
-      thumbCenter - thumbRadius, size.height, 
-      thumbCenter - thumbRadius, size.height * 0.75, 
-      thumbCenter - thumbRadius - magneticPull.abs(), size.height * 0.75
+      thumbCenter - thumbRadius,
+      size.height,
+      thumbCenter - thumbRadius,
+      size.height * 0.75,
+      thumbCenter - thumbRadius - magneticPull.abs(),
+      size.height * 0.75,
     );
-    
+
     activePath.lineTo(0, size.height * 0.75);
     activePath.close();
-    
+
     canvas.drawPath(activePath, activePaint);
 
     // Draw the Thumb
     final Paint thumbPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
-      
+
     final Paint thumbShadow = Paint()
       ..color = activeColor.withValues(alpha: 0.3)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-      
-    final Offset thumbOffset = Offset(thumbCenter + magneticPull, size.height / 2);
-    
+
+    final Offset thumbOffset = Offset(
+      thumbCenter + magneticPull,
+      size.height / 2,
+    );
+
     // Scale thumb slightly when dragging
-    final double currentRadius = isDragging ? thumbRadius * 0.8 : thumbRadius * 0.9;
-    
+    final double currentRadius = isDragging
+        ? thumbRadius * 0.8
+        : thumbRadius * 0.9;
+
     canvas.drawCircle(thumbOffset, currentRadius, thumbShadow);
     canvas.drawCircle(thumbOffset, currentRadius, thumbPaint);
-    
+
     // Inner dot
     canvas.drawCircle(thumbOffset, currentRadius * 0.3, activePaint);
   }
@@ -209,7 +240,7 @@ class _MagneticSliderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MagneticSliderPainter oldDelegate) {
     return oldDelegate.value != value ||
-           oldDelegate.magneticPull != magneticPull ||
-           oldDelegate.isDragging != isDragging;
+        oldDelegate.magneticPull != magneticPull ||
+        oldDelegate.isDragging != isDragging;
   }
 }

@@ -8,6 +8,12 @@ class SbFluidSlider extends StatefulWidget {
   final Color trackColor;
   final Color thumbColor;
 
+  /// Accessibility label; defaults to `Slider`.
+  final String? semanticLabel;
+
+  /// Disables the drag gesture.
+  final bool enabled;
+
   const SbFluidSlider({
     super.key,
     required this.value,
@@ -16,6 +22,8 @@ class SbFluidSlider extends StatefulWidget {
     this.max = 1.0,
     this.trackColor = Colors.grey,
     this.thumbColor = Colors.blueAccent,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -83,57 +91,72 @@ class _SbFluidSliderState extends State<SbFluidSlider>
         final double width = constraints.maxWidth;
         final double height = 40.0;
 
-        return GestureDetector(
-          onPanStart: (details) {
-            setState(() {
-              _isDragging = true;
-              _dragYOffset = 0.0;
-            });
-            _updateValue(details.localPosition.dx, width);
-          },
-          onPanUpdate: (details) {
-            setState(() {
-              // Track vertical movement to stretch the fluid thumb
-              _dragYOffset = (_dragYOffset + details.delta.dy).clamp(
-                -50.0,
-                50.0,
-              );
-            });
-            _updateValue(details.localPosition.dx, width);
-          },
-          onPanEnd: (_) {
-            setState(() {
-              _isDragging = false;
-            });
-            if (_reduceMotion) {
-              setState(() {
-                _dragYOffset = 0.0;
-              });
-              return;
-            }
-            // Snap back the vertical stretch
-            _bounceFrom = _dragYOffset;
-            _bounceController.forward(from: 0.0);
-          },
-          onPanCancel: () {
-            setState(() {
-              _isDragging = false;
-              _dragYOffset = 0.0;
-            });
-          },
-          child: SizedBox(
-            width: width,
-            height: height + 100, // Extra height for the elastic stretch
-            child: Center(
-              child: CustomPaint(
-                painter: _FluidSliderPainter(
-                  percent: percent,
-                  isDragging: _isDragging,
-                  dragYOffset: _dragYOffset,
-                  trackColor: widget.trackColor,
-                  thumbColor: widget.thumbColor,
+        final label = '${(percent * 100).round()}%';
+        return Semantics(
+          slider: true,
+          enabled: widget.enabled,
+          label: widget.semanticLabel ?? 'Slider',
+          value: label,
+          child: GestureDetector(
+            onPanStart: widget.enabled
+                ? (details) {
+                    setState(() {
+                      _isDragging = true;
+                      _dragYOffset = 0.0;
+                    });
+                    _updateValue(details.localPosition.dx, width);
+                  }
+                : null,
+            onPanUpdate: widget.enabled
+                ? (details) {
+                    setState(() {
+                      // Track vertical movement to stretch the fluid thumb
+                      _dragYOffset = (_dragYOffset + details.delta.dy).clamp(
+                        -50.0,
+                        50.0,
+                      );
+                    });
+                    _updateValue(details.localPosition.dx, width);
+                  }
+                : null,
+            onPanEnd: widget.enabled
+                ? (_) {
+                    setState(() {
+                      _isDragging = false;
+                    });
+                    if (_reduceMotion) {
+                      setState(() {
+                        _dragYOffset = 0.0;
+                      });
+                      return;
+                    }
+                    // Snap back the vertical stretch
+                    _bounceFrom = _dragYOffset;
+                    _bounceController.forward(from: 0.0);
+                  }
+                : null,
+            onPanCancel: widget.enabled
+                ? () {
+                    setState(() {
+                      _isDragging = false;
+                      _dragYOffset = 0.0;
+                    });
+                  }
+                : null,
+            child: SizedBox(
+              width: width,
+              height: height + 100, // Extra height for the elastic stretch
+              child: Center(
+                child: CustomPaint(
+                  painter: _FluidSliderPainter(
+                    percent: percent,
+                    isDragging: _isDragging,
+                    dragYOffset: _dragYOffset,
+                    trackColor: widget.trackColor,
+                    thumbColor: widget.thumbColor,
+                  ),
+                  size: Size(width, height),
                 ),
-                size: Size(width, height),
               ),
             ),
           ),
