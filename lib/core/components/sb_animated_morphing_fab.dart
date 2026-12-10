@@ -25,9 +25,11 @@ class SbAnimatedMorphingFab extends StatefulWidget {
   State<SbAnimatedMorphingFab> createState() => _SbAnimatedMorphingFabState();
 }
 
-class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab> with SingleTickerProviderStateMixin {
+class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isExpanded = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -36,6 +38,12 @@ class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab> with Sing
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -48,7 +56,9 @@ class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab> with Sing
     setState(() {
       _isExpanded = !_isExpanded;
     });
-    if (_isExpanded) {
+    if (_reduceMotion) {
+      _controller.value = _isExpanded ? 1.0 : 0.0;
+    } else if (_isExpanded) {
       _controller.forward();
     } else {
       _controller.reverse();
@@ -60,76 +70,92 @@ class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab> with Sing
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final double t = Curves.fastLinearToSlowEaseIn.transform(_controller.value);
+        final double t = Curves.fastLinearToSlowEaseIn.transform(
+          _controller.value,
+        );
 
-        final double currentWidth = widget.fabSize + (widget.expandedWidth - widget.fabSize) * t;
-        final double currentHeight = widget.fabSize + (widget.expandedHeight - widget.fabSize) * t;
-        final double currentRadius = (widget.fabSize / 2) * (1.0 - t) + 16.0 * t;
+        final double currentWidth =
+            widget.fabSize + (widget.expandedWidth - widget.fabSize) * t;
+        final double currentHeight =
+            widget.fabSize + (widget.expandedHeight - widget.fabSize) * t;
+        final double currentRadius =
+            (widget.fabSize / 2) * (1.0 - t) + 16.0 * t;
 
         return Stack(
-          alignment: Alignment.bottomRight, 
+          alignment: Alignment.bottomRight,
           children: [
-            GestureDetector(
+            Semantics(
+              button: true,
+              expanded: _isExpanded,
               onTap: _isExpanded ? null : _toggle,
-              child: Container(
-                width: currentWidth,
-                height: currentHeight,
-                decoration: BoxDecoration(
-                  color: widget.backgroundColor,
-                  borderRadius: BorderRadius.circular(currentRadius),
-                  boxShadow: [
-                    BoxShadow(
-                      color: widget.backgroundColor.withValues(alpha: 0.3),
-                      blurRadius: 10 + (10 * t),
-                      offset: const Offset(0, 5),
-                    )
-                  ]
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(currentRadius),
-                  child: Stack(
-                    children: [
-                      Align(
-                        alignment: Alignment.center,
-                        child: Transform.rotate(
-                          angle: t * math.pi / 2, 
-                          child: Opacity(
-                            opacity: (1.0 - (t * 2)).clamp(0.0, 1.0),
-                            child: Icon(
-                              widget.icon,
-                              color: widget.foregroundColor,
-                              size: 28,
-                            ),
-                          ),
-                        ),
+              child: GestureDetector(
+                onTap: _isExpanded ? null : _toggle,
+                child: Container(
+                  width: currentWidth,
+                  height: currentHeight,
+                  decoration: BoxDecoration(
+                    color: widget.backgroundColor,
+                    borderRadius: BorderRadius.circular(currentRadius),
+                    boxShadow: [
+                      BoxShadow(
+                        color: widget.backgroundColor.withValues(alpha: 0.3),
+                        blurRadius: 10 + (10 * t),
+                        offset: const Offset(0, 5),
                       ),
-                      
-                      if (_controller.value > 0.0)
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(currentRadius),
+                    child: Stack(
+                      children: [
                         Align(
-                          alignment: Alignment.topLeft,
-                          child: Opacity(
-                            opacity: ((t - 0.5) * 2).clamp(0.0, 1.0),
-                            child: SizedBox(
-                              width: widget.expandedWidth,
-                              height: widget.expandedHeight,
-                              child: Stack(
-                                children: [
-                                  Positioned.fill(child: widget.expandedContent),
-                                  
-                                  Positioned(
-                                    top: 8,
-                                    right: 8,
-                                    child: IconButton(
-                                      icon: Icon(Icons.close, color: widget.foregroundColor.withValues(alpha: 0.7)),
-                                      onPressed: _toggle,
-                                    ),
-                                  ),
-                                ],
+                          alignment: Alignment.center,
+                          child: Transform.rotate(
+                            angle: t * math.pi / 2,
+                            child: Opacity(
+                              opacity: (1.0 - (t * 2)).clamp(0.0, 1.0),
+                              child: Icon(
+                                widget.icon,
+                                color: widget.foregroundColor,
+                                size: 28,
                               ),
                             ),
                           ),
                         ),
-                    ],
+
+                        if (_controller.value > 0.0)
+                          Align(
+                            alignment: Alignment.topLeft,
+                            child: Opacity(
+                              opacity: ((t - 0.5) * 2).clamp(0.0, 1.0),
+                              child: SizedBox(
+                                width: widget.expandedWidth,
+                                height: widget.expandedHeight,
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: widget.expandedContent,
+                                    ),
+
+                                    Positioned(
+                                      top: 8,
+                                      right: 8,
+                                      child: IconButton(
+                                        icon: Icon(
+                                          Icons.close,
+                                          color: widget.foregroundColor
+                                              .withValues(alpha: 0.7),
+                                        ),
+                                        onPressed: _toggle,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -25,6 +25,7 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel>
   late AnimationController _controller;
   late Animation<double> _heightFactor;
   late Animation<double> _iconTurns;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -48,6 +49,12 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -56,7 +63,9 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel>
   void _handleTap() {
     setState(() {
       _isExpanded = !_isExpanded;
-      if (_isExpanded) {
+      if (_reduceMotion) {
+        _controller.value = _isExpanded ? 1.0 : 0.0;
+      } else if (_isExpanded) {
         _controller.forward();
       } else {
         _controller.reverse();

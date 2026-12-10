@@ -19,9 +19,11 @@ class SbFoldableMenu extends StatefulWidget {
   State<SbFoldableMenu> createState() => _SbFoldableMenuState();
 }
 
-class _SbFoldableMenuState extends State<SbFoldableMenu> with SingleTickerProviderStateMixin {
+class _SbFoldableMenuState extends State<SbFoldableMenu>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isOpen = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -30,6 +32,12 @@ class _SbFoldableMenuState extends State<SbFoldableMenu> with SingleTickerProvid
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -42,7 +50,9 @@ class _SbFoldableMenuState extends State<SbFoldableMenu> with SingleTickerProvid
     setState(() {
       _isOpen = !_isOpen;
     });
-    if (_isOpen) {
+    if (_reduceMotion) {
+      _controller.value = _isOpen ? 1.0 : 0.0;
+    } else if (_isOpen) {
       _controller.forward();
     } else {
       _controller.reverse();
@@ -55,31 +65,36 @@ class _SbFoldableMenuState extends State<SbFoldableMenu> with SingleTickerProvid
       mainAxisSize: MainAxisSize.min,
       children: [
         // The Header that you tap to open/close
-        GestureDetector(
+        Semantics(
+          button: true,
+          expanded: _isOpen,
           onTap: _toggleMenu,
-          child: Container(
-            height: widget.itemHeight,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: widget.baseColor,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(12),
-                topRight: const Radius.circular(12),
-                bottomLeft: Radius.circular(_isOpen ? 0 : 12),
-                bottomRight: Radius.circular(_isOpen ? 0 : 12),
+          child: GestureDetector(
+            onTap: _toggleMenu,
+            child: Container(
+              height: widget.itemHeight,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: widget.baseColor,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(12),
+                  topRight: const Radius.circular(12),
+                  bottomLeft: Radius.circular(_isOpen ? 0 : 12),
+                  bottomRight: Radius.circular(_isOpen ? 0 : 12),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    offset: const Offset(0, 4),
+                    blurRadius: 8,
+                  ),
+                ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  offset: const Offset(0, 4),
-                  blurRadius: 8,
-                )
-              ]
+              child: widget.header,
             ),
-            child: widget.header,
           ),
         ),
-        
+
         // The 3D Foldable Children
         AnimatedBuilder(
           animation: _controller,
@@ -91,17 +106,19 @@ class _SbFoldableMenuState extends State<SbFoldableMenu> with SingleTickerProvid
                 // Items fold down sequentially (cascade effect)
                 final double start = (index / widget.children.length) * 0.5;
                 final double end = start + 0.5;
-                
-                final Animation<double> foldAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-                  CurvedAnimation(
-                    parent: _controller,
-                    curve: Interval(start, end, curve: Curves.easeOutCubic),
-                  )
-                );
-                
+
+                final Animation<double> foldAnimation =
+                    Tween<double>(begin: 0.0, end: 1.0).animate(
+                      CurvedAnimation(
+                        parent: _controller,
+                        curve: Interval(start, end, curve: Curves.easeOutCubic),
+                      ),
+                    );
+
                 // When 0.0, it is folded up (-90 degrees). When 1.0, it is flat (0 degrees).
-                final double rotationAngle = (1.0 - foldAnimation.value) * (math.pi / -2);
-                
+                final double rotationAngle =
+                    (1.0 - foldAnimation.value) * (math.pi / -2);
+
                 // Determine if this is the last item for border radius
                 final bool isLast = index == widget.children.length - 1;
 
@@ -130,7 +147,7 @@ class _SbFoldableMenuState extends State<SbFoldableMenu> with SingleTickerProvid
                               color: Colors.white.withValues(alpha: 0.1),
                               width: 1,
                             ),
-                          )
+                          ),
                         ),
                         child: widget.children[index],
                       ),

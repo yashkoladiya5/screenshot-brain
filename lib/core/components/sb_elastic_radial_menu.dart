@@ -25,9 +25,11 @@ class SbElasticRadialMenu extends StatefulWidget {
   State<SbElasticRadialMenu> createState() => _SbElasticRadialMenuState();
 }
 
-class _SbElasticRadialMenuState extends State<SbElasticRadialMenu> with SingleTickerProviderStateMixin {
+class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isOpen = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -39,20 +41,29 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu> with SingleTi
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
   void _toggleMenu() {
-    if (_isOpen) {
-      _controller.reverse();
-    } else {
-      _controller.forward();
-    }
+    final willOpen = !_isOpen;
     setState(() {
-      _isOpen = !_isOpen;
+      _isOpen = willOpen;
     });
+    if (_reduceMotion) {
+      _controller.value = willOpen ? 1.0 : 0.0;
+    } else if (willOpen) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
   }
 
   @override
@@ -72,22 +83,25 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu> with SingleTi
                 child: Container(color: Colors.transparent),
               ),
             ),
-            
+
           ...List.generate(widget.menuItems.length, (index) {
-            final double angle = (2 * math.pi / widget.menuItems.length) * index;
+            final double angle =
+                (2 * math.pi / widget.menuItems.length) * index;
             final double adjustedAngle = angle - (math.pi / 2);
-            
+
             return AnimatedBuilder(
               animation: _controller,
               builder: (context, child) {
-                final double curvedValue = Curves.elasticOut.transform(_controller.value);
-                
+                final double curvedValue = Curves.elasticOut.transform(
+                  _controller.value,
+                );
+
                 final double currentRadius = widget.radius * curvedValue;
                 final double x = currentRadius * math.cos(adjustedAngle);
                 final double y = currentRadius * math.sin(adjustedAngle);
-                
+
                 final double opacity = (_controller.value * 2).clamp(0.0, 1.0);
-                
+
                 final double scale = (_controller.value * 1.5).clamp(0.0, 1.0);
 
                 return Transform.translate(
@@ -108,22 +122,27 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu> with SingleTi
             );
           }),
 
-          GestureDetector(
+          Semantics(
+            button: true,
+            expanded: _isOpen,
             onTap: _toggleMenu,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                final double rotation = _controller.value * (math.pi / 4);
-                
-                return Transform.rotate(
-                  angle: rotation,
-                  child: SizedBox(
-                    width: widget.centerButtonSize,
-                    height: widget.centerButtonSize,
-                    child: widget.centerButton,
-                  ),
-                );
-              },
+            child: GestureDetector(
+              onTap: _toggleMenu,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  final double rotation = _controller.value * (math.pi / 4);
+
+                  return Transform.rotate(
+                    angle: rotation,
+                    child: SizedBox(
+                      width: widget.centerButtonSize,
+                      height: widget.centerButtonSize,
+                      child: widget.centerButton,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],

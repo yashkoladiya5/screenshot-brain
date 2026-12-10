@@ -19,9 +19,11 @@ class SbFoldableList extends StatefulWidget {
   State<SbFoldableList> createState() => _SbFoldableListState();
 }
 
-class _SbFoldableListState extends State<SbFoldableList> with SingleTickerProviderStateMixin {
+class _SbFoldableListState extends State<SbFoldableList>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isExpanded = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -30,6 +32,12 @@ class _SbFoldableListState extends State<SbFoldableList> with SingleTickerProvid
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -42,7 +50,9 @@ class _SbFoldableListState extends State<SbFoldableList> with SingleTickerProvid
     setState(() {
       _isExpanded = !_isExpanded;
     });
-    if (_isExpanded) {
+    if (_reduceMotion) {
+      _controller.value = _isExpanded ? 1.0 : 0.0;
+    } else if (_isExpanded) {
       _controller.forward();
     } else {
       _controller.reverse();
@@ -56,11 +66,13 @@ class _SbFoldableListState extends State<SbFoldableList> with SingleTickerProvid
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // The Header that triggers the fold
-        GestureDetector(
+        Semantics(
+          button: true,
+          expanded: _isExpanded,
           onTap: _toggle,
-          child: widget.header,
+          child: GestureDetector(onTap: _toggle, child: widget.header),
         ),
-        
+
         // The folding items
         AnimatedBuilder(
           animation: _controller,
@@ -72,12 +84,12 @@ class _SbFoldableListState extends State<SbFoldableList> with SingleTickerProvid
                 // Calculate stagger so items fold out one by one
                 final double start = (index / widget.items.length) * 0.5;
                 final double end = start + 0.5;
-                
+
                 final Animation<double> foldAnim = CurvedAnimation(
                   parent: _controller,
                   curve: Interval(start, end, curve: Curves.easeOutCubic),
                 );
-                
+
                 if (foldAnim.value == 0) return const SizedBox.shrink();
 
                 // Rotate around the top edge (X-axis)
@@ -92,7 +104,8 @@ class _SbFoldableListState extends State<SbFoldableList> with SingleTickerProvid
                   alignment: FractionalOffset.topCenter,
                   child: Align(
                     alignment: Alignment.topCenter,
-                    heightFactor: foldAnim.value, // Compress height to simulate folding out
+                    heightFactor: foldAnim
+                        .value, // Compress height to simulate folding out
                     child: Container(
                       height: widget.itemHeight,
                       decoration: BoxDecoration(
@@ -101,10 +114,12 @@ class _SbFoldableListState extends State<SbFoldableList> with SingleTickerProvid
                         boxShadow: [
                           if (foldAnim.value < 1.0)
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1 * (1.0 - foldAnim.value)),
+                              color: Colors.black.withValues(
+                                alpha: 0.1 * (1.0 - foldAnim.value),
+                              ),
                               blurRadius: 4,
                               offset: const Offset(0, 4),
-                            )
+                            ),
                         ],
                       ),
                       child: widget.items[index],
