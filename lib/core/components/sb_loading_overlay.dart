@@ -10,18 +10,38 @@ class SbLoadingOverlay extends StatelessWidget {
   /// through a non-critical background refresh.
   final bool absorbPointer;
 
+  /// Optional determinate progress in `0..1`; null shows the spinner.
+  final double? progress;
+
+  /// Barrier tint between the page and the loading card.
+  final Color? barrierColor;
+
+  /// Accessibility announcement; defaults to [loadingText] or `Loading`.
+  final String? semanticsLabel;
+
   const SbLoadingOverlay({
     super.key,
     required this.child,
     required this.isLoading,
     this.loadingText,
     this.absorbPointer = true,
+    this.progress,
+    this.barrierColor,
+    this.semanticsLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final clampedProgress = progress?.clamp(0.0, 1.0);
+    final announcement =
+        semanticsLabel ??
+        (loadingText == null
+            ? 'Loading'
+            : clampedProgress == null
+            ? 'Loading. $loadingText'
+            : 'Loading. $loadingText. ${(clampedProgress * 100).round()}%');
 
     return Stack(
       children: [
@@ -31,12 +51,15 @@ class SbLoadingOverlay extends StatelessWidget {
         if (isLoading)
           Positioned.fill(
             child: Semantics(
-              label: loadingText ?? 'Loading',
+              container: true,
+              label: announcement,
               liveRegion: true,
               child: Container(
-                color: colorScheme.surface.withValues(alpha: 0.6),
+                color:
+                    barrierColor ?? colorScheme.surface.withValues(alpha: 0.6),
                 child: Center(
                   child: Container(
+                    constraints: const BoxConstraints(maxWidth: 240),
                     padding: const EdgeInsets.all(SBSpacing.xl),
                     decoration: BoxDecoration(
                       color: colorScheme.surface,
@@ -52,11 +75,17 @@ class SbLoadingOverlay extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CircularProgressIndicator(color: colorScheme.primary),
+                        CircularProgressIndicator(
+                          color: colorScheme.primary,
+                          value: clampedProgress,
+                        ),
                         if (loadingText != null) ...[
                           const SizedBox(height: SBSpacing.md),
                           Text(
                             loadingText!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurface,
                               fontWeight: FontWeight.w500,

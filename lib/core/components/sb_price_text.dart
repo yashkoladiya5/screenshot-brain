@@ -11,6 +11,14 @@ class SbPriceText extends StatelessWidget {
   /// (`INR` -> `₹`, `EUR` -> `€`) instead of always showing `$`.
   final String? symbol;
 
+  /// Locale used for grouping/decimal separators. Pinned by default so the
+  /// same price renders identically on every device (the device locale made
+  /// INR read `₹1,29,900` on one phone and `₹129.900,00` on another).
+  final String locale;
+
+  /// Optional accessibility label; defaults to the formatted price.
+  final String? semanticLabel;
+
   const SbPriceText({
     super.key,
     required this.amount,
@@ -18,6 +26,8 @@ class SbPriceText extends StatelessWidget {
     this.isDiscounted = false,
     this.style,
     this.symbol,
+    this.locale = 'en_IN',
+    this.semanticLabel,
   });
 
   String _symbolFor(String code) =>
@@ -35,9 +45,12 @@ class SbPriceText extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    final code = currencyCode.toUpperCase();
     final formattedPrice = NumberFormat.currency(
-      symbol: _symbolFor(currencyCode),
-      decimalDigits: 2,
+      locale: locale,
+      symbol: _symbolFor(code),
+      // Yen has no minor unit; forcing two decimals rendered ¥1,200.00.
+      decimalDigits: code == 'JPY' ? 0 : 2,
     ).format(amount);
 
     final defaultStyle = theme.textTheme.titleMedium?.copyWith(
@@ -50,9 +63,13 @@ class SbPriceText extends StatelessWidget {
           : TextDecoration.none,
     );
 
-    return Text(
-      formattedPrice,
-      style: style?.merge(defaultStyle) ?? defaultStyle,
+    return Semantics(
+      label: semanticLabel ?? formattedPrice,
+      excludeSemantics: true,
+      child: Text(
+        formattedPrice,
+        style: style?.merge(defaultStyle) ?? defaultStyle,
+      ),
     );
   }
 }
