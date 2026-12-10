@@ -205,8 +205,13 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     }
     if (_restoreApplied || _hasUserMutation || !mounted) return;
     _restoreApplied = true;
-    if (stored != null && stored != state) {
-      state = stored;
+    if (stored == null) return;
+    // A corrupt/legacy document must not reach the scheduler or the picker:
+    // clamp the interval on restore so a stored 0 or 9999 never disables
+    // auto-scan or renders a nonsense label until the user fixes it manually.
+    final repaired = stored.withClampedInterval();
+    if (repaired != state) {
+      state = repaired;
     }
   }
 
@@ -240,8 +245,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     if (persistence == null) return;
     try {
       unawaited(
-        persistence.save(next).catchError((Object _) {
-          // Persistence must never break the UI state update.
+        persistence.save(next).catchError((Object error, StackTrace stack) {
+          // Persistence must never break the UI state update, but swallowing
+          // the failure silently made a store that never writes look like a
+          // working one until the next launch.
+          debugPrint('[Settings] Could not persist settings: $error');
+          debugPrintStack(stackTrace: stack);
         }),
       );
     } catch (_) {

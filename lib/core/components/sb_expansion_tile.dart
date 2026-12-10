@@ -34,6 +34,16 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
     _isExpanded = widget.initiallyExpanded;
   }
 
+  @override
+  void didUpdateWidget(covariant SbExpansionTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A parent that resets the section (e.g. "Collapse all") updates
+    // initiallyExpanded; the old state ignored it after the first build.
+    if (widget.initiallyExpanded != oldWidget.initiallyExpanded) {
+      _isExpanded = widget.initiallyExpanded;
+    }
+  }
+
   void _handleTap() {
     setState(() {
       _isExpanded = !_isExpanded;
@@ -45,6 +55,10 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final duration = SBAnimations.respectReducedMotion(
+      context,
+      SBAnimations.normal,
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -59,57 +73,65 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          InkWell(
-            onTap: _handleTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: SBSpacing.md,
-                vertical: SBSpacing.md,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (widget.leading != null) ...[
-                    widget.leading!,
-                    const SizedBox(width: SBSpacing.md),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: _isExpanded
-                                ? colorScheme.primary
-                                : colorScheme.onSurface,
-                          ),
-                        ),
-                        if (widget.subtitle != null) ...[
-                          const SizedBox(height: SBSpacing.xxs),
+          Semantics(
+            button: true,
+            expanded: _isExpanded,
+            label: widget.subtitle == null
+                ? widget.title
+                : '${widget.title}. ${widget.subtitle}',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: _handleTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SBSpacing.md,
+                  vertical: SBSpacing.md,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (widget.leading != null) ...[
+                      widget.leading!,
+                      const SizedBox(width: SBSpacing.md),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            widget.subtitle!,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                            widget.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: _isExpanded
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface,
                             ),
                           ),
+                          if (widget.subtitle != null) ...[
+                            const SizedBox(height: SBSpacing.xxs),
+                            Text(
+                              widget.subtitle!,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: SBSpacing.sm),
-                  AnimatedRotation(
-                    turns: _isExpanded ? 0.5 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: _isExpanded
-                          ? colorScheme.primary
-                          : colorScheme.onSurfaceVariant,
+                    const SizedBox(width: SBSpacing.sm),
+                    AnimatedRotation(
+                      turns: _isExpanded ? 0.5 : 0.0,
+                      duration: duration,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: _isExpanded
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -129,7 +151,7 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
             crossFadeState: _isExpanded
                 ? CrossFadeState.showSecond
                 : CrossFadeState.showFirst,
-            duration: const Duration(milliseconds: 200),
+            duration: duration,
           ),
         ],
       ),

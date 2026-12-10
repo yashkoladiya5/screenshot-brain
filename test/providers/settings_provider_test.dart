@@ -58,50 +58,68 @@ Future<void> _flush() => Future<void>.delayed(Duration.zero);
 
 void main() {
   group('SettingsNotifier restore (restart round-trip)', () {
-    test('stored settings are restored on start, not overridden by defaults', () async {
-      // Simulates a restart: the previous session saved dark theme, a 6h
-      // cadence, auto-scan off and Wi-Fi-only OCR. A notifier built over the
-      // same store must come up with THOSE values, not the const defaults.
-      final fake = FakeSettingsPersistence(
-        stored: const AppSettings(
-          autoScanEnabled: false,
-          ocrOnWifiOnly: true,
-          scanIntervalHours: 6,
-          themeMode: ThemeMode.dark,
-        ),
-      );
+    test(
+      'stored settings are restored on start, not overridden by defaults',
+      () async {
+        // Simulates a restart: the previous session saved dark theme, a 6h
+        // cadence, auto-scan off and Wi-Fi-only OCR. A notifier built over the
+        // same store must come up with THOSE values, not the const defaults.
+        final fake = FakeSettingsPersistence(
+          stored: const AppSettings(
+            autoScanEnabled: false,
+            ocrOnWifiOnly: true,
+            scanIntervalHours: 6,
+            themeMode: ThemeMode.dark,
+          ),
+        );
 
+        final notifier = SettingsNotifier(persistence: fake);
+        await _flush();
+
+        expect(notifier.state.autoScanEnabled, isFalse);
+        expect(notifier.state.ocrOnWifiOnly, isTrue);
+        expect(notifier.state.scanIntervalHours, 6);
+        expect(notifier.state.themeMode, ThemeMode.dark);
+      },
+    );
+
+    test(
+      'round-trip preserves exact types and units (hours stay int hours)',
+      () async {
+        final store = FakeSettingsPersistence();
+        final first = SettingsNotifier(persistence: store);
+        await _flush();
+        first.setThemeMode(ThemeMode.dark);
+        first.setScanInterval(48);
+        first.toggleAutoScan();
+        await _flush();
+
+        // What landed in the store must be value-identical to the live state —
+        // no int<->string or minutes<->hours rewriting on the way in or out.
+        expect(
+          store.stored,
+          const AppSettings(
+            autoScanEnabled: false,
+            scanIntervalHours: 48,
+            themeMode: ThemeMode.dark,
+          ),
+        );
+
+        final restarted = SettingsNotifier(persistence: store);
+        await _flush();
+        expect(restarted.state, store.stored);
+        expect(restarted.state.scanIntervalHours, 48);
+        expect(restarted.state.themeMode, ThemeMode.dark);
+      },
+    );
+
+    test('a corrupt stored interval is clamped on restore', () async {
+      final fake = FakeSettingsPersistence(
+        stored: const AppSettings(scanIntervalHours: 9999),
+      );
       final notifier = SettingsNotifier(persistence: fake);
       await _flush();
-
-      expect(notifier.state.autoScanEnabled, isFalse);
-      expect(notifier.state.ocrOnWifiOnly, isTrue);
-      expect(notifier.state.scanIntervalHours, 6);
-      expect(notifier.state.themeMode, ThemeMode.dark);
-    });
-
-    test('round-trip preserves exact types and units (hours stay int hours)', () async {
-      final store = FakeSettingsPersistence();
-      final first = SettingsNotifier(persistence: store);
-      await _flush();
-      first.setThemeMode(ThemeMode.dark);
-      first.setScanInterval(48);
-      first.toggleAutoScan();
-      await _flush();
-
-      // What landed in the store must be value-identical to the live state —
-      // no int<->string or minutes<->hours rewriting on the way in or out.
-      expect(store.stored, const AppSettings(
-        autoScanEnabled: false,
-        scanIntervalHours: 48,
-        themeMode: ThemeMode.dark,
-      ));
-
-      final restarted = SettingsNotifier(persistence: store);
-      await _flush();
-      expect(restarted.state, store.stored);
-      expect(restarted.state.scanIntervalHours, 48);
-      expect(restarted.state.themeMode, ThemeMode.dark);
+      expect(notifier.state.scanIntervalHours, 168);
     });
 
     test('a user change made while a restore is in flight wins', () async {
@@ -122,19 +140,22 @@ void main() {
       expect(fake.stored!.themeMode, ThemeMode.light);
     });
 
-    test('explicit load() after the auto-restore is a harmless no-op', () async {
-      final fake = FakeSettingsPersistence(
-        stored: const AppSettings(themeMode: ThemeMode.dark),
-      );
-      final notifier = SettingsNotifier(persistence: fake);
-      await _flush();
+    test(
+      'explicit load() after the auto-restore is a harmless no-op',
+      () async {
+        final fake = FakeSettingsPersistence(
+          stored: const AppSettings(themeMode: ThemeMode.dark),
+        );
+        final notifier = SettingsNotifier(persistence: fake);
+        await _flush();
 
-      notifier.setThemeMode(ThemeMode.light);
-      await notifier.load();
+        notifier.setThemeMode(ThemeMode.light);
+        await notifier.load();
 
-      // A reload must never resurrect the stale snapshot over a real change.
-      expect(notifier.state.themeMode, ThemeMode.light);
-    });
+        // A reload must never resurrect the stale snapshot over a real change.
+        expect(notifier.state.themeMode, ThemeMode.light);
+      },
+    );
 
     test('an empty store leaves the defaults untouched', () async {
       final fake = FakeSettingsPersistence();
@@ -146,18 +167,23 @@ void main() {
   });
 
   group('SettingsNotifier commit + validation (correct code guard)', () {
-    test('setScanInterval clamps out-of-range values instead of accepting them', () {
-      final notifier = SettingsNotifier(persistence: FakeSettingsPersistence());
+    test(
+      'setScanInterval clamps out-of-range values instead of accepting them',
+      () {
+        final notifier = SettingsNotifier(
+          persistence: FakeSettingsPersistence(),
+        );
 
-      notifier.setScanInterval(0);
-      expect(notifier.state.scanIntervalHours, 1);
-      notifier.setScanInterval(-10);
-      expect(notifier.state.scanIntervalHours, 1);
-      notifier.setScanInterval(1000);
-      expect(notifier.state.scanIntervalHours, 24 * 7);
-      notifier.setScanInterval(12);
-      expect(notifier.state.scanIntervalHours, 12);
-    });
+        notifier.setScanInterval(0);
+        expect(notifier.state.scanIntervalHours, 1);
+        notifier.setScanInterval(-10);
+        expect(notifier.state.scanIntervalHours, 1);
+        notifier.setScanInterval(1000);
+        expect(notifier.state.scanIntervalHours, 24 * 7);
+        notifier.setScanInterval(12);
+        expect(notifier.state.scanIntervalHours, 12);
+      },
+    );
 
     test('every mutation persists an identical value-based snapshot', () async {
       final fake = FakeSettingsPersistence();
@@ -210,20 +236,23 @@ void main() {
       expect(notifier.state.ocrOnWifiOnly, isTrue);
     });
 
-    test('theme mode is stored as the enum itself, not an index or key', () async {
-      final fake = FakeSettingsPersistence();
-      final notifier = SettingsNotifier(persistence: fake);
-      await _flush();
+    test(
+      'theme mode is stored as the enum itself, not an index or key',
+      () async {
+        final fake = FakeSettingsPersistence();
+        final notifier = SettingsNotifier(persistence: fake);
+        await _flush();
 
-      notifier.setThemeMode(ThemeMode.dark);
-      await _flush();
+        notifier.setThemeMode(ThemeMode.dark);
+        await _flush();
 
-      expect(fake.stored!.themeMode, ThemeMode.dark);
-      // The same enum value the app reads (themeModeProvider) — a restart
-      // over this store yields dark, never a silent fallback to system.
-      final restarted = SettingsNotifier(persistence: fake);
-      await _flush();
-      expect(restarted.state.themeMode, ThemeMode.dark);
-    });
+        expect(fake.stored!.themeMode, ThemeMode.dark);
+        // The same enum value the app reads (themeModeProvider) — a restart
+        // over this store yields dark, never a silent fallback to system.
+        final restarted = SettingsNotifier(persistence: fake);
+        await _flush();
+        expect(restarted.state.themeMode, ThemeMode.dark);
+      },
+    );
   });
 }

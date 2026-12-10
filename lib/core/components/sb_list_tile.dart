@@ -44,43 +44,47 @@ class SbListTile extends StatelessWidget {
         : colorScheme.onSurfaceVariant;
     final iconColor = isDestructive ? colorScheme.error : colorScheme.primary;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(SBRadius.sm),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: SBSpacing.md,
-            vertical: dense ? SBSpacing.xs : SBSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                IconTheme(
-                  data: IconThemeData(color: iconColor, size: SBSizes.iconMd),
-                  child: leading!,
-                ),
-                const SizedBox(width: SBSpacing.md),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: titleColor,
-                        fontWeight: FontWeight.w600,
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      enabled: enabled,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(SBRadius.sm),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: SBSpacing.md,
+              vertical: dense ? SBSpacing.xs : SBSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                if (leading != null) ...[
+                  IconTheme(
+                    data: IconThemeData(color: iconColor, size: SBSizes.iconMd),
+                    child: leading!,
+                  ),
+                  const SizedBox(width: SBSpacing.md),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: titleColor,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: SBSpacing.xxs),
-                      Padding(
-                        padding: const EdgeInsets.only(top: SBSpacing.xxs),
-                        child: Text(
+                      if (subtitle != null) ...[
+                        // One gap, not two: the SizedBox plus the Padding below
+                        // doubled the title/subtitle spacing in every row.
+                        const SizedBox(height: SBSpacing.xxs),
+                        Text(
                           subtitle!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -88,33 +92,33 @@ class SbListTile extends StatelessWidget {
                             color: subtitleColor,
                           ),
                         ),
-                      ),
-                    ],
-                    if (caption != null) ...[
-                      const SizedBox(height: SBSpacing.xxs),
-                      Text(
-                        caption!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                      ],
+                      if (caption != null) ...[
+                        const SizedBox(height: SBSpacing.xxs),
+                        Text(
+                          caption!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-              ),
-              if (trailing != null) ...[
-                const SizedBox(width: SBSpacing.md),
-                IconTheme(
-                  data: IconThemeData(
-                    color: colorScheme.onSurfaceVariant,
-                    size: SBSizes.iconSm,
                   ),
-                  child: trailing!,
                 ),
+                if (trailing != null) ...[
+                  const SizedBox(width: SBSpacing.md),
+                  IconTheme(
+                    data: IconThemeData(
+                      color: colorScheme.onSurfaceVariant,
+                      size: SBSizes.iconSm,
+                    ),
+                    child: trailing!,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

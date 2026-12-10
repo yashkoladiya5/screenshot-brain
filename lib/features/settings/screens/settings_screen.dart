@@ -411,10 +411,13 @@ class _Section extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: SBSpacing.md),
-      child: Text(
-        title,
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: context.sb.textSecondary,
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: context.sb.textSecondary,
+          ),
         ),
       ),
     );
@@ -466,43 +469,48 @@ class _SettingSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SBSpacing.sm,
-        vertical: SBSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(SBSpacing.sm),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(SBRadius.sm),
+    // Merge the title, subtitle and switch into one semantics node: without
+    // this a screen reader announced the text and then an unlabelled switch
+    // as two unrelated stops.
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.sm,
+          vertical: SBSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(SBSpacing.sm),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(SBRadius.sm),
+              ),
+              child: Icon(
+                icon,
+                size: SBSizes.iconMd,
+                color: theme.colorScheme.primary,
+              ),
             ),
-            child: Icon(
-              icon,
-              size: SBSizes.iconMd,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: SBSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
+            const SizedBox(width: SBSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                const SizedBox(height: SBSpacing.xxs),
-                Text(subtitle, style: theme.textTheme.bodySmall),
-              ],
+                  const SizedBox(height: SBSpacing.xxs),
+                  Text(subtitle, style: theme.textTheme.bodySmall),
+                ],
+              ),
             ),
-          ),
-          Switch(value: value, onChanged: onChanged),
-        ],
+            Switch(value: value, onChanged: onChanged),
+          ],
+        ),
       ),
     );
   }
@@ -531,49 +539,56 @@ class _SettingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(SBRadius.lg),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SBSpacing.sm,
-          vertical: SBSpacing.md,
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(SBSpacing.sm),
-              decoration: BoxDecoration(
-                color: (iconColor ?? theme.colorScheme.primary).withValues(
-                  alpha: 0.1,
-                ),
-                borderRadius: BorderRadius.circular(SBRadius.sm),
-              ),
-              child: Icon(
-                icon,
-                size: SBSizes.iconMd,
-                color: iconColor ?? theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(width: SBSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: titleColor,
-                    ),
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      enabled: onTap != null,
+      label: subtitle.trim().isEmpty ? title : '$title. $subtitle',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(SBRadius.lg),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: SBSpacing.sm,
+            vertical: SBSpacing.md,
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(SBSpacing.sm),
+                decoration: BoxDecoration(
+                  color: (iconColor ?? theme.colorScheme.primary).withValues(
+                    alpha: 0.1,
                   ),
-                  const SizedBox(height: SBSpacing.xxs),
-                  Text(subtitle, style: theme.textTheme.bodySmall),
-                ],
+                  borderRadius: BorderRadius.circular(SBRadius.sm),
+                ),
+                child: Icon(
+                  icon,
+                  size: SBSizes.iconMd,
+                  color: iconColor ?? theme.colorScheme.primary,
+                ),
               ),
-            ),
-            ?trailing,
-          ],
+              const SizedBox(width: SBSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: titleColor,
+                      ),
+                    ),
+                    const SizedBox(height: SBSpacing.xxs),
+                    Text(subtitle, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              ?trailing,
+            ],
+          ),
         ),
       ),
     );
