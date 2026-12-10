@@ -156,4 +156,19 @@ void main() {
       expect(epoch.toCompactFormat(), '01/01/1970');
     });
   });
+  group('week helpers', () {
+    test('startOfWeek anchors to Monday midnight and endOfWeek to Sunday', () {
+      final wednesday = DateTime(2025, 6, 4, 15, 30);
+      final start = wednesday.startOfWeek;
+      final end = wednesday.endOfWeek;
+      expect(start.weekday, DateTime.monday);
+      expect(start.hour, 0);
+      expect(start.minute, 0);
+      expect(start.day, 2);
+      expect(end.weekday, DateTime.sunday);
+      expect(end.hour, 23);
+      expect(end.minute, 59);
+      expect(end.day, 8);
+    });
+  });
 }

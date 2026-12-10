@@ -28,14 +28,29 @@ String buildExpenseCsv(Iterable<ExpenseItem> expenses) {
 
 List<String> _rowFor(ExpenseItem expense) {
   final date = expense.expenseDate ?? expense.createdAt;
+  final amount = expense.amount;
   return [
     _isoDate(date),
-    expense.merchant?.trim() ?? '',
-    expense.amount == null ? '' : expense.amount!.toStringAsFixed(2),
-    expense.category?.trim() ?? '',
-    expense.description?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '',
+    _formulaSafe(expense.merchant?.trim() ?? ''),
+    // Non-finite values would serialize as `NaN`/`Infinity` and break every
+    // spreadsheet that imports the column; write an empty cell instead.
+    amount == null || !amount.isFinite ? '' : amount.toStringAsFixed(2),
+    _formulaSafe(expense.category?.trim() ?? ''),
+    _formulaSafe(
+      expense.description?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '',
+    ),
     expense.screenshotId.toString(),
   ];
+}
+
+/// Neutralizes spreadsheet formula injection from OCR-controlled text.
+///
+/// A merchant extracted as `=HYPERLINK(...)` or `+cmd|...` executes when the
+/// CSV is opened in Excel/Sheets; prefixing an apostrophe keeps the cell as
+/// literal text. Numeric amount cells are deliberately not passed through.
+String _formulaSafe(String value) {
+  if (value.isEmpty) return value;
+  return RegExp(r'^[=+\-@\t\r]').hasMatch(value) ? "'$value" : value;
 }
 
 String _isoDate(DateTime date) {
@@ -83,7 +98,10 @@ String buildExpenseCsvForMonth(Iterable<ExpenseItem> expenses, DateTime month) {
 double expenseCsvTotal(Iterable<ExpenseItem> expenses) {
   var total = 0.0;
   for (final expense in expenses) {
-    total += expense.amount ?? 0;
+    final amount = expense.amount;
+    // One NaN/Infinity would make the confirmation total and summary row
+    // non-finite, which no currency formatter can render.
+    if (amount != null && amount.isFinite) total += amount;
   }
   return total.roundTo(2);
 }
@@ -132,11 +150,7 @@ String expenseCsvFilteredFileName({DateTime? month, String? category}) {
   final monthPart = month == null
       ? null
       : '${month.year}-${month.month.toString().padLeft(2, '0')}';
-  final parts = <String>[
-    'expenses',
-    if (slug.isNotEmpty) slug,
-    ?monthPart,
-  ];
+  final parts = <String>['expenses', if (slug.isNotEmpty) slug, ?monthPart];
   return '${parts.join('-')}.csv';
 }
 

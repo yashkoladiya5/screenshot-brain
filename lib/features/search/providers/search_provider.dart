@@ -76,7 +76,10 @@ List<ScreenshotModel> rankScreenshots(
   ranked.sort((a, b) {
     final byScore = matchScore(b, tokens).compareTo(matchScore(a, tokens));
     if (byScore != 0) return byScore;
-    return b.createdAt.compareTo(a.createdAt);
+    final byNewest = b.createdAt.compareTo(a.createdAt);
+    // Bulk imports share a timestamp; without an id tie-break the order of
+    // equally relevant results depended on the table scan.
+    return byNewest != 0 ? byNewest : b.id.compareTo(a.id);
   });
   return ranked;
 }

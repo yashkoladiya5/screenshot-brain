@@ -129,10 +129,13 @@ extension DateTimeExtensions on DateTime {
 
   /// First day of this date's week (Monday-based, matching the app's
   /// weekly analytics buckets).
-  DateTime get startOfWeek {
-    final day = startOfDay;
-    return day.subtract(Duration(days: day.weekday - DateTime.monday));
-  }
+  ///
+  /// Uses wall-clock day arithmetic, not `subtract(Duration(days: n))`: across
+  /// a midnight DST transition the Duration form lands on 23:00 the previous
+  /// day or 01:00 on Monday, so "this week" filters silently dropped the first
+  /// hour of Monday (same fix as [DateUtils.startOfWeek]).
+  DateTime get startOfWeek =>
+      DateTime(year, month, day - (weekday - DateTime.monday));
 
   /// Last instant of this date's week (Sunday 23:59:59.999).
   ///

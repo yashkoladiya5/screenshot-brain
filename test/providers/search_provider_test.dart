@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:isar/isar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screenshot_brain/features/search/providers/search_provider.dart';
 import 'package:screenshot_brain/shared/models/screenshot_model.dart';
@@ -7,12 +8,15 @@ ScreenshotModel makeScreenshot({
   required String filePath,
   String? extractedText,
   String? category,
+  int? id,
+  DateTime? createdAt,
 }) {
   return ScreenshotModel()
+    ..id = id ?? Isar.autoIncrement
     ..filePath = filePath
     ..extractedText = extractedText
     ..category = category
-    ..createdAt = DateTime(2026, 1, 1);
+    ..createdAt = createdAt ?? DateTime(2026, 1, 1);
 }
 
 void main() {
@@ -343,6 +347,22 @@ void main() {
         reason: 'stale boom rejection leaked into current state',
       );
       expect(state.value, hasLength(1));
+    });
+  });
+  group('rankScreenshots tie-break', () {
+    test('equal relevance and timestamp resolve by id descending', () {
+      final older = makeScreenshot(
+        id: 1,
+        filePath: '/a/invoice.png',
+        createdAt: DateTime(2026, 1, 1),
+      );
+      final newer = makeScreenshot(
+        id: 2,
+        filePath: '/b/invoice.png',
+        createdAt: DateTime(2026, 1, 1),
+      );
+      final ranked = rankScreenshots([older, newer], 'invoice');
+      expect(ranked.map((s) => s.id), [2, 1]);
     });
   });
 }

@@ -71,4 +71,37 @@ void main() {
       );
     });
   });
+  group('CSV safety', () {
+    test('non-finite amounts serialize as an empty cell', () {
+      final csv = buildExpenseCsv([
+        _expense(amount: double.nan),
+        _expense(id: 2, amount: double.infinity),
+      ]);
+      final lines = csv.split('\r\n');
+      expect(lines[1].split(',')[2], '');
+      expect(lines[2].split(',')[2], '');
+    });
+
+    test('formula-looking merchant and description text is neutralized', () {
+      final csv = buildExpenseCsv([
+        _expense(
+          merchant: '=HYPERLINK("http://evil")',
+          description: '+cmd|calc',
+        ),
+      ]);
+      expect(csv, contains("'=HYPERLINK"));
+      expect(csv, contains('""http://evil""'));
+      expect(csv, contains("'+cmd|calc"));
+    });
+
+    test('total ignores non-finite amounts', () {
+      expect(
+        expenseCsvTotal([
+          _expense(amount: 10),
+          _expense(id: 2, amount: double.infinity),
+        ]),
+        10,
+      );
+    });
+  });
 }
