@@ -6,62 +6,61 @@ class SbBouncingJellyMenu extends StatefulWidget {
   final Color baseColor;
   final Color activeColor;
 
+  /// Optional accessibility labels, one per icon.
+  final List<String> semanticLabels;
+
   const SbBouncingJellyMenu({
     super.key,
     required this.icons,
     required this.onItemSelected,
     this.baseColor = const Color(0xFFE0E0E0),
     this.activeColor = const Color(0xFFFF4081),
+    this.semanticLabels = const [],
   }) : assert(icons.length > 0, 'Must have at least one icon');
 
   @override
   State<SbBouncingJellyMenu> createState() => _SbBouncingJellyMenuState();
 }
 
-class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerProviderStateMixin {
+class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu>
+    with TickerProviderStateMixin {
   int _selectedIndex = 0;
-  
+
   // Controls the jelly squish effect
   late AnimationController _squishController;
   late Animation<double> _squishAnimation;
-  
+
   // Controls the horizontal slide of the active indicator
   late AnimationController _slideController;
   late Animation<double> _slideAnimation;
-  
+
   int _previousIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    
+
     // The physics for the jelly squishing down and bouncing back up
     _squishController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    
+
     // Elastic curve gives it that wobbly jelly feel
     _squishAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _squishController,
-        curve: Curves.elasticOut,
-      ),
+      CurvedAnimation(parent: _squishController, curve: Curves.elasticOut),
     );
-    
+
     // The physics for sliding horizontally
     _slideController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    
+
     _slideAnimation = Tween<double>(begin: 0.0, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _slideController,
-        curve: Curves.easeOutCubic,
-      )
+      CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
     );
-    
+
     // Start with fully formed jelly
     _squishController.forward();
   }
@@ -75,25 +74,26 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerPr
 
   void _onItemTapped(int index) {
     if (index == _selectedIndex) return;
-    
+
     setState(() {
       _previousIndex = _selectedIndex;
       _selectedIndex = index;
     });
-    
+
     widget.onItemSelected(index);
-    
+
     // Update the slide animation to move from previous to new
-    _slideAnimation = Tween<double>(
-      begin: _previousIndex.toDouble(), 
-      end: _selectedIndex.toDouble()
-    ).animate(
-      CurvedAnimation(
-        parent: _slideController,
-        curve: Curves.easeOutBack, // Gives a slight overshoot when sliding
-      )
-    );
-    
+    _slideAnimation =
+        Tween<double>(
+          begin: _previousIndex.toDouble(),
+          end: _selectedIndex.toDouble(),
+        ).animate(
+          CurvedAnimation(
+            parent: _slideController,
+            curve: Curves.easeOutBack, // Gives a slight overshoot when sliding
+          ),
+        );
+
     // Reset and fire both animations simultaneously
     _slideController.forward(from: 0.0);
     _squishController.forward(from: 0.0);
@@ -101,6 +101,8 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerPr
 
   @override
   Widget build(BuildContext context) {
+    if (widget.icons.isEmpty) return const SizedBox.shrink();
+    final selected = _selectedIndex.clamp(0, widget.icons.length - 1);
     return Container(
       width: double.infinity,
       height: 80,
@@ -112,28 +114,35 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerPr
             color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 5),
-          )
-        ]
+          ),
+        ],
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final double itemWidth = constraints.maxWidth / widget.icons.length;
-          
+
           return Stack(
             children: [
               // 1. The Jelly Indicator
               AnimatedBuilder(
-                animation: Listenable.merge([_slideController, _squishController]),
+                animation: Listenable.merge([
+                  _slideController,
+                  _squishController,
+                ]),
                 builder: (context, child) {
                   // Calculate horizontal position based on the slide animation
                   final double xOffset = _slideAnimation.value * itemWidth;
-                  
+
                   // Calculate jelly deformation
                   // When squish is 0, it's flat. When squish is 1, it's fully round.
                   // But because it's elasticOut, it actually overshoots past 1.0 and bounces!
-                  final double stretchX = 1.0 + (1.0 - _squishAnimation.value) * 0.5; // Stretches wider when moving
-                  final double stretchY = _squishAnimation.value; // Flattens when moving
-                  
+                  final double stretchX =
+                      1.0 +
+                      (1.0 - _squishAnimation.value) *
+                          0.5; // Stretches wider when moving
+                  final double stretchY =
+                      _squishAnimation.value; // Flattens when moving
+
                   return Positioned(
                     left: xOffset,
                     top: 0,
@@ -151,11 +160,13 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerPr
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: widget.activeColor.withValues(alpha: 0.4),
+                                color: widget.activeColor.withValues(
+                                  alpha: 0.4,
+                                ),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
-                              )
-                            ]
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -163,12 +174,12 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerPr
                   );
                 },
               ),
-              
+
               // 2. The Icons (layered on top)
               Row(
                 children: List.generate(widget.icons.length, (index) {
-                  final bool isActive = index == _selectedIndex;
-                  
+                  final bool isActive = index == selected;
+
                   return GestureDetector(
                     onTap: () => _onItemTapped(index),
                     behavior: HitTestBehavior.opaque,
@@ -180,7 +191,13 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerPr
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           curve: Curves.easeOutBack,
-                          transform: Matrix4.identity()..translateByDouble(0.0, isActive ? -8.0 : 0.0, 0.0, 1.0),
+                          transform: Matrix4.identity()
+                            ..translateByDouble(
+                              0.0,
+                              isActive ? -8.0 : 0.0,
+                              0.0,
+                              1.0,
+                            ),
                           child: Icon(
                             widget.icons[index],
                             color: isActive ? Colors.white : Colors.black54,
@@ -194,7 +211,7 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu> with TickerPr
               ),
             ],
           );
-        }
+        },
       ),
     );
   }

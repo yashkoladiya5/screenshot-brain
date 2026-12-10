@@ -53,9 +53,11 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
       duration: const Duration(milliseconds: 300),
     );
 
-    _maxLeftOffset = (widget.leftActions?.length ?? 0) * widget.actionWidth;
-    _maxRightOffset = (widget.rightActions?.length ?? 0) * widget.actionWidth;
+    _maxLeftOffset = (widget.leftActions?.length ?? 0) * _actionWidth;
+    _maxRightOffset = (widget.rightActions?.length ?? 0) * _actionWidth;
   }
+
+  double get _actionWidth => widget.actionWidth < 0 ? 0.0 : widget.actionWidth;
 
   @override
   void didChangeDependencies() {
@@ -69,8 +71,8 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
     if (widget.leftActions != oldWidget.leftActions ||
         widget.rightActions != oldWidget.rightActions ||
         widget.actionWidth != oldWidget.actionWidth) {
-      _maxLeftOffset = (widget.leftActions?.length ?? 0) * widget.actionWidth;
-      _maxRightOffset = (widget.rightActions?.length ?? 0) * widget.actionWidth;
+      _maxLeftOffset = (widget.leftActions?.length ?? 0) * _actionWidth;
+      _maxRightOffset = (widget.rightActions?.length ?? 0) * _actionWidth;
       _dragOffset = _dragOffset.clamp(-_maxRightOffset, _maxLeftOffset);
     }
   }
@@ -107,21 +109,23 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
   void _onHorizontalDragEnd(DragEndDetails details) {
     if (!_isDragging) return;
     _isDragging = false;
+    final threshold = widget.swipeThreshold.isFinite
+        ? widget.swipeThreshold.clamp(0.0, 1.0)
+        : 0.3;
 
     double targetOffset = 0.0;
     final double primaryVelocity = details.primaryVelocity ?? 0.0;
 
     // Check left swipe (revealing right actions)
     if (_dragOffset < 0 && widget.rightActions != null) {
-      if (_dragOffset.abs() > _maxRightOffset * widget.swipeThreshold ||
+      if (_dragOffset.abs() > _maxRightOffset * threshold ||
           primaryVelocity < -500) {
         targetOffset = -_maxRightOffset;
       }
     }
     // Check right swipe (revealing left actions)
     else if (_dragOffset > 0 && widget.leftActions != null) {
-      if (_dragOffset > _maxLeftOffset * widget.swipeThreshold ||
-          primaryVelocity > 500) {
+      if (_dragOffset > _maxLeftOffset * threshold || primaryVelocity > 500) {
         targetOffset = _maxLeftOffset;
       }
     }
@@ -139,6 +143,7 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     _controller.forward(from: 0).then((_) {
+      if (!mounted) return;
       setState(() {
         _dragOffset = targetOffset;
       });
@@ -160,6 +165,7 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     _controller.forward(from: 0).then((_) {
+      if (!mounted) return;
       setState(() {
         _dragOffset = 0.0;
       });
@@ -173,63 +179,67 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
         ? _dragOffset
         : (_controller.isAnimating ? _animation.value : _dragOffset);
 
-    return Stack(
-      children: [
-        // Background Actions Layer
-        Positioned.fill(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Left Actions
-              if (widget.leftActions != null && displayOffset > 0)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: widget.leftActions!
-                      .map((action) => _buildActionButton(action))
-                      .toList(),
-                )
-              else
-                const SizedBox.shrink(),
+    return Semantics(
+      container: true,
+      label: 'Swipe left or right for actions',
+      child: Stack(
+        children: [
+          // Background Actions Layer
+          Positioned.fill(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Left Actions
+                if (widget.leftActions != null && displayOffset > 0)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: widget.leftActions!
+                        .map((action) => _buildActionButton(action))
+                        .toList(),
+                  )
+                else
+                  const SizedBox.shrink(),
 
-              // Right Actions
-              if (widget.rightActions != null && displayOffset < 0)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: widget.rightActions!
-                      .map((action) => _buildActionButton(action))
-                      .toList(),
-                )
-              else
-                const SizedBox.shrink(),
-            ],
-          ),
-        ),
-
-        // Foreground Content
-        GestureDetector(
-          onHorizontalDragStart: _onHorizontalDragStart,
-          onHorizontalDragUpdate: _onHorizontalDragUpdate,
-          onHorizontalDragEnd: _onHorizontalDragEnd,
-          child: Transform.translate(
-            offset: Offset(displayOffset, 0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                boxShadow: displayOffset != 0
-                    ? [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 10,
-                          offset: Offset(displayOffset > 0 ? 5 : -5, 0),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: widget.child,
+                // Right Actions
+                if (widget.rightActions != null && displayOffset < 0)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: widget.rightActions!
+                        .map((action) => _buildActionButton(action))
+                        .toList(),
+                  )
+                else
+                  const SizedBox.shrink(),
+              ],
             ),
           ),
-        ),
-      ],
+
+          // Foreground Content
+          GestureDetector(
+            onHorizontalDragStart: _onHorizontalDragStart,
+            onHorizontalDragUpdate: _onHorizontalDragUpdate,
+            onHorizontalDragEnd: _onHorizontalDragEnd,
+            child: Transform.translate(
+              offset: Offset(displayOffset, 0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  boxShadow: displayOffset != 0
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 10,
+                            offset: Offset(displayOffset > 0 ? 5 : -5, 0),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: widget.child,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -242,7 +252,7 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
       child: GestureDetector(
         onTap: () => _closeAndExecute(action.onTap),
         child: Container(
-          width: widget.actionWidth,
+          width: _actionWidth,
           height: double.infinity,
           color: action.color,
           child: Column(

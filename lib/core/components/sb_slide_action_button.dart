@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import '../design/tokens.dart';
 
 class SbSlideActionButton extends StatefulWidget {
@@ -21,7 +22,8 @@ class SbSlideActionButton extends StatefulWidget {
   State<SbSlideActionButton> createState() => _SbSlideActionButtonState();
 }
 
-class _SbSlideActionButtonState extends State<SbSlideActionButton> with SingleTickerProviderStateMixin {
+class _SbSlideActionButtonState extends State<SbSlideActionButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _resetController;
   double _dragPosition = 0.0;
   bool _isCompleted = false;
@@ -47,116 +49,139 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton> with SingleTi
     super.dispose();
   }
 
+  double _maxDrag(double maxWidth) {
+    final value = maxWidth - _thumbSize;
+    return value < 0 ? 0.0 : value;
+  }
+
   void _onPanUpdate(DragUpdateDetails details, double maxWidth) {
     if (_isCompleted) return;
+    final maxDrag = _maxDrag(maxWidth);
 
     setState(() {
-      _dragPosition += details.delta.dx;
-      if (_dragPosition < 0) {
-        _dragPosition = 0;
-      } else if (_dragPosition > maxWidth - _thumbSize) {
-        _dragPosition = maxWidth - _thumbSize;
-      }
+      _dragPosition = (_dragPosition + details.delta.dx).clamp(0.0, maxDrag);
     });
   }
 
   void _onPanEnd(DragEndDetails details, double maxWidth) {
     if (_isCompleted) return;
 
-    if (_dragPosition >= maxWidth - _thumbSize - 10) {
-      // Completed
-      setState(() {
-        _isCompleted = true;
-        _dragPosition = maxWidth - _thumbSize;
-      });
-      widget.onComplete();
+    final maxDrag = _maxDrag(maxWidth);
+    if (maxDrag > 0 && _dragPosition >= maxDrag - 10) {
+      _complete(maxDrag);
     } else {
       // Reset
       _resetController.forward(from: 0.0);
     }
   }
 
+  void _complete(double maxDrag) {
+    if (_isCompleted) return;
+    setState(() {
+      _isCompleted = true;
+      _dragPosition = maxDrag;
+    });
+    widget.onComplete();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final bg = widget.baseColor ?? colorScheme.surfaceContainerHighest;
     final active = widget.activeColor ?? colorScheme.primary;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
-        final progress = _dragPosition / (maxWidth - _thumbSize);
+        final maxDrag = _maxDrag(maxWidth);
+        final progress = maxDrag <= 0
+            ? 0.0
+            : (_dragPosition / maxDrag).clamp(0.0, 1.0);
 
-        return Container(
-          width: maxWidth,
-          height: _thumbSize,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(SBRadius.full),
-            border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
-          ),
-          child: Stack(
-            children: [
-              // Background fill
-              Container(
-                width: _thumbSize + _dragPosition,
-                height: _thumbSize,
-                decoration: BoxDecoration(
-                  color: active.withValues(alpha: 0.2 + (0.8 * progress)),
-                  borderRadius: BorderRadius.circular(SBRadius.full),
-                ),
+        return Semantics(
+          container: true,
+          label: 'Slide to ${widget.text}',
+          value: '${(progress * 100).round()}%',
+          customSemanticsActions: {
+            CustomSemanticsAction(label: widget.text): () => _complete(maxDrag),
+          },
+          child: Container(
+            width: maxWidth,
+            height: _thumbSize,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(SBRadius.full),
+              border: Border.all(
+                color: colorScheme.outlineVariant.withValues(alpha: 0.5),
               ),
-              // Text
-              Center(
-                child: Opacity(
-                  opacity: (1.0 - progress).clamp(0.0, 1.0),
-                  child: Text(
-                    widget.text,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
+            ),
+            child: Stack(
+              children: [
+                // Background fill
+                Container(
+                  width: _thumbSize + _dragPosition,
+                  height: _thumbSize,
+                  decoration: BoxDecoration(
+                    color: active.withValues(alpha: 0.2 + (0.8 * progress)),
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                  ),
+                ),
+                // Text
+                Center(
+                  child: Opacity(
+                    opacity: (1.0 - progress).clamp(0.0, 1.0),
+                    child: Text(
+                      widget.text,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              // Thumb
-              Positioned(
-                left: _dragPosition,
-                top: 0,
-                bottom: 0,
-                child: GestureDetector(
-                  onPanUpdate: (details) => _onPanUpdate(details, maxWidth),
-                  onPanEnd: (details) => _onPanEnd(details, maxWidth),
-                  child: Container(
-                    width: _thumbSize,
-                    height: _thumbSize,
-                    decoration: BoxDecoration(
-                      color: _isCompleted ? active : colorScheme.surface,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 6,
-                          offset: const Offset(2, 0),
-                        )
-                      ],
-                    ),
-                    child: Center(
-                      child: _isCompleted
-                          ? Icon(Icons.check_rounded, color: colorScheme.onPrimary)
-                          : widget.icon ?? Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: active,
-                              size: 20,
-                            ),
+                // Thumb
+                Positioned(
+                  left: _dragPosition,
+                  top: 0,
+                  bottom: 0,
+                  child: GestureDetector(
+                    onPanUpdate: (details) => _onPanUpdate(details, maxWidth),
+                    onPanEnd: (details) => _onPanEnd(details, maxWidth),
+                    child: Container(
+                      width: _thumbSize,
+                      height: _thumbSize,
+                      decoration: BoxDecoration(
+                        color: _isCompleted ? active : colorScheme.surface,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 6,
+                            offset: const Offset(2, 0),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: _isCompleted
+                            ? Icon(
+                                Icons.check_rounded,
+                                color: colorScheme.onPrimary,
+                              )
+                            : widget.icon ??
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    color: active,
+                                    size: 20,
+                                  ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

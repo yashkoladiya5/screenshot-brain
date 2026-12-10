@@ -8,6 +8,9 @@ class SbMorphingFabMenu extends StatefulWidget {
   final Color primaryColor;
   final Color menuColor;
 
+  /// Optional accessibility labels, one per menu icon.
+  final List<String> menuLabels;
+
   const SbMorphingFabMenu({
     super.key,
     required this.menuIcons,
@@ -15,15 +18,21 @@ class SbMorphingFabMenu extends StatefulWidget {
     this.primaryIcon = Icons.add,
     this.primaryColor = const Color(0xFF6200EA),
     this.menuColor = const Color(0xFF3700B3),
-  }) : assert(menuIcons.length == onMenuPressed.length, 'Icons and callbacks must match');
+    this.menuLabels = const [],
+  }) : assert(
+         menuIcons.length == onMenuPressed.length,
+         'Icons and callbacks must match',
+       );
 
   @override
   State<SbMorphingFabMenu> createState() => _SbMorphingFabMenuState();
 }
 
-class _SbMorphingFabMenuState extends State<SbMorphingFabMenu> with SingleTickerProviderStateMixin {
+class _SbMorphingFabMenuState extends State<SbMorphingFabMenu>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isOpen = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -35,13 +44,21 @@ class _SbMorphingFabMenuState extends State<SbMorphingFabMenu> with SingleTicker
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
   void _toggle() {
-    if (_isOpen) {
+    if (_reduceMotion) {
+      _controller.value = _isOpen ? 0.0 : 1.0;
+    } else if (_isOpen) {
       _controller.reverse();
     } else {
       _controller.forward();
@@ -68,6 +85,9 @@ class _SbMorphingFabMenuState extends State<SbMorphingFabMenu> with SingleTicker
               index: index,
               totalItems: widget.menuIcons.length,
               icon: widget.menuIcons[index],
+              label: index < widget.menuLabels.length
+                  ? widget.menuLabels[index]
+                  : 'Action ${index + 1}',
               color: widget.menuColor,
               onPressed: () {
                 _toggle();
@@ -77,55 +97,68 @@ class _SbMorphingFabMenuState extends State<SbMorphingFabMenu> with SingleTicker
           }),
 
           // The main morphing FAB
-          GestureDetector(
+          Semantics(
+            button: true,
+            expanded: _isOpen,
+            label: _isOpen ? 'Close menu' : 'Open menu',
             onTap: _toggle,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                // Morphing shape animation:
-                // From Circle (borderRadius 35) to Rounded Rectangle (borderRadius 16)
-                final double borderRadius = Tween<double>(begin: 35.0, end: 16.0)
-                    .animate(CurvedAnimation(
-                      parent: _controller,
-                      curve: Curves.easeInOut,
-                    ))
-                    .value;
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: _toggle,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  // Morphing shape animation:
+                  // From Circle (borderRadius 35) to Rounded Rectangle (borderRadius 16)
+                  final double borderRadius =
+                      Tween<double>(begin: 35.0, end: 16.0)
+                          .animate(
+                            CurvedAnimation(
+                              parent: _controller,
+                              curve: Curves.easeInOut,
+                            ),
+                          )
+                          .value;
 
-                // Rotation animation:
-                // From 0 to 45 degrees (pi/4) to turn '+' into 'x'
-                final double rotation = Tween<double>(begin: 0.0, end: math.pi / 4)
-                    .animate(CurvedAnimation(
-                      parent: _controller,
-                      curve: Curves.easeInOutBack,
-                    ))
-                    .value;
+                  // Rotation animation:
+                  // From 0 to 45 degrees (pi/4) to turn '+' into 'x'
+                  final double rotation =
+                      Tween<double>(begin: 0.0, end: math.pi / 4)
+                          .animate(
+                            CurvedAnimation(
+                              parent: _controller,
+                              curve: Curves.easeInOutBack,
+                            ),
+                          )
+                          .value;
 
-                return Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    color: widget.primaryColor,
-                    borderRadius: BorderRadius.circular(borderRadius),
-                    boxShadow: [
-                      BoxShadow(
-                        color: widget.primaryColor.withValues(alpha: 0.4),
-                        blurRadius: 10,
-                        offset: const Offset(0, 5),
-                      )
-                    ],
-                  ),
-                  child: Center(
-                    child: Transform.rotate(
-                      angle: rotation,
-                      child: Icon(
-                        widget.primaryIcon,
-                        color: Colors.white,
-                        size: 32,
+                  return Container(
+                    width: 70,
+                    height: 70,
+                    decoration: BoxDecoration(
+                      color: widget.primaryColor,
+                      borderRadius: BorderRadius.circular(borderRadius),
+                      boxShadow: [
+                        BoxShadow(
+                          color: widget.primaryColor.withValues(alpha: 0.4),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Transform.rotate(
+                        angle: rotation,
+                        child: Icon(
+                          widget.primaryIcon,
+                          color: Colors.white,
+                          size: 32,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -139,6 +172,7 @@ class _AnimatedMenuItem extends StatelessWidget {
   final int index;
   final int totalItems;
   final IconData icon;
+  final String label;
   final Color color;
   final VoidCallback onPressed;
 
@@ -147,6 +181,7 @@ class _AnimatedMenuItem extends StatelessWidget {
     required this.index,
     required this.totalItems,
     required this.icon,
+    required this.label,
     required this.color,
     required this.onPressed,
   });
@@ -160,17 +195,21 @@ class _AnimatedMenuItem extends StatelessWidget {
         // Items closer to the bottom (lower index) appear first
         final double intervalStart = (index / totalItems) * 0.5;
         final double intervalEnd = intervalStart + 0.5;
-        
+
         final Animation<double> itemAnimation = CurvedAnimation(
           parent: controller,
-          curve: Interval(intervalStart, intervalEnd, curve: Curves.easeOutBack),
+          curve: Interval(
+            intervalStart,
+            intervalEnd,
+            curve: Curves.easeOutBack,
+          ),
         );
 
         // Slide upwards translation based on index
         // index 0 is bottom-most menu item (closest to FAB)
         final double targetY = -((index + 1) * 70.0);
         final double currentY = targetY * itemAnimation.value;
-        
+
         // Scale and fade
         final double scale = itemAnimation.value;
         final double opacity = itemAnimation.value.clamp(0.0, 1.0);
@@ -194,13 +233,10 @@ class _AnimatedMenuItem extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.2),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
-                      )
-                    ]
+                      ),
+                    ],
                   ),
-                  child: Icon(
-                    icon,
-                    color: Colors.white,
-                  ),
+                  child: Icon(icon, color: Colors.white),
                 ),
               ),
             ),

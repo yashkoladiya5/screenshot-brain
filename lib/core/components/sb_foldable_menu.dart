@@ -7,12 +7,16 @@ class SbFoldableMenu extends StatefulWidget {
   final double itemHeight;
   final Color baseColor;
 
+  /// Optional accessibility label for the header.
+  final String? semanticLabel;
+
   const SbFoldableMenu({
     super.key,
     required this.header,
     required this.children,
     this.itemHeight = 60.0,
     this.baseColor = const Color(0xFF2C2C2E),
+    this.semanticLabel,
   });
 
   @override
@@ -61,6 +65,7 @@ class _SbFoldableMenuState extends State<SbFoldableMenu>
 
   @override
   Widget build(BuildContext context) {
+    final itemHeight = widget.itemHeight < 0 ? 0.0 : widget.itemHeight;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -68,11 +73,12 @@ class _SbFoldableMenuState extends State<SbFoldableMenu>
         Semantics(
           button: true,
           expanded: _isOpen,
+          label: widget.semanticLabel,
           onTap: _toggleMenu,
           child: GestureDetector(
             onTap: _toggleMenu,
             child: Container(
-              height: widget.itemHeight,
+              height: itemHeight,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: widget.baseColor,
@@ -134,7 +140,7 @@ class _SbFoldableMenuState extends State<SbFoldableMenu>
                     child: Opacity(
                       opacity: (foldAnimation.value * 1.5).clamp(0.0, 1.0),
                       child: Container(
-                        height: widget.itemHeight,
+                        height: itemHeight,
                         width: double.infinity,
                         decoration: BoxDecoration(
                           color: widget.baseColor.withValues(alpha: 0.95),
