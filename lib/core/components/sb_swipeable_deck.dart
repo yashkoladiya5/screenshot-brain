@@ -11,7 +11,7 @@ class SbSwipeableDeck extends StatefulWidget {
     required this.cards,
     this.cardWidth = 300.0,
     this.cardHeight = 400.0,
-    this.offsetFactor = 15.0, 
+    this.offsetFactor = 15.0,
   });
 
   @override
@@ -20,7 +20,7 @@ class SbSwipeableDeck extends StatefulWidget {
 
 class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
   late List<Widget> _currentCards;
-  
+
   @override
   void initState() {
     super.initState();
@@ -53,9 +53,9 @@ class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
         alignment: Alignment.topCenter,
         children: List.generate(_currentCards.length, (index) {
           final int reverseIndex = _currentCards.length - 1 - index;
-          
+
           final double topOffset = reverseIndex * widget.offsetFactor;
-          final double scale = 1.0 - (reverseIndex * 0.05); 
+          final double scale = 1.0 - (reverseIndex * 0.05);
 
           final Widget cardContent = Transform.scale(
             scale: scale,
@@ -70,8 +70,8 @@ class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
                     color: Colors.black.withValues(alpha: 0.15),
                     blurRadius: 10.0,
                     offset: const Offset(0, 8),
-                  )
-                ]
+                  ),
+                ],
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20.0),
@@ -84,7 +84,9 @@ class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
             return Positioned(
               top: topOffset,
               child: Dismissible(
-                key: UniqueKey(), 
+                // A fresh UniqueKey every build reset an in-flight swipe and
+                // detached the dismissible state from the card it belongs to.
+                key: ObjectKey(_currentCards[index]),
                 direction: DismissDirection.horizontal,
                 onDismissed: _onSwipe,
                 child: cardContent,

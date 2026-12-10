@@ -32,26 +32,33 @@ class SbDotPagination extends StatelessWidget {
     final inactive =
         inactiveColor ??
         colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
+    final pages = totalPages < 1 ? 1 : totalPages;
+    final page = currentPage.clamp(0, pages - 1);
+    final size = dotSize < 0 ? 0.0 : dotSize;
+    final multiplier = activeWidthMultiplier < 0 ? 0.0 : activeWidthMultiplier;
+    final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
 
     return Semantics(
-      label:
-          semanticLabel ??
-          'Page ${(currentPage + 1).clamp(1, totalPages)} of $totalPages',
+      container: true,
+      liveRegion: true,
+      label: semanticLabel ?? 'Page ${page + 1} of $pages',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(totalPages, (index) {
-          final isActive = index == currentPage;
+        children: List.generate(pages, (index) {
+          final isActive = index == page;
 
           return AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
+            duration: duration,
             curve: Curves.easeOutCubic,
             margin: const EdgeInsets.symmetric(horizontal: 4.0),
-            height: dotSize,
-            width: isActive ? dotSize * activeWidthMultiplier : dotSize,
+            height: size,
+            width: isActive ? size * multiplier : size,
             decoration: BoxDecoration(
               color: isActive ? active : inactive,
-              borderRadius: BorderRadius.circular(dotSize / 2),
+              borderRadius: BorderRadius.circular(size / 2),
               boxShadow: isActive
                   ? [
                       BoxShadow(

@@ -25,6 +25,7 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
   late PageController _pageController;
   int _currentPage = 0;
   bool _isAutoPlaying = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -33,6 +34,12 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
     if (widget.autoPlay && widget.items.isNotEmpty) {
       _startAutoPlay();
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -50,6 +57,11 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
     }
     if (_currentPage >= widget.items.length) {
       _currentPage = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(0);
+        }
+      });
     }
   }
 
@@ -77,21 +89,26 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
       }
 
       if (_pageController.hasClients) {
-        _pageController.animateToPage(
-          nextPage,
-          duration: const Duration(milliseconds: 600),
-          curve: Curves.easeInOutCubic,
-        );
+        if (_reduceMotion) {
+          _pageController.jumpToPage(nextPage);
+        } else {
+          _pageController.animateToPage(
+            nextPage,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeInOutCubic,
+          );
+        }
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.items.isEmpty) return SizedBox(height: widget.height);
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    if (widget.items.isEmpty) return SizedBox(height: height);
 
     return SizedBox(
-      height: widget.height,
+      height: height,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
