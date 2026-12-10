@@ -68,7 +68,9 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
   void didUpdateWidget(SbBouncyCheckbox oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != oldWidget.value) {
-      if (widget.value) {
+      if (_reduceMotion) {
+        _controller.value = widget.value ? 1.0 : 0.0;
+      } else if (widget.value) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -86,11 +88,14 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
     widget.onChanged(!widget.value);
   }
 
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion && !_reduceMotion) {
+      _controller.value = widget.value ? 1.0 : 0.0;
+    }
+    _reduceMotion = reduceMotion;
   }
 
   @override

@@ -65,8 +65,11 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final colorScheme = Theme.of(context).colorScheme;
+    _rebuildColorAnimation();
+  }
 
+  void _rebuildColorAnimation() {
+    final colorScheme = Theme.of(context).colorScheme;
     _colorAnimation = ColorTween(
       begin: widget.inactiveColor ?? colorScheme.surfaceContainerHighest,
       end: widget.activeColor ?? colorScheme.primary,
@@ -76,6 +79,12 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle>
   @override
   void didUpdateWidget(SbAnimatedToggle oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.activeColor != oldWidget.activeColor ||
+        widget.inactiveColor != oldWidget.inactiveColor) {
+      // Colours are tweened from a cached animation; without rebuilding it a
+      // theme/state colour change never reached the pill.
+      _rebuildColorAnimation();
+    }
     if (widget.value != oldWidget.value) {
       if (_reduceMotion) {
         _controller.value = widget.value ? 1.0 : 0.0;

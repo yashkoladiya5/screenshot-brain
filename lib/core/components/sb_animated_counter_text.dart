@@ -37,12 +37,21 @@ class _SbAnimatedCounterTextState extends State<SbAnimatedCounterText>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion && !_reduceMotion) {
+      // Turning motion off mid-flight used to leave the counter frozen
+      // halfway; jump to the final value instead.
+      _controller.value = 1.0;
+    }
+    _reduceMotion = reduceMotion;
   }
 
   @override
   void didUpdateWidget(SbAnimatedCounterText oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+    }
     if (oldWidget.value != widget.value) {
       _oldValue = oldWidget.value;
       // Start from the value currently on screen so a retarget mid-flight

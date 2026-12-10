@@ -31,8 +31,13 @@ class SbProgressBar extends StatelessWidget {
     final activeColor = color ?? colorScheme.primary;
     final bgColor = backgroundColor ?? colorScheme.surfaceContainerHighest;
 
-    final value = progress.clamp(0.0, 1.0);
+    // NaN slips through both the constructor assert (NaN comparisons are
+    // false) and clamp, then crashes AnimatedFractionallySizedBox.
+    final value = progress.isFinite ? progress.clamp(0.0, 1.0) : 0.0;
     final percent = (value * 100).round();
+    final duration = animated
+        ? SBAnimations.respectReducedMotion(context, SBAnimations.normal)
+        : Duration.zero;
     return Semantics(
       label: semanticLabel ?? '$percent% complete',
       value: '$percent%',
@@ -46,7 +51,7 @@ class SbProgressBar extends StatelessWidget {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: AnimatedFractionallySizedBox(
-            duration: animated ? SBAnimations.normal : Duration.zero,
+            duration: duration,
             curve: SBAnimations.easeOut,
             widthFactor: value,
             heightFactor: 1,

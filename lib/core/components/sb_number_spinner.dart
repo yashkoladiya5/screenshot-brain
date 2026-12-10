@@ -55,7 +55,15 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
   @override
   void didUpdateWidget(SbNumberSpinner oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialValue != oldWidget.initialValue && !_focusNode.hasFocus) {
+    if (widget.min != oldWidget.min ||
+        widget.max != oldWidget.max ||
+        widget.step != oldWidget.step) {
+      // New bounds can leave the current value outside the valid window and
+      // make both buttons dead; clamp immediately even while editing.
+      _currentValue = _currentValue.clamp(_lower, _upper);
+      _controller.text = _currentValue.toString();
+    } else if (widget.initialValue != oldWidget.initialValue &&
+        !_focusNode.hasFocus) {
       _currentValue = widget.initialValue.clamp(_lower, _upper);
       _controller.text = _currentValue.toString();
     }

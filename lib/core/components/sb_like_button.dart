@@ -34,6 +34,11 @@ class _SbLikeButtonState extends State<SbLikeButton>
 
   final math.Random _random = math.Random();
 
+  /// Fixed per-like seed so the burst keeps its shape while it animates; the
+  /// old code generated a new seed on every frame, which made the particles
+  /// jump to random angles instead of travelling outward.
+  int _particleSeed = 0;
+
   bool _reduceMotion = false;
 
   @override
@@ -97,6 +102,7 @@ class _SbLikeButtonState extends State<SbLikeButton>
       _particlesController.value = 1.0;
       return;
     }
+    _particleSeed = _random.nextInt(100);
     _heartController.forward(from: 0.0);
     _particlesController.forward(from: 0.0);
   }
@@ -144,7 +150,7 @@ class _SbLikeButtonState extends State<SbLikeButton>
                       painter: _ParticlesPainter(
                         progress: _particlesController.value,
                         color: active,
-                        seed: _random.nextInt(100),
+                        seed: _particleSeed,
                       ),
                     );
                   },
