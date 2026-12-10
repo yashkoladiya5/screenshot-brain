@@ -60,27 +60,44 @@ class _SbAnimatedBorderState extends State<SbAnimatedBorder>
     // rate for as long as the widget lived.
     if (oldWidget.duration != widget.duration) {
       _controller.duration = widget.duration;
+      if (widget.animated && !_isReducedMotion(context)) {
+        _controller.repeat();
+      }
+    }
+    if (oldWidget.animated && !widget.animated) {
+      _controller.stop();
+    } else if (!oldWidget.animated &&
+        widget.animated &&
+        !_isReducedMotion(context)) {
       _controller.repeat();
     }
   }
+
+  bool _isReducedMotion(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bg = widget.backgroundColor ?? theme.colorScheme.surface;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final colors = widget.gradientColors.length >= 2
+        ? widget.gradientColors
+        : [theme.colorScheme.primary, theme.colorScheme.secondary];
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final borderWidth = widget.borderWidth < 0 ? 0.0 : widget.borderWidth;
 
     Widget frame(double angle) {
       return Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(widget.borderRadius),
+          borderRadius: BorderRadius.circular(radius),
           gradient: SweepGradient(
-            colors: widget.gradientColors,
+            colors: colors,
             transform: GradientRotation(angle),
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.all(widget.borderWidth),
+          padding: EdgeInsets.all(borderWidth),
           child: Container(
             decoration: BoxDecoration(
               color: bg,
@@ -104,22 +121,22 @@ class _SbAnimatedBorderState extends State<SbAnimatedBorder>
         return Container(
           // Outer container acts as the border
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
+            borderRadius: BorderRadius.circular(radius),
             gradient: SweepGradient(
-              colors: widget.gradientColors,
+              colors: colors,
               // Rotate the gradient based on animation controller
               transform: GradientRotation(_controller.value * 2 * math.pi),
             ),
           ),
           child: Padding(
-            padding: EdgeInsets.all(widget.borderWidth),
+            padding: EdgeInsets.all(borderWidth),
             child: Container(
               // Inner container masks the center so only the border is visible
               decoration: BoxDecoration(
                 color: bg,
                 // Adjust inner radius slightly to avoid clipping artifacts
                 borderRadius: BorderRadius.circular(
-                  math.max(0, widget.borderRadius - widget.borderWidth),
+                  math.max(0, radius - borderWidth),
                 ),
               ),
               child: widget.child,

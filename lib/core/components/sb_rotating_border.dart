@@ -29,7 +29,8 @@ class SbRotatingBorder extends StatefulWidget {
   State<SbRotatingBorder> createState() => _SbRotatingBorderState();
 }
 
-class _SbRotatingBorderState extends State<SbRotatingBorder> with SingleTickerProviderStateMixin {
+class _SbRotatingBorderState extends State<SbRotatingBorder>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
@@ -56,6 +57,15 @@ class _SbRotatingBorderState extends State<SbRotatingBorder> with SingleTickerPr
   }
 
   @override
+  void didUpdateWidget(covariant SbRotatingBorder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animationDuration != oldWidget.animationDuration) {
+      _controller.duration = widget.animationDuration;
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -63,8 +73,13 @@ class _SbRotatingBorderState extends State<SbRotatingBorder> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final borderWidth = widget.borderWidth < 0 ? 0.0 : widget.borderWidth;
+    final colors = widget.gradientColors.length >= 2
+        ? widget.gradientColors
+        : [Colors.cyanAccent, Colors.pinkAccent];
     return ClipRRect(
-      borderRadius: BorderRadius.circular(widget.borderRadius),
+      borderRadius: BorderRadius.circular(radius),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -79,9 +94,7 @@ class _SbRotatingBorderState extends State<SbRotatingBorder> with SingleTickerPr
                     angle: _controller.value * 2 * math.pi,
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: SweepGradient(
-                          colors: widget.gradientColors,
-                        ),
+                        gradient: SweepGradient(colors: colors),
                       ),
                     ),
                   ),
@@ -89,25 +102,24 @@ class _SbRotatingBorderState extends State<SbRotatingBorder> with SingleTickerPr
               },
             ),
           ),
-          
+
           // 2. The inner background to hollow out the border
           Positioned.fill(
             child: Padding(
-              padding: EdgeInsets.all(widget.borderWidth),
+              padding: EdgeInsets.all(borderWidth),
               child: Container(
                 decoration: BoxDecoration(
                   color: widget.backgroundColor,
-                  borderRadius: BorderRadius.circular(widget.borderRadius - (widget.borderWidth / 2)),
+                  borderRadius: BorderRadius.circular(
+                    math.max(0, radius - (borderWidth / 2)),
+                  ),
                 ),
               ),
             ),
           ),
-          
+
           // 3. The actual content
-          Padding(
-            padding: EdgeInsets.all(widget.borderWidth),
-            child: widget.child,
-          ),
+          Padding(padding: EdgeInsets.all(borderWidth), child: widget.child),
         ],
       ),
     );

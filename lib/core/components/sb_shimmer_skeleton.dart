@@ -38,17 +38,15 @@ class SbShimmerSkeleton extends StatefulWidget {
   State<SbShimmerSkeleton> createState() => _SbShimmerSkeletonState();
 }
 
-class _SbShimmerSkeletonState extends State<SbShimmerSkeleton> with SingleTickerProviderStateMixin {
+class _SbShimmerSkeletonState extends State<SbShimmerSkeleton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
   }
 
   @override
@@ -65,6 +63,15 @@ class _SbShimmerSkeletonState extends State<SbShimmerSkeleton> with SingleTicker
   }
 
   @override
+  void didUpdateWidget(covariant SbShimmerSkeleton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -72,43 +79,56 @@ class _SbShimmerSkeletonState extends State<SbShimmerSkeleton> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        // We use ShaderMask to apply the animating gradient exactly over the geometry of the child
-        return ShaderMask(
-          blendMode: BlendMode.srcATop,
-          shaderCallback: (bounds) {
-            final double percent = _controller.value;
-            // Map animation value 0.0 -> 1.0 to gradient stops moving from left to right
-            // We expand the range so it smoothly enters and exits the bounds
-            final double start = (percent * 2) - 1.0;
-            
-            return LinearGradient(
-              colors: [
-                widget.baseColor,
-                widget.highlightColor,
-                widget.baseColor,
-              ],
-              stops: [
-                (start - 0.3).clamp(0.0, 1.0),
-                start.clamp(0.0, 1.0),
-                (start + 0.3).clamp(0.0, 1.0),
-              ],
-              begin: const Alignment(-1.0, -0.3),
-              end: const Alignment(1.0, 0.3), // Slight diagonal sweep looks more natural
-            ).createShader(bounds);
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    return Semantics(
+      label: 'Loading',
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            // We use ShaderMask to apply the animating gradient exactly over the geometry of the child
+            return ShaderMask(
+              blendMode: BlendMode.srcATop,
+              shaderCallback: (bounds) {
+                final double percent = _controller.value;
+                // Map animation value 0.0 -> 1.0 to gradient stops moving from left to right
+                // We expand the range so it smoothly enters and exits the bounds
+                final double start = (percent * 2) - 1.0;
+
+                return LinearGradient(
+                  colors: [
+                    widget.baseColor,
+                    widget.highlightColor,
+                    widget.baseColor,
+                  ],
+                  stops: [
+                    (start - 0.3).clamp(0.0, 1.0),
+                    start.clamp(0.0, 1.0),
+                    (start + 0.3).clamp(0.0, 1.0),
+                  ],
+                  begin: const Alignment(-1.0, -0.3),
+                  end: const Alignment(
+                    1.0,
+                    0.3,
+                  ), // Slight diagonal sweep looks more natural
+                ).createShader(bounds);
+              },
+              child: Container(
+                width: width,
+                height: height,
+                decoration: BoxDecoration(
+                  color: Colors
+                      .white, // The color here doesn't matter due to srcATop blend mode, but it must be opaque to provide the alpha mask
+                  borderRadius: BorderRadius.circular(radius),
+                ),
+              ),
+            );
           },
-          child: Container(
-            width: widget.width,
-            height: widget.height,
-            decoration: BoxDecoration(
-              color: Colors.white, // The color here doesn't matter due to srcATop blend mode, but it must be opaque to provide the alpha mask
-              borderRadius: BorderRadius.circular(widget.borderRadius),
-            ),
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

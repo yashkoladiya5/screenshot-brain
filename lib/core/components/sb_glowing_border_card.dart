@@ -32,7 +32,8 @@ class SbGlowingBorderCard extends StatefulWidget {
   State<SbGlowingBorderCard> createState() => _SbGlowingBorderCardState();
 }
 
-class _SbGlowingBorderCardState extends State<SbGlowingBorderCard> with SingleTickerProviderStateMixin {
+class _SbGlowingBorderCardState extends State<SbGlowingBorderCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
@@ -66,11 +67,18 @@ class _SbGlowingBorderCardState extends State<SbGlowingBorderCard> with SingleTi
 
   @override
   Widget build(BuildContext context) {
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final borderWidth = widget.borderWidth < 0 ? 0.0 : widget.borderWidth;
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final colors = widget.glowColors.length >= 2
+        ? widget.glowColors
+        : [Colors.red, Colors.blue];
     return ClipRRect(
-      borderRadius: BorderRadius.circular(widget.borderRadius),
+      borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
-        width: widget.width,
-        height: widget.height,
+        width: width,
+        height: height,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -82,38 +90,36 @@ class _SbGlowingBorderCardState extends State<SbGlowingBorderCard> with SingleTi
                   angle: _controller.value * 2 * math.pi,
                   child: Container(
                     // Make it significantly larger than the box so the rotating gradient corners don't clip
-                    width: widget.width * 1.5,
-                    height: widget.width * 1.5, 
+                    width: width * 1.5,
+                    height: width * 1.5,
                     decoration: BoxDecoration(
-                      gradient: SweepGradient(
-                        colors: widget.glowColors,
-                      ),
+                      gradient: SweepGradient(colors: colors),
                     ),
                   ),
                 );
-              }
+              },
             ),
-            
+
             // Heavy blur on the rotating gradient to create a "glow" bleed effect
             Positioned.fill(
               child: BackdropFilter(
                 filter: ColorFilter.mode(
-                  Colors.black.withValues(alpha: 0.1), 
-                  BlendMode.darken
+                  Colors.black.withValues(alpha: 0.1),
+                  BlendMode.darken,
                 ),
-                child: Container(
-                  color: Colors.transparent,
-                ),
+                child: Container(color: Colors.transparent),
               ),
             ),
 
             // The inner solid card that masks out the center of the gradient
             Container(
-              width: widget.width - (widget.borderWidth * 2),
-              height: widget.height - (widget.borderWidth * 2),
+              width: math.max(0.0, width - (borderWidth * 2)),
+              height: math.max(0.0, height - (borderWidth * 2)),
               decoration: BoxDecoration(
                 color: widget.backgroundColor,
-                borderRadius: BorderRadius.circular(math.max(0.0, widget.borderRadius - widget.borderWidth)),
+                borderRadius: BorderRadius.circular(
+                  math.max(0.0, radius - borderWidth),
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: widget.child,

@@ -76,11 +76,14 @@ class _SbAnimatedShimmerSkeletonState extends State<SbAnimatedShimmerSkeleton>
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
     final radius = widget.circle
-        ? BorderRadius.circular(widget.height / 2)
+        ? BorderRadius.circular(height / 2)
         : (widget.borderRadius ?? BorderRadius.circular(8.0));
     return Semantics(
       label: widget.semanticLabel,
+      liveRegion: true,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _controller,
@@ -88,8 +91,8 @@ class _SbAnimatedShimmerSkeletonState extends State<SbAnimatedShimmerSkeleton>
             final double gradientPosition = -1.0 + (_controller.value * 3.0);
 
             return Container(
-              width: widget.width,
-              height: widget.height,
+              width: width,
+              height: height,
               decoration: BoxDecoration(
                 shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: widget.circle ? null : radius,

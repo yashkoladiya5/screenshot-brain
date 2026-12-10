@@ -7,6 +7,9 @@ class SbShimmerText extends StatefulWidget {
   final Color highlightColor;
   final Duration duration;
 
+  /// Optional screen-reader label; the text is announced when omitted.
+  final String? semanticLabel;
+
   const SbShimmerText({
     super.key,
     required this.text,
@@ -14,6 +17,7 @@ class SbShimmerText extends StatefulWidget {
     this.baseColor = Colors.grey,
     this.highlightColor = Colors.white,
     this.duration = const Duration(milliseconds: 1500),
+    this.semanticLabel,
   });
 
   @override
@@ -45,6 +49,15 @@ class _SbShimmerTextState extends State<SbShimmerText>
   }
 
   @override
+  void didUpdateWidget(covariant SbShimmerText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -52,6 +65,11 @@ class _SbShimmerTextState extends State<SbShimmerText>
 
   @override
   Widget build(BuildContext context) {
+    final labelled = Semantics(
+      label: widget.semanticLabel ?? widget.text,
+      excludeSemantics: true,
+      child: Text(widget.text, style: widget.style),
+    );
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -72,7 +90,7 @@ class _SbShimmerTextState extends State<SbShimmerText>
           child: child,
         );
       },
-      child: Text(widget.text, style: widget.style),
+      child: labelled,
     );
   }
 }
