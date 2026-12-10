@@ -12,11 +12,16 @@ class OcrService {
 
   OcrService() : _recognizer = TextRecognizer();
 
-  Future<String> extractText(String imagePath) => _enqueue(() async {
-    final inputImage = InputImage.fromFilePath(imagePath);
-    final recognisedText = await _recognizer.processImage(inputImage);
-    return recognisedText.text;
-  });
+  Future<String> extractText(String imagePath) {
+    if (imagePath.trim().isEmpty) {
+      return Future.error(ArgumentError.value(imagePath, 'imagePath'));
+    }
+    return _enqueue(() async {
+      final inputImage = InputImage.fromFilePath(imagePath);
+      final recognisedText = await _recognizer.processImage(inputImage);
+      return recognisedText.text;
+    });
+  }
 
   Future<String> extractTextFromFile(File imageFile) => _enqueue(() async {
     final inputImage = InputImage.fromFile(imageFile);
@@ -37,8 +42,15 @@ class OcrService {
     });
   }
 
+  /// Stops accepting work and closes the native recognizer once the in-flight
+  /// request (if any) finishes.
+  ///
+  /// Closing immediately used to tear down the recognizer while a queued
+  /// `processImage` was still running, which surfaces as a native crash when
+  /// a scan outlives the screen that started it. Idempotent.
   void dispose() {
+    if (_closed) return;
     _closed = true;
-    _recognizer.close();
+    _tail.whenComplete(_recognizer.close);
   }
 }

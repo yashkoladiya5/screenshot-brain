@@ -591,12 +591,17 @@ class ScreenshotScannerService {
 extension ScannedAssetBatch on Iterable<ScannedAsset> {
   /// The batch reduced to the newest asset per path, guarding against a page
   /// that listed the same file twice.
+  ///
+  /// Uses [ScreenshotScannerService.pathDedupeKey] so the same file reached
+  /// through case variants or mixed separators collapses too, matching the
+  /// dedupe the scanner itself applies before persistence.
   List<ScannedAsset> get dedupedByPath {
     final byPath = <String, ScannedAsset>{};
     for (final asset in this) {
-      final existing = byPath[asset.path];
+      final key = ScreenshotScannerService.pathDedupeKey(asset.path);
+      final existing = byPath[key];
       if (existing == null || asset.modified.isAfter(existing.modified)) {
-        byPath[asset.path] = asset;
+        byPath[key] = asset;
       }
     }
     return byPath.values.toList();

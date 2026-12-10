@@ -493,7 +493,14 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
       // Guaranteed release of the native text recognizer on success, on a
       // per-file error, and on any top-level failure of the scan itself.
       ocrService?.dispose();
-      ref.read(scanningProvider.notifier).state = false;
+      // A long scan can outlive the provider container (the screen that
+      // started it was popped). Reading a disposed provider throws, which
+      // would leave the spinner latched on and skip the final log line.
+      try {
+        ref.read(scanningProvider.notifier).state = false;
+      } catch (error) {
+        debugPrint('[ScanNotifier] Could not reset scanning flag: $error');
+      }
       debugPrint('[ScanNotifier] scan() finished');
     }
   }

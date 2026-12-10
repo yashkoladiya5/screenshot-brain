@@ -325,9 +325,17 @@ class PermissionService {
       _debug('openSettings() skipped: no gallery permission on this platform');
       return false;
     }
-    final opened = await openAppSettings();
-    _debug('openAppSettings() returned: $opened');
-    return opened;
+    try {
+      final opened = await openAppSettings();
+      _debug('openAppSettings() returned: $opened');
+      return opened;
+    } catch (error, stack) {
+      // A vendor ROM without a settings activity throws here; the screen
+      // should show its "could not open settings" state, not crash.
+      _debug('openAppSettings() failed: $error');
+      debugPrint('[PermissionService] openSettings stack: $stack');
+      return false;
+    }
   }
 }
 

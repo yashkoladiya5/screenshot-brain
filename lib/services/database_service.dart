@@ -118,6 +118,11 @@ class DatabaseService {
       return;
     }
     _instance = opened;
+    // The completed open no longer represents an in-flight operation. Leaving
+    // it cached made `_opening` grow stale after a successful init; clearing
+    // it keeps the guard meaningful and lets a later close/open cycle start
+    // from a clean state.
+    _opening = null;
   }
 
   /// The open database. Throws [StateError] when [init] has not completed.

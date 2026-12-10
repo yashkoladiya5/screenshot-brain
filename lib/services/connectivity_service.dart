@@ -47,12 +47,18 @@ class PlatformConnectivityService implements ConnectivityService {
   }
 
   @override
-  Stream<bool> watchWifi() => _connectivity.onConnectivityChanged
-      .map(_isWifi)
-      .handleError((Object error, StackTrace stack) {
-        debugPrint('[Connectivity] watch failed: $error\n$stack');
-      })
-      .distinct();
+  Stream<bool> watchWifi() async* {
+    // Emit the current state first. `onConnectivityChanged` only fires on a
+    // change, so a screen that subscribes while already on Wi-Fi used to sit
+    // on "Checking connection…" until the network switched.
+    yield await isOnWifi();
+    yield* _connectivity.onConnectivityChanged.map(_isWifi).handleError((
+      Object error,
+      StackTrace stack,
+    ) {
+      debugPrint('[Connectivity] watch failed: $error\n$stack');
+    }).distinct();
+  }
 
   static bool _isWifi(List<ConnectivityResult> results) =>
       results.contains(ConnectivityResult.wifi) ||
