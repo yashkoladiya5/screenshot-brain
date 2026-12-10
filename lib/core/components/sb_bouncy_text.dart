@@ -12,7 +12,7 @@ class SbBouncyText extends StatefulWidget {
     this.style,
     this.letterDelay = const Duration(milliseconds: 50),
     this.autoPlay = true,
-  }) : assert(letterDelay >= Duration.zero, 'letterDelay must not be negative');
+  });
 
   @override
   State<SbBouncyText> createState() => _SbBouncyTextState();
@@ -28,10 +28,17 @@ class _SbBouncyTextState extends State<SbBouncyText>
   void initState() {
     super.initState();
 
+    // A negative stagger would make the per-letter intervals run backwards.
+    // The clamp lives here rather than in an assert because comparing
+    // Durations is not a constant expression, which made the `const`
+    // constructor unusable in const contexts.
+    final letterDelay = widget.letterDelay.isNegative
+        ? Duration.zero
+        : widget.letterDelay;
+
     // Total duration depends on number of letters and delay
     final totalDuration = Duration(
-      milliseconds:
-          600 + (widget.text.length * widget.letterDelay.inMilliseconds),
+      milliseconds: 600 + (widget.text.length * letterDelay.inMilliseconds),
     );
 
     _controller = AnimationController(vsync: this, duration: totalDuration);
@@ -43,7 +50,7 @@ class _SbBouncyTextState extends State<SbBouncyText>
     for (int i = 0; i < characters.length; i++) {
       // Calculate start and end times for this specific letter
       final double startTime =
-          (i * widget.letterDelay.inMilliseconds) /
+          (i * letterDelay.inMilliseconds) /
           totalDuration.inMilliseconds;
       // Each letter takes 600ms to bounce
       final double endTime = startTime + (600 / totalDuration.inMilliseconds);
