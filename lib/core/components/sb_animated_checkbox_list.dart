@@ -30,6 +30,16 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
       if (widget.items.contains(item)) item,
   };
 
+  @override
+  void didUpdateWidget(SbAnimatedCheckboxList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items != widget.items) {
+      // Drop selections for rows that no longer exist so callbacks cannot
+      // report stale values the list never rendered.
+      _selectedItems.removeWhere((item) => !widget.items.contains(item));
+    }
+  }
+
   void _toggleItem(String item) {
     if (!widget.enabled) return;
     setState(() {
@@ -47,6 +57,18 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
 
   @override
   Widget build(BuildContext context) {
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Duration checkDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
+    final Duration scaleDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+    final Duration textDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,6 +79,8 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
           checked: isSelected,
           label: item,
           enabled: widget.enabled,
+          onTap: widget.enabled ? () => _toggleItem(item) : null,
+          excludeSemantics: true,
           child: GestureDetector(
             onTap: () => _toggleItem(item),
             behavior: HitTestBehavior.opaque,
@@ -66,7 +90,7 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                    duration: checkDuration,
                     curve: Curves.easeOutBack,
                     width: 24,
                     height: 24,
@@ -83,7 +107,7 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
                     child: Center(
                       child: AnimatedScale(
                         scale: isSelected ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 200),
+                        duration: scaleDuration,
                         curve: Curves.elasticOut,
                         child: const Icon(
                           Icons.check,
@@ -95,7 +119,7 @@ class _SbAnimatedCheckboxListState extends State<SbAnimatedCheckboxList> {
                   ),
                   const SizedBox(width: 12),
                   AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 200),
+                    duration: textDuration,
                     style: TextStyle(
                       fontSize: 16,
                       color: isSelected ? widget.activeColor : Colors.black87,

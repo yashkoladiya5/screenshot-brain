@@ -116,6 +116,7 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
   double _v1 = 0.0; // fraction/second
   double _v2 = 0.0;
   SbChainThumb _dragged = SbChainThumb.none;
+  bool _reduceMotion = false;
 
   late final double _home1;
   late final double _home2;
@@ -128,6 +129,21 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
     _p1 = _home1;
     _p2 = _home2;
     _ticker = createTicker(_onTick);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _ticker.stop();
+      _lastElapsed = Duration.zero;
+      _dragged = SbChainThumb.none;
+      _p1 = _home1;
+      _p2 = _home2;
+      _v1 = 0.0;
+      _v2 = 0.0;
+    }
   }
 
   @override
@@ -144,6 +160,7 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
       _v2.abs() < 1e-3;
 
   void _ensureTicker() {
+    if (_reduceMotion) return;
     if (!_ticker.isActive) {
       _lastElapsed = Duration.zero;
       _ticker.start();
@@ -253,6 +270,23 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
   }
 
   void _endDrag() {
+    if (_reduceMotion) {
+      // Settle onto the home positions without the ringing spring.
+      setState(() {
+        _dragged = SbChainThumb.none;
+        _p1 = _home1;
+        _p2 = _home2;
+        _v1 = 0.0;
+        _v2 = 0.0;
+      });
+      widget.onRangeChanged?.call(
+        RangeValues(
+          _home1 < _home2 ? _home1 : _home2,
+          _home1 < _home2 ? _home2 : _home1,
+        ),
+      );
+      return;
+    }
     _ensureTicker();
     setState(() => _dragged = SbChainThumb.none);
   }

@@ -21,8 +21,10 @@ class SbAnimatedHamburger extends StatefulWidget {
   State<SbAnimatedHamburger> createState() => _SbAnimatedHamburgerState();
 }
 
-class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger> with SingleTickerProviderStateMixin {
+class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -35,10 +37,21 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger> with SingleTi
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void didUpdateWidget(SbAnimatedHamburger oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+    }
     if (widget.isOpen != oldWidget.isOpen) {
-      if (widget.isOpen) {
+      if (_reduceMotion) {
+        _controller.value = widget.isOpen ? 1.0 : 0.0;
+      } else if (widget.isOpen) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -55,53 +68,43 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger> with SingleTi
   @override
   Widget build(BuildContext context) {
     final double strokeWidth = widget.size / 10;
-    
-    return GestureDetector(
+
+    return Semantics(
+      button: true,
+      expanded: widget.isOpen,
+      label: widget.isOpen ? 'Close menu' : 'Open menu',
       onTap: widget.onPressed,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: widget.size,
-        height: widget.size,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            final double progress = Curves.easeInOutCubic.transform(_controller.value);
-            
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                // Top Bar (Rotates down to form \ of X)
-                Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.identity()
-                    ..translateByDouble(
-                      0.0,
-                      // Move down to center
-                      (widget.size / 3) * progress,
-                      0.0,
-                      1.0,
-                    )
-                    ..rotateZ(progress * math.pi / 4),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: Container(
-                      height: strokeWidth,
-                      width: widget.size,
-                      decoration: BoxDecoration(
-                        color: widget.color,
-                        borderRadius: BorderRadius.circular(strokeWidth / 2),
-                      ),
-                    ),
-                  ),
-                ),
-                
-                // Middle Bar (Fades out and scales down)
-                Transform.scale(
-                  scale: 1.0 - progress,
-                  child: Opacity(
-                    opacity: 1.0 - progress,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: widget.onPressed,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final double progress = Curves.easeInOutCubic.transform(
+                _controller.value,
+              );
+
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Top Bar (Rotates down to form \ of X)
+                  Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..translateByDouble(
+                        0.0,
+                        // Move down to center
+                        (widget.size / 3) * progress,
+                        0.0,
+                        1.0,
+                      )
+                      ..rotateZ(progress * math.pi / 4),
                     child: Align(
-                      alignment: Alignment.center,
+                      alignment: Alignment.topCenter,
                       child: Container(
                         height: strokeWidth,
                         width: widget.size,
@@ -112,35 +115,56 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger> with SingleTi
                       ),
                     ),
                   ),
-                ),
-                
-                // Bottom Bar (Rotates up to form / of X)
-                Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.identity()
-                    ..translateByDouble(
-                      0.0,
-                      // Move up to center
-                      -(widget.size / 3) * progress,
-                      0.0,
-                      1.0,
-                    )
-                    ..rotateZ(-progress * math.pi / 4),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      height: strokeWidth,
-                      width: widget.size,
-                      decoration: BoxDecoration(
-                        color: widget.color,
-                        borderRadius: BorderRadius.circular(strokeWidth / 2),
+
+                  // Middle Bar (Fades out and scales down)
+                  Transform.scale(
+                    scale: 1.0 - progress,
+                    child: Opacity(
+                      opacity: 1.0 - progress,
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Container(
+                          height: strokeWidth,
+                          width: widget.size,
+                          decoration: BoxDecoration(
+                            color: widget.color,
+                            borderRadius: BorderRadius.circular(
+                              strokeWidth / 2,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+
+                  // Bottom Bar (Rotates up to form / of X)
+                  Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..translateByDouble(
+                        0.0,
+                        // Move up to center
+                        -(widget.size / 3) * progress,
+                        0.0,
+                        1.0,
+                      )
+                      ..rotateZ(-progress * math.pi / 4),
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        height: strokeWidth,
+                        width: widget.size,
+                        decoration: BoxDecoration(
+                          color: widget.color,
+                          borderRadius: BorderRadius.circular(strokeWidth / 2),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

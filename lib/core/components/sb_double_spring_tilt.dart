@@ -94,6 +94,7 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
 
   double _targetX = 0.0, _targetY = 0.0;
   bool _dragging = false;
+  bool _reduceMotion = false;
 
   /// Fling velocity injection cap, rad/s, so wild swipes stay sane.
   static const double _maxKick = 14.0;
@@ -102,6 +103,24 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick)..start();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // The tilt is purely decorative; park the physics simulation and sit
+      // flat instead of running a spring forever behind the preference.
+      _ticker.stop();
+      _lastElapsed = Duration.zero;
+      _dx = _dvx = _dy = _dvy = 0.0;
+      _fx = _fvx = _fy = _fvy = 0.0;
+      _targetX = _targetY = 0.0;
+      _dragging = false;
+    } else if (!_ticker.isActive) {
+      _ticker.start();
+    }
   }
 
   @override
@@ -186,6 +205,7 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
   }
 
   void _ensureTicker() {
+    if (_reduceMotion) return;
     if (!_ticker.isActive) {
       _lastElapsed = Duration.zero;
       _ticker.start();
@@ -199,11 +219,13 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
           .toDouble();
 
   void _handleDragStart(DragStartDetails d) {
+    if (_reduceMotion) return;
     _ensureTicker();
     _dragging = true;
   }
 
   void _handleDragUpdate(DragUpdateDetails d, Size size) {
+    if (_reduceMotion) return;
     _ensureTicker();
     _dragging = true;
     setState(() {
@@ -215,6 +237,7 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
   }
 
   void _handleDragEnd(DragEndDetails d) {
+    if (_reduceMotion) return;
     _ensureTicker();
     _dragging = false;
     _targetX = 0.0;
@@ -261,10 +284,22 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
   Matrix4 _tiltMatrix(double m) {
     final double depth = widget.perspective * (m / 300.0);
     final Matrix4 matrix = Matrix4(
-      1, 0, 0, 0, //
-      0, 1, 0, 0, //
-      0, 0, 1, -depth, //
-      0, 0, 0, 1, //
+      1,
+      0,
+      0,
+      0, //
+      0,
+      1,
+      0,
+      0, //
+      0,
+      0,
+      1,
+      -depth, //
+      0,
+      0,
+      0,
+      1, //
     );
     // The Matrix4 constructor fills column-major storage, so -depth above
     // sits at storage index 11 == entry(row 3, col 2): the standard

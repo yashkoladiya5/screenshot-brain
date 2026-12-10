@@ -21,21 +21,20 @@ class SbAnimatedFlipDigit extends StatefulWidget {
   State<SbAnimatedFlipDigit> createState() => _SbAnimatedFlipDigitState();
 }
 
-class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit> with SingleTickerProviderStateMixin {
+class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   String _currentValue = '';
   String _nextValue = '';
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
     _currentValue = widget.initialValue;
     _nextValue = widget.newValue;
-    
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
     if (_currentValue != _nextValue) {
       _controller.forward();
@@ -43,14 +42,32 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit> with SingleTi
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
+  }
+
+  @override
   void didUpdateWidget(SbAnimatedFlipDigit oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+    }
     if (widget.newValue != oldWidget.newValue) {
       setState(() {
         _currentValue = oldWidget.newValue;
         _nextValue = widget.newValue;
       });
-      _controller.forward(from: 0.0);
+      if (_reduceMotion) {
+        _controller.value = 1.0;
+      } else {
+        _controller.forward(from: 0.0);
+      }
     }
   }
 
@@ -62,79 +79,83 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: widget.width,
-      height: widget.height,
-      decoration: BoxDecoration(
-        color: Colors.black87,
-        borderRadius: BorderRadius.circular(8.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 10,
-            offset: Offset(0, 5),
-          )
-        ]
-      ),
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final angle = _controller.value * math.pi;
+    return Semantics(
+      label: _nextValue,
+      excludeSemantics: true,
+      child: Container(
+        width: widget.width,
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: Colors.black87,
+          borderRadius: BorderRadius.circular(8.0),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 10,
+              offset: Offset(0, 5),
+            ),
+          ],
+        ),
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final angle = _controller.value * math.pi;
 
-          return Stack(
-            children: [
-              ClipRect(
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  heightFactor: 0.5,
-                  child: _buildDigitPanel(_nextValue),
+            return Stack(
+              children: [
+                ClipRect(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    heightFactor: 0.5,
+                    child: _buildDigitPanel(_nextValue),
+                  ),
                 ),
-              ),
-              
-              ClipRect(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  heightFactor: 0.5,
-                  child: _buildDigitPanel(_currentValue),
-                ),
-              ),
 
-              Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.002) 
-                  ..rotateX(angle),
-                child: angle < math.pi / 2
-                    ? ClipRect(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          heightFactor: 0.5,
-                          child: _buildDigitPanel(_currentValue),
-                        ),
-                      )
-                    : Transform(
-                        alignment: Alignment.center,
-                        transform: Matrix4.rotationX(math.pi),
-                        child: ClipRect(
+                ClipRect(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    heightFactor: 0.5,
+                    child: _buildDigitPanel(_currentValue),
+                  ),
+                ),
+
+                Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.002)
+                    ..rotateX(angle),
+                  child: angle < math.pi / 2
+                      ? ClipRect(
                           child: Align(
-                            alignment: Alignment.bottomCenter,
+                            alignment: Alignment.topCenter,
                             heightFactor: 0.5,
-                            child: _buildDigitPanel(_nextValue),
+                            child: _buildDigitPanel(_currentValue),
+                          ),
+                        )
+                      : Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.rotationX(math.pi),
+                          child: ClipRect(
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              heightFactor: 0.5,
+                              child: _buildDigitPanel(_nextValue),
+                            ),
                           ),
                         ),
-                      ),
-              ),
-              
-              Center(
-                child: Container(
-                  height: 2,
-                  width: double.infinity,
-                  color: Colors.black,
                 ),
-              ),
-            ],
-          );
-        },
+
+                Center(
+                  child: Container(
+                    height: 2,
+                    width: double.infinity,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -154,7 +175,7 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit> with SingleTi
           color: Colors.white,
           fontSize: widget.height * 0.7,
           fontWeight: FontWeight.bold,
-          height: 1.0, 
+          height: 1.0,
         ),
       ),
     );
