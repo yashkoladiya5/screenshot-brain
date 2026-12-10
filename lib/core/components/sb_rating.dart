@@ -24,19 +24,27 @@ class SbRating extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    // Assertions disappear in release builds, so clamp the inputs here too:
+    // a negative maxRating used to make List.generate throw, and an
+    // out-of-range or NaN rating painted an arbitrary icon set.
+    final int safeMax = maxRating < 0 ? 0 : maxRating;
+    final double safeRating = rating.isFinite
+        ? rating.clamp(0.0, safeMax.toDouble()).toDouble()
+        : 0.0;
+
     final active = activeColor ?? Colors.amber;
     final inactive = inactiveColor ?? colorScheme.surfaceContainerHighest;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: List.generate(maxRating, (index) {
-        final icon = index < rating.floor()
+      children: List.generate(safeMax, (index) {
+        final icon = index < safeRating.floor()
             ? Icons.star_rounded
-            : (index < rating
+            : (index < safeRating
                   ? Icons.star_half_rounded
                   : Icons.star_border_rounded);
 
-        final color = index < rating.ceil() ? active : inactive;
+        final color = index < safeRating.ceil() ? active : inactive;
 
         final child = Icon(icon, size: iconSize, color: color);
 
@@ -44,7 +52,7 @@ class SbRating extends StatelessWidget {
         if (onRatingChanged != null) {
           return Semantics(
             button: true,
-            selected: index < rating.round(),
+            selected: index < safeRating.round(),
             label: 'Rate $starLabel',
             excludeSemantics: true,
             child: InkWell(

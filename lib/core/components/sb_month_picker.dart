@@ -40,15 +40,27 @@ class _SbMonthPickerState extends State<SbMonthPicker> {
   @override
   void initState() {
     super.initState();
-    _currentDate = widget.initialDate;
+    _currentDate = _clampToBounds(widget.initialDate);
   }
 
   @override
   void didUpdateWidget(covariant SbMonthPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialDate != oldWidget.initialDate) {
-      _currentDate = widget.initialDate;
+      _currentDate = _clampToBounds(widget.initialDate);
     }
+  }
+
+  /// Snaps an arbitrary date onto the first of its month inside the picker's
+  /// inclusive range, so an initial date outside [firstDate]/[lastDate]
+  /// cannot open the calendar on a fully disabled grid.
+  DateTime _clampToBounds(DateTime date) {
+    var result = DateTime(date.year, date.month);
+    final min = _minMonth;
+    final max = _maxMonth;
+    if (min != null && result.isBefore(min)) result = min;
+    if (max != null && result.isAfter(max)) result = max;
+    return result;
   }
 
   /// First/last selectable month, respecting whichever bounds were supplied.
@@ -178,32 +190,39 @@ class _SbMonthPickerState extends State<SbMonthPicker> {
               final isSelected = _currentDate.month == index + 1;
               final isDisabled = _isMonthDisabled(index);
 
-              return Material(
-                color: isSelected
-                    ? colorScheme.primary
-                    : (isDisabled
-                          ? colorScheme.surfaceContainerHighest.withValues(
-                              alpha: 0.3,
-                            )
-                          : Colors.transparent),
-                borderRadius: BorderRadius.circular(SBRadius.md),
-                child: InkWell(
-                  onTap: isDisabled ? null : () => _selectMonth(index),
+              return Semantics(
+                button: true,
+                selected: isSelected,
+                enabled: !isDisabled,
+                label: '${_months[index]} ${_currentDate.year}',
+                excludeSemantics: true,
+                child: Material(
+                  color: isSelected
+                      ? colorScheme.primary
+                      : (isDisabled
+                            ? colorScheme.surfaceContainerHighest.withValues(
+                                alpha: 0.3,
+                              )
+                            : Colors.transparent),
                   borderRadius: BorderRadius.circular(SBRadius.md),
-                  child: Center(
-                    child: Text(
-                      _months[index],
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: isSelected
-                            ? colorScheme.onPrimary
-                            : (isDisabled
-                                  ? colorScheme.onSurfaceVariant.withValues(
-                                      alpha: 0.3,
-                                    )
-                                  : colorScheme.onSurface),
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                  child: InkWell(
+                    onTap: isDisabled ? null : () => _selectMonth(index),
+                    borderRadius: BorderRadius.circular(SBRadius.md),
+                    child: Center(
+                      child: Text(
+                        _months[index],
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: isSelected
+                              ? colorScheme.onPrimary
+                              : (isDisabled
+                                    ? colorScheme.onSurfaceVariant.withValues(
+                                        alpha: 0.3,
+                                      )
+                                    : colorScheme.onSurface),
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
                       ),
                     ),
                   ),

@@ -19,8 +19,12 @@ class SbPagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final canGoBack = currentPage > 1;
-    final canGoForward = currentPage < totalPages;
+    // Release builds skip the asserts; clamp so invalid input can never
+    // request page 0 or a page past the end.
+    final int safeTotal = totalPages < 1 ? 1 : totalPages;
+    final int safePage = currentPage.clamp(1, safeTotal);
+    final canGoBack = safePage > 1;
+    final canGoForward = safePage < safeTotal;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -30,7 +34,7 @@ class SbPagination extends StatelessWidget {
           icon: Icons.chevron_left_rounded,
           // Disabled pages pass enabled:false so the button is announced as
           // disabled and never fires a no-op ripple.
-          onPressed: () => onPageChanged(currentPage - 1),
+          onPressed: () => onPageChanged(safePage - 1),
           enabled: canGoBack,
           tooltip: 'Previous page',
           color: canGoBack
@@ -50,10 +54,10 @@ class SbPagination extends StatelessWidget {
           ),
           child: Semantics(
             liveRegion: true,
-            label: 'Page $currentPage of $totalPages',
+            label: 'Page $safePage of $safeTotal',
             child: ExcludeSemantics(
               child: Text(
-                'Page $currentPage of $totalPages',
+                'Page $safePage of $safeTotal',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
@@ -65,7 +69,7 @@ class SbPagination extends StatelessWidget {
         const SizedBox(width: SBSpacing.sm),
         SbIconButton(
           icon: Icons.chevron_right_rounded,
-          onPressed: () => onPageChanged(currentPage + 1),
+          onPressed: () => onPageChanged(safePage + 1),
           enabled: canGoForward,
           tooltip: 'Next page',
           color: canGoForward

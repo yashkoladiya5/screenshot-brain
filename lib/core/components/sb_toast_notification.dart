@@ -28,7 +28,10 @@ class SbToastNotification extends StatefulWidget {
     SbToastType type = SbToastType.info,
     Duration duration = const Duration(seconds: 3),
   }) {
-    final overlay = Overlay.of(context);
+    final overlay = Overlay.maybeOf(context);
+    // Overlay.of throws when there is no overlay ancestor (e.g. a toast
+    // requested from a detached widget); silently skip instead.
+    if (overlay == null) return;
     late OverlayEntry overlayEntry;
 
     overlayEntry = OverlayEntry(
@@ -63,6 +66,7 @@ class _SbToastNotificationState extends State<SbToastNotification>
   late AnimationController _controller;
   late Animation<Offset> _offsetAnimation;
   Timer? _timer;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -78,13 +82,33 @@ class _SbToastNotificationState extends State<SbToastNotification>
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     _controller.forward().then((_) {
+      if (!mounted) return;
       _timer = Timer(widget.duration, () {
         if (mounted) {
-          _controller.reverse().then((_) {
-            widget.onDismissed?.call();
-          });
+          _dismiss();
         }
       });
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _controller.value = 1.0;
+    }
+  }
+
+  void _dismiss() {
+    _timer?.cancel();
+    if (_reduceMotion) {
+      _controller.value = 0.0;
+      widget.onDismissed?.call();
+      return;
+    }
+    _controller.reverse().then((_) {
+      if (mounted) widget.onDismissed?.call();
     });
   }
 
@@ -126,68 +150,71 @@ class _SbToastNotificationState extends State<SbToastNotification>
     final theme = Theme.of(context);
     final bgColor = _getBackgroundColor(theme);
 
-    return SlideTransition(
-      position: _offsetAnimation,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(SBRadius.md),
-          boxShadow: [
-            BoxShadow(
-              color: bgColor.withValues(alpha: 0.4),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(_getIcon(), color: Colors.white, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  if (widget.message != null) ...[
-                    const SizedBox(height: 4),
+    return Semantics(
+      liveRegion: true,
+      label: widget.message == null
+          ? widget.title
+          : '${widget.title}. ${widget.message}',
+      excludeSemantics: true,
+      child: SlideTransition(
+        position: _offsetAnimation,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(SBRadius.md),
+            boxShadow: [
+              BoxShadow(
+                color: bgColor.withValues(alpha: 0.4),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(_getIcon(), color: Colors.white, size: 24),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      widget.message!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
+                      widget.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
+                    if (widget.message != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.message!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            Semantics(
-              button: true,
-              label: 'Dismiss notification',
-              child: GestureDetector(
-                onTap: () {
-                  _timer?.cancel();
-                  _controller.reverse().then((_) {
-                    if (mounted) widget.onDismissed?.call();
-                  });
-                },
-                child: const Icon(
-                  Icons.close_rounded,
-                  color: Colors.white70,
-                  size: 20,
                 ),
               ),
-            ),
-          ],
+              Semantics(
+                button: true,
+                label: 'Dismiss notification',
+                onTap: _dismiss,
+                child: GestureDetector(
+                  onTap: _dismiss,
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.white70,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

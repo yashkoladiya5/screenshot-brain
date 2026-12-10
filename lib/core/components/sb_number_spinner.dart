@@ -33,10 +33,16 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
   late TextEditingController _controller;
   final FocusNode _focusNode = FocusNode();
 
+  // Debug asserts are stripped in release builds, so derive safe values at
+  // runtime instead of trusting the constructor contract.
+  int get _step => widget.step > 0 ? widget.step : 1;
+  int get _lower => widget.min <= widget.max ? widget.min : widget.max;
+  int get _upper => widget.min <= widget.max ? widget.max : widget.min;
+
   @override
   void initState() {
     super.initState();
-    _currentValue = widget.initialValue;
+    _currentValue = widget.initialValue.clamp(_lower, _upper);
     _controller = TextEditingController(text: _currentValue.toString());
 
     _focusNode.addListener(() {
@@ -50,7 +56,7 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
   void didUpdateWidget(SbNumberSpinner oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialValue != oldWidget.initialValue && !_focusNode.hasFocus) {
-      _currentValue = widget.initialValue;
+      _currentValue = widget.initialValue.clamp(_lower, _upper);
       _controller.text = _currentValue.toString();
     }
   }
@@ -72,7 +78,7 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
   }
 
   void _updateValue(int newValue) {
-    final clamped = newValue.clamp(widget.min, widget.max);
+    final clamped = newValue.clamp(_lower, _upper);
     if (clamped != _currentValue) {
       setState(() {
         _currentValue = clamped;
@@ -87,7 +93,7 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
 
   void _increment() {
     final before = _currentValue;
-    _updateValue(_currentValue + widget.step);
+    _updateValue(_currentValue + _step);
     // Only tick when the value actually moved: the old code buzzed at the
     // min/max bounds where the update was a no-op.
     if (_currentValue != before) HapticFeedback.lightImpact();
@@ -95,7 +101,7 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
 
   void _decrement() {
     final before = _currentValue;
-    _updateValue(_currentValue - widget.step);
+    _updateValue(_currentValue - _step);
     if (_currentValue != before) HapticFeedback.lightImpact();
   }
 
@@ -106,8 +112,8 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
 
     final active = widget.activeColor ?? colorScheme.primary;
 
-    final bool canDecrement = _currentValue > widget.min;
-    final bool canIncrement = _currentValue < widget.max;
+    final bool canDecrement = _currentValue > _lower;
+    final bool canIncrement = _currentValue < _upper;
 
     return Container(
       width: widget.width,
