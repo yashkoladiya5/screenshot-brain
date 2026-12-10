@@ -38,12 +38,13 @@ class _SbParallaxScrollListState extends State<SbParallaxScrollList> {
       itemCount: widget.imageUrls.length,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
       itemBuilder: (context, index) {
+        final height = widget.itemHeight < 0 ? 0.0 : widget.itemHeight;
         return Padding(
           padding: const EdgeInsets.only(bottom: 16.0),
           child: _ParallaxListItem(
             imageUrl: widget.imageUrls[index],
             title: widget.titles.length > index ? widget.titles[index] : '',
-            itemHeight: widget.itemHeight,
+            itemHeight: height,
             // We pass the scrollable's scrollableState down so the item can listen to it
             // Or we just rely on AnimatedBuilder internally listening to Scrollable.of(context)
           ),
@@ -137,37 +138,6 @@ class _ParallaxImage extends StatefulWidget {
 }
 
 class _ParallaxImageState extends State<_ParallaxImage> {
-  ScrollPosition? _scrollPosition;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // We get the Scrollable state from the ancestor ListView
-    final ScrollableState? scrollable = Scrollable.maybeOf(context);
-    if (scrollable != null) {
-      if (_scrollPosition != scrollable.position) {
-        // Remove old listener if it exists
-        _scrollPosition?.removeListener(_onScroll);
-        _scrollPosition = scrollable.position;
-        // Add new listener
-        _scrollPosition?.addListener(_onScroll);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _scrollPosition?.removeListener(_onScroll);
-    super.dispose();
-  }
-
-  void _onScroll() {
-    // Only rebuild if the widget is mounted
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Flow(
@@ -181,6 +151,12 @@ class _ParallaxImageState extends State<_ParallaxImage> {
           widget.imageUrl,
           key: widget.backgroundImageKey,
           fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => Container(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: const Center(
+              child: Icon(Icons.broken_image_rounded, size: 48),
+            ),
+          ),
         ),
       ],
     );

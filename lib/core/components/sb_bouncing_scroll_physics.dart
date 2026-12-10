@@ -27,10 +27,16 @@ class SbBouncingScrollPhysics extends ScrollPhysics {
 
   @override
   SpringDescription get spring => SpringDescription(
-        mass: mass,
-        stiffness: springStiffness,
-        damping: springDamping,
-      );
+    // SpringDescription asserts positive mass/stiffness; a zero from a
+    // config field would crash the first fling instead of bouncing.
+    mass: mass.isFinite && mass > 0 ? mass : 0.5,
+    stiffness: springStiffness.isFinite && springStiffness > 0
+        ? springStiffness
+        : 200.0,
+    damping: springDamping.isFinite && springDamping >= 0
+        ? springDamping
+        : 15.0,
+  );
 
   double frictionFactor(double overscrollFraction) {
     // Standard bouncing physics friction is 0.52 * pow(1 - overscroll, 2)
@@ -44,20 +50,38 @@ class SbBouncingScrollPhysics extends ScrollPhysics {
       return offset;
     }
 
-    final double overscrollPastStart = math.max(position.minScrollExtent - position.pixels, 0.0);
-    final double overscrollPastEnd = math.max(position.pixels - position.maxScrollExtent, 0.0);
-    final double overscrollPast = math.max(overscrollPastStart, overscrollPastEnd);
-    final bool easing = (overscrollPastStart > 0.0 && offset < 0.0) || (overscrollPastEnd > 0.0 && offset > 0.0);
+    final double overscrollPastStart = math.max(
+      position.minScrollExtent - position.pixels,
+      0.0,
+    );
+    final double overscrollPastEnd = math.max(
+      position.pixels - position.maxScrollExtent,
+      0.0,
+    );
+    final double overscrollPast = math.max(
+      overscrollPastStart,
+      overscrollPastEnd,
+    );
+    final bool easing =
+        (overscrollPastStart > 0.0 && offset < 0.0) ||
+        (overscrollPastEnd > 0.0 && offset > 0.0);
 
-    final double friction = easing ? frictionFactor(
-        (overscrollPast - offset.abs()) / position.viewportDimension)
-        : frictionFactor(overscrollPast / position.viewportDimension);
+    final viewport = position.viewportDimension <= 0
+        ? 1.0
+        : position.viewportDimension;
+    final double friction = easing
+        ? frictionFactor((overscrollPast - offset.abs()) / viewport)
+        : frictionFactor(overscrollPast / viewport);
     final double direction = offset.sign;
 
     return direction * _applyFriction(overscrollPast, offset.abs(), friction);
   }
 
-  static double _applyFriction(double extentOutside, double absDelta, double friction) {
+  static double _applyFriction(
+    double extentOutside,
+    double absDelta,
+    double friction,
+  ) {
     double total = 0.0;
     double deltaToLimit = extentOutside;
     if (deltaToLimit < absDelta) {
