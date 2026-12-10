@@ -14,26 +14,43 @@ class SbParallaxImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: ClipRect(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return Flow(
-              delegate: _ParallaxFlowDelegate(
-                scrollable: Scrollable.of(context),
-                listItemContext: context,
-                parallaxFactor: parallaxFactor,
-              ),
-              children: [
-                Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  width: constraints.maxWidth,
+    final safeHeight = height < 0 ? 0.0 : height;
+    final factor = parallaxFactor.isFinite
+        ? parallaxFactor.clamp(0.0, 1.0)
+        : 0.0;
+    return Semantics(
+      image: true,
+      label: 'Parallax image',
+      excludeSemantics: true,
+      child: SizedBox(
+        height: safeHeight,
+        child: ClipRect(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return Flow(
+                delegate: _ParallaxFlowDelegate(
+                  scrollable: Scrollable.of(context),
+                  listItemContext: context,
+                  parallaxFactor: factor,
                 ),
-              ],
-            );
-          },
+                children: [
+                  Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    width: constraints.maxWidth,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      child: const Center(
+                        child: Icon(Icons.broken_image_rounded, size: 48),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -56,7 +73,8 @@ class _ParallaxFlowDelegate extends FlowDelegate {
     return BoxConstraints.tightFor(
       width: constraints.maxWidth,
       // Make the image slightly taller than the container to allow for parallax scrolling
-      height: constraints.maxHeight + (constraints.maxHeight * parallaxFactor * 2),
+      height:
+          constraints.maxHeight + (constraints.maxHeight * parallaxFactor * 2),
     );
   }
 
@@ -72,7 +90,10 @@ class _ParallaxFlowDelegate extends FlowDelegate {
 
     // Determine the percent position of the list item within the scrollable area
     final viewportDimension = scrollable.position.viewportDimension;
-    final scrollFraction = (listItemOffset.dy / viewportDimension).clamp(0.0, 1.0);
+    final scrollFraction = (listItemOffset.dy / viewportDimension).clamp(
+      0.0,
+      1.0,
+    );
 
     // Calculate the vertical alignment based on the scroll fraction
     // scrollFraction 0.0 -> Alignment.top (parallaxFactor)
@@ -83,7 +104,9 @@ class _ParallaxFlowDelegate extends FlowDelegate {
     // Convert the alignment into a pixel offset
     final childHeight = context.getChildSize(0)!.height;
     final containerHeight = context.size.height;
-    final yOffset = ((containerHeight - childHeight) / 2) + (childHeight * verticalAlignment / 2);
+    final yOffset =
+        ((containerHeight - childHeight) / 2) +
+        (childHeight * verticalAlignment / 2);
 
     context.paintChild(
       0,
@@ -94,7 +117,7 @@ class _ParallaxFlowDelegate extends FlowDelegate {
   @override
   bool shouldRepaint(covariant _ParallaxFlowDelegate oldDelegate) {
     return scrollable != oldDelegate.scrollable ||
-           listItemContext != oldDelegate.listItemContext ||
-           parallaxFactor != oldDelegate.parallaxFactor;
+        listItemContext != oldDelegate.listItemContext ||
+        parallaxFactor != oldDelegate.parallaxFactor;
   }
 }

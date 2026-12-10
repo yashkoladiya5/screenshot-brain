@@ -21,7 +21,8 @@ class SbGlitchImage extends StatefulWidget {
   State<SbGlitchImage> createState() => _SbGlitchImageState();
 }
 
-class _SbGlitchImageState extends State<SbGlitchImage> with SingleTickerProviderStateMixin {
+class _SbGlitchImageState extends State<SbGlitchImage>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
   final math.Random _random = math.Random();
@@ -52,6 +53,10 @@ class _SbGlitchImageState extends State<SbGlitchImage> with SingleTickerProvider
   @override
   void didUpdateWidget(SbGlitchImage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.glitchFrequency != oldWidget.glitchFrequency) {
+      _controller.duration = widget.glitchFrequency;
+      if (widget.isGlitching && !_reduceMotion) _controller.repeat();
+    }
     if (widget.isGlitching != oldWidget.isGlitching) {
       if (widget.isGlitching && !_reduceMotion) {
         _controller.repeat();
@@ -69,87 +74,101 @@ class _SbGlitchImageState extends State<SbGlitchImage> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          if (!widget.isGlitching) {
-            return Image(
-              image: widget.imageProvider,
-              width: widget.width,
-              height: widget.height,
-              fit: BoxFit.cover,
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    return Semantics(
+      image: true,
+      label: 'Glitch image',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            if (!widget.isGlitching) {
+              return Image(
+                image: widget.imageProvider,
+                width: width,
+                height: height,
+                fit: BoxFit.cover,
+              );
+            }
+
+            // Randomize glitch parameters on every frame
+            final double cyanOffsetX = (_random.nextDouble() - 0.5) * 10;
+            final double redOffsetX = (_random.nextDouble() - 0.5) * 10;
+
+            final double sliceTop = _random
+                .nextDouble(); // 0.0 to 1.0 percentage
+            final double sliceHeight =
+                _random.nextDouble() * 0.2; // Max 20% slice height
+            final double sliceOffsetX = (_random.nextDouble() - 0.5) * 20;
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // 1. Cyan channel shift
+                Transform.translate(
+                  offset: Offset(cyanOffsetX, 0),
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcATop,
+                    shaderCallback: (bounds) => const LinearGradient(
+                      colors: [Colors.cyan, Colors.cyan],
+                    ).createShader(bounds),
+                    child: Image(
+                      image: widget.imageProvider,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+
+                // 2. Red channel shift
+                Transform.translate(
+                  offset: Offset(redOffsetX, 0),
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcATop,
+                    shaderCallback: (bounds) => const LinearGradient(
+                      colors: [Colors.red, Colors.red],
+                    ).createShader(bounds),
+                    child: Image(
+                      image: widget.imageProvider,
+                      fit: BoxFit.cover,
+                      // Use a blend mode that combines the colors correctly
+                      colorBlendMode: BlendMode.screen,
+                    ),
+                  ),
+                ),
+
+                // 3. The main image sliced
+                ClipPath(
+                  clipper: _GlitchClipper(
+                    sliceTop: sliceTop,
+                    sliceHeight: sliceHeight,
+                    invert: true,
+                  ),
+                  child: Image(image: widget.imageProvider, fit: BoxFit.cover),
+                ),
+
+                // 4. The shifted slice
+                Transform.translate(
+                  offset: Offset(sliceOffsetX, 0),
+                  child: ClipPath(
+                    clipper: _GlitchClipper(
+                      sliceTop: sliceTop,
+                      sliceHeight: sliceHeight,
+                      invert: false,
+                    ),
+                    child: Image(
+                      image: widget.imageProvider,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ],
             );
-          }
-
-          // Randomize glitch parameters on every frame
-          final double cyanOffsetX = (_random.nextDouble() - 0.5) * 10;
-          final double redOffsetX = (_random.nextDouble() - 0.5) * 10;
-          
-          final double sliceTop = _random.nextDouble(); // 0.0 to 1.0 percentage
-          final double sliceHeight = _random.nextDouble() * 0.2; // Max 20% slice height
-          final double sliceOffsetX = (_random.nextDouble() - 0.5) * 20;
-
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              // 1. Cyan channel shift
-              Transform.translate(
-                offset: Offset(cyanOffsetX, 0),
-                child: ShaderMask(
-                  blendMode: BlendMode.srcATop,
-                  shaderCallback: (bounds) => const LinearGradient(
-                    colors: [Colors.cyan, Colors.cyan],
-                  ).createShader(bounds),
-                  child: Image(
-                    image: widget.imageProvider,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-              
-              // 2. Red channel shift
-              Transform.translate(
-                offset: Offset(redOffsetX, 0),
-                child: ShaderMask(
-                  blendMode: BlendMode.srcATop,
-                  shaderCallback: (bounds) => const LinearGradient(
-                    colors: [Colors.red, Colors.red],
-                  ).createShader(bounds),
-                  child: Image(
-                    image: widget.imageProvider,
-                    fit: BoxFit.cover,
-                    // Use a blend mode that combines the colors correctly
-                    colorBlendMode: BlendMode.screen,
-                  ),
-                ),
-              ),
-
-              // 3. The main image sliced
-              ClipPath(
-                clipper: _GlitchClipper(sliceTop: sliceTop, sliceHeight: sliceHeight, invert: true),
-                child: Image(
-                  image: widget.imageProvider,
-                  fit: BoxFit.cover,
-                ),
-              ),
-
-              // 4. The shifted slice
-              Transform.translate(
-                offset: Offset(sliceOffsetX, 0),
-                child: ClipPath(
-                  clipper: _GlitchClipper(sliceTop: sliceTop, sliceHeight: sliceHeight, invert: false),
-                  child: Image(
-                    image: widget.imageProvider,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+          },
+        ),
       ),
     );
   }
@@ -175,7 +194,9 @@ class _GlitchClipper extends CustomClipper<Path> {
     if (invert) {
       // Cut OUT the slice
       path.addRect(Rect.fromLTWH(0, 0, size.width, topY));
-      path.addRect(Rect.fromLTWH(0, bottomY, size.width, size.height - bottomY));
+      path.addRect(
+        Rect.fromLTWH(0, bottomY, size.width, size.height - bottomY),
+      );
     } else {
       // KEEP ONLY the slice
       path.addRect(Rect.fromLTWH(0, topY, size.width, bottomY - topY));
@@ -186,8 +207,8 @@ class _GlitchClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant _GlitchClipper oldClipper) {
-    return oldClipper.sliceTop != sliceTop || 
-           oldClipper.sliceHeight != sliceHeight || 
-           oldClipper.invert != invert;
+    return oldClipper.sliceTop != sliceTop ||
+        oldClipper.sliceHeight != sliceHeight ||
+        oldClipper.invert != invert;
   }
 }

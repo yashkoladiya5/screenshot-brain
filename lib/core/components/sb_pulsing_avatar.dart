@@ -8,6 +8,9 @@ class SbPulsingAvatar extends StatefulWidget {
   final Duration duration;
   final bool isPulsing;
 
+  /// Optional screen-reader label; defaults to `Avatar`.
+  final String? semanticLabel;
+
   const SbPulsingAvatar({
     super.key,
     required this.imageUrl,
@@ -15,6 +18,7 @@ class SbPulsingAvatar extends StatefulWidget {
     this.pulseColor = Colors.blue,
     this.duration = const Duration(milliseconds: 1500),
     this.isPulsing = true,
+    this.semanticLabel,
   });
 
   @override
@@ -60,7 +64,13 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar>
   @override
   void didUpdateWidget(SbPulsingAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isPulsing != oldWidget.isPulsing) _syncPulse();
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+    }
+    if (widget.isPulsing != oldWidget.isPulsing ||
+        widget.duration != oldWidget.duration) {
+      _syncPulse();
+    }
   }
 
   @override
@@ -71,30 +81,36 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar>
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        if (widget.isPulsing)
-          AnimatedBuilder(
-            animation: _animation,
-            builder: (context, child) {
-              final scale = _animation.value;
-              // Fade out as it expands
-              final opacity =
-                  (1.4 - scale).clamp(0.0, 0.4) / 0.4; // 1.0 down to 0.0
+    final size = widget.size < 0 ? 0.0 : widget.size;
+    return Semantics(
+      image: true,
+      label: widget.semanticLabel ?? 'Avatar',
+      excludeSemantics: true,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (widget.isPulsing)
+            AnimatedBuilder(
+              animation: _animation,
+              builder: (context, child) {
+                final scale = _animation.value;
+                // Fade out as it expands
+                final opacity =
+                    (1.4 - scale).clamp(0.0, 0.4) / 0.4; // 1.0 down to 0.0
 
-              return Container(
-                width: widget.size * scale,
-                height: widget.size * scale,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: widget.pulseColor.withValues(alpha: opacity * 0.5),
-                ),
-              );
-            },
-          ),
-        SbCircularAvatar(imageUrl: widget.imageUrl, size: widget.size),
-      ],
+                return Container(
+                  width: size * scale,
+                  height: size * scale,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.pulseColor.withValues(alpha: opacity * 0.5),
+                  ),
+                );
+              },
+            ),
+          SbCircularAvatar(imageUrl: widget.imageUrl, size: size),
+        ],
+      ),
     );
   }
 }

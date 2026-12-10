@@ -29,10 +29,27 @@ class _Sb3DCarouselState extends State<Sb3DCarousel> {
     // Use a viewport fraction to show adjacent items
     _pageController = PageController(viewportFraction: 0.6);
     _pageController.addListener(() {
+      if (!mounted) return;
       setState(() {
         _currentPage = _pageController.page ?? 0.0;
       });
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant Sb3DCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.items.length != oldWidget.items.length) {
+      _currentPage = _currentPage.clamp(
+        0.0,
+        widget.items.isEmpty ? 0.0 : (widget.items.length - 1).toDouble(),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(_currentPage.round());
+        }
+      });
+    }
   }
 
   @override
@@ -43,47 +60,59 @@ class _Sb3DCarouselState extends State<Sb3DCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      child: PageView.builder(
-        controller: _pageController,
-        itemCount: widget.items.length,
-        itemBuilder: (context, index) {
-          // Calculate distance from center (0 = center, -1 = left, 1 = right)
-          final double diff = (index - _currentPage);
-          final double absDiff = diff.abs();
-          
-          // Interpolate values for the 3D effect
-          // Scale down items that are further away
-          final double scale = (1 - (absDiff * 0.3)).clamp(0.5, 1.0);
-          // Rotate items on the Y axis
-          final double rotateY = -diff * math.pi / 4;
-          // Shift items slightly back in Z space
-          final double translateZ = -absDiff * 100;
-          // Fade out items that are further away
-          final double opacity = (1 - (absDiff * 0.5)).clamp(0.0, 1.0);
+    if (widget.items.isEmpty) return const SizedBox.shrink();
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final itemWidth = widget.itemWidth < 0 ? 0.0 : widget.itemWidth;
+    final perspective = widget.perspective.isFinite
+        ? widget.perspective
+        : 0.002;
+    return Semantics(
+      container: true,
+      label:
+          'Carousel. Item ${(_currentPage.round() + 1).clamp(1, widget.items.length)} '
+          'of ${widget.items.length}',
+      child: SizedBox(
+        height: height,
+        child: PageView.builder(
+          controller: _pageController,
+          itemCount: widget.items.length,
+          itemBuilder: (context, index) {
+            // Calculate distance from center (0 = center, -1 = left, 1 = right)
+            final double diff = (index - _currentPage);
+            final double absDiff = diff.abs();
 
-          final matrix = Matrix4.identity()
-            ..setEntry(3, 2, widget.perspective) // Apply perspective
-            ..translateByDouble(0.0, 0.0, translateZ, 1.0) // Push back
-            ..rotateY(rotateY) // Rotate towards center
-            ..scaleByDouble(scale, scale, scale, 1.0); // Scale down
+            // Interpolate values for the 3D effect
+            // Scale down items that are further away
+            final double scale = (1 - (absDiff * 0.3)).clamp(0.5, 1.0);
+            // Rotate items on the Y axis
+            final double rotateY = -diff * math.pi / 4;
+            // Shift items slightly back in Z space
+            final double translateZ = -absDiff * 100;
+            // Fade out items that are further away
+            final double opacity = (1 - (absDiff * 0.5)).clamp(0.0, 1.0);
 
-          return Transform(
-            transform: matrix,
-            alignment: Alignment.center,
-            child: Opacity(
-              opacity: opacity,
-              child: Center(
-                child: SizedBox(
-                  width: widget.itemWidth,
-                  // Let height be determined by parent constraints or child
-                  child: widget.items[index],
+            final matrix = Matrix4.identity()
+              ..setEntry(3, 2, perspective) // Apply perspective
+              ..translateByDouble(0.0, 0.0, translateZ, 1.0) // Push back
+              ..rotateY(rotateY) // Rotate towards center
+              ..scaleByDouble(scale, scale, scale, 1.0); // Scale down
+
+            return Transform(
+              transform: matrix,
+              alignment: Alignment.center,
+              child: Opacity(
+                opacity: opacity,
+                child: Center(
+                  child: SizedBox(
+                    width: itemWidth,
+                    // Let height be determined by parent constraints or child
+                    child: widget.items[index],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
