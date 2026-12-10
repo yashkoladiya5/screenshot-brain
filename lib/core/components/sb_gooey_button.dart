@@ -21,7 +21,8 @@ class SbGooeyButton extends StatefulWidget {
   State<SbGooeyButton> createState() => _SbGooeyButtonState();
 }
 
-class _SbGooeyButtonState extends State<SbGooeyButton> with SingleTickerProviderStateMixin {
+class _SbGooeyButtonState extends State<SbGooeyButton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
@@ -37,8 +38,7 @@ class _SbGooeyButtonState extends State<SbGooeyButton> with SingleTickerProvider
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -56,28 +56,32 @@ class _SbGooeyButtonState extends State<SbGooeyButton> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
       onTap: widget.onPressed,
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                return CustomPaint(
-                  size: Size(widget.width, widget.height),
-                  painter: _GooeyPainter(
-                    animationValue: _controller.value,
-                    color: widget.color,
-                  ),
-                );
-              },
-            ),
-            widget.child,
-          ],
+      child: GestureDetector(
+        onTap: widget.onPressed,
+        child: SizedBox(
+          width: widget.width,
+          height: widget.height,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  return CustomPaint(
+                    size: Size(widget.width, widget.height),
+                    painter: _GooeyPainter(
+                      animationValue: _controller.value,
+                      color: widget.color,
+                    ),
+                  );
+                },
+              ),
+              widget.child,
+            ],
+          ),
         ),
       ),
     );
@@ -88,10 +92,7 @@ class _GooeyPainter extends CustomPainter {
   final double animationValue;
   final Color color;
 
-  _GooeyPainter({
-    required this.animationValue,
-    required this.color,
-  });
+  _GooeyPainter({required this.animationValue, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -110,33 +111,41 @@ class _GooeyPainter extends CustomPainter {
 
     // Start at top left
     path.moveTo(0, height / 2);
-    
+
     // Top Edge
     for (double x = 0; x <= width; x++) {
       final double normalizedX = (x / width) * 2 * math.pi;
       // Wobble Y based on X and time
-      final double yWobble = math.sin(normalizedX + phase1) * 3 + math.cos(normalizedX * 2 + phase2) * 2;
-      path.lineTo(x, 0 + yWobble + 5); 
+      final double yWobble =
+          math.sin(normalizedX + phase1) * 3 +
+          math.cos(normalizedX * 2 + phase2) * 2;
+      path.lineTo(x, 0 + yWobble + 5);
     }
-    
+
     // Right Edge
     for (double y = 0; y <= height; y++) {
       final double normalizedY = (y / height) * 2 * math.pi;
-      final double xWobble = math.cos(normalizedY + phase2) * 3 + math.sin(normalizedY * 2 + phase1) * 2;
+      final double xWobble =
+          math.cos(normalizedY + phase2) * 3 +
+          math.sin(normalizedY * 2 + phase1) * 2;
       path.lineTo(width + xWobble - 5, y);
     }
-    
+
     // Bottom Edge
     for (double x = width; x >= 0; x--) {
       final double normalizedX = (x / width) * 2 * math.pi;
-      final double yWobble = math.sin(normalizedX + phase2) * 3 + math.cos(normalizedX * 2 + phase1) * 2;
+      final double yWobble =
+          math.sin(normalizedX + phase2) * 3 +
+          math.cos(normalizedX * 2 + phase1) * 2;
       path.lineTo(x, height + yWobble - 5);
     }
-    
+
     // Left Edge
     for (double y = height; y >= 0; y--) {
       final double normalizedY = (y / height) * 2 * math.pi;
-      final double xWobble = math.cos(normalizedY + phase1) * 3 + math.sin(normalizedY * 2 + phase2) * 2;
+      final double xWobble =
+          math.cos(normalizedY + phase1) * 3 +
+          math.sin(normalizedY * 2 + phase2) * 2;
       path.lineTo(0 + xWobble + 5, y);
     }
 
@@ -146,6 +155,7 @@ class _GooeyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GooeyPainter oldDelegate) {
-    return oldDelegate.animationValue != animationValue || oldDelegate.color != color;
+    return oldDelegate.animationValue != animationValue ||
+        oldDelegate.color != color;
   }
 }

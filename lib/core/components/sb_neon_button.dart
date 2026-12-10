@@ -90,69 +90,75 @@ class _SbNeonButtonState extends State<SbNeonButton>
             ? 1.5
             : (_isHovered ? 1.2 : _glowAnimation.value);
 
-        return MouseRegion(
-          onEnter: (_) => setState(() => _isHovered = true),
-          onExit: (_) => setState(() => _isHovered = false),
-          child: GestureDetector(
-            onTapDown: (_) => setState(() => _isPressed = true),
-            onTapUp: (_) {
-              setState(() => _isPressed = false);
-              widget.onPressed();
-            },
-            onTapCancel: () => setState(() => _isPressed = false),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
-              padding: widget.padding,
-              decoration: BoxDecoration(
-                color:
-                    Colors.transparent, // Neon is usually hollow or dark inside
-                borderRadius: BorderRadius.circular(widget.borderRadius),
-                border: Border.all(
-                  color: widget.neonColor.withValues(alpha: 0.8),
-                  width: 2.0,
-                ),
-                boxShadow: [
-                  // Outer Glow
-                  BoxShadow(
-                    color: widget.neonColor.withValues(
-                      alpha: 0.4 * glowIntensity,
-                    ),
-                    blurRadius: 15.0 * glowIntensity,
-                    spreadRadius: 2.0 * glowIntensity,
+        return Semantics(
+          button: true,
+          onTap: widget.onPressed,
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _isHovered = true),
+            onExit: (_) => setState(() => _isHovered = false),
+            child: GestureDetector(
+              onTapDown: (_) => setState(() => _isPressed = true),
+              onTapUp: (_) {
+                setState(() => _isPressed = false);
+                widget.onPressed();
+              },
+              onTapCancel: () => setState(() => _isPressed = false),
+              child: AnimatedContainer(
+                duration: _reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
+                curve: Curves.easeOut,
+                padding: widget.padding,
+                decoration: BoxDecoration(
+                  color: Colors
+                      .transparent, // Neon is usually hollow or dark inside
+                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  border: Border.all(
+                    color: widget.neonColor.withValues(alpha: 0.8),
+                    width: 2.0,
                   ),
-                  BoxShadow(
-                    color: widget.neonColor.withValues(
-                      alpha: 0.2 * glowIntensity,
+                  boxShadow: [
+                    // Outer Glow
+                    BoxShadow(
+                      color: widget.neonColor.withValues(
+                        alpha: 0.4 * glowIntensity,
+                      ),
+                      blurRadius: 15.0 * glowIntensity,
+                      spreadRadius: 2.0 * glowIntensity,
                     ),
-                    blurRadius: 30.0 * glowIntensity,
-                    spreadRadius: 5.0 * glowIntensity,
-                  ),
-                  // Inner Glow — BoxShadow has no `inset` flag in this SDK,
-                  // but BlurStyle.inner paints a shadow that fades inward,
-                  // which is exactly the neon inner-glow we want (the box
-                  // fill is transparent, so nothing covers it).
-                  BoxShadow(
-                    color: widget.neonColor.withValues(
-                      alpha: 0.3 * glowIntensity,
+                    BoxShadow(
+                      color: widget.neonColor.withValues(
+                        alpha: 0.2 * glowIntensity,
+                      ),
+                      blurRadius: 30.0 * glowIntensity,
+                      spreadRadius: 5.0 * glowIntensity,
                     ),
-                    blurRadius: 10.0,
-                    blurStyle: BlurStyle.inner,
-                  ),
-                ],
-              ),
-              child: DefaultTextStyle(
-                style: TextStyle(
-                  color: widget.neonColor, // Match text to neon color
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(
-                      color: widget.neonColor.withValues(alpha: 0.8),
-                      blurRadius: 8.0,
+                    // Inner Glow — BoxShadow has no `inset` flag in this SDK,
+                    // but BlurStyle.inner paints a shadow that fades inward,
+                    // which is exactly the neon inner-glow we want (the box
+                    // fill is transparent, so nothing covers it).
+                    BoxShadow(
+                      color: widget.neonColor.withValues(
+                        alpha: 0.3 * glowIntensity,
+                      ),
+                      blurRadius: 10.0,
+                      blurStyle: BlurStyle.inner,
                     ),
                   ],
                 ),
-                child: widget.child,
+                child: DefaultTextStyle(
+                  style: TextStyle(
+                    color: widget.neonColor, // Match text to neon color
+                    fontWeight: FontWeight.bold,
+                    shadows: [
+                      Shadow(
+                        color: widget.neonColor.withValues(alpha: 0.8),
+                        blurRadius: 8.0,
+                      ),
+                    ],
+                  ),
+                  child: widget.child,
+                ),
               ),
             ),
           ),
