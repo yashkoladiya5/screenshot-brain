@@ -18,6 +18,12 @@ class SbSearchBar extends StatefulWidget {
   /// Screen-reader label for the field; defaults to [hintText].
   final String? semanticsLabel;
 
+  /// Disables typing, clearing and filtering.
+  final bool enabled;
+
+  /// Requests keyboard focus when the bar is first shown.
+  final bool autofocus;
+
   const SbSearchBar({
     super.key,
     this.controller,
@@ -28,6 +34,8 @@ class SbSearchBar extends StatefulWidget {
     this.onSubmitted,
     this.focusNode,
     this.semanticsLabel,
+    this.enabled = true,
+    this.autofocus = false,
   });
 
   @override
@@ -36,6 +44,10 @@ class SbSearchBar extends StatefulWidget {
 
 class _SbSearchBarState extends State<SbSearchBar> {
   TextEditingController? _listenedController;
+  TextEditingController? _internalController;
+
+  TextEditingController get _effectiveController =>
+      widget.controller ?? (_internalController ??= TextEditingController());
 
   @override
   void initState() {
@@ -55,6 +67,7 @@ class _SbSearchBarState extends State<SbSearchBar> {
   @override
   void dispose() {
     _unbindController();
+    _internalController?.dispose();
     super.dispose();
   }
 
@@ -62,8 +75,7 @@ class _SbSearchBarState extends State<SbSearchBar> {
   /// to listen to it; a StatelessWidget only updated when the parent rebuilt,
   /// which left a stale clear button after the field was edited internally.
   void _bindController() {
-    final controller = widget.controller;
-    if (controller == null) return;
+    final controller = _effectiveController;
     _listenedController = controller;
     controller.addListener(_handleTextChanged);
   }
@@ -78,8 +90,7 @@ class _SbSearchBarState extends State<SbSearchBar> {
   }
 
   void _clear() {
-    final controller = widget.controller;
-    controller?.clear();
+    _effectiveController.clear();
     // Programmatic clear does not run TextField.onChanged, so the owning
     // screen kept its stale query unless it also wired onClear. Notify both
     // channels so the results always match the empty field.
@@ -91,10 +102,10 @@ class _SbSearchBarState extends State<SbSearchBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final hasText = widget.controller?.text.isNotEmpty ?? false;
+    final hasText = _effectiveController.text.isNotEmpty;
 
     return Container(
-      height: 48,
+      height: SBSizes.searchBarHeight,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(SBRadius.full),
@@ -112,8 +123,10 @@ class _SbSearchBarState extends State<SbSearchBar> {
               textField: true,
               label: widget.semanticsLabel ?? widget.hintText,
               child: TextField(
-                controller: widget.controller,
+                controller: _effectiveController,
                 focusNode: widget.focusNode,
+                autofocus: widget.autofocus,
+                enabled: widget.enabled,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 textInputAction: TextInputAction.search,
@@ -137,7 +150,7 @@ class _SbSearchBarState extends State<SbSearchBar> {
               icon: const Icon(Icons.close_rounded, size: 20),
               color: colorScheme.onSurfaceVariant,
               tooltip: 'Clear search',
-              onPressed: _clear,
+              onPressed: widget.enabled ? _clear : null,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             ),
@@ -147,7 +160,7 @@ class _SbSearchBarState extends State<SbSearchBar> {
               icon: const Icon(Icons.tune_rounded, size: 20),
               color: colorScheme.primary,
               tooltip: 'Filter',
-              onPressed: widget.onFilterTapped,
+              onPressed: widget.enabled ? widget.onFilterTapped : null,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             ),

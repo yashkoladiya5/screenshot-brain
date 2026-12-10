@@ -12,6 +12,12 @@ class SbCircularIconButton extends StatelessWidget {
   /// without it assistive tech would announce only "button".
   final String? semanticLabel;
 
+  /// Optional hover/long-press tooltip; defaults to [semanticLabel].
+  final String? tooltip;
+
+  /// Disables the button, dimming it and ignoring taps.
+  final bool enabled;
+
   const SbCircularIconButton({
     super.key,
     required this.icon,
@@ -21,6 +27,8 @@ class SbCircularIconButton extends StatelessWidget {
     this.size = 48.0,
     this.hasShadow = true,
     this.semanticLabel,
+    this.tooltip,
+    this.enabled = true,
   });
 
   @override
@@ -30,37 +38,46 @@ class SbCircularIconButton extends StatelessWidget {
 
     final bg = backgroundColor ?? colorScheme.surface;
     final fg = iconColor ?? colorScheme.onSurface;
+    final label = semanticLabel ?? tooltip;
 
-    return Semantics(
+    final button = Semantics(
       button: true,
-      label: semanticLabel,
-      onTap: onPressed,
+      enabled: enabled,
+      label: label,
+      onTap: enabled ? onPressed : null,
       excludeSemantics: true,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: bg,
-          shape: BoxShape.circle,
-          boxShadow: hasShadow
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onPressed,
-            customBorder: const CircleBorder(),
-            child: Icon(icon, color: fg, size: size * 0.5),
+      child: Opacity(
+        opacity: enabled ? 1 : 0.4,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: bg,
+            shape: BoxShape.circle,
+            boxShadow: hasShadow && enabled
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: enabled ? onPressed : null,
+              customBorder: const CircleBorder(),
+              child: Icon(icon, color: fg, size: size * 0.5),
+            ),
           ),
         ),
       ),
     );
+
+    final message = tooltip ?? semanticLabel;
+    if (message == null || message.isEmpty) return button;
+    return Tooltip(message: message, child: button);
   }
 }

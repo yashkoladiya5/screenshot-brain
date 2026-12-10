@@ -15,6 +15,9 @@ class SbOtpInput extends StatefulWidget {
   /// Accessibility label; defaults to `One-time code, N digits`.
   final String? semanticLabel;
 
+  /// Disables every box without changing the layout.
+  final bool enabled;
+
   const SbOtpInput({
     super.key,
     this.length = 6,
@@ -23,6 +26,7 @@ class SbOtpInput extends StatefulWidget {
     this.autofocus = true,
     this.obscure = false,
     this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -33,18 +37,27 @@ class _SbOtpInputState extends State<SbOtpInput> {
   late List<FocusNode> _focusNodes;
   late List<TextEditingController> _controllers;
 
-  /// One node per box for the key listener. The build method used to create
-  /// a fresh `FocusNode()` on every rebuild, leaking nodes and never
-  /// receiving key events because nothing ever focused them.
-  late List<FocusNode> _keyNodes;
+  /// The code already reported through [SbOtpInput.onCompleted], so editing
+  /// a middle digit of a full code does not fire completion again with the
+  /// same string.
+  String? _completedCode;
 
   void _allocateNodes() {
-    _focusNodes = List.generate(widget.length, (index) => FocusNode());
+    _focusNodes = List.generate(widget.length, (index) {
+      final node = FocusNode();
+      // Attach the key handler to the node the TextFormField actually
+      // focuses. The old separate KeyboardListener nodes were never focused,
+      // so backspace-on-empty never moved focus back a box.
+      node.onKeyEvent = (_, event) {
+        _onKeyEvent(event, index);
+        return KeyEventResult.ignored;
+      };
+      return node;
+    });
     _controllers = List.generate(
       widget.length,
       (index) => TextEditingController(),
     );
-    _keyNodes = List.generate(widget.length, (index) => FocusNode());
   }
 
   void _disposeNodes() {
@@ -53,9 +66,6 @@ class _SbOtpInputState extends State<SbOtpInput> {
     }
     for (final controller in _controllers) {
       controller.dispose();
-    }
-    for (final node in _keyNodes) {
-      node.dispose();
     }
   }
 
@@ -78,6 +88,7 @@ class _SbOtpInputState extends State<SbOtpInput> {
     if (widget.length != oldWidget.length) {
       _disposeNodes();
       _allocateNodes();
+      _completedCode = null;
     }
   }
 
@@ -89,7 +100,7 @@ class _SbOtpInputState extends State<SbOtpInput> {
 
   void _onChanged(String value, int index) {
     // Collect full string
-    String currentCode = _controllers.map((c) => c.text).join();
+    final currentCode = _controllers.map((c) => c.text).join();
     widget.onChanged?.call(currentCode);
 
     // Auto-advance
@@ -98,10 +109,14 @@ class _SbOtpInputState extends State<SbOtpInput> {
       FocusScope.of(context).requestFocus(_focusNodes[index + 1]);
     }
 
-    // Trigger completion if full
-    if (currentCode.length == widget.length) {
+    // Trigger completion once per distinct full code, not on every edit of a
+    // code that was already complete.
+    if (currentCode.length == widget.length && currentCode != _completedCode) {
+      _completedCode = currentCode;
       widget.onCompleted?.call(currentCode);
       _focusNodes[index].unfocus();
+    } else if (currentCode.length < widget.length) {
+      _completedCode = null;
     }
   }
 
@@ -111,6 +126,7 @@ class _SbOtpInputState extends State<SbOtpInput> {
     for (final controller in _controllers) {
       controller.clear();
     }
+    _completedCode = null;
     widget.onChanged?.call('');
     if (mounted) FocusScope.of(context).requestFocus(_focusNodes.first);
   }
@@ -133,6 +149,7 @@ class _SbOtpInputState extends State<SbOtpInput> {
     final colorScheme = theme.colorScheme;
 
     return Semantics(
+      container: true,
       label: widget.semanticLabel ?? 'One-time code, ${widget.length} digits',
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -140,57 +157,50 @@ class _SbOtpInputState extends State<SbOtpInput> {
           return Flexible(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              child: KeyboardListener(
-                focusNode: _keyNodes[index],
-                onKeyEvent: (event) => _onKeyEvent(event, index),
-                child: TextFormField(
-                  controller: _controllers[index],
-                  focusNode: _focusNodes[index],
-                  autofocus: widget.autofocus && index == 0,
-                  textAlign: TextAlign.center,
-                  obscureText: widget.obscure,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(1),
-                  ],
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                  decoration: InputDecoration(
-                    counterText: "",
-                    filled: true,
-                    fillColor: colorScheme.surface,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: SBSpacing.lg,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SBRadius.md),
-                      borderSide: BorderSide(
-                        color: colorScheme.outlineVariant.withValues(
-                          alpha: 0.5,
-                        ),
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SBRadius.md),
-                      borderSide: BorderSide(
-                        color: colorScheme.outlineVariant.withValues(
-                          alpha: 0.5,
-                        ),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SBRadius.md),
-                      borderSide: BorderSide(
-                        color: colorScheme.primary,
-                        width: 2.0,
-                      ),
-                    ),
-                  ),
-                  onChanged: (value) => _onChanged(value, index),
+              child: TextFormField(
+                controller: _controllers[index],
+                focusNode: _focusNodes[index],
+                autofocus: widget.autofocus && index == 0,
+                enabled: widget.enabled,
+                textAlign: TextAlign.center,
+                obscureText: widget.obscure,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(1),
+                ],
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
                 ),
+                decoration: InputDecoration(
+                  counterText: "",
+                  filled: true,
+                  fillColor: colorScheme.surface,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: SBSpacing.lg,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(SBRadius.md),
+                    borderSide: BorderSide(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(SBRadius.md),
+                    borderSide: BorderSide(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(SBRadius.md),
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 2.0,
+                    ),
+                  ),
+                ),
+                onChanged: (value) => _onChanged(value, index),
               ),
             ),
           );

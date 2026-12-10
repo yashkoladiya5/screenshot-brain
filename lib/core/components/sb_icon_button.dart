@@ -16,6 +16,9 @@ class SbIconButton extends StatelessWidget {
   /// Disables the button, dimming it and ignoring taps.
   final bool enabled;
 
+  /// Optional screen-reader label when the tooltip is too visual.
+  final String? semanticLabel;
+
   const SbIconButton({
     super.key,
     required this.icon,
@@ -26,6 +29,7 @@ class SbIconButton extends StatelessWidget {
     this.padding,
     this.tooltip,
     this.enabled = true,
+    this.semanticLabel,
   });
 
   @override
@@ -35,21 +39,26 @@ class SbIconButton extends StatelessWidget {
 
     final iconColor = color ?? colorScheme.primary;
     final bg = backgroundColor ?? colorScheme.primary.withValues(alpha: 0.1);
+    final label = semanticLabel ?? tooltip ?? 'Button';
 
-    return Semantics(
+    final button = Semantics(
       button: true,
       enabled: enabled,
-      label: tooltip ?? 'Button',
-      child: Tooltip(
-        message: tooltip ?? '',
-        child: Material(
-          color: bg,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(SBRadius.md),
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
           borderRadius: BorderRadius.circular(SBRadius.md),
-          child: InkWell(
-            onTap: enabled ? onPressed : null,
-            borderRadius: BorderRadius.circular(SBRadius.md),
-            child: Opacity(
-              opacity: enabled ? 1 : 0.4,
+          child: Opacity(
+            opacity: enabled ? 1 : 0.4,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: SBSizes.minTouchTarget,
+                minHeight: SBSizes.minTouchTarget,
+              ),
               child: Padding(
                 padding: padding ?? const EdgeInsets.all(SBSpacing.sm),
                 child: Icon(icon, size: size, color: iconColor),
@@ -59,5 +68,9 @@ class SbIconButton extends StatelessWidget {
         ),
       ),
     );
+
+    final message = tooltip;
+    if (message == null || message.isEmpty) return button;
+    return Tooltip(message: message, child: button);
   }
 }
