@@ -13,6 +13,9 @@ class SbBottomSheet {
     bool enableDrag = true,
     VoidCallback? onClosed,
     bool showDragHandle = true,
+    bool showCloseButton = true,
+    Color? barrierColor,
+    Decoration? decoration,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -25,14 +28,17 @@ class SbBottomSheet {
       enableDrag: enableDrag,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
+      barrierColor: barrierColor,
       builder: (BuildContext context) {
         return Container(
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(SBRadius.xl),
-            ),
-          ),
+          decoration:
+              decoration ??
+              BoxDecoration(
+                color: colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(SBRadius.xl),
+                ),
+              ),
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
@@ -43,12 +49,14 @@ class SbBottomSheet {
               children: [
                 if (showDragHandle) ...[
                   const SizedBox(height: SBSpacing.sm),
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: colorScheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(2),
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
                 ],
@@ -71,12 +79,13 @@ class SbBottomSheet {
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: 'Close',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const Icon(Icons.close_rounded, size: 20),
-                        ),
+                        if (showCloseButton)
+                          IconButton(
+                            tooltip: 'Close',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            icon: const Icon(Icons.close_rounded, size: 20),
+                          ),
                       ],
                     ),
                   ),

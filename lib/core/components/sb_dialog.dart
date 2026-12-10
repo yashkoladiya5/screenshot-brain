@@ -3,6 +3,10 @@ import '../design/tokens.dart';
 
 class SbDialog {
   /// Shows a unified styled dialog for the app.
+  ///
+  /// [onConfirm] runs while the dialog is still mounted; set
+  /// [closeOnConfirm] to false when the callback performs an async operation
+  /// and wants to dismiss the dialog itself. [onCancel] defaults to closing.
   static Future<T?> show<T>({
     required BuildContext context,
     required String title,
@@ -13,6 +17,9 @@ class SbDialog {
     VoidCallback? onCancel,
     bool barrierDismissible = true,
     bool isDestructiveConfirm = false,
+    bool closeOnConfirm = true,
+    bool showCloseButton = false,
+    Widget? titleTrailing,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -33,20 +40,40 @@ class SbDialog {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ),
+                    ?titleTrailing,
+                    if (showCloseButton)
+                      IconButton(
+                        tooltip: 'Close',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: SBSpacing.md),
                 Flexible(
                   child: SingleChildScrollView(
                     child: DefaultTextStyle(
-                      style: theme.textTheme.bodyMedium!.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style:
+                          theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ) ??
+                          TextStyle(color: colorScheme.onSurfaceVariant),
                       child: content,
                     ),
                   ),
@@ -72,7 +99,14 @@ class SbDialog {
                     ],
                     if (confirmText != null)
                       FilledButton(
-                        onPressed: onConfirm,
+                        onPressed: onConfirm == null
+                            ? null
+                            : () {
+                                onConfirm();
+                                if (closeOnConfirm && context.mounted) {
+                                  Navigator.of(context).pop();
+                                }
+                              },
                         style: FilledButton.styleFrom(
                           backgroundColor: isDestructiveConfirm
                               ? colorScheme.error

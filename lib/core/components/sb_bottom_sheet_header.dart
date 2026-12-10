@@ -8,6 +8,12 @@ class SbBottomSheetHeader extends StatelessWidget {
   final bool showCloseButton;
   final VoidCallback? onClose;
 
+  /// Extra controls rendered before the close button, e.g. a share action.
+  final List<Widget> actions;
+
+  /// Optional screen-reader label for the title.
+  final String? semanticLabel;
+
   const SbBottomSheetHeader({
     super.key,
     required this.title,
@@ -15,6 +21,8 @@ class SbBottomSheetHeader extends StatelessWidget {
     this.showDragHandle = true,
     this.showCloseButton = true,
     this.onClose,
+    this.actions = const [],
+    this.semanticLabel,
   });
 
   @override
@@ -26,16 +34,18 @@ class SbBottomSheetHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showDragHandle)
-          Container(
-            margin: const EdgeInsets.only(
-              top: SBSpacing.sm,
-              bottom: SBSpacing.md,
-            ),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(SBRadius.full),
+          ExcludeSemantics(
+            child: Container(
+              margin: const EdgeInsets.only(
+                top: SBSpacing.sm,
+                bottom: SBSpacing.md,
+              ),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(SBRadius.full),
+              ),
             ),
           ),
         Padding(
@@ -43,7 +53,6 @@ class SbBottomSheetHeader extends StatelessWidget {
             left: SBSpacing.md,
             right: SBSpacing.md,
             bottom: SBSpacing.md,
-            top: 0, // Top padding handled by drag handle or caller
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -54,6 +63,8 @@ class SbBottomSheetHeader extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
+                      label: semanticLabel ?? title,
+                      excludeSemantics: true,
                       child: Text(
                         title,
                         maxLines: 2,
@@ -78,6 +89,7 @@ class SbBottomSheetHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              ...actions,
               if (showCloseButton)
                 IconButton(
                   icon: Icon(

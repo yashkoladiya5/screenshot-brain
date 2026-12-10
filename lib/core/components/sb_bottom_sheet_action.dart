@@ -7,12 +7,24 @@ class SbBottomSheetAction extends StatelessWidget {
   final VoidCallback onTap;
   final bool isDestructive;
 
+  /// Disables the action without removing it from the sheet.
+  final bool enabled;
+
+  /// Optional trailing widget, e.g. a badge or shortcut hint.
+  final Widget? trailing;
+
+  /// Optional screen-reader hint explaining what the action does.
+  final String? semanticHint;
+
   const SbBottomSheetAction({
     super.key,
     required this.label,
     required this.icon,
     required this.onTap,
     this.isDestructive = false,
+    this.enabled = true,
+    this.trailing,
+    this.semanticHint,
   });
 
   @override
@@ -20,14 +32,15 @@ class SbBottomSheetAction extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final foregroundColor = isDestructive
-        ? colorScheme.error
-        : colorScheme.onSurface;
+    final foregroundColor = enabled
+        ? (isDestructive ? colorScheme.error : colorScheme.onSurface)
+        : colorScheme.onSurface.withValues(alpha: 0.38);
     final backgroundColor = isDestructive
         ? colorScheme.errorContainer.withValues(alpha: 0.2)
         : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
 
     void handleTap() {
+      if (!enabled) return;
       // maybePop never throws when the action is reused outside a sheet
       // or the route is already gone; the plain pop did.
       Navigator.maybePop(context);
@@ -36,35 +49,46 @@ class SbBottomSheetAction extends StatelessWidget {
 
     return Semantics(
       button: true,
+      enabled: enabled,
       label: label,
-      onTap: handleTap,
+      hint: semanticHint,
+      onTap: enabled ? handleTap : null,
       excludeSemantics: true,
       child: InkWell(
-        onTap: handleTap,
+        onTap: enabled ? handleTap : null,
         borderRadius: BorderRadius.circular(SBRadius.md),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SBSpacing.lg,
-            vertical: SBSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(SBRadius.md),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: foregroundColor, size: SBSizes.iconMd),
-              const SizedBox(width: SBSpacing.md),
-              Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: foregroundColor,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.6,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SBSpacing.lg,
+              vertical: SBSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(SBRadius.md),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: foregroundColor, size: SBSizes.iconMd),
+                const SizedBox(width: SBSpacing.md),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: foregroundColor,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                if (trailing != null) ...[
+                  const SizedBox(width: SBSpacing.sm),
+                  trailing!,
+                ],
+              ],
+            ),
           ),
         ),
       ),

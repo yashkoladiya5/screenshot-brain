@@ -21,12 +21,20 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
   final T? selectedValue;
   final ValueChanged<T> onSelected;
 
+  /// Copy shown when [options] is empty instead of a blank sheet body.
+  final String emptyLabel;
+
+  /// Optional screen-reader label for the sheet title.
+  final String? semanticLabel;
+
   const SbBottomSheetSelector({
     super.key,
     required this.title,
     required this.options,
     required this.onSelected,
     this.selectedValue,
+    this.emptyLabel = 'No options available',
+    this.semanticLabel,
   });
 
   static Future<T?> show<T>({
@@ -57,7 +65,7 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom;
 
     return Container(
       decoration: BoxDecoration(
@@ -74,17 +82,19 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Drag handle
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(
-                top: SBSpacing.sm,
-                bottom: SBSpacing.md,
-              ),
-              decoration: BoxDecoration(
-                color: colorScheme.outlineVariant,
-                borderRadius: BorderRadius.circular(SBRadius.full),
+          ExcludeSemantics(
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(
+                  top: SBSpacing.sm,
+                  bottom: SBSpacing.md,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(SBRadius.full),
+                ),
               ),
             ),
           ),
@@ -95,12 +105,17 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  child: Semantics(
+                    header: true,
+                    label: semanticLabel ?? title,
+                    excludeSemantics: true,
+                    child: Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -116,74 +131,85 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
           const Divider(),
           // List
           Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              physics: const BouncingScrollPhysics(),
-              itemCount: options.length,
-              padding: EdgeInsets.only(
-                top: SBSpacing.sm,
-                bottom: bottomPadding > 0 ? bottomPadding : SBSpacing.lg,
-              ),
-              itemBuilder: (context, index) {
-                final option = options[index];
-                final isSelected = option.value == selectedValue;
-                final label =
-                    option.subtitle == null || option.subtitle!.isEmpty
-                    ? option.label
-                    : '${option.label}. ${option.subtitle}';
-
-                return Semantics(
-                  button: true,
-                  selected: isSelected,
-                  label: label,
-                  onTap: () => onSelected(option.value),
-                  excludeSemantics: true,
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: SBSpacing.lg,
-                    ),
-                    leading: option.icon != null
-                        ? Icon(
-                            option.icon,
-                            color: isSelected
-                                ? colorScheme.primary
-                                : colorScheme.onSurfaceVariant,
-                          )
-                        : null,
-                    title: Text(
-                      option.label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: isSelected
-                            ? colorScheme.primary
-                            : colorScheme.onSurface,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+            child: options.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(SBSpacing.xxl),
+                    child: Text(
+                      emptyLabel,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    subtitle: option.subtitle != null
-                        ? Text(
-                            option.subtitle!,
+                  )
+                : ListView.builder(
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: options.length,
+                    padding: EdgeInsets.only(
+                      top: SBSpacing.sm,
+                      bottom: bottomPadding > 0 ? bottomPadding : SBSpacing.lg,
+                    ),
+                    itemBuilder: (context, index) {
+                      final option = options[index];
+                      final isSelected = option.value == selectedValue;
+                      final label =
+                          option.subtitle == null || option.subtitle!.isEmpty
+                          ? option.label
+                          : '${option.label}. ${option.subtitle}';
+
+                      return Semantics(
+                        button: true,
+                        selected: isSelected,
+                        label: label,
+                        onTap: () => onSelected(option.value),
+                        excludeSemantics: true,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: SBSpacing.lg,
+                          ),
+                          leading: option.icon != null
+                              ? Icon(
+                                  option.icon,
+                                  color: isSelected
+                                      ? colorScheme.primary
+                                      : colorScheme.onSurfaceVariant,
+                                )
+                              : null,
+                          title: Text(
+                            option.label,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: isSelected
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                             ),
-                          )
-                        : null,
-                    trailing: isSelected
-                        ? Icon(
-                            Icons.check_circle_rounded,
-                            color: colorScheme.primary,
-                          )
-                        : null,
-                    onTap: () => onSelected(option.value),
+                          ),
+                          subtitle: option.subtitle != null
+                              ? Text(
+                                  option.subtitle!,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                )
+                              : null,
+                          trailing: isSelected
+                              ? Icon(
+                                  Icons.check_circle_rounded,
+                                  color: colorScheme.primary,
+                                )
+                              : null,
+                          onTap: () => onSelected(option.value),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),
