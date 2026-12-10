@@ -18,7 +18,8 @@ class SbMarqueeText extends StatefulWidget {
   State<SbMarqueeText> createState() => _SbMarqueeTextState();
 }
 
-class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProviderStateMixin {
+class _SbMarqueeTextState extends State<SbMarqueeText>
+    with SingleTickerProviderStateMixin {
   late ScrollController _scrollController;
   late AnimationController _animationController;
   final _key = GlobalKey();
@@ -70,7 +71,12 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
   @override
   void didUpdateWidget(covariant SbMarqueeText oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.text != widget.text || oldWidget.velocity != widget.velocity) {
+    if (oldWidget.text != widget.text ||
+        oldWidget.velocity != widget.velocity ||
+        oldWidget.blankSpace != widget.blankSpace ||
+        oldWidget.style != widget.style) {
+      _animationController.stop();
+      if (_scrollController.hasClients) _scrollController.jumpTo(0);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _calculateScroll();
       });
@@ -79,20 +85,26 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
 
   void _calculateScroll() {
     if (!mounted) return;
-    
-    final RenderBox? renderBox = _key.currentContext?.findRenderObject() as RenderBox?;
+
+    final RenderBox? renderBox =
+        _key.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox != null) {
       final containerWidth = renderBox.size.width;
-      
-      // Calculate text width
+      if (containerWidth <= 0) return;
+
+      // Calculate text width with the ambient direction and text scale: a
+      // hardcoded LTR 1x painter measured a different width than the Text
+      // actually renders, so large-font or RTL labels either never scrolled
+      // or scrolled with the wrong distance.
       final textPainter = TextPainter(
         text: TextSpan(text: widget.text, style: widget.style),
         maxLines: 1,
-        textDirection: TextDirection.ltr,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
       )..layout();
-      
       _textWidth = textPainter.size.width;
-      
+      textPainter.dispose();
+
       setState(() {
         _needsScroll = _textWidth > containerWidth;
       });
@@ -109,6 +121,7 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
   }
 
   void _startAnimation() {
+    if (!mounted || _reduceMotion || !_needsScroll) return;
     _animationController.stop();
     _animationController.reset();
 
@@ -119,8 +132,9 @@ class _SbMarqueeTextState extends State<SbMarqueeText> with SingleTickerProvider
     final pixelsPerSecond = widget.velocity <= 0 ? 30.0 : widget.velocity;
     final durationMs = ((distance / pixelsPerSecond) * 1000).round();
 
-    _animationController.duration =
-        Duration(milliseconds: durationMs < 1 ? 1 : durationMs);
+    _animationController.duration = Duration(
+      milliseconds: durationMs < 1 ? 1 : durationMs,
+    );
     _scrollDistance = distance;
 
     _animationController.forward().then((_) {

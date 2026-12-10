@@ -62,8 +62,11 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
   @override
   void didUpdateWidget(covariant SbAnimatedMarquee oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.text != oldWidget.text) {
-      // A new label must be measured again, and the old loop must stop
+    if (widget.text != oldWidget.text ||
+        widget.velocity != oldWidget.velocity ||
+        widget.blankSpace != oldWidget.blankSpace ||
+        widget.pauseDuration != oldWidget.pauseDuration) {
+      // A new label/speed must be measured again, and the old loop must stop
       // scrolling text that no longer exists.
       _scrolling = false;
       if (_scrollController.hasClients) {
@@ -96,15 +99,26 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
 
     await Future.delayed(widget.pauseDuration);
 
-    if (!mounted) return;
+    // The scroll view can disappear while the pause is pending (a rebuild
+    // swaps the marquee for a plain label, reduce-motion turns on, etc.).
+    // Reading `position` on a detached controller throws.
+    if (!mounted || _reduceMotion || !_scrollController.hasClients) {
+      _scrolling = false;
+      return;
+    }
 
     final maxScrollExtent = _scrollController.position.maxScrollExtent;
+    if (maxScrollExtent <= 0) {
+      _scrolling = false;
+      return;
+    }
     // A zero velocity divided to Infinity, and Duration's constructor throws
     // on a non-finite inMilliseconds (UnsupportedError inside the async
     // callback, so nothing rendered).
     final pixelsPerSecond = widget.velocity <= 0 ? 50.0 : widget.velocity;
+    final durationMs = ((maxScrollExtent / pixelsPerSecond) * 1000).round();
     final scrollDuration = Duration(
-      milliseconds: ((maxScrollExtent / pixelsPerSecond) * 1000).round(),
+      milliseconds: durationMs < 1 ? 1 : durationMs,
     );
 
     await _scrollController.animateTo(
@@ -113,7 +127,10 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
       curve: Curves.linear,
     );
 
-    if (!mounted) return;
+    if (!mounted || !_scrollController.hasClients) {
+      _scrolling = false;
+      return;
+    }
 
     _scrollController.jumpTo(0.0);
 
@@ -140,15 +157,13 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
           maxLines: 1,
           // With motion disabled the label cannot slide, so it clips with an
           // ellipsis instead of silently overflowing off-screen.
-          overflow:
-              _reduceMotion ? TextOverflow.ellipsis : TextOverflow.visible,
+          overflow: _reduceMotion
+              ? TextOverflow.ellipsis
+              : TextOverflow.visible,
         );
 
         if (_reduceMotion) {
-          return Align(
-            alignment: Alignment.centerLeft,
-            child: textWidget,
-          );
+          return Align(alignment: Alignment.centerLeft, child: textWidget);
         }
 
         return SingleChildScrollView(

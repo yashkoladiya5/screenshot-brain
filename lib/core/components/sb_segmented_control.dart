@@ -30,7 +30,8 @@ class SbSegmentedControl extends StatelessWidget {
         ? 0
         : selectedIndex.clamp(0, segments.length - 1);
     return Semantics(
-      label: semanticLabel,
+      container: true,
+      label: semanticLabel ?? 'Segmented control',
       child: Opacity(
         opacity: enabled ? 1 : 0.5,
         child: Container(
@@ -48,12 +49,17 @@ class SbSegmentedControl extends StatelessWidget {
                 child: Semantics(
                   selected: isSelected,
                   button: true,
+                  enabled: enabled,
                   label: segments[index],
+                  excludeSemantics: true,
                   child: GestureDetector(
                     onTap: enabled ? () => onSegmentChanged(index) : null,
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       curve: Curves.easeInOut,
+                      constraints: const BoxConstraints(
+                        minHeight: SBSizes.minTouchTarget,
+                      ),
                       padding: const EdgeInsets.symmetric(
                         vertical: SBSpacing.sm,
                       ),

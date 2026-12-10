@@ -41,10 +41,15 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
   @override
   void initState() {
     super.initState();
-    _currentRating = widget.initialRating;
+    _currentRating = _clampRating(widget.initialRating, widget.maxRating);
+    _buildControllers();
+  }
 
+  int _clampRating(int rating, int max) => rating.clamp(0, max <= 0 ? 0 : max);
+
+  void _buildControllers() {
     _controllers = List.generate(
-      widget.maxRating,
+      widget.maxRating <= 0 ? 0 : widget.maxRating,
       (index) => AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 300),
@@ -66,9 +71,26 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
     }).toList();
 
     // Set initial state without animation
-    for (int i = 0; i < widget.maxRating; i++) {
+    for (int i = 0; i < _controllers.length; i++) {
       if (i < _currentRating) {
         _controllers[i].value = 1.0;
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SbAnimatedRating oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.maxRating != oldWidget.maxRating) {
+      for (final controller in _controllers) {
+        controller.dispose();
+      }
+      _currentRating = _clampRating(_currentRating, widget.maxRating);
+      _buildControllers();
+    } else if (widget.initialRating != oldWidget.initialRating) {
+      _currentRating = _clampRating(widget.initialRating, widget.maxRating);
+      for (var i = 0; i < _controllers.length; i++) {
+        _controllers[i].value = i < _currentRating ? 1.0 : 0.0;
       }
     }
   }

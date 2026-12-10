@@ -14,17 +14,24 @@ class SbShimmer extends StatefulWidget {
   State<SbShimmer> createState() => _SbShimmerState();
 }
 
-class _SbShimmerState extends State<SbShimmer> with SingleTickerProviderStateMixin {
+class _SbShimmerState extends State<SbShimmer>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+  }
+
+  @override
+  void didUpdateWidget(covariant SbShimmer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
+    }
   }
 
   @override
@@ -50,9 +57,13 @@ class _SbShimmerState extends State<SbShimmer> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
-    final baseColor = colorScheme.surfaceContainerHighest.withValues(alpha: 0.2);
-    final highlightColor = colorScheme.surfaceContainerHighest.withValues(alpha: 0.6);
+
+    final baseColor = colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.2,
+    );
+    final highlightColor = colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.6,
+    );
 
     return AnimatedBuilder(
       animation: _controller,
@@ -65,7 +76,9 @@ class _SbShimmerState extends State<SbShimmer> with SingleTickerProviderStateMix
               stops: const [0.1, 0.3, 0.4],
               begin: const Alignment(-1.0, -0.3),
               end: const Alignment(1.0, 0.3),
-              transform: _SlidingGradientTransform(slidePercent: _controller.value),
+              transform: _SlidingGradientTransform(
+                slidePercent: _controller.value,
+              ),
             ).createShader(bounds);
           },
           child: child,
@@ -83,6 +96,10 @@ class _SlidingGradientTransform extends GradientTransform {
 
   @override
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
-    return Matrix4.translationValues(bounds.width * (slidePercent * 2 - 1), 0.0, 0.0);
+    return Matrix4.translationValues(
+      bounds.width * (slidePercent * 2 - 1),
+      0.0,
+      0.0,
+    );
   }
 }
