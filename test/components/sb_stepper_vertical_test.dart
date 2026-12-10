@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_stepper_vertical.dart';
 
@@ -72,5 +73,38 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('SbStepperVertical exposes step semantics', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const SbStepperVertical(
+          steps: ['Account', 'Payment', 'Review'],
+          currentStep: 1,
+        ),
+      ),
+    );
+    expect(
+      find.bySemanticsLabel('Step 2 of 3: Payment'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('SbStepperVertical clamps an out-of-range current step', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const SbStepperVertical(
+          steps: ['Account', 'Payment', 'Review'],
+          currentStep: 99,
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Step 3 of 3: Review'),
+    );
+    expect(node.hasFlag(SemanticsFlag.isSelected), isTrue);
   });
 }
