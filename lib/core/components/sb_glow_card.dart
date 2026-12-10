@@ -24,7 +24,8 @@ class SbGlowCard extends StatefulWidget {
   State<SbGlowCard> createState() => _SbGlowCardState();
 }
 
-class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateMixin {
+class _SbGlowCardState extends State<SbGlowCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
   Offset _mousePosition = Offset.zero;
@@ -61,10 +62,10 @@ class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateM
 
   void _onHover(PointerEvent event) {
     if (!mounted) return;
-    
+
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final localPosition = renderBox.globalToLocal(event.position);
-    
+
     setState(() {
       _mousePosition = localPosition;
     });
@@ -72,13 +73,16 @@ class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
       onHover: _onHover,
       onExit: (_) => setState(() => _isHovering = false),
       child: SizedBox(
-        width: widget.width,
-        height: widget.height,
+        width: width,
+        height: height,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -88,7 +92,9 @@ class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateM
               builder: (context, child) {
                 return Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(widget.borderRadius + 2), // Slightly larger to form a border
+                    borderRadius: BorderRadius.circular(
+                      radius + 2,
+                    ), // Slightly larger to form a border
                     gradient: SweepGradient(
                       center: Alignment.center,
                       startAngle: 0.0,
@@ -99,15 +105,17 @@ class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateM
                         widget.glowColor.withValues(alpha: 0.1),
                       ],
                       stops: const [0.0, 0.5, 1.0],
-                      transform: GradientRotation(_controller.value * math.pi * 2), // Rotate the gradient
+                      transform: GradientRotation(
+                        _controller.value * math.pi * 2,
+                      ), // Rotate the gradient
                     ),
                     boxShadow: [
                       BoxShadow(
                         color: widget.glowColor.withValues(alpha: 0.3),
                         blurRadius: 20,
                         spreadRadius: 2,
-                      )
-                    ]
+                      ),
+                    ],
                   ),
                 );
               },
@@ -115,20 +123,25 @@ class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateM
 
             // 2. The main physical card (Middle layer, slightly smaller to reveal border)
             Padding(
-              padding: const EdgeInsets.all(2.0), // Thickness of the glowing border
+              padding: const EdgeInsets.all(
+                2.0,
+              ), // Thickness of the glowing border
               child: Container(
                 decoration: BoxDecoration(
                   color: widget.baseColor,
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderRadius: BorderRadius.circular(radius),
                 ),
-                clipBehavior: Clip.antiAlias, // So the inner glow doesn't bleed out
+                clipBehavior:
+                    Clip.antiAlias, // So the inner glow doesn't bleed out
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     // 3. The interactive cursor tracking radial glow (Inner layer)
                     if (_isHovering)
                       Positioned(
-                        left: _mousePosition.dx - 150, // Center the radial gradient on cursor
+                        left:
+                            _mousePosition.dx -
+                            150, // Center the radial gradient on cursor
                         top: _mousePosition.dy - 150,
                         child: Container(
                           width: 300,
@@ -145,7 +158,7 @@ class _SbGlowCardState extends State<SbGlowCard> with SingleTickerProviderStateM
                           ),
                         ),
                       ),
-                      
+
                     // 4. The actual content (Top layer)
                     widget.child,
                   ],

@@ -69,7 +69,6 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
     _fadeController.reverse();
   }
 
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -85,6 +84,9 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
     final border =
         widget.borderColor ??
         theme.colorScheme.outlineVariant.withValues(alpha: 0.2);
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
 
     return MouseRegion(
       onHover: _onPointerMove,
@@ -94,16 +96,16 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
             _onPointerMove(PointerHoverEvent(position: details.localPosition)),
         onPanEnd: (_) => _onPointerExit(const PointerExitEvent()),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(widget.borderRadius),
+          borderRadius: BorderRadius.circular(radius),
           child: Stack(
             children: [
               // 1. Base Background
               Container(
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 decoration: BoxDecoration(
                   color: bg,
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderRadius: BorderRadius.circular(radius),
                   border: Border.all(color: border),
                 ),
               ),
@@ -126,13 +128,10 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
                             // 0/0, and clamp passes NaN through, which the
                             // Alignment behind FractionalOffset rejects.
                             center: FractionalOffset(
-                              (_pointerPosition.dx /
-                                      (widget.width <= 0 ? 1.0 : widget.width))
+                              (_pointerPosition.dx / (width <= 0 ? 1.0 : width))
                                   .clamp(0.0, 1.0),
                               (_pointerPosition.dy /
-                                      (widget.height <= 0
-                                          ? 1.0
-                                          : widget.height))
+                                      (height <= 0 ? 1.0 : height))
                                   .clamp(0.0, 1.0),
                             ),
                             radius: 1.5,

@@ -10,6 +10,9 @@ class SbGlowingBorderCard extends StatefulWidget {
   final List<Color> glowColors;
   final Color backgroundColor;
 
+  /// Optional screen-reader label; child content is still announced.
+  final String? semanticLabel;
+
   const SbGlowingBorderCard({
     super.key,
     required this.child,
@@ -18,6 +21,7 @@ class SbGlowingBorderCard extends StatefulWidget {
     this.borderWidth = 3.0,
     this.borderRadius = 16.0,
     this.backgroundColor = const Color(0xFF1E1E1E),
+    this.semanticLabel,
     this.glowColors = const [
       Colors.red,
       Colors.blue,
@@ -74,57 +78,61 @@ class _SbGlowingBorderCardState extends State<SbGlowingBorderCard>
     final colors = widget.glowColors.length >= 2
         ? widget.glowColors
         : [Colors.red, Colors.blue];
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // The rotating gradient border (slightly larger than inner card)
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                return Transform.rotate(
-                  angle: _controller.value * 2 * math.pi,
-                  child: Container(
-                    // Make it significantly larger than the box so the rotating gradient corners don't clip
-                    width: width * 1.5,
-                    height: width * 1.5,
-                    decoration: BoxDecoration(
-                      gradient: SweepGradient(colors: colors),
+    return Semantics(
+      container: true,
+      label: widget.semanticLabel,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // The rotating gradient border (slightly larger than inner card)
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  return Transform.rotate(
+                    angle: _controller.value * 2 * math.pi,
+                    child: Container(
+                      // Make it significantly larger than the box so the rotating gradient corners don't clip
+                      width: width * 1.5,
+                      height: width * 1.5,
+                      decoration: BoxDecoration(
+                        gradient: SweepGradient(colors: colors),
+                      ),
                     ),
+                  );
+                },
+              ),
+
+              // Heavy blur on the rotating gradient to create a "glow" bleed effect
+              Positioned.fill(
+                child: BackdropFilter(
+                  filter: ColorFilter.mode(
+                    Colors.black.withValues(alpha: 0.1),
+                    BlendMode.darken,
                   ),
-                );
-              },
-            ),
-
-            // Heavy blur on the rotating gradient to create a "glow" bleed effect
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ColorFilter.mode(
-                  Colors.black.withValues(alpha: 0.1),
-                  BlendMode.darken,
-                ),
-                child: Container(color: Colors.transparent),
-              ),
-            ),
-
-            // The inner solid card that masks out the center of the gradient
-            Container(
-              width: math.max(0.0, width - (borderWidth * 2)),
-              height: math.max(0.0, height - (borderWidth * 2)),
-              decoration: BoxDecoration(
-                color: widget.backgroundColor,
-                borderRadius: BorderRadius.circular(
-                  math.max(0.0, radius - borderWidth),
+                  child: Container(color: Colors.transparent),
                 ),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: widget.child,
-            ),
-          ],
+
+              // The inner solid card that masks out the center of the gradient
+              Container(
+                width: math.max(0.0, width - (borderWidth * 2)),
+                height: math.max(0.0, height - (borderWidth * 2)),
+                decoration: BoxDecoration(
+                  color: widget.backgroundColor,
+                  borderRadius: BorderRadius.circular(
+                    math.max(0.0, radius - borderWidth),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: widget.child,
+              ),
+            ],
+          ),
         ),
       ),
     );
