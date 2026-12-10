@@ -61,12 +61,17 @@ class _SbTypingTextState extends State<SbTypingText>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _cursorController
         ..stop()
         ..value = 0.5;
+      // Typing itself is motion; reduced motion shows the final copy at once.
+      _typingTimer?.cancel();
+      if (_displayedText != widget.text) {
+        _displayedText = widget.text;
+        _currentIndex = widget.text.length;
+      }
     } else if (!_cursorController.isAnimating) {
       _cursorController.repeat();
     }
@@ -75,11 +80,18 @@ class _SbTypingTextState extends State<SbTypingText>
   @override
   void didUpdateWidget(SbTypingText oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.text != oldWidget.text) {
+    if (widget.cursorBlinkSpeed != oldWidget.cursorBlinkSpeed) {
+      _cursorController.duration = widget.cursorBlinkSpeed;
+      if (!_reduceMotion && !_cursorController.isAnimating) {
+        _cursorController.repeat();
+      }
+    }
+    if (widget.text != oldWidget.text ||
+        widget.typingSpeed != oldWidget.typingSpeed) {
       _typingTimer?.cancel();
       _displayedText = '';
       _currentIndex = 0;
-      _startTyping();
+      if (!_reduceMotion) _startTyping();
     }
   }
 
@@ -114,33 +126,37 @@ class _SbTypingTextState extends State<SbTypingText>
     final textStyle = widget.style ?? theme.textTheme.bodyMedium;
     final cColor = widget.cursorColor ?? theme.colorScheme.primary;
 
-    return RichText(
-      textAlign: widget.textAlign ?? TextAlign.start,
-      text: TextSpan(
-        children: [
-          TextSpan(text: _displayedText, style: textStyle),
-          if (widget.showCursor)
-            WidgetSpan(
-              alignment: PlaceholderAlignment.baseline,
-              baseline: TextBaseline.alphabetic,
-              child: AnimatedBuilder(
-                animation: _cursorAnimation,
-                builder: (context, child) {
-                  return Opacity(
-                    // Create a stepped blink effect rather than smooth fade
-                    opacity: _cursorAnimation.value > 0.5 ? 1.0 : 0.0,
-                    child: Text(
-                      widget.cursorChar,
-                      style: textStyle?.copyWith(
-                        color: cColor,
-                        fontWeight: FontWeight.bold,
+    return Semantics(
+      label: widget.text,
+      excludeSemantics: true,
+      child: RichText(
+        textAlign: widget.textAlign ?? TextAlign.start,
+        text: TextSpan(
+          children: [
+            TextSpan(text: _displayedText, style: textStyle),
+            if (widget.showCursor)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.baseline,
+                baseline: TextBaseline.alphabetic,
+                child: AnimatedBuilder(
+                  animation: _cursorAnimation,
+                  builder: (context, child) {
+                    return Opacity(
+                      // Create a stepped blink effect rather than smooth fade
+                      opacity: _cursorAnimation.value > 0.5 ? 1.0 : 0.0,
+                      child: Text(
+                        widget.cursorChar,
+                        style: textStyle?.copyWith(
+                          color: cColor,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

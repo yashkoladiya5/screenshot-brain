@@ -43,21 +43,27 @@ class _SbBouncyTextState extends State<SbBouncyText>
 
     _controller = AnimationController(vsync: this, duration: totalDuration);
 
+    _buildAnimations();
+
+    if (widget.autoPlay) {
+      _controller.forward();
+    }
+  }
+
+  void _buildAnimations() {
     _animations = [];
     final characters = widget.text.characters.toList();
-
-    // Create staggered animations for each letter
+    final totalMs = _controller.duration!.inMilliseconds;
+    final delayMs = widget.letterDelay.isNegative
+        ? 0
+        : widget.letterDelay.inMilliseconds;
     for (int i = 0; i < characters.length; i++) {
-      // Calculate start and end times for this specific letter
-      final double startTime =
-          (i * letterDelay.inMilliseconds) /
-          totalDuration.inMilliseconds;
-      // Each letter takes 600ms to bounce
-      final double endTime = startTime + (600 / totalDuration.inMilliseconds);
-
+      final double startTime = totalMs <= 0 ? 0 : (i * delayMs) / totalMs;
+      final double endTime = totalMs <= 0
+          ? 1
+          : (startTime + (600 / totalMs)).clamp(0.0, 1.0);
       _animations.add(
         TweenSequence<double>([
-          // Jump up
           TweenSequenceItem(
             tween: Tween<double>(
               begin: 0.0,
@@ -65,7 +71,6 @@ class _SbBouncyTextState extends State<SbBouncyText>
             ).chain(CurveTween(curve: Curves.easeOutQuad)),
             weight: 30.0,
           ),
-          // Fall down past the baseline (squish)
           TweenSequenceItem(
             tween: Tween<double>(
               begin: -15.0,
@@ -73,7 +78,6 @@ class _SbBouncyTextState extends State<SbBouncyText>
             ).chain(CurveTween(curve: Curves.easeInQuad)),
             weight: 30.0,
           ),
-          // Settle back to baseline
           TweenSequenceItem(
             tween: Tween<double>(
               begin: 5.0,
@@ -84,14 +88,10 @@ class _SbBouncyTextState extends State<SbBouncyText>
         ]).animate(
           CurvedAnimation(
             parent: _controller,
-            curve: Interval(startTime, endTime.clamp(0.0, 1.0)),
+            curve: Interval(startTime, endTime),
           ),
         ),
       );
-    }
-
-    if (widget.autoPlay) {
-      _controller.forward();
     }
   }
 
@@ -107,6 +107,22 @@ class _SbBouncyTextState extends State<SbBouncyText>
         ..value = 1.0;
     } else if (widget.autoPlay) {
       _controller.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SbBouncyText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.text != oldWidget.text ||
+        widget.letterDelay != oldWidget.letterDelay ||
+        widget.autoPlay != oldWidget.autoPlay) {
+      _controller.stop();
+      _controller.duration = Duration(
+        milliseconds:
+            600 + (widget.text.length * widget.letterDelay.inMilliseconds),
+      );
+      _buildAnimations();
+      if (widget.autoPlay && !_reduceMotion) _controller.forward(from: 0.0);
     }
   }
 

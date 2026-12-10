@@ -10,6 +10,9 @@ class SbGlowText extends StatelessWidget {
   final TextOverflow? overflow;
   final int? maxLines;
 
+  /// Optional screen-reader label; defaults to [text].
+  final String? semanticLabel;
+
   const SbGlowText(
     this.text, {
     super.key,
@@ -20,46 +23,54 @@ class SbGlowText extends StatelessWidget {
     this.textAlign,
     this.overflow,
     this.maxLines,
+    this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     // Create a shadow that acts as a glow
+    final safeBlur = blurRadius.isFinite && blurRadius > 0 ? blurRadius : 0.0;
     final glowShadow = Shadow(
       color: glowColor,
-      blurRadius: blurRadius,
+      blurRadius: safeBlur,
       offset: offset,
     );
 
     // Merge the provided style with the glow shadow
-    final effectiveStyle = style?.copyWith(
-      shadows: [
-        if (style?.shadows != null) ...style!.shadows!,
-        glowShadow,
-        // Add a second stronger shadow to intensify the glow core
-        Shadow(
-          color: glowColor.withValues(alpha: 0.5),
-          blurRadius: blurRadius * 0.5,
-          offset: offset,
-        ),
-      ],
-    ) ?? TextStyle(
-      shadows: [
-        glowShadow,
-        Shadow(
-          color: glowColor.withValues(alpha: 0.5),
-          blurRadius: blurRadius * 0.5,
-          offset: offset,
-        ),
-      ],
-    );
+    final effectiveStyle =
+        style?.copyWith(
+          shadows: [
+            if (style?.shadows != null) ...style!.shadows!,
+            glowShadow,
+            // Add a second stronger shadow to intensify the glow core
+            Shadow(
+              color: glowColor.withValues(alpha: 0.5),
+              blurRadius: safeBlur * 0.5,
+              offset: offset,
+            ),
+          ],
+        ) ??
+        TextStyle(
+          shadows: [
+            glowShadow,
+            Shadow(
+              color: glowColor.withValues(alpha: 0.5),
+              blurRadius: safeBlur * 0.5,
+              offset: offset,
+            ),
+          ],
+        );
 
-    return Text(
-      text,
-      style: effectiveStyle,
-      textAlign: textAlign,
-      overflow: overflow,
-      maxLines: maxLines,
+    return Semantics(
+      label: semanticLabel ?? text,
+      excludeSemantics: true,
+      child: Text(
+        text,
+        style: effectiveStyle,
+        textAlign: textAlign,
+        overflow: overflow,
+        maxLines: maxLines,
+      ),
     );
   }
 }

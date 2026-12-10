@@ -17,7 +17,8 @@ class SbCyberGlitchText extends StatefulWidget {
   State<SbCyberGlitchText> createState() => _SbCyberGlitchTextState();
 }
 
-class _SbCyberGlitchTextState extends State<SbCyberGlitchText> with SingleTickerProviderStateMixin {
+class _SbCyberGlitchTextState extends State<SbCyberGlitchText>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
   final math.Random _random = math.Random();
@@ -65,65 +66,70 @@ class _SbCyberGlitchTextState extends State<SbCyberGlitchText> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        if (!widget.isGlitching || _controller.value == 0) {
-          return Text(widget.text, style: widget.style);
-        }
+    return Semantics(
+      label: widget.text,
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          if (!widget.isGlitching || _controller.value == 0) {
+            return Text(widget.text, style: widget.style);
+          }
 
-        final double intensity = _random.nextDouble() * 4.0 * _controller.value;
-        final double sliceY = _random.nextDouble() * 50; 
-        final double sliceHeight = _random.nextDouble() * 10 + 2; 
+          final double intensity =
+              _random.nextDouble() * 4.0 * _controller.value;
+          final double sliceY = _random.nextDouble() * 50;
+          final double sliceHeight = _random.nextDouble() * 10 + 2;
 
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            // Cyan channel shifted left
-            Transform.translate(
-              offset: Offset(-intensity, 0),
-              child: Text(
-                widget.text,
-                style: widget.style.copyWith(
-                  color: Colors.cyanAccent.withValues(alpha: 0.8),
-                ),
-              ),
-            ),
-            
-            // Red channel shifted right
-            Transform.translate(
-              offset: Offset(intensity, 0),
-              child: Text(
-                widget.text,
-                style: widget.style.copyWith(
-                  color: Colors.redAccent.withValues(alpha: 0.8),
-                ),
-              ),
-            ),
-            
-            // The main text, with a random horizontal slice shifted
-            ClipPath(
-              clipper: _GlitchSliceClipper(sliceY: sliceY, sliceHeight: sliceHeight),
-              child: Transform.translate(
-                offset: Offset(_random.nextDouble() * 8 - 4, 0),
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              // Cyan channel shifted left
+              Transform.translate(
+                offset: Offset(-intensity, 0),
                 child: Text(
                   widget.text,
-                  style: widget.style,
+                  style: widget.style.copyWith(
+                    color: Colors.cyanAccent.withValues(alpha: 0.8),
+                  ),
                 ),
               ),
-            ),
-            
-            // The rest of the main text
-            ClipPath(
-              clipper: _GlitchInverseSliceClipper(sliceY: sliceY, sliceHeight: sliceHeight),
-              child: Text(
-                widget.text,
-                style: widget.style,
+
+              // Red channel shifted right
+              Transform.translate(
+                offset: Offset(intensity, 0),
+                child: Text(
+                  widget.text,
+                  style: widget.style.copyWith(
+                    color: Colors.redAccent.withValues(alpha: 0.8),
+                  ),
+                ),
               ),
-            ),
-          ],
-        );
-      },
+
+              // The main text, with a random horizontal slice shifted
+              ClipPath(
+                clipper: _GlitchSliceClipper(
+                  sliceY: sliceY,
+                  sliceHeight: sliceHeight,
+                ),
+                child: Transform.translate(
+                  offset: Offset(_random.nextDouble() * 8 - 4, 0),
+                  child: Text(widget.text, style: widget.style),
+                ),
+              ),
+
+              // The rest of the main text
+              ClipPath(
+                clipper: _GlitchInverseSliceClipper(
+                  sliceY: sliceY,
+                  sliceHeight: sliceHeight,
+                ),
+                child: Text(widget.text, style: widget.style),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -136,8 +142,7 @@ class _GlitchSliceClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    return Path()
-      ..addRect(Rect.fromLTWH(0, sliceY, size.width, sliceHeight));
+    return Path()..addRect(Rect.fromLTWH(0, sliceY, size.width, sliceHeight));
   }
 
   @override
@@ -155,8 +160,15 @@ class _GlitchInverseSliceClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     return Path()
-      ..addRect(Rect.fromLTWH(0, 0, size.width, sliceY)) 
-      ..addRect(Rect.fromLTWH(0, sliceY + sliceHeight, size.width, size.height - (sliceY + sliceHeight))); 
+      ..addRect(Rect.fromLTWH(0, 0, size.width, sliceY))
+      ..addRect(
+        Rect.fromLTWH(
+          0,
+          sliceY + sliceHeight,
+          size.width,
+          size.height - (sliceY + sliceHeight),
+        ),
+      );
   }
 
   @override
