@@ -22,6 +22,7 @@ class _SbBouncyTextState extends State<SbBouncyText>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late List<Animation<double>> _animations;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -87,7 +88,23 @@ class _SbBouncyTextState extends State<SbBouncyText>
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion == _reduceMotion) return;
+    _reduceMotion = reduceMotion;
+    if (_reduceMotion) {
+      _controller
+        ..stop()
+        ..value = 1.0;
+    } else if (widget.autoPlay) {
+      _controller.forward(from: 0.0);
+    }
+  }
+
   void triggerAnimation() {
+    if (_reduceMotion) return;
     _controller.forward(from: 0.0);
   }
 
@@ -101,28 +118,33 @@ class _SbBouncyTextState extends State<SbBouncyText>
   Widget build(BuildContext context) {
     final characters = widget.text.characters.toList();
 
-    return GestureDetector(
+    return Semantics(
+      label: widget.text,
+      excludeSemantics: true,
       onTap: triggerAnimation,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(characters.length, (index) {
-          final char = characters[index];
-          // Handle spaces which don't need animation wrappers as heavily, but maintain spacing
-          if (char == ' ') {
-            return Text(' ', style: widget.style);
-          }
+      child: GestureDetector(
+        onTap: triggerAnimation,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(characters.length, (index) {
+            final char = characters[index];
+            // Handle spaces which don't need animation wrappers as heavily, but maintain spacing
+            if (char == ' ') {
+              return Text(' ', style: widget.style);
+            }
 
-          return AnimatedBuilder(
-            animation: _animations[index],
-            builder: (context, child) {
-              return Transform.translate(
-                offset: Offset(0, _animations[index].value),
-                child: child,
-              );
-            },
-            child: Text(char, style: widget.style),
-          );
-        }),
+            return AnimatedBuilder(
+              animation: _animations[index],
+              builder: (context, child) {
+                return Transform.translate(
+                  offset: Offset(0, _animations[index].value),
+                  child: child,
+                );
+              },
+              child: Text(char, style: widget.style),
+            );
+          }),
+        ),
       ),
     );
   }

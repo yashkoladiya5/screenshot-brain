@@ -16,22 +16,28 @@ class SbAnimatedCounterText extends StatefulWidget {
   State<SbAnimatedCounterText> createState() => _SbAnimatedCounterTextState();
 }
 
-class _SbAnimatedCounterTextState extends State<SbAnimatedCounterText> with SingleTickerProviderStateMixin {
+class _SbAnimatedCounterTextState extends State<SbAnimatedCounterText>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
   int _oldValue = 0;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
     _oldValue = widget.value;
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
-    _animation = Tween<double>(begin: _oldValue.toDouble(), end: widget.value.toDouble()).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _animation = Tween<double>(
+      begin: _oldValue.toDouble(),
+      end: widget.value.toDouble(),
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -39,10 +45,18 @@ class _SbAnimatedCounterTextState extends State<SbAnimatedCounterText> with Sing
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
       _oldValue = oldWidget.value;
-      _animation = Tween<double>(begin: _oldValue.toDouble(), end: widget.value.toDouble()).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)
-      );
-      _controller.forward(from: 0.0);
+      // Start from the value currently on screen so a retarget mid-flight
+      // does not snap back to the previous target.
+      final from = _animation.value;
+      _animation = Tween<double>(begin: from, end: widget.value.toDouble())
+          .animate(
+            CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+          );
+      if (_reduceMotion) {
+        _controller.value = 1.0;
+      } else {
+        _controller.forward(from: 0.0);
+      }
     }
   }
 
@@ -54,16 +68,22 @@ class _SbAnimatedCounterTextState extends State<SbAnimatedCounterText> with Sing
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        // We use string interpolation to show the exact integer value mid-animation
-        final int displayValue = _animation.value.round();
-        return Text(
-          '$displayValue',
-          style: widget.textStyle ?? Theme.of(context).textTheme.headlineMedium,
-        );
-      },
+    return Semantics(
+      liveRegion: true,
+      label: '${widget.value}',
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: _animation,
+        builder: (context, child) {
+          // We use string interpolation to show the exact integer value mid-animation
+          final int displayValue = _animation.value.round();
+          return Text(
+            '$displayValue',
+            style:
+                widget.textStyle ?? Theme.of(context).textTheme.headlineMedium,
+          );
+        },
+      ),
     );
   }
 }

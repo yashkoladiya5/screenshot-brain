@@ -34,6 +34,8 @@ class _SbLikeButtonState extends State<SbLikeButton>
 
   final math.Random _random = math.Random();
 
+  bool _reduceMotion = false;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +62,18 @@ class _SbLikeButtonState extends State<SbLikeButton>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Jump both effects to their resting end frame instead of leaving a
+      // half-finished bounce frozen on screen.
+      _heartController.value = 1.0;
+      _particlesController.value = 1.0;
+    }
+  }
+
+  @override
   void didUpdateWidget(SbLikeButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isLiked != oldWidget.isLiked && widget.isLiked != _isLiked) {
@@ -78,6 +92,11 @@ class _SbLikeButtonState extends State<SbLikeButton>
   }
 
   void _playAnimation() {
+    if (_reduceMotion) {
+      _heartController.value = 1.0;
+      _particlesController.value = 1.0;
+      return;
+    }
     _heartController.forward(from: 0.0);
     _particlesController.forward(from: 0.0);
   }

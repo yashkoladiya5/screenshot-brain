@@ -30,21 +30,37 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
   late AnimationController _pressController;
 
   bool _isPressed = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    // Controls the idle breathing/pulsing neon glow
+    // Controls the idle breathing/pulsing neon glow. The loop starts in
+    // didChangeDependencies so reduced-motion users never see a single
+    // frame of motion before the preference is read.
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
+    );
 
     // Controls the physical press-down and light-burst effect
     _pressController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 100),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _pulseController
+        ..stop()
+        ..value = 0.5;
+    } else if (!_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+    }
   }
 
   @override
@@ -58,14 +74,22 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
     setState(() {
       _isPressed = true;
     });
-    _pressController.forward();
+    if (_reduceMotion) {
+      _pressController.value = 1;
+    } else {
+      _pressController.forward();
+    }
   }
 
   void _handleTapUp(TapUpDetails details) {
     setState(() {
       _isPressed = false;
     });
-    _pressController.reverse();
+    if (_reduceMotion) {
+      _pressController.value = 0;
+    } else {
+      _pressController.reverse();
+    }
     widget.onTap();
   }
 
@@ -73,7 +97,11 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
     setState(() {
       _isPressed = false;
     });
-    _pressController.reverse();
+    if (_reduceMotion) {
+      _pressController.value = 0;
+    } else {
+      _pressController.reverse();
+    }
   }
 
   @override
@@ -81,6 +109,7 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
     return Semantics(
       button: true,
       label: widget.semanticLabel ?? widget.text,
+      onTap: widget.onTap,
       child: GestureDetector(
         onTapDown: _handleTapDown,
         onTapUp: _handleTapUp,
