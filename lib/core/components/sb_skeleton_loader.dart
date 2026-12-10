@@ -46,8 +46,7 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -70,6 +69,7 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader>
 
     return Semantics(
       label: widget.semanticLabel,
+      liveRegion: true,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _animation,

@@ -38,6 +38,7 @@ class SbPendulumWaveLoader extends StatefulWidget {
     this.stringColor = const Color(0xFF90A4AE),
     this.bobColor = const Color(0xFFFFCA28),
     this.barColor = const Color(0xFF546E7A),
+    this.semanticLabel = 'Loading animation',
   });
 
   /// Stage size.
@@ -67,14 +68,20 @@ class SbPendulumWaveLoader extends StatefulWidget {
   final Color bobColor;
   final Color barColor;
 
+  /// Accessibility label announced while the wave animates.
+  final String semanticLabel;
+
   /// Oscillations of pendulum [index] per common cycle.
   int swingsAt(int index) => baseSwings + index;
 
   /// Small-angle solution `theta_i(t)` in radians at simulation time [t]
   /// seconds.
-  double angleAt(double t, int index) =>
-      amplitudeRadians *
-      math.cos(2 * math.pi * swingsAt(index) * t / cycle.inMicroseconds * 1e6);
+  double angleAt(double t, int index) {
+    final micros = cycle.inMicroseconds;
+    if (micros <= 0) return 0;
+    return amplitudeRadians *
+        math.cos(2 * math.pi * swingsAt(index) * t / micros * 1e6);
+  }
 
   /// Cable length of pendulum [index] in pixels, normalised so the longest
   /// one hangs to `L_max`. From `T = 2π sqrt(L/g)`:
@@ -144,59 +151,66 @@ class _SbPendulumWaveLoaderState extends State<SbPendulumWaveLoader>
     double dt = (elapsed - _lastElapsed).inMicroseconds / 1e6;
     _lastElapsed = elapsed;
     dt = dt.clamp(0.0, 1 / 30);
-    _t += dt * widget.timeScale;
+    // A non-finite time scale from a preference/config would make every
+    // angle NaN and crash the layout with non-finite offsets.
+    final scale = widget.timeScale.isFinite ? widget.timeScale : 1.0;
+    _t += dt * scale;
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _WavePainter(
-                  loader: widget,
-                  t: _t,
-                  stringColor: widget.stringColor,
-                  barColor: widget.barColor,
-                ),
-              ),
-            ),
-            for (int i = 0; i < widget.count; i++)
-              Positioned(
-                left: widget.bobAt(i, _t).dx - widget.bobRadius,
-                top: widget.bobAt(i, _t).dy - widget.bobRadius,
-                child: IgnorePointer(
-                  child: Container(
-                    key: ValueKey<String>('sb-pwl-bob-$i'),
-                    width: widget.bobRadius * 2,
-                    height: widget.bobRadius * 2,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: widget.bobColor,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.4, -0.4),
-                        colors: [
-                          widget.bobColor.withValues(alpha: 0.95),
-                          widget.bobColor.withValues(alpha: 0.55),
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: widget.bobColor.withValues(alpha: 0.35),
-                          blurRadius: 8,
-                        ),
-                      ],
-                    ),
+    return Semantics(
+      label: widget.semanticLabel,
+      liveRegion: true,
+      child: ClipRect(
+        child: SizedBox(
+          width: widget.width,
+          height: widget.height,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _WavePainter(
+                    loader: widget,
+                    t: _t,
+                    stringColor: widget.stringColor,
+                    barColor: widget.barColor,
                   ),
                 ),
               ),
-          ],
+              for (int i = 0; i < widget.count; i++)
+                Positioned(
+                  left: widget.bobAt(i, _t).dx - widget.bobRadius,
+                  top: widget.bobAt(i, _t).dy - widget.bobRadius,
+                  child: IgnorePointer(
+                    child: Container(
+                      key: ValueKey<String>('sb-pwl-bob-$i'),
+                      width: widget.bobRadius * 2,
+                      height: widget.bobRadius * 2,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: widget.bobColor,
+                        gradient: RadialGradient(
+                          center: const Alignment(-0.4, -0.4),
+                          colors: [
+                            widget.bobColor.withValues(alpha: 0.95),
+                            widget.bobColor.withValues(alpha: 0.55),
+                          ],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: widget.bobColor.withValues(alpha: 0.35),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -235,11 +249,7 @@ class _WavePainter extends CustomPainter {
       ..color = stringColor.withValues(alpha: 0.65)
       ..strokeWidth = 1.2;
     for (int i = 0; i < loader.count; i++) {
-      canvas.drawLine(
-        loader.pivotAt(i),
-        loader.bobAt(i, t),
-        string,
-      );
+      canvas.drawLine(loader.pivotAt(i), loader.bobAt(i, t), string);
     }
   }
 

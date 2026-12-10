@@ -49,6 +49,15 @@ class _SbBouncingLoaderState extends State<SbBouncingLoader>
   }
 
   @override
+  void didUpdateWidget(covariant SbBouncingLoader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+      if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
