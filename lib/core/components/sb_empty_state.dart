@@ -52,10 +52,13 @@ class SbEmptyState extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: SBSpacing.xl),
-              Text(
-                title,
-                style: textTheme.headlineSmall,
-                textAlign: TextAlign.center,
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: SBSpacing.sm),

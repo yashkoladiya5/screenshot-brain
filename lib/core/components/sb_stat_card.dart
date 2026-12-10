@@ -56,6 +56,9 @@ class SbStatCard extends StatelessWidget {
 
     return Semantics(
       container: true,
+      // The inner SbCard's semantics are excluded below, so the tappable role
+      // has to be declared here or a tapped stat reads as plain text.
+      button: onTap != null,
       label: [
         '$label: $value',
         ?caption,

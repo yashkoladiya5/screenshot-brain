@@ -69,11 +69,14 @@ class SbSectionHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: textTheme.titleMedium,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: textTheme.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
           const SizedBox(height: SBSpacing.xxs),

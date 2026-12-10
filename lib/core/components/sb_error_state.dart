@@ -30,6 +30,7 @@ class SbErrorState extends StatelessWidget {
     final heightBox = const SizedBox(height: SBSpacing.lg);
     return Semantics(
       container: true,
+      liveRegion: true,
       label: title == null ? message : '$title. $message',
       child: Center(
         child: SingleChildScrollView(
@@ -51,10 +52,13 @@ class SbErrorState extends StatelessWidget {
               ),
               if (title != null) ...[
                 heightBox,
-                Text(
-                  title!,
-                  style: textTheme.titleMedium,
-                  textAlign: TextAlign.center,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title!,
+                    style: textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ],
               const SizedBox(height: SBSpacing.sm),

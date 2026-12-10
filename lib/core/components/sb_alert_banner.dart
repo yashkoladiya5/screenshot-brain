@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
+import '../theme/theme_extensions.dart';
 
 enum SbAlertBannerType { info, success, warning, error }
 
@@ -15,6 +16,9 @@ class SbAlertBanner extends StatelessWidget {
   /// Draws a status icon before the text; on by default.
   final bool showIcon;
 
+  /// Optional screen-reader label; defaults to the title and message.
+  final String? semanticLabel;
+
   const SbAlertBanner({
     super.key,
     required this.message,
@@ -23,6 +27,7 @@ class SbAlertBanner extends StatelessWidget {
     this.action,
     this.title,
     this.showIcon = true,
+    this.semanticLabel,
   });
 
   IconData get _icon => switch (type) {
@@ -32,27 +37,29 @@ class SbAlertBanner extends StatelessWidget {
     SbAlertBannerType.error => Icons.error_outline_rounded,
   };
 
-  Color _getBackgroundColor(ColorScheme colorScheme) {
+  Color _getBackgroundColor(BuildContext context, ColorScheme colorScheme) {
     switch (type) {
       case SbAlertBannerType.info:
         return colorScheme.primaryContainer;
       case SbAlertBannerType.success:
-        return Colors.green.shade100;
+        // Hard-coded Material 100 shades ignored dark mode entirely; the app's
+        // semantic tones have matching dark containers.
+        return context.sb.successContainer;
       case SbAlertBannerType.warning:
-        return Colors.orange.shade100;
+        return context.sb.warningContainer;
       case SbAlertBannerType.error:
         return colorScheme.errorContainer;
     }
   }
 
-  Color _getTextColor(ColorScheme colorScheme) {
+  Color _getTextColor(BuildContext context, ColorScheme colorScheme) {
     switch (type) {
       case SbAlertBannerType.info:
         return colorScheme.onPrimaryContainer;
       case SbAlertBannerType.success:
-        return Colors.green.shade900;
+        return context.sb.success;
       case SbAlertBannerType.warning:
-        return Colors.orange.shade900;
+        return context.sb.warning;
       case SbAlertBannerType.error:
         return colorScheme.onErrorContainer;
     }
@@ -63,67 +70,79 @@ class SbAlertBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final bgColor = _getBackgroundColor(colorScheme);
-    final textColor = _getTextColor(colorScheme);
+    final bgColor = _getBackgroundColor(context, colorScheme);
+    final textColor = _getTextColor(context, colorScheme);
+    final announcement =
+        semanticLabel ?? (title == null ? message : '$title. $message');
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: SBSpacing.md,
-        vertical: SBSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(SBRadius.sm),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (showIcon) ...[
-            Icon(_icon, size: SBSizes.iconMd, color: textColor),
-            const SizedBox(width: SBSpacing.sm),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (title != null)
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: announcement,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.md,
+          vertical: SBSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(SBRadius.sm),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showIcon) ...[
+              Icon(_icon, size: SBSizes.iconMd, color: textColor),
+              const SizedBox(width: SBSpacing.sm),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (title != null)
+                    Text(
+                      title!,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: textColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  if (title != null) const SizedBox(height: 2),
                   Text(
-                    title!,
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    message,
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: textColor,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                if (title != null) const SizedBox(height: 2),
-                Text(
-                  message,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: textColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (action != null) ...[const SizedBox(width: SBSpacing.sm), action!],
-          if (onClose != null) ...[
-            const SizedBox(width: SBSpacing.sm),
-            InkWell(
-              onTap: onClose,
-              borderRadius: BorderRadius.circular(SBRadius.full),
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: Icon(
+            if (action != null) ...[
+              const SizedBox(width: SBSpacing.sm),
+              action!,
+            ],
+            if (onClose != null) ...[
+              const SizedBox(width: SBSpacing.sm),
+              IconButton(
+                tooltip: 'Dismiss',
+                onPressed: onClose,
+                icon: Icon(
                   Icons.close_rounded,
                   size: 18,
                   color: textColor.withValues(alpha: 0.7),
                 ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: SBSizes.minTouchTarget,
+                  minHeight: SBSizes.minTouchTarget,
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
