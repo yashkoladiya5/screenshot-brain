@@ -66,6 +66,9 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
 
     return Semantics(
       label: widget.semanticLabel,
@@ -75,8 +78,8 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader>
           animation: _animation,
           builder: (context, child) {
             return Container(
-              width: widget.width,
-              height: widget.height,
+              width: width,
+              height: height,
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHighest.withValues(
                   alpha: _animation.value,
@@ -84,7 +87,7 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader>
                 shape: widget.isCircular ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: widget.isCircular
                     ? null
-                    : BorderRadius.circular(widget.borderRadius),
+                    : BorderRadius.circular(radius),
               ),
             );
           },

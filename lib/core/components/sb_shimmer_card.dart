@@ -21,7 +21,8 @@ class SbShimmerCard extends StatefulWidget {
   State<SbShimmerCard> createState() => _SbShimmerCardState();
 }
 
-class _SbShimmerCardState extends State<SbShimmerCard> with SingleTickerProviderStateMixin {
+class _SbShimmerCardState extends State<SbShimmerCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
 
@@ -37,8 +38,7 @@ class _SbShimmerCardState extends State<SbShimmerCard> with SingleTickerProvider
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -59,31 +59,37 @@ class _SbShimmerCardState extends State<SbShimmerCard> with SingleTickerProvider
     final theme = Theme.of(context);
     final base = widget.baseColor ?? theme.colorScheme.surfaceContainerHighest;
     final highlight = widget.highlightColor ?? theme.colorScheme.surface;
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            gradient: LinearGradient(
-              begin: const Alignment(-1.0, -0.5),
-              end: const Alignment(2.0, 0.5),
-              stops: const [0.0, 0.3, 0.6, 1.0],
-              colors: [
-                base,
-                base,
-                highlight,
-                base,
-              ],
-              // Slide the gradient across the container based on the animation value
-              transform: _SlidingGradientTransform(slidePercent: _controller.value),
-            ),
-          ),
-        );
-      },
+    return Semantics(
+      label: 'Loading',
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return Container(
+              width: width,
+              height: height,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                gradient: LinearGradient(
+                  begin: const Alignment(-1.0, -0.5),
+                  end: const Alignment(2.0, 0.5),
+                  stops: const [0.0, 0.3, 0.6, 1.0],
+                  colors: [base, base, highlight, base],
+                  // Slide the gradient across the container based on the animation value
+                  transform: _SlidingGradientTransform(
+                    slidePercent: _controller.value,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

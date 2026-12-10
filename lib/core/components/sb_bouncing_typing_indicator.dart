@@ -64,21 +64,23 @@ class _SbBouncingTypingIndicatorState extends State<SbBouncingTypingIndicator>
   @override
   Widget build(BuildContext context) {
     final dots = widget.dotCount.clamp(1, 5);
+    final width = widget.bubbleWidth < 0 ? 0.0 : widget.bubbleWidth;
+    final height = widget.bubbleHeight < 0 ? 0.0 : widget.bubbleHeight;
     return Semantics(
       label: widget.semanticLabel,
       liveRegion: true,
       child: SizedBox(
-        width: widget.bubbleWidth,
-        height: widget.bubbleHeight,
+        width: width,
+        height: height,
         child: Stack(
           alignment: Alignment.center,
           children: [
             Container(
-              width: widget.bubbleWidth,
-              height: widget.bubbleHeight,
+              width: width,
+              height: height,
               decoration: BoxDecoration(
                 color: widget.bubbleColor,
-                borderRadius: BorderRadius.circular(widget.bubbleHeight / 2),
+                borderRadius: BorderRadius.circular(height / 2),
               ),
             ),
 

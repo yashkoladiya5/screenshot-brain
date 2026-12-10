@@ -17,7 +17,8 @@ class SbSkeleton extends StatefulWidget {
   State<SbSkeleton> createState() => _SbSkeletonState();
 }
 
-class _SbSkeletonState extends State<SbSkeleton> with SingleTickerProviderStateMixin {
+class _SbSkeletonState extends State<SbSkeleton>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
   late Animation<double> _animation;
@@ -29,17 +30,17 @@ class _SbSkeletonState extends State<SbSkeleton> with SingleTickerProviderStateM
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     );
-    
-    _animation = Tween<double>(begin: 0.3, end: 0.7).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+
+    _animation = Tween<double>(
+      begin: 0.3,
+      end: 0.7,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -59,19 +60,28 @@ class _SbSkeletonState extends State<SbSkeleton> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final baseColor = colorScheme.outlineVariant;
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
 
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            color: baseColor.withValues(alpha: _animation.value),
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-          ),
-        );
-      },
+    return Semantics(
+      label: 'Loading',
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            return Container(
+              width: width,
+              height: height,
+              decoration: BoxDecoration(
+                color: baseColor.withValues(alpha: _animation.value),
+                borderRadius: BorderRadius.circular(radius),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

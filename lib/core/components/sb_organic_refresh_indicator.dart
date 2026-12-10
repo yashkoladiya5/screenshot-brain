@@ -32,6 +32,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
 
   double _pullDistance = 0.0;
   bool _isRefreshing = false;
+  Animation<double>? _pullAnimation;
 
   @override
   void initState() {
@@ -42,14 +43,31 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
       // throws UnsupportedError from initState and took the whole scroll view
       // down with it.
       duration: Duration(
-        milliseconds: (1500 / math.max(0.01, widget.animSpeedFactor)).round(),
+        milliseconds:
+            (1500 /
+                    math.max(
+                      0.01,
+                      widget.animSpeedFactor.isFinite &&
+                              widget.animSpeedFactor > 0
+                          ? widget.animSpeedFactor
+                          : 1.0,
+                    ))
+                .round(),
       ),
     )..repeat();
 
-    _pullController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
+    _pullController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 300),
+        )..addListener(() {
+          if (!mounted) return;
+          final animation = _pullAnimation;
+          if (animation == null) return;
+          setState(() {
+            _pullDistance = animation.value;
+          });
+        });
   }
 
   @override
@@ -82,7 +100,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
         setState(() {
           _pullDistance = (notification.metrics.pixels.abs() * 0.5).clamp(
             0.0,
-            widget.height,
+            widget.height < 0 ? 0.0 : widget.height,
           );
         });
       } else if (_pullDistance > 0) {
@@ -91,7 +109,8 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
         });
       }
     } else if (notification is ScrollEndNotification) {
-      if (_pullDistance >= widget.height * 0.8) {
+      final targetHeight = widget.height < 0 ? 0.0 : widget.height;
+      if (_pullDistance >= targetHeight * 0.8) {
         _triggerRefresh();
       } else {
         _snapBack();
@@ -107,60 +126,51 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
 
     _pullController.duration = const Duration(milliseconds: 200);
 
-    final animation = Tween<double>(begin: _pullDistance, end: widget.height)
-        .animate(
+    _pullAnimation =
+        Tween<double>(
+          begin: _pullDistance,
+          end: widget.height < 0 ? 0.0 : widget.height,
+        ).animate(
           CurvedAnimation(parent: _pullController, curve: Curves.easeOutCubic),
         );
-
-    animation.addListener(() {
-      if (mounted) {
-        setState(() {
-          _pullDistance = animation.value;
-        });
-      }
-    });
 
     await _pullController.forward(from: 0.0);
     if (!mounted) return;
 
-    await widget.onRefresh();
-    if (!mounted) return;
-
-    await _snapBack();
-    if (!mounted) return;
-
-    setState(() {
-      _isRefreshing = false;
-    });
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) {
+        await _snapBack();
+        if (mounted) {
+          setState(() {
+            _isRefreshing = false;
+          });
+        }
+      }
+    }
   }
 
   Future<void> _snapBack() async {
     _pullController.duration = const Duration(milliseconds: 400);
 
-    final animation = Tween<double>(begin: _pullDistance, end: 0.0).animate(
+    _pullAnimation = Tween<double>(begin: _pullDistance, end: 0.0).animate(
       CurvedAnimation(parent: _pullController, curve: Curves.elasticOut),
     );
-
-    animation.addListener(() {
-      if (mounted) {
-        setState(() {
-          _pullDistance = animation.value;
-        });
-      }
-    });
 
     await _pullController.forward(from: 0.0);
   }
 
   @override
   Widget build(BuildContext context) {
+    final height = widget.height < 0 ? 0.0 : widget.height;
     return Stack(
       children: [
         Positioned(
           top: 0,
           left: 0,
           right: 0,
-          height: widget.height,
+          height: height,
           child: Container(color: widget.backgroundColor),
         ),
 
@@ -177,9 +187,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
                   animationValue: _waveController.value,
                   color: widget.liquidColor,
                   waveHeight:
-                      (_pullDistance /
-                          (widget.height <= 0 ? 1.0 : widget.height)) *
-                      20.0,
+                      (_pullDistance / (height <= 0 ? 1.0 : height)) * 20.0,
                 ),
               );
             },
@@ -194,9 +202,10 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
               // A zero height - the obvious way to hide the indicator - divided
               // the pull distance to NaN, and clamp lets NaN through unchanged,
               // so Opacity got a NaN value and asserted on every frame.
-              opacity:
-                  (_pullDistance / (widget.height <= 0 ? 1.0 : widget.height))
-                      .clamp(0.0, 1.0),
+              opacity: (_pullDistance / (height <= 0 ? 1.0 : height)).clamp(
+                0.0,
+                1.0,
+              ),
               child: Transform.rotate(
                 angle: _pullDistance * 0.05,
                 child: const Icon(Icons.refresh, color: Colors.white, size: 30),
