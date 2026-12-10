@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_expanding_cards.dart';
 
@@ -58,7 +57,7 @@ void main() {
     await tester.tap(find.text('Two').first);
     await tester.pumpAndSettle();
     final node = tester.getSemantics(find.bySemanticsLabel('Two'));
-    expect(node.hasFlag(SemanticsFlag.isSelected), isTrue);
+    expect(node.flagsCollection.isSelected, isTrue);
   });
 
   testWidgets('SbExpandingCards labels cards with their subtitle', (
@@ -95,14 +94,8 @@ void main() {
             body: Center(
               child: SbExpandingCards(
                 items: [
-                  SbExpandingCardItem(
-                    title: 'One',
-                    image: MemoryImage(_pixel),
-                  ),
-                  SbExpandingCardItem(
-                    title: 'Two',
-                    image: MemoryImage(_pixel),
-                  ),
+                  SbExpandingCardItem(title: 'One', image: MemoryImage(_pixel)),
+                  SbExpandingCardItem(title: 'Two', image: MemoryImage(_pixel)),
                 ],
               ),
             ),

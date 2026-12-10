@@ -9,9 +9,7 @@ Widget _host(Widget child) => MaterialApp(
 void main() {
   testWidgets('SbPagination shows the current page and total', (tester) async {
     await tester.pumpWidget(
-      _host(
-        SbPagination(currentPage: 2, totalPages: 5, onPageChanged: (_) {}),
-      ),
+      _host(SbPagination(currentPage: 2, totalPages: 5, onPageChanged: (_) {})),
     );
     expect(find.text('Page 2 of 5'), findsOneWidget);
   });
@@ -76,11 +74,29 @@ void main() {
     expect(calls, 0);
   });
 
-  testWidgets('SbPagination announces the page as a live region', (tester) async {
+  testWidgets('SbPagination disables both arrows on a single page', (
+    tester,
+  ) async {
+    var calls = 0;
     await tester.pumpWidget(
       _host(
-        SbPagination(currentPage: 1, totalPages: 2, onPageChanged: (_) {}),
+        SbPagination(
+          currentPage: 1,
+          totalPages: 1,
+          onPageChanged: (_) => calls++,
+        ),
       ),
+    );
+    await tester.tap(find.byTooltip('Previous page'));
+    await tester.tap(find.byTooltip('Next page'));
+    expect(calls, 0);
+  });
+
+  testWidgets('SbPagination announces the page as a live region', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(SbPagination(currentPage: 1, totalPages: 2, onPageChanged: (_) {})),
     );
     expect(find.bySemanticsLabel('Page 1 of 2'), findsOneWidget);
   });

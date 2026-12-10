@@ -28,29 +28,30 @@ void main() {
     expect(changed, 'invoice');
   });
 
-  testWidgets('SbSearchBar clear button empties the field and notifies both callbacks', (
-    tester,
-  ) async {
-    final controller = TextEditingController(text: 'invoice');
-    addTearDown(controller.dispose);
-    final changes = <String>[];
-    var clears = 0;
-    await tester.pumpWidget(
-      _host(
-        SbSearchBar(
-          controller: controller,
-          onChanged: changes.add,
-          onClear: () => clears++,
+  testWidgets(
+    'SbSearchBar clear button empties the field and notifies both callbacks',
+    (tester) async {
+      final controller = TextEditingController(text: 'invoice');
+      addTearDown(controller.dispose);
+      final changes = <String>[];
+      var clears = 0;
+      await tester.pumpWidget(
+        _host(
+          SbSearchBar(
+            controller: controller,
+            onChanged: changes.add,
+            onClear: () => clears++,
+          ),
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.tap(find.byTooltip('Clear search'));
-    await tester.pump();
-    expect(controller.text, isEmpty);
-    expect(clears, 1);
-    expect(changes, ['']);
-  });
+      );
+      await tester.pump();
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pump();
+      expect(controller.text, isEmpty);
+      expect(clears, 1);
+      expect(changes, ['']);
+    },
+  );
 
   testWidgets('SbSearchBar hides the clear button while empty', (tester) async {
     final controller = TextEditingController();
@@ -68,6 +69,23 @@ void main() {
     );
     await tester.tap(find.byTooltip('Filter'));
     expect(filters, 1);
+  });
+
+  testWidgets('SbSearchBar reports submitted text', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    String? submitted;
+    await tester.pumpWidget(
+      _host(
+        SbSearchBar(
+          controller: controller,
+          onSubmitted: (value) => submitted = value,
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'invoice');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    expect(submitted, 'invoice');
   });
 
   testWidgets('SbSearchBar uses the custom semantics label', (tester) async {

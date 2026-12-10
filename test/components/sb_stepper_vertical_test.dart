@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_stepper_vertical.dart';
 
@@ -56,10 +55,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _host(
-        const SbStepperVertical(
-          steps: ['Account', 'Payment'],
-          currentStep: 0,
-        ),
+        const SbStepperVertical(steps: ['Account', 'Payment'], currentStep: 0),
       ),
     );
     await tester.tap(find.text('2'));
@@ -68,9 +64,7 @@ void main() {
 
   testWidgets('SbStepperVertical handles an empty step list', (tester) async {
     await tester.pumpWidget(
-      _host(
-        const SbStepperVertical(steps: [], currentStep: 0),
-      ),
+      _host(const SbStepperVertical(steps: [], currentStep: 0)),
     );
     expect(tester.takeException(), isNull);
   });
@@ -84,10 +78,7 @@ void main() {
         ),
       ),
     );
-    expect(
-      find.bySemanticsLabel('Step 2 of 3: Payment'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('Step 2 of 3: Payment'), findsOneWidget);
   });
 
   testWidgets('SbStepperVertical clamps an out-of-range current step', (
@@ -105,6 +96,6 @@ void main() {
     final node = tester.getSemantics(
       find.bySemanticsLabel('Step 3 of 3: Review'),
     );
-    expect(node.hasFlag(SemanticsFlag.isSelected), isTrue);
+    expect(node.flagsCollection.isSelected, isTrue);
   });
 }
