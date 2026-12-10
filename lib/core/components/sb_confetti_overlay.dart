@@ -64,7 +64,7 @@ class _SbConfettiOverlayState extends State<SbConfettiOverlay>
 
   void _generateParticles() {
     _particles.clear();
-    final colors =
+    final configuredColors =
         widget.colors ??
         [
           Colors.red,
@@ -75,7 +75,12 @@ class _SbConfettiOverlayState extends State<SbConfettiOverlay>
           Colors.orange,
         ];
 
-    for (int i = 0; i < widget.count; i++) {
+    final colors = configuredColors.isEmpty
+        ? [Theme.of(context).colorScheme.primary]
+        : configuredColors;
+    final count = widget.count.clamp(0, 500);
+
+    for (int i = 0; i < count; i++) {
       _particles.add(
         _ConfettiParticle(
           x: _random.nextDouble(),

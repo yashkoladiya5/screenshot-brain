@@ -92,12 +92,15 @@ class SbActionSheet extends StatelessWidget {
                     child: Column(
                       children: [
                         if (title != null)
-                          Text(
-                            title!,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.bold,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title!,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         if (title != null && message != null)
@@ -125,77 +128,93 @@ class SbActionSheet extends StatelessWidget {
                       ? colorScheme.error
                       : colorScheme.primary;
 
+                  final actionLabel = action.subtitle == null
+                      ? action.title
+                      : '${action.title}. ${action.subtitle}';
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: action.enabled
-                              ? () {
-                                  Navigator.pop(context);
-                                  action.onTap();
-                                }
-                              : null,
-                          borderRadius: BorderRadius.only(
-                            bottomLeft: isLast
-                                ? const Radius.circular(SBRadius.xl)
-                                : Radius.zero,
-                            bottomRight: isLast
-                                ? const Radius.circular(SBRadius.xl)
-                                : Radius.zero,
-                          ),
-                          child: Opacity(
-                            opacity: action.enabled ? 1 : 0.45,
-                            child: Container(
-                              width: double.infinity,
-                              constraints: const BoxConstraints(
-                                minHeight: SBSizes.minTouchTarget,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: SBSpacing.lg,
-                                vertical: SBSpacing.md,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  if (action.icon != null) ...[
-                                    Icon(
-                                      action.icon,
-                                      color: itemColor,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: SBSpacing.sm),
-                                  ],
-                                  Flexible(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          action.title,
-                                          style: theme.textTheme.titleMedium
-                                              ?.copyWith(
-                                                color: itemColor,
-                                                fontWeight: action.isDestructive
-                                                    ? FontWeight.w600
-                                                    : FontWeight.w500,
-                                              ),
-                                        ),
-                                        if (action.subtitle != null)
+                      Semantics(
+                        button: true,
+                        enabled: action.enabled,
+                        label: actionLabel,
+                        onTap: action.enabled
+                            ? () {
+                                Navigator.maybePop(context);
+                                action.onTap();
+                              }
+                            : null,
+                        excludeSemantics: true,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: action.enabled
+                                ? () {
+                                    Navigator.pop(context);
+                                    action.onTap();
+                                  }
+                                : null,
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: isLast
+                                  ? const Radius.circular(SBRadius.xl)
+                                  : Radius.zero,
+                              bottomRight: isLast
+                                  ? const Radius.circular(SBRadius.xl)
+                                  : Radius.zero,
+                            ),
+                            child: Opacity(
+                              opacity: action.enabled ? 1 : 0.45,
+                              child: Container(
+                                width: double.infinity,
+                                constraints: const BoxConstraints(
+                                  minHeight: SBSizes.minTouchTarget,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: SBSpacing.lg,
+                                  vertical: SBSpacing.md,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (action.icon != null) ...[
+                                      Icon(
+                                        action.icon,
+                                        color: itemColor,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: SBSpacing.sm),
+                                    ],
+                                    Flexible(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
                                           Text(
-                                            action.subtitle!,
-                                            style: theme.textTheme.bodySmall
+                                            action.title,
+                                            style: theme.textTheme.titleMedium
                                                 ?.copyWith(
-                                                  color: colorScheme
-                                                      .onSurfaceVariant,
+                                                  color: itemColor,
+                                                  fontWeight:
+                                                      action.isDestructive
+                                                      ? FontWeight.w600
+                                                      : FontWeight.w500,
                                                 ),
                                           ),
-                                      ],
+                                          if (action.subtitle != null)
+                                            Text(
+                                              action.subtitle!,
+                                              style: theme.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -221,23 +240,32 @@ class SbActionSheet extends StatelessWidget {
               color: colorScheme.surface,
               borderRadius: BorderRadius.circular(SBRadius.xl),
             ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                  onCancel?.call();
-                },
-                borderRadius: BorderRadius.circular(SBRadius.xl),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: SBSpacing.md),
-                  child: Text(
-                    'Cancel',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.w600,
+            child: Semantics(
+              button: true,
+              label: 'Cancel',
+              onTap: () {
+                Navigator.maybePop(context);
+                onCancel?.call();
+              },
+              excludeSemantics: true,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    Navigator.maybePop(context);
+                    onCancel?.call();
+                  },
+                  borderRadius: BorderRadius.circular(SBRadius.xl),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: SBSpacing.md),
+                    child: Text(
+                      'Cancel',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

@@ -27,7 +27,8 @@ class SbGlassmorphicBottomSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet<T>(
       context: context,
-      backgroundColor: Colors.transparent, // Must be transparent for blur to work
+      backgroundColor:
+          Colors.transparent, // Must be transparent for blur to work
       isScrollControlled: true,
       elevation: 0,
       builder: (context) {
@@ -43,8 +44,10 @@ class SbGlassmorphicBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeHeight = height < 0 ? 0.0 : height;
+    final sigma = blurSigma.isFinite && blurSigma > 0 ? blurSigma : 0.0;
     return Container(
-      height: height,
+      height: safeHeight,
       width: double.infinity,
       decoration: const BoxDecoration(
         // We only round the top corners for a bottom sheet
@@ -60,16 +63,11 @@ class SbGlassmorphicBottomSheet extends StatelessWidget {
           // 1. The Blur Layer
           Positioned.fill(
             child: BackdropFilter(
-              filter: ui.ImageFilter.blur(
-                sigmaX: blurSigma,
-                sigmaY: blurSigma,
-              ),
-              child: Container(
-                color: Colors.transparent,
-              ),
+              filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+              child: Container(color: Colors.transparent),
             ),
           ),
-          
+
           // 2. The Color & Border Layer
           Positioned.fill(
             child: Container(
@@ -87,7 +85,7 @@ class SbGlassmorphicBottomSheet extends StatelessWidget {
               ),
             ),
           ),
-          
+
           // 3. The Content Layer
           SafeArea(
             child: Column(
@@ -104,11 +102,9 @@ class SbGlassmorphicBottomSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                
+
                 // The actual provided content
-                Expanded(
-                  child: child,
-                ),
+                Expanded(child: child),
               ],
             ),
           ),

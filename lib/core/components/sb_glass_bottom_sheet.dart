@@ -41,9 +41,11 @@ class SbGlassBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final tint = tintColor ?? colorScheme.surface;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final blur = blurAmount.isFinite && blurAmount > 0 ? blurAmount : 0.0;
+    final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.6;
 
     return ClipRRect(
       borderRadius: const BorderRadius.only(
@@ -51,10 +53,10 @@ class SbGlassBottomSheet extends StatelessWidget {
         topRight: Radius.circular(SBRadius.xl),
       ),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blurAmount, sigmaY: blurAmount),
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: Container(
           decoration: BoxDecoration(
-            color: tint.withValues(alpha: opacity),
+            color: tint.withValues(alpha: alpha),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(SBRadius.xl),
               topRight: Radius.circular(SBRadius.xl),
