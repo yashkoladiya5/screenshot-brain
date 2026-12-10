@@ -15,6 +15,12 @@ class SbSearchField extends StatefulWidget {
   /// refresh; takes precedence over the clear button.
   final bool isLoading;
 
+  /// Disables the field and the clear affordance.
+  final bool enabled;
+
+  /// Keyboard submit callback.
+  final ValueChanged<String>? onSubmitted;
+
   const SbSearchField({
     super.key,
     this.controller,
@@ -24,6 +30,8 @@ class SbSearchField extends StatefulWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.isLoading = false,
+    this.enabled = true,
+    this.onSubmitted,
   });
 
   @override
@@ -31,23 +39,43 @@ class SbSearchField extends StatefulWidget {
 }
 
 class _SbSearchFieldState extends State<SbSearchField> {
-  late final TextEditingController _controller;
+  late TextEditingController _controller;
+  late bool _ownsController;
   bool _hasText = false;
 
   @override
   void initState() {
     super.initState();
+    _bindController();
+  }
+
+  void _bindController() {
+    _ownsController = widget.controller == null;
     _controller = widget.controller ?? TextEditingController();
     _hasText = _controller.text.isNotEmpty;
     _controller.addListener(_onTextChanged);
   }
 
+  void _unbindController() {
+    _controller.removeListener(_onTextChanged);
+    if (_ownsController) _controller.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant SbSearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      // The listener and the clear button stayed attached to the previous
+      // controller, so a parent that swapped controllers saw a stale
+      // has-text state and an unresponsive clear button.
+      _unbindController();
+      _bindController();
+    }
+  }
+
   @override
   void dispose() {
-    _controller.removeListener(_onTextChanged);
-    if (widget.controller == null) {
-      _controller.dispose();
-    }
+    _unbindController();
     super.dispose();
   }
 
@@ -71,7 +99,9 @@ class _SbSearchFieldState extends State<SbSearchField> {
       child: TextField(
         controller: _controller,
         autofocus: widget.autofocus,
+        enabled: widget.enabled,
         onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: widget.hintText,
@@ -105,11 +135,14 @@ class _SbSearchFieldState extends State<SbSearchField> {
                     color: colorScheme.onSurfaceVariant,
                     size: 20,
                   ),
-                  onPressed: () {
-                    _controller.clear();
-                    widget.onChanged?.call('');
-                    widget.onClear?.call();
-                  },
+                  tooltip: 'Clear search',
+                  onPressed: widget.enabled
+                      ? () {
+                          _controller.clear();
+                          widget.onChanged?.call('');
+                          widget.onClear?.call();
+                        }
+                      : null,
                   splashRadius: 20,
                 )
               : null,

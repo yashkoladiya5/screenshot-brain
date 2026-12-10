@@ -8,6 +8,12 @@ class SbElasticToggle extends StatefulWidget {
   final double width;
   final double height;
 
+  /// Accessibility label; defaults to `Toggle`.
+  final String? semanticLabel;
+
+  /// Disables dragging and taps.
+  final bool enabled;
+
   const SbElasticToggle({
     super.key,
     required this.value,
@@ -16,6 +22,8 @@ class SbElasticToggle extends StatefulWidget {
     this.inactiveColor = Colors.grey,
     this.width = 60.0,
     this.height = 32.0,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -42,7 +50,11 @@ class _SbElasticToggleState extends State<SbElasticToggle>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion && !_reduceMotion && _controller.isAnimating) {
+      _controller.value = widget.value ? 1.0 : 0.0;
+    }
+    _reduceMotion = reduceMotion;
   }
 
   @override
@@ -117,6 +129,7 @@ class _SbElasticToggleState extends State<SbElasticToggle>
   }
 
   void _toggle() {
+    if (!widget.enabled) return;
     widget.onChanged(!widget.value);
   }
 
@@ -124,117 +137,124 @@ class _SbElasticToggleState extends State<SbElasticToggle>
   Widget build(BuildContext context) {
     final double padding = 2.0;
     final double thumbSize = widget.height - (padding * 2);
-    final double trackTravel = widget.width - widget.height;
+    final double rawTravel = widget.width - widget.height;
+    final double trackTravel = rawTravel < 0 ? 0.0 : rawTravel;
 
     return Semantics(
       button: true,
       toggled: widget.value,
-      label: 'Toggle',
-      onTap: _toggle,
+      enabled: widget.enabled,
+      label: widget.semanticLabel ?? 'Toggle',
+      onTap: widget.enabled ? _toggle : null,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: _toggle,
-        onPanStart: _onPanStart,
-        onPanUpdate: _onPanUpdate,
-        onPanEnd: _onPanEnd,
-        onPanCancel: () => _onPanEnd(DragEndDetails()),
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            // Color interpolation
-            final Color? currentColor = Color.lerp(
-              widget.inactiveColor,
-              widget.activeColor,
-              _controller.value,
-            );
-
-            // Position calculation
-            final double thumbPos = _controller.value * trackTravel;
-
-            // Elastic deformation logic
-            // When dragged past the edges, the thumb squishes and stretches
-            double thumbWidth = thumbSize;
-            double extraOffset = 0.0;
-
-            if (_dragOffset < 0) {
-              // Dragging left past 0
-              final double stretch = (_dragOffset.abs() * 0.5).clamp(
-                0.0,
-                thumbSize * 0.5,
+      child: Opacity(
+        opacity: widget.enabled ? 1 : 0.5,
+        child: GestureDetector(
+          onTap: widget.enabled ? _toggle : null,
+          onPanStart: widget.enabled ? _onPanStart : null,
+          onPanUpdate: widget.enabled ? _onPanUpdate : null,
+          onPanEnd: widget.enabled ? _onPanEnd : null,
+          onPanCancel: widget.enabled
+              ? () => _onPanEnd(DragEndDetails())
+              : null,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              // Color interpolation
+              final Color? currentColor = Color.lerp(
+                widget.inactiveColor,
+                widget.activeColor,
+                _controller.value,
               );
-              thumbWidth = thumbSize + stretch;
-            } else if (_dragOffset > 0) {
-              // Dragging right past 1
-              final double stretch = (_dragOffset * 0.5).clamp(
-                0.0,
-                thumbSize * 0.5,
-              );
-              thumbWidth = thumbSize + stretch;
-              extraOffset =
-                  -stretch; // Shift left so right edge stays at cursor
-            }
 
-            // If animating quickly between states, stretch the thumb slightly
-            if (!_isDragging && _controller.isAnimating) {
-              final double velocity = _controller.velocity.abs();
-              if (velocity > 0) {
-                // Peak stretch in the middle of the animation
-                final double stretchFactor =
-                    1.0 - (2 * (_controller.value - 0.5)).abs();
-                thumbWidth = thumbSize + (stretchFactor * thumbSize * 0.4);
-                if (_controller.velocity > 0) {
-                  // Moving right, grow towards left
-                  extraOffset = -(thumbWidth - thumbSize) / 2;
-                } else {
-                  // Moving left, grow towards right
-                  extraOffset = -(thumbWidth - thumbSize) / 2;
+              // Position calculation
+              final double thumbPos = _controller.value * trackTravel;
+
+              // Elastic deformation logic
+              // When dragged past the edges, the thumb squishes and stretches
+              double thumbWidth = thumbSize;
+              double extraOffset = 0.0;
+
+              if (_dragOffset < 0) {
+                // Dragging left past 0
+                final double stretch = (_dragOffset.abs() * 0.5).clamp(
+                  0.0,
+                  thumbSize * 0.5,
+                );
+                thumbWidth = thumbSize + stretch;
+              } else if (_dragOffset > 0) {
+                // Dragging right past 1
+                final double stretch = (_dragOffset * 0.5).clamp(
+                  0.0,
+                  thumbSize * 0.5,
+                );
+                thumbWidth = thumbSize + stretch;
+                extraOffset =
+                    -stretch; // Shift left so right edge stays at cursor
+              }
+
+              // If animating quickly between states, stretch the thumb slightly
+              if (!_isDragging && _controller.isAnimating) {
+                final double velocity = _controller.velocity.abs();
+                if (velocity > 0) {
+                  // Peak stretch in the middle of the animation
+                  final double stretchFactor =
+                      1.0 - (2 * (_controller.value - 0.5)).abs();
+                  thumbWidth = thumbSize + (stretchFactor * thumbSize * 0.4);
+                  if (_controller.velocity > 0) {
+                    // Moving right, grow towards left
+                    extraOffset = -(thumbWidth - thumbSize) / 2;
+                  } else {
+                    // Moving left, grow towards right
+                    extraOffset = -(thumbWidth - thumbSize) / 2;
+                  }
                 }
               }
-            }
 
-            return Container(
-              width: widget.width,
-              height: widget.height,
-              padding: EdgeInsets.all(padding),
-              decoration: BoxDecoration(
-                color: currentColor,
-                borderRadius: BorderRadius.circular(widget.height / 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: (currentColor ?? Colors.black).withValues(
-                      alpha: 0.3,
+              return Container(
+                width: widget.width,
+                height: widget.height,
+                padding: EdgeInsets.all(padding),
+                decoration: BoxDecoration(
+                  color: currentColor,
+                  borderRadius: BorderRadius.circular(widget.height / 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (currentColor ?? Colors.black).withValues(
+                        alpha: 0.3,
+                      ),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  // Thumb
-                  Positioned(
-                    left: thumbPos + extraOffset,
-                    top: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: thumbWidth,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(thumbSize / 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    // Thumb
+                    Positioned(
+                      left: thumbPos + extraOffset,
+                      top: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: thumbWidth,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(thumbSize / 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

@@ -10,6 +10,12 @@ class SbRadioCard<T> extends StatelessWidget {
   final Widget? icon;
   final bool isDestructive;
 
+  /// Optional screen-reader label; child text is read when omitted.
+  final String? semanticLabel;
+
+  /// Disables the card.
+  final bool enabled;
+
   const SbRadioCard({
     super.key,
     required this.value,
@@ -19,6 +25,8 @@ class SbRadioCard<T> extends StatelessWidget {
     this.subtitle,
     this.icon,
     this.isDestructive = false,
+    this.semanticLabel,
+    this.enabled = true,
   });
 
   @override
@@ -26,84 +34,115 @@ class SbRadioCard<T> extends StatelessWidget {
     final isSelected = value == groupValue;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     final activeColor = isDestructive ? colorScheme.error : colorScheme.primary;
-    final borderColor = isSelected ? activeColor : colorScheme.outlineVariant.withValues(alpha: 0.5);
-    final backgroundColor = isSelected 
+    final borderColor = isSelected
+        ? activeColor
+        : colorScheme.outlineVariant.withValues(alpha: 0.5);
+    final backgroundColor = isSelected
         ? activeColor.withValues(alpha: 0.08)
         : colorScheme.surface;
+    final duration = SBAnimations.respectReducedMotion(
+      context,
+      SBAnimations.fast,
+    );
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(SBRadius.lg),
-        border: Border.all(
-          color: borderColor,
-          width: isSelected ? 2.0 : 1.0,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => onChanged(value),
-          borderRadius: BorderRadius.circular(SBRadius.lg),
-          child: Padding(
-            padding: const EdgeInsets.all(SBSpacing.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (icon != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(right: SBSpacing.md, top: 2),
-                    child: IconTheme(
-                      data: IconThemeData(
-                        color: isSelected ? activeColor : colorScheme.onSurfaceVariant,
-                        size: 24,
-                      ),
-                      child: icon!,
-                    ),
-                  ),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      DefaultTextStyle(
-                        style: theme.textTheme.titleMedium!.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
+    return Semantics(
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: isSelected,
+      enabled: enabled,
+      label: semanticLabel,
+      onTap: enabled ? () => onChanged(value) : null,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.6,
+        child: AnimatedContainer(
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(SBRadius.lg),
+            border: Border.all(
+              color: borderColor,
+              width: isSelected ? 2.0 : 1.0,
+            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: enabled ? () => onChanged(value) : null,
+              borderRadius: BorderRadius.circular(SBRadius.lg),
+              child: Padding(
+                padding: const EdgeInsets.all(SBSpacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (icon != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          right: SBSpacing.md,
+                          top: 2,
                         ),
-                        child: title,
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 4),
-                        DefaultTextStyle(
-                          style: theme.textTheme.bodyMedium!.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                        child: IconTheme(
+                          data: IconThemeData(
+                            color: isSelected
+                                ? activeColor
+                                : colorScheme.onSurfaceVariant,
+                            size: 24,
                           ),
-                          child: subtitle!,
+                          child: icon!,
                         ),
-                      ],
+                      ),
                     ],
-                  ),
-                ),
-                const SizedBox(width: SBSpacing.sm),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected ? activeColor : colorScheme.outline,
-                      width: isSelected ? 6.0 : 2.0,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DefaultTextStyle(
+                            style:
+                                theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: colorScheme.onSurface,
+                                ) ??
+                                TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: colorScheme.onSurface,
+                                ),
+                            child: title,
+                          ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: 4),
+                            DefaultTextStyle(
+                              style:
+                                  theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ) ??
+                                  TextStyle(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                              child: subtitle!,
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: SBSpacing.sm),
+                    AnimatedContainer(
+                      duration: duration,
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected ? activeColor : colorScheme.outline,
+                          width: isSelected ? 6.0 : 2.0,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

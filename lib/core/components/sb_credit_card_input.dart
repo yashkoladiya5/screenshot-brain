@@ -13,6 +13,12 @@ class SbCreditCardInput extends StatelessWidget {
   /// Accessibility label; defaults to the hint.
   final String? semanticLabel;
 
+  /// Disables the field.
+  final bool enabled;
+
+  /// Called with the formatted card number on every edit.
+  final ValueChanged<String>? onChanged;
+
   const SbCreditCardInput({
     super.key,
     this.controller,
@@ -20,6 +26,8 @@ class SbCreditCardInput extends StatelessWidget {
     this.validator,
     this.maxDigits = 16,
     this.semanticLabel,
+    this.enabled = true,
+    this.onChanged,
   });
 
   @override
@@ -29,12 +37,16 @@ class SbCreditCardInput extends StatelessWidget {
 
     return Semantics(
       label: semanticLabel ?? hintText,
+      textField: true,
       child: TextFormField(
         controller: controller,
+        enabled: enabled,
+        onChanged: onChanged,
         keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.next,
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(maxDigits),
+          LengthLimitingTextInputFormatter(maxDigits < 1 ? 16 : maxDigits),
           _CreditCardFormatter(),
         ],
         validator: validator,
@@ -87,10 +99,6 @@ class _CreditCardFormatter extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     final text = newValue.text;
-    if (newValue.selection.baseOffset == 0) {
-      return newValue;
-    }
-
     // Regroup from the digits only. The old loop walked the incoming string,
     // which still carries the separators this formatter inserted, and added a
     // space after every 4th *character*: '1234 5678' + '9' came back as
@@ -102,10 +110,30 @@ class _CreditCardFormatter extends TextInputFormatter {
       buffer.write(digits[i]);
     }
 
-    final string = buffer.toString();
+    final formatted = buffer.toString();
+    // Keep the caret next to the digit it was after instead of always
+    // jumping to the end; editing the middle of a number was impossible.
+    final rawOffset = newValue.selection.baseOffset.clamp(0, text.length);
+    final digitsBefore = text
+        .substring(0, rawOffset)
+        .replaceAll(RegExp(r'\D'), '')
+        .length;
+    var offset = formatted.length;
+    if (digitsBefore > 0) {
+      var seen = 0;
+      for (var i = 0; i < formatted.length; i++) {
+        if (RegExp(r'\d').hasMatch(formatted[i])) seen++;
+        if (seen == digitsBefore) {
+          offset = i + 1;
+          break;
+        }
+      }
+    } else {
+      offset = 0;
+    }
     return newValue.copyWith(
-      text: string,
-      selection: TextSelection.collapsed(offset: string.length),
+      text: formatted,
+      selection: TextSelection.collapsed(offset: offset),
     );
   }
 }

@@ -12,6 +12,12 @@ class SbRadioListItem<T> extends StatelessWidget {
   /// Optional trailing widget after the title block.
   final Widget? trailing;
 
+  /// Disables the row.
+  final bool enabled;
+
+  /// Optional screen-reader label; title/subtitle are used when omitted.
+  final String? semanticLabel;
+
   const SbRadioListItem({
     super.key,
     required this.title,
@@ -21,6 +27,8 @@ class SbRadioListItem<T> extends StatelessWidget {
     required this.onChanged,
     this.isDense = false,
     this.trailing,
+    this.enabled = true,
+    this.semanticLabel,
   });
 
   @override
@@ -30,12 +38,16 @@ class SbRadioListItem<T> extends StatelessWidget {
 
     final isSelected = value == groupValue;
 
+    final baseLabel = semanticLabel ?? title;
     return Semantics(
-      selected: isSelected,
+      checked: isSelected,
       inMutuallyExclusiveGroup: true,
-      label: subtitle == null ? title : '$title. $subtitle',
+      enabled: enabled,
+      label: subtitle == null ? baseLabel : '$baseLabel. $subtitle',
+      onTap: enabled ? () => onChanged(value) : null,
+      excludeSemantics: true,
       child: InkWell(
-        onTap: () => onChanged(value),
+        onTap: enabled ? () => onChanged(value) : null,
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: SBSpacing.md,
@@ -47,18 +59,22 @@ class SbRadioListItem<T> extends StatelessWidget {
               SizedBox(
                 height: 24,
                 width: 24,
-                child: RadioGroup<T>(
-                  groupValue: groupValue,
-                  onChanged: onChanged,
-                  child: Radio<T>(
-                    value: value,
-                    activeColor: colorScheme.primary,
-                    fillColor: WidgetStateProperty.resolveWith((states) {
-                      if (states.contains(WidgetState.selected)) {
-                        return colorScheme.primary;
-                      }
-                      return colorScheme.outlineVariant;
-                    }),
+                child: IgnorePointer(
+                  // The row owns the tap gesture; leaving the Radio live let
+                  // a tap on the dot fire onChanged a second time.
+                  child: RadioGroup<T>(
+                    groupValue: groupValue,
+                    onChanged: enabled ? onChanged : (T? _) {},
+                    child: Radio<T>(
+                      value: value,
+                      activeColor: colorScheme.primary,
+                      fillColor: WidgetStateProperty.resolveWith((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          return colorScheme.primary;
+                        }
+                        return colorScheme.outlineVariant;
+                      }),
+                    ),
                   ),
                 ),
               ),
