@@ -35,12 +35,14 @@ class SbChip extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final chipColor = color ?? colorScheme.primary;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     final widthBox = const SizedBox(width: SBSpacing.xs);
     final borderRadius = BorderRadius.circular(SBRadius.lg);
 
     return Semantics(
       button: onTap != null,
+      enabled: onTap != null,
       selected: selected,
       label: semanticLabel ?? (count == null ? label : '$label, $count'),
       onTap: onTap,
@@ -51,7 +53,7 @@ class SbChip extends StatelessWidget {
           onTap: onTap,
           borderRadius: borderRadius,
           child: AnimatedContainer(
-            duration: SBAnimations.fast,
+            duration: reduceMotion ? Duration.zero : SBAnimations.fast,
             constraints: const BoxConstraints(minHeight: 32),
             padding: const EdgeInsets.symmetric(
               horizontal: SBSpacing.md,

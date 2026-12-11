@@ -35,7 +35,13 @@ class SbBadge extends StatelessWidget {
 
     final accent = color ?? colorScheme.primary;
     final background = soft ? accent.withValues(alpha: 0.14) : accent;
-    final foreground = textColor ?? (soft ? accent : colorScheme.onPrimary);
+    // Resolve solid-fill ink from the actual fill: `onPrimary` is dark in the
+    // dark theme (the brand cyan is bright) and would be unreadable on a
+    // caller-supplied dark success/error badge.
+    final solidInk = background.computeLuminance() > 0.5
+        ? Colors.black
+        : Colors.white;
+    final foreground = textColor ?? (soft ? accent : solidInk);
 
     return Semantics(
       label: semanticLabel ?? label,

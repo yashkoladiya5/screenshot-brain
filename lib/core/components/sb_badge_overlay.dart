@@ -49,32 +49,37 @@ class SbBadgeOverlay extends StatelessWidget {
           Positioned(
             top: offset.dy,
             right: offset.dx,
-            child: Container(
-              padding: EdgeInsets.all(hasLabel ? 2.0 : 4.0).copyWith(
-                left: hasLabel ? 6.0 : 4.0,
-                right: hasLabel ? 6.0 : 4.0,
-              ),
-              decoration: BoxDecoration(
-                color: bColor,
-                shape: hasLabel ? BoxShape.rectangle : BoxShape.circle,
-                borderRadius: hasLabel
-                    ? BorderRadius.circular(SBRadius.full)
+            // The badge text is already represented by the parent Semantics
+            // label; excluding it keeps the announcement from repeating the
+            // count while leaving the child's own semantics intact.
+            child: ExcludeSemantics(
+              child: Container(
+                padding: EdgeInsets.all(hasLabel ? 2.0 : 4.0).copyWith(
+                  left: hasLabel ? 6.0 : 4.0,
+                  right: hasLabel ? 6.0 : 4.0,
+                ),
+                decoration: BoxDecoration(
+                  color: bColor,
+                  shape: hasLabel ? BoxShape.rectangle : BoxShape.circle,
+                  borderRadius: hasLabel
+                      ? BorderRadius.circular(SBRadius.full)
+                      : null,
+                  border: Border.all(color: colorScheme.surface, width: 1.5),
+                ),
+                constraints: const BoxConstraints(minWidth: 10, minHeight: 10),
+                child: hasLabel
+                    ? Text(
+                        label!,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: tColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          height: 1,
+                        ),
+                        textAlign: TextAlign.center,
+                      )
                     : null,
-                border: Border.all(color: colorScheme.surface, width: 1.5),
               ),
-              constraints: const BoxConstraints(minWidth: 10, minHeight: 10),
-              child: hasLabel
-                  ? Text(
-                      label!,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: tColor,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        height: 1,
-                      ),
-                      textAlign: TextAlign.center,
-                    )
-                  : null,
             ),
           ),
         ],

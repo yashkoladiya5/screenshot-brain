@@ -31,12 +31,13 @@ class SbTag extends StatelessWidget {
         ? Colors.white
         : colorScheme.onSecondaryContainer;
 
+    // A negative width would assert inside BoxConstraints; treat it as an
+    // empty bound so a responsive caller degrades instead of crashing.
+    final width = maxWidth == null ? null : (maxWidth! < 0 ? 0.0 : maxWidth);
     return Semantics(
       label: onDeleted == null ? label : '$label, remove',
       child: Container(
-        constraints: maxWidth == null
-            ? null
-            : BoxConstraints(maxWidth: maxWidth!),
+        constraints: width == null ? null : BoxConstraints(maxWidth: width),
         padding: const EdgeInsets.symmetric(
           horizontal: SBSpacing.sm,
           vertical: SBSpacing.xxs,

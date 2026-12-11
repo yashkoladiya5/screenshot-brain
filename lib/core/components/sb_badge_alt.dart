@@ -9,11 +9,15 @@ class SbBadgeAlt extends StatelessWidget {
   final SbBadgeAltType type;
   final IconData? icon;
 
+  /// Optional screen-reader label; defaults to [label].
+  final String? semanticLabel;
+
   const SbBadgeAlt({
     super.key,
     required this.label,
     this.type = SbBadgeAltType.standard,
     this.icon,
+    this.semanticLabel,
   });
 
   Color _getForegroundColor(BuildContext context, ColorScheme colorScheme) {
@@ -51,7 +55,7 @@ class SbBadgeAlt extends StatelessWidget {
     final borderColor = _getBorderColor(context, colorScheme);
 
     return Semantics(
-      label: label,
+      label: semanticLabel ?? label,
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(

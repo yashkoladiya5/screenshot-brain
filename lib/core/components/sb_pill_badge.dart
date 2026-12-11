@@ -20,6 +20,7 @@ class SbPillBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     Widget badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
@@ -39,9 +40,8 @@ class SbPillBadge extends StatelessWidget {
     final labelled = Semantics(
       label: semanticLabel ?? text,
       excludeSemantics: true,
-      child: badge,
+      child: RepaintBoundary(child: badge),
     );
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (isPulsing && !reduceMotion) {
       return _PulsingWrapper(child: labelled);
     }
@@ -73,6 +73,18 @@ class _PulsingWrapperState extends State<_PulsingWrapper>
       begin: 0.8,
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The wrapper is only built while motion is enabled, but the setting can
+    // flip mid-session; stop the ticker instead of pulsing off-screen.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override
