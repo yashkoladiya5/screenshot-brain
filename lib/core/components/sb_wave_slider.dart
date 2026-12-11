@@ -43,7 +43,7 @@ class _SbWaveSliderState extends State<SbWaveSlider>
   @override
   void initState() {
     super.initState();
-    _currentValue = widget.value;
+    _currentValue = widget.value.isFinite ? widget.value : widget.min;
     _waveController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
@@ -61,7 +61,7 @@ class _SbWaveSliderState extends State<SbWaveSlider>
   void didUpdateWidget(SbWaveSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_isDragging && widget.value != _currentValue) {
-      _currentValue = widget.value;
+      _currentValue = widget.value.isFinite ? widget.value : widget.min;
     }
     if (widget.min != oldWidget.min || widget.max != oldWidget.max) {
       _currentValue = _currentValue.clamp(
@@ -78,7 +78,9 @@ class _SbWaveSliderState extends State<SbWaveSlider>
   }
 
   void _updateValue(double localX, double width) {
-    if (width <= 0 || widget.max <= widget.min) return;
+    if (!width.isFinite || width <= 0) return;
+    if (!widget.min.isFinite || !widget.max.isFinite) return;
+    if (widget.max <= widget.min) return;
     final double percentage = (localX / width).clamp(0.0, 1.0);
     final double newValue =
         widget.min + (percentage * (widget.max - widget.min));
@@ -97,22 +99,44 @@ class _SbWaveSliderState extends State<SbWaveSlider>
     final active = widget.activeColor ?? theme.colorScheme.primary;
     final inactive =
         widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final double width = constraints.maxWidth;
         final double span = widget.max - widget.min;
-        final double percentage = span <= 0
+        final double safeValue = _currentValue.isFinite
+            ? _currentValue
+            : (widget.min.isFinite ? widget.min : 0.0);
+        final double percentage = !span.isFinite || span <= 0
             ? 0.0
-            : ((_currentValue - widget.min) / span).clamp(0.0, 1.0);
+            : ((safeValue - widget.min) / span).clamp(0.0, 1.0);
         final percentLabel = '${(percentage * 100).round()}%';
+        final step = span.isFinite && span > 0 ? span / 20 : 0.0;
 
         return Semantics(
           slider: true,
           enabled: widget.enabled,
           label: widget.semanticLabel ?? 'Slider',
           value: percentLabel,
+          increasedValue: step == 0 || !span.isFinite
+              ? percentLabel
+              : '${(((safeValue + step).clamp(widget.min, widget.max) - widget.min) / span * 100).round()}%',
+          decreasedValue: step == 0 || !span.isFinite
+              ? percentLabel
+              : '${(((safeValue - step).clamp(widget.min, widget.max) - widget.min) / span * 100).round()}%',
+          onIncrease: !widget.enabled || step == 0 || safeValue >= widget.max
+              ? null
+              : () => widget.onChanged(
+                  (safeValue + step).clamp(widget.min, widget.max),
+                ),
+          onDecrease: !widget.enabled || step == 0 || safeValue <= widget.min
+              ? null
+              : () => widget.onChanged(
+                  (safeValue - step).clamp(widget.min, widget.max),
+                ),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onHorizontalDragStart: widget.enabled
@@ -269,6 +293,7 @@ class _WaveSliderPainter extends CustomPainter {
     return oldDelegate.percentage != percentage ||
         oldDelegate.wavePhase != wavePhase ||
         oldDelegate.isDragging != isDragging ||
-        oldDelegate.activeColor != activeColor;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.inactiveColor != inactiveColor;
   }
 }

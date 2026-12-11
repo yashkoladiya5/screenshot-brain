@@ -35,7 +35,9 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
   @override
   void initState() {
     super.initState();
-    _value = widget.initialValue.clamp(0.0, 1.0);
+    _value = widget.initialValue.isFinite
+        ? widget.initialValue.clamp(0.0, 1.0)
+        : 0.5;
 
     // This drives the continuous sine wave animation of the liquid surface
     _waveController = AnimationController(
@@ -68,14 +70,18 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
   void didUpdateWidget(covariant SbLiquidFillSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialValue != oldWidget.initialValue) {
-      _value = widget.initialValue.clamp(0.0, 1.0);
+      _value = widget.initialValue.isFinite
+          ? widget.initialValue.clamp(0.0, 1.0)
+          : 0.5;
     }
   }
 
   void _updateValueFromPosition(Offset localPosition) {
     // A zero width made this 0/0, and clamp passes NaN straight through,
     // so the fill level was set to NaN instead of clamping to a number.
-    final trackWidth = widget.width <= 0 ? 1.0 : widget.width;
+    final trackWidth = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 1.0;
     final nextValue = (localPosition.dx / trackWidth).clamp(0.0, 1.0);
     setState(() {
       _value = nextValue;
@@ -95,10 +101,20 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     return Semantics(
       slider: true,
       label: 'Fill level',
       value: '${(_value * 100).round()}%',
+      increasedValue: '${((_value + 0.05).clamp(0.0, 1.0) * 100).round()}%',
+      decreasedValue: '${((_value - 0.05).clamp(0.0, 1.0) * 100).round()}%',
+      onIncrease: _value >= 1 ? null : () => _setValue(_value + 0.05),
+      onDecrease: _value <= 0 ? null : () => _setValue(_value - 0.05),
       child: GestureDetector(
         onPanDown: (details) {
           _lastDragPos = details.localPosition;
@@ -117,11 +133,11 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
           _settleSlosh();
         },
         child: Container(
-          width: widget.width,
-          height: widget.height,
+          width: width,
+          height: height,
           decoration: BoxDecoration(
             color: widget.emptyColor,
-            borderRadius: BorderRadius.circular(widget.height / 2),
+            borderRadius: BorderRadius.circular(height / 2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.3),
@@ -131,7 +147,7 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(widget.height / 2),
+            borderRadius: BorderRadius.circular(height / 2),
             child: Stack(
               children: [
                 // Liquid Fill Background
@@ -144,7 +160,7 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
                     }
 
                     return CustomPaint(
-                      size: Size(widget.width, widget.height),
+                      size: Size(width, height),
                       painter: _LiquidFillPainter(
                         fillPercent: _value,
                         time: _waveController.value,
@@ -158,7 +174,7 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
                 // Glossy reflection on the glass tube
                 Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(widget.height / 2),
+                    borderRadius: BorderRadius.circular(height / 2),
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
@@ -181,7 +197,7 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
                     child: CustomPaint(
                       painter: _InnerShadowPainter(
                         color: Colors.black.withValues(alpha: 0.45),
-                        borderRadius: widget.height / 2,
+                        borderRadius: height / 2,
                         blurRadius: 10,
                       ),
                     ),
@@ -215,17 +231,25 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
     );
   }
 
+  void _setValue(double value) {
+    final next = value.isFinite ? value.clamp(0.0, 1.0) : _value;
+    setState(() {
+      _value = next;
+    });
+    widget.onChanged?.call(next);
+  }
+
   void _settleSlosh() async {
-    // A simple loop to bleed off the drag velocity after release
+    // A simple loop to bleed off the drag velocity after release. Stop as
+    // soon as a new drag starts so a stale loop cannot zero the live slosh.
     while (_dragVelocity.abs() > 0.1 && mounted) {
       await Future.delayed(const Duration(milliseconds: 16));
-      if (mounted) {
-        setState(() {
-          _dragVelocity *= 0.9;
-        });
-      }
+      if (!mounted || _lastDragPos != null) return;
+      setState(() {
+        _dragVelocity *= 0.9;
+      });
     }
-    if (mounted) {
+    if (mounted && _lastDragPos == null) {
       setState(() {
         _dragVelocity = 0.0;
       });
@@ -294,7 +318,7 @@ class _LiquidFillPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (fillPercent == 0.0) return;
+    if (fillPercent == 0.0 || size.width <= 0 || size.height <= 0) return;
 
     final double fillWidth = size.width * fillPercent;
 

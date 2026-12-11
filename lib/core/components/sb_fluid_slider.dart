@@ -81,10 +81,13 @@ class _SbFluidSliderState extends State<SbFluidSlider>
     // Map value to 0.0 - 1.0. An empty range (max == min) has no meaningful
     // position; dividing by it produced NaN, which painted nothing at best
     // and threw on the canvas at worst.
-    final double range = widget.max - widget.min;
-    final double percent = range <= 0
+    final min = widget.min.isFinite ? widget.min : 0.0;
+    final max = widget.max.isFinite ? widget.max : min;
+    final range = max - min;
+    final safeValue = widget.value.isFinite ? widget.value : min;
+    final percent = range <= 0
         ? 0.0
-        : ((widget.value - widget.min) / range).clamp(0.0, 1.0);
+        : ((safeValue - min) / range).clamp(0.0, 1.0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -92,11 +95,28 @@ class _SbFluidSliderState extends State<SbFluidSlider>
         final double height = 40.0;
 
         final label = '${(percent * 100).round()}%';
+        final step = range <= 0 ? 0.0 : range / 20;
+        final increasedPercent = range <= 0
+            ? 0
+            : (((safeValue + step).clamp(min, max) - min) / range * 100)
+                  .round();
+        final decreasedPercent = range <= 0
+            ? 0
+            : (((safeValue - step).clamp(min, max) - min) / range * 100)
+                  .round();
         return Semantics(
           slider: true,
           enabled: widget.enabled,
           label: widget.semanticLabel ?? 'Slider',
           value: label,
+          increasedValue: '$increasedPercent%',
+          decreasedValue: '$decreasedPercent%',
+          onIncrease: !widget.enabled || range <= 0 || safeValue >= max
+              ? null
+              : () => widget.onChanged((safeValue + step).clamp(min, max)),
+          onDecrease: !widget.enabled || range <= 0 || safeValue <= min
+              ? null
+              : () => widget.onChanged((safeValue - step).clamp(min, max)),
           child: GestureDetector(
             onPanStart: widget.enabled
                 ? (details) {
@@ -267,6 +287,7 @@ class _FluidSliderPainter extends CustomPainter {
     return oldDelegate.percent != percent ||
         oldDelegate.isDragging != isDragging ||
         oldDelegate.dragYOffset != dragYOffset ||
+        oldDelegate.trackColor != trackColor ||
         oldDelegate.thumbColor != thumbColor;
   }
 }

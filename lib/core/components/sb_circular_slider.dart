@@ -52,6 +52,14 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
     }
   }
 
+  void _setValue(double value) {
+    final next = value.isFinite ? value.clamp(0.0, 1.0) : _currentValue;
+    setState(() {
+      _currentValue = next;
+    });
+    widget.onChanged(next);
+  }
+
   void _handlePan(Offset localPosition, Size size) {
     // Calculate angle from center
     final center = Offset(size.width / 2, size.height / 2);
@@ -88,8 +96,12 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
     final inactive =
         widget.inactiveColor ?? theme.colorScheme.surfaceContainerHighest;
 
-    final radius = widget.radius < 0 ? 0.0 : widget.radius;
-    final strokeWidth = widget.strokeWidth < 0 ? 0.0 : widget.strokeWidth;
+    final radius = widget.radius.isFinite && widget.radius > 0
+        ? widget.radius
+        : 0.0;
+    final strokeWidth = widget.strokeWidth.isFinite && widget.strokeWidth > 0
+        ? widget.strokeWidth.clamp(0.0, radius)
+        : 0.0;
     final double size = radius * 2;
 
     return Semantics(
@@ -97,6 +109,16 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
       enabled: widget.enabled,
       label: widget.semanticLabel ?? 'Circular slider',
       value: '${(_currentValue * 100).round()}%',
+      increasedValue:
+          '${((_currentValue + 0.05).clamp(0.0, 1.0) * 100).round()}%',
+      decreasedValue:
+          '${((_currentValue - 0.05).clamp(0.0, 1.0) * 100).round()}%',
+      onIncrease: !widget.enabled || _currentValue >= 1
+          ? null
+          : () => _setValue(_currentValue + 0.05),
+      onDecrease: !widget.enabled || _currentValue <= 0
+          ? null
+          : () => _setValue(_currentValue - 0.05),
       child: GestureDetector(
         onPanDown: widget.enabled
             ? (details) => _handlePan(details.localPosition, Size(size, size))
@@ -190,6 +212,7 @@ class _CircularSliderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width / 2) - (strokeWidth / 2);
+    if (radius <= 0) return;
 
     // Draw inactive track (full circle)
     final inactivePaint = Paint()

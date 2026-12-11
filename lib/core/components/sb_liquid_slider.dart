@@ -76,7 +76,7 @@ class _SbLiquidSliderState extends State<SbLiquidSlider>
   void _updateValueFromPosition(double dx, double maxWidth) {
     // A zero-width slider produced Infinity/NaN here, which reached
     // onChanged as an invalid value.
-    if (maxWidth <= 0) return;
+    if (!maxWidth.isFinite || maxWidth <= 0) return;
     // Convert touch X position to a 0.0 to 1.0 value
     double newValue = (dx / maxWidth).clamp(0.0, 1.0);
 
@@ -132,11 +132,14 @@ class _SbLiquidSliderState extends State<SbLiquidSlider>
 
   @override
   Widget build(BuildContext context) {
-    final int percent = (widget.value.clamp(0.0, 1.0) * 100).round();
-    final int increasedPercent = ((widget.value + 0.1).clamp(0.0, 1.0) * 100)
-        .round();
-    final int decreasedPercent = ((widget.value - 0.1).clamp(0.0, 1.0) * 100)
-        .round();
+    final value = widget.value.isFinite ? widget.value.clamp(0.0, 1.0) : 0.0;
+    final int percent = (value * 100).round();
+    final int increasedPercent = ((value + 0.1).clamp(0.0, 1.0) * 100).round();
+    final int decreasedPercent = ((value - 0.1).clamp(0.0, 1.0) * 100).round();
+    final width = widget.width.isFinite ? widget.width : double.infinity;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
 
     return Semantics(
       slider: true,
@@ -144,12 +147,12 @@ class _SbLiquidSliderState extends State<SbLiquidSlider>
       value: '$percent%',
       increasedValue: '$increasedPercent%',
       decreasedValue: '$decreasedPercent%',
-      onIncrease: widget.value >= 1.0
+      onIncrease: value >= 1.0
           ? null
-          : () => widget.onChanged((widget.value + 0.1).clamp(0.0, 1.0)),
-      onDecrease: widget.value <= 0.0
+          : () => widget.onChanged((value + 0.1).clamp(0.0, 1.0)),
+      onDecrease: value <= 0.0
           ? null
-          : () => widget.onChanged((widget.value - 0.1).clamp(0.0, 1.0)),
+          : () => widget.onChanged((value - 0.1).clamp(0.0, 1.0)),
       child: LayoutBuilder(
         builder: (context, constraints) {
           return GestureDetector(
@@ -158,11 +161,11 @@ class _SbLiquidSliderState extends State<SbLiquidSlider>
             onPanEnd: _onPanEnd,
             onPanCancel: () => _onPanEnd(DragEndDetails()),
             child: Container(
-              width: widget.width,
-              height: widget.height,
+              width: width,
+              height: height,
               decoration: BoxDecoration(
                 color: widget.backgroundColor,
-                borderRadius: BorderRadius.circular(widget.height / 2),
+                borderRadius: BorderRadius.circular(height / 2),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.1),
@@ -180,7 +183,7 @@ class _SbLiquidSliderState extends State<SbLiquidSlider>
                 builder: (context, child) {
                   return CustomPaint(
                     painter: _LiquidSliderPainter(
-                      value: widget.value,
+                      value: value,
                       color: widget.liquidColor,
                       wobbleValue: _wobbleController.value,
                       stretchValue: _stretchController.value,
@@ -218,6 +221,7 @@ class _LiquidSliderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;

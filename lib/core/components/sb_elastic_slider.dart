@@ -66,8 +66,10 @@ class _SbElasticSliderState extends State<SbElasticSlider>
   void _onPanUpdate(DragUpdateDetails details, double maxWidth) {
     // Calculate new value based on X movement
     final double dx = details.delta.dx;
-    final double valueRange = widget.max - widget.min;
-    if (maxWidth <= 0 || valueRange <= 0) return;
+    final valueRange = widget.max - widget.min;
+    if (!maxWidth.isFinite || maxWidth <= 0) return;
+    if (!valueRange.isFinite || valueRange <= 0) return;
+    if (!widget.value.isFinite || !dx.isFinite) return;
     final double valuePerPixel = valueRange / maxWidth;
 
     double newValue = widget.value + (dx * valuePerPixel);
@@ -115,10 +117,27 @@ class _SbElasticSliderState extends State<SbElasticSlider>
             : ((safeValue - lower) / range).clamp(0.0, 1.0);
         final double thumbX = width * normalizedValue;
 
+        final step = range <= 0 ? 0.0 : range / 20;
+        final increasedPercent = range <= 0
+            ? 0
+            : (((safeValue + step).clamp(lower, upper) - lower) / range * 100)
+                  .round();
+        final decreasedPercent = range <= 0
+            ? 0
+            : (((safeValue - step).clamp(lower, upper) - lower) / range * 100)
+                  .round();
         return Semantics(
           slider: true,
           label: widget.semanticLabel ?? 'Slider',
           value: '${(normalizedValue * 100).round()}%',
+          increasedValue: '$increasedPercent%',
+          decreasedValue: '$decreasedPercent%',
+          onIncrease: range <= 0 || safeValue >= upper
+              ? null
+              : () => widget.onChanged((safeValue + step).clamp(lower, upper)),
+          onDecrease: range <= 0 || safeValue <= lower
+              ? null
+              : () => widget.onChanged((safeValue - step).clamp(lower, upper)),
           child: GestureDetector(
             onPanStart: _onPanStart,
             onPanUpdate: (details) => _onPanUpdate(details, width),
@@ -240,6 +259,8 @@ class _ElasticLinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ElasticLinePainter oldDelegate) {
     return oldDelegate.thumbX != thumbX ||
-        oldDelegate.thumbYOffset != thumbYOffset;
+        oldDelegate.thumbYOffset != thumbYOffset ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.inactiveColor != inactiveColor;
   }
 }
