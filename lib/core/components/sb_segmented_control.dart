@@ -29,6 +29,7 @@ class SbSegmentedControl extends StatelessWidget {
     final boundedIndex = segments.isEmpty
         ? 0
         : selectedIndex.clamp(0, segments.length - 1);
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       container: true,
       label: semanticLabel ?? 'Segmented control',
@@ -55,7 +56,9 @@ class SbSegmentedControl extends StatelessWidget {
                   child: GestureDetector(
                     onTap: enabled ? () => onSegmentChanged(index) : null,
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
                       curve: Curves.easeInOut,
                       constraints: const BoxConstraints(
                         minHeight: SBSizes.minTouchTarget,

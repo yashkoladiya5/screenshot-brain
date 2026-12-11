@@ -119,12 +119,16 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
     final colorScheme = theme.colorScheme;
 
     final active = widget.activeColor ?? colorScheme.primary;
+    // A negative/NaN width asserts inside Container.
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
 
     final bool canDecrement = _currentValue > _lower;
     final bool canIncrement = _currentValue < _upper;
 
     return Container(
-      width: widget.width,
+      width: width,
       height: 48.0,
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -140,6 +144,10 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
             button: true,
             enabled: canDecrement,
             label: 'Decrease value',
+            // The visual InkWell is inside an excluded subtree; without this
+            // action the announced button could not be activated.
+            onTap: canDecrement ? _decrement : null,
+            excludeSemantics: true,
             child: Material(
               color: Colors.transparent,
               child: InkWell(
@@ -203,6 +211,8 @@ class _SbNumberSpinnerState extends State<SbNumberSpinner> {
             button: true,
             enabled: canIncrement,
             label: 'Increase value',
+            onTap: canIncrement ? _increment : null,
+            excludeSemantics: true,
             child: Material(
               color: Colors.transparent,
               child: InkWell(

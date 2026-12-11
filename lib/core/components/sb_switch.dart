@@ -53,22 +53,27 @@ class SbSwitch extends StatelessWidget {
           );
 
     if (label == null) {
-      final customLabel = semanticLabel;
-      if (customLabel == null) return switchWidget;
+      final customLabel = semanticLabel?.trim();
+      if (customLabel == null || customLabel.isEmpty) return switchWidget;
       return Semantics(
         label: customLabel,
         toggled: value,
         enabled: onChanged != null,
+        // The child Switch would otherwise contribute a second node.
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        excludeSemantics: true,
         child: switchWidget,
       );
     }
 
     final announcement = semanticLabel ?? label!;
+    final trimmedSubtitle = subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
     return Semantics(
       container: true,
       toggled: value,
       enabled: onChanged != null,
-      label: subtitle == null ? announcement : '$announcement. $subtitle',
+      label: hasSubtitle ? '$announcement. $trimmedSubtitle' : announcement,
       excludeSemantics: true,
       onTap: onChanged == null ? null : () => onChanged!(!value),
       child: InkWell(
@@ -97,9 +102,9 @@ class SbSwitch extends StatelessWidget {
                             : colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
-                    if (subtitle != null)
+                    if (hasSubtitle)
                       Text(
-                        subtitle!,
+                        trimmedSubtitle,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

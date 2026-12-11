@@ -32,12 +32,15 @@ class SbSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    // Release-safe normalization: a reversed/corrupt range or an out-of-range
-    // value would otherwise assert inside Slider and take the screen down.
-    final lower = min < max ? min : max;
-    final upper = min < max ? max : min;
-    final safeValue = value.clamp(lower, upper);
-    final safeDivisions = divisions == null || divisions! > 0
+    // Release-safe normalization: a reversed/corrupt range, NaN bounds or a
+    // NaN value would otherwise assert inside Slider and take the screen down.
+    final finiteMin = min.isFinite ? min : 0.0;
+    final finiteMax = max.isFinite ? max : 1.0;
+    final lower = finiteMin < finiteMax ? finiteMin : finiteMax;
+    final upper = finiteMin < finiteMax ? finiteMax : finiteMin;
+    final safeValue = value.isFinite ? value.clamp(lower, upper) : lower;
+    final hasRange = upper > lower;
+    final safeDivisions = hasRange && (divisions == null || divisions! > 0)
         ? divisions
         : null;
 
@@ -59,7 +62,9 @@ class SbSlider extends StatelessWidget {
         slider: true,
         child: Slider(
           value: safeValue,
-          onChanged: onChanged,
+          // A zero-width range divides by zero in the slider's lerp math;
+          // render it inert instead.
+          onChanged: hasRange ? onChanged : null,
           min: lower,
           max: upper,
           divisions: safeDivisions,

@@ -42,24 +42,30 @@ class SbRadio<T> extends StatelessWidget {
     );
 
     if (label == null) {
-      final customLabel = semanticLabel;
-      if (customLabel == null) return radio;
+      final customLabel = semanticLabel?.trim();
+      if (customLabel == null || customLabel.isEmpty) return radio;
       return Semantics(
         label: customLabel,
         inMutuallyExclusiveGroup: true,
         checked: value == groupValue,
+        enabled: onChanged != null,
         child: radio,
       );
     }
 
     final enabled = onChanged != null;
     final announcement = semanticLabel ?? label!;
+    final trimmedSubtitle = subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
     return Semantics(
       container: true,
       inMutuallyExclusiveGroup: true,
       checked: value == groupValue,
       enabled: enabled,
-      label: subtitle == null ? announcement : '$announcement. $subtitle',
+      label: hasSubtitle ? '$announcement. $trimmedSubtitle' : announcement,
+      // Excluding the visual radio also removes its tap action, so the
+      // semantics node needs its own.
+      onTap: enabled ? () => onChanged!(value) : null,
       excludeSemantics: true,
       child: InkWell(
         onTap: enabled ? () => onChanged!(value) : null,
@@ -87,9 +93,9 @@ class SbRadio<T> extends StatelessWidget {
                             : colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
-                    if (subtitle != null)
+                    if (hasSubtitle)
                       Text(
-                        subtitle!,
+                        trimmedSubtitle,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
