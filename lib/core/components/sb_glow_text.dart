@@ -30,10 +30,14 @@ class SbGlowText extends StatelessWidget {
   Widget build(BuildContext context) {
     // Create a shadow that acts as a glow
     final safeBlur = blurRadius.isFinite && blurRadius > 0 ? blurRadius : 0.0;
+    final safeOffset = offset.dx.isFinite && offset.dy.isFinite
+        ? offset
+        : Offset.zero;
+    final label = (semanticLabel ?? text).trim();
     final glowShadow = Shadow(
       color: glowColor,
       blurRadius: safeBlur,
-      offset: offset,
+      offset: safeOffset,
     );
 
     // Merge the provided style with the glow shadow
@@ -46,7 +50,7 @@ class SbGlowText extends StatelessWidget {
             Shadow(
               color: glowColor.withValues(alpha: 0.5),
               blurRadius: safeBlur * 0.5,
-              offset: offset,
+              offset: safeOffset,
             ),
           ],
         ) ??
@@ -56,13 +60,13 @@ class SbGlowText extends StatelessWidget {
             Shadow(
               color: glowColor.withValues(alpha: 0.5),
               blurRadius: safeBlur * 0.5,
-              offset: offset,
+              offset: safeOffset,
             ),
           ],
         );
 
     return Semantics(
-      label: semanticLabel ?? text,
+      label: label.isEmpty ? null : label,
       excludeSemantics: true,
       child: Text(
         text,

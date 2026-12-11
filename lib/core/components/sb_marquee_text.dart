@@ -128,8 +128,14 @@ class _SbMarqueeTextState extends State<SbMarqueeText>
     // Duration based on velocity. A zero velocity divided to Infinity and
     // truncated, which throws; and a zero-length Duration handed to a
     // controller that then repeat()s spins the ticker at full CPU.
-    final distance = _textWidth + widget.blankSpace;
-    final pixelsPerSecond = widget.velocity <= 0 ? 30.0 : widget.velocity;
+    final gap = widget.blankSpace.isFinite && widget.blankSpace > 0
+        ? widget.blankSpace
+        : 0.0;
+    final distance = _textWidth + gap;
+    // NaN velocity survived the `<= 0` check and made round() throw.
+    final pixelsPerSecond = !widget.velocity.isFinite || widget.velocity <= 0
+        ? 30.0
+        : widget.velocity;
     final durationMs = ((distance / pixelsPerSecond) * 1000).round();
 
     _animationController.duration = Duration(
@@ -156,41 +162,48 @@ class _SbMarqueeTextState extends State<SbMarqueeText>
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      key: _key,
-      builder: (context, constraints) {
-        if (_reduceMotion) {
-          // Without motion the duplicated scrolling row would just clip
-          // mid-word; show one ellipsised line instead.
-          return Text(
-            widget.text,
-            style: widget.style,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          );
-        }
-        if (!_needsScroll) {
-          return Text(
-            widget.text,
-            style: widget.style,
-            maxLines: 1,
-            overflow: TextOverflow.clip,
-          );
-        }
+    final blankSpace = widget.blankSpace.isFinite && widget.blankSpace > 0
+        ? widget.blankSpace
+        : 0.0;
+    return Semantics(
+      label: widget.text,
+      excludeSemantics: true,
+      child: LayoutBuilder(
+        key: _key,
+        builder: (context, constraints) {
+          if (_reduceMotion) {
+            // Without motion the duplicated scrolling row would just clip
+            // mid-word; show one ellipsised line instead.
+            return Text(
+              widget.text,
+              style: widget.style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            );
+          }
+          if (!_needsScroll) {
+            return Text(
+              widget.text,
+              style: widget.style,
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+            );
+          }
 
-        return SingleChildScrollView(
-          controller: _scrollController,
-          scrollDirection: Axis.horizontal,
-          physics: const NeverScrollableScrollPhysics(),
-          child: Row(
-            children: [
-              Text(widget.text, style: widget.style),
-              SizedBox(width: widget.blankSpace),
-              Text(widget.text, style: widget.style),
-            ],
-          ),
-        );
-      },
+          return SingleChildScrollView(
+            controller: _scrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            child: Row(
+              children: [
+                Text(widget.text, style: widget.style),
+                SizedBox(width: blankSpace),
+                Text(widget.text, style: widget.style),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

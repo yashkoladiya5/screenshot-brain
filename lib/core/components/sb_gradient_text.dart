@@ -38,9 +38,12 @@ class SbGradientText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = semanticLabel ?? text;
+    final label = (semanticLabel ?? text).trim();
+    final lines = maxLines == null || maxLines! > 0 ? maxLines : null;
     return Semantics(
-      label: label,
+      label: label.isEmpty ? null : label,
+      // The painted Text would otherwise be announced after the label.
+      excludeSemantics: true,
       child: ShaderMask(
         blendMode: blendMode,
         shaderCallback: (bounds) {
@@ -57,7 +60,7 @@ class SbGradientText extends StatelessWidget {
                   : null),
           textAlign: textAlign,
           overflow: overflow,
-          maxLines: maxLines,
+          maxLines: lines,
           softWrap: softWrap,
         ),
       ),

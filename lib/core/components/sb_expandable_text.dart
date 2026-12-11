@@ -85,7 +85,10 @@ class _SbExpandableTextState extends State<SbExpandableText> {
             const SizedBox(height: 4),
             Semantics(
               button: true,
+              expanded: _isExpanded,
               label: actionLabel,
+              onTap: _toggleExpanded,
+              excludeSemantics: true,
               child: InkWell(
                 onTap: _toggleExpanded,
                 borderRadius: BorderRadius.circular(4),

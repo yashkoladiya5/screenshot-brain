@@ -33,21 +33,30 @@ class _SbTypingTextState extends State<SbTypingText>
     with SingleTickerProviderStateMixin {
   late String _displayedText;
   late int _currentIndex;
+  late List<int> _runes;
   Timer? _typingTimer;
 
   late AnimationController _cursorController;
   bool _reduceMotion = false;
   late Animation<double> _cursorAnimation;
 
+  static Duration _safeDuration(Duration value) =>
+      value <= Duration.zero ? const Duration(milliseconds: 1) : value;
+
+  void _resetText() {
+    _runes = widget.text.runes.toList(growable: false);
+    _displayedText = '';
+    _currentIndex = 0;
+  }
+
   @override
   void initState() {
     super.initState();
-    _displayedText = '';
-    _currentIndex = 0;
+    _resetText();
 
     _cursorController = AnimationController(
       vsync: this,
-      duration: widget.cursorBlinkSpeed,
+      duration: _safeDuration(widget.cursorBlinkSpeed),
     );
 
     _cursorAnimation = Tween<double>(
@@ -70,7 +79,7 @@ class _SbTypingTextState extends State<SbTypingText>
       _typingTimer?.cancel();
       if (_displayedText != widget.text) {
         _displayedText = widget.text;
-        _currentIndex = widget.text.length;
+        _currentIndex = _runes.length;
       }
     } else if (!_cursorController.isAnimating) {
       _cursorController.repeat();
@@ -81,7 +90,7 @@ class _SbTypingTextState extends State<SbTypingText>
   void didUpdateWidget(SbTypingText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.cursorBlinkSpeed != oldWidget.cursorBlinkSpeed) {
-      _cursorController.duration = widget.cursorBlinkSpeed;
+      _cursorController.duration = _safeDuration(widget.cursorBlinkSpeed);
       if (!_reduceMotion && !_cursorController.isAnimating) {
         _cursorController.repeat();
       }
@@ -89,9 +98,15 @@ class _SbTypingTextState extends State<SbTypingText>
     if (widget.text != oldWidget.text ||
         widget.typingSpeed != oldWidget.typingSpeed) {
       _typingTimer?.cancel();
-      _displayedText = '';
-      _currentIndex = 0;
-      if (!_reduceMotion) _startTyping();
+      _resetText();
+      if (_reduceMotion) {
+        // Reduced motion must still show the new copy, not stay blank until
+        // the preference changes.
+        _displayedText = widget.text;
+        _currentIndex = _runes.length;
+      } else {
+        _startTyping();
+      }
     }
   }
 
@@ -103,15 +118,18 @@ class _SbTypingTextState extends State<SbTypingText>
   }
 
   void _startTyping() {
-    _typingTimer = Timer.periodic(widget.typingSpeed, (timer) {
+    final speed = _safeDuration(widget.typingSpeed);
+    _typingTimer = Timer.periodic(speed, (timer) {
       if (!mounted) {
         timer.cancel();
         return;
       }
-      if (_currentIndex < widget.text.length) {
+      if (_currentIndex < _runes.length) {
         setState(() {
           _currentIndex++;
-          _displayedText = widget.text.substring(0, _currentIndex);
+          // Slice by rune so a multi-unit emoji is never cut into a lone
+          // surrogate for a frame.
+          _displayedText = String.fromCharCodes(_runes.take(_currentIndex));
         });
       } else {
         timer.cancel();

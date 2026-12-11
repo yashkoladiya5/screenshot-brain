@@ -29,10 +29,16 @@ class _SbShimmerTextState extends State<SbShimmerText>
   late AnimationController _controller;
   bool _reduceMotion = false;
 
+  static Duration _safeDuration(Duration value) =>
+      value <= Duration.zero ? const Duration(milliseconds: 1) : value;
+
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: _safeDuration(widget.duration),
+    );
   }
 
   @override
@@ -52,7 +58,7 @@ class _SbShimmerTextState extends State<SbShimmerText>
   void didUpdateWidget(covariant SbShimmerText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = _safeDuration(widget.duration);
       if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }
@@ -65,8 +71,9 @@ class _SbShimmerTextState extends State<SbShimmerText>
 
   @override
   Widget build(BuildContext context) {
+    final label = (widget.semanticLabel ?? widget.text).trim();
     final labelled = Semantics(
-      label: widget.semanticLabel ?? widget.text,
+      label: label.isEmpty ? null : label,
       excludeSemantics: true,
       child: Text(widget.text, style: widget.style),
     );
