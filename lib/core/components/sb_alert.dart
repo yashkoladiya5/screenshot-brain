@@ -41,6 +41,9 @@ class SbAlert extends StatelessWidget {
       container: true,
       liveRegion: true,
       label: announcement,
+      // The label already contains the title/description; without this the
+      // screen reader announced both the label and the text children.
+      excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(SBSpacing.md),
         decoration: BoxDecoration(

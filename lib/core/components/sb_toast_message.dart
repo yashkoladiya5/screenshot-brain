@@ -49,43 +49,66 @@ class SbToastMessage extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final backgroundColor = _getBackgroundColor(colorScheme);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: SBSpacing.lg, vertical: SBSpacing.sm),
-      padding: const EdgeInsets.symmetric(horizontal: SBSpacing.md, vertical: 12.0),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(SBRadius.lg),
-        boxShadow: [
-          BoxShadow(
-            color: backgroundColor.withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          customIcon ?? Icon(_getDefaultIcon(), color: Colors.white, size: 24),
-          const SizedBox(width: SBSpacing.sm),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: message,
+      // The visual row repeats the label; excluding it stops a screen reader
+      // announcing the toast twice.
+      excludeSemantics: true,
+      child: Container(
+        margin: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.lg,
+          vertical: SBSpacing.sm,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: SBSpacing.md,
+          vertical: 12.0,
+        ),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(SBRadius.lg),
+          boxShadow: [
+            BoxShadow(
+              color: backgroundColor.withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            customIcon ??
+                Icon(_getDefaultIcon(), color: Colors.white, size: 24),
+            const SizedBox(width: SBSpacing.sm),
+            Expanded(
+              child: Text(
+                message,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ),
-          if (onClose != null) ...[
-            const SizedBox(width: SBSpacing.sm),
-            GestureDetector(
-              onTap: onClose,
-              child: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
-            ),
-          ]
-        ],
+            if (onClose != null) ...[
+              const SizedBox(width: SBSpacing.sm),
+              // A 20px glyph alone misses the 44px touch target and announced
+              // as an unlabelled control.
+              IconButton(
+                tooltip: 'Dismiss',
+                onPressed: onClose,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white70,
+                  size: 20,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

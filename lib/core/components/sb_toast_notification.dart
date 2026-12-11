@@ -68,6 +68,10 @@ class _SbToastNotificationState extends State<SbToastNotification>
   Timer? _timer;
   bool _reduceMotion = false;
 
+  /// Guards the single dismiss path: the timer and the close button can both
+  /// fire, and `OverlayEntry.remove()` asserts when called twice.
+  bool _dismissed = false;
+
   @override
   void initState() {
     super.initState();
@@ -101,6 +105,8 @@ class _SbToastNotificationState extends State<SbToastNotification>
   }
 
   void _dismiss() {
+    if (_dismissed) return;
+    _dismissed = true;
     _timer?.cancel();
     if (_reduceMotion) {
       _controller.value = 0.0;

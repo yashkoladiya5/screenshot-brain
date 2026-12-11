@@ -16,6 +16,8 @@ class SbToast {
     IconData? icon,
     int maxLines = 3,
     EdgeInsetsGeometry? margin,
+    bool clearQueue = true,
+    bool showCloseIcon = false,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -33,7 +35,9 @@ class SbToast {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return null;
 
-    messenger.hideCurrentSnackBar();
+    // Callers that queue several status toasts can opt out of replacing the
+    // current one; the default keeps the newest message visible.
+    if (clearQueue) messenger.hideCurrentSnackBar();
     return messenger.showSnackBar(
       SnackBar(
         content: Row(
@@ -57,6 +61,7 @@ class SbToast {
         ),
         duration: duration,
         margin: margin ?? const EdgeInsets.all(SBSpacing.md),
+        showCloseIcon: showCloseIcon || isError,
         action: action,
       ),
     );

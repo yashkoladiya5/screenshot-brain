@@ -52,16 +52,22 @@ class SbAlertBanner extends StatelessWidget {
     }
   }
 
-  Color _getTextColor(BuildContext context, ColorScheme colorScheme) {
+  Color _getTextColor(
+    BuildContext context,
+    ColorScheme colorScheme,
+    Color background,
+  ) {
+    // Resolve the ink from the container actually painted: semantic tones
+    // (bright green on a dark container, dark amber on a pale one) are not
+    // readable in both themes when used directly as text colours.
+    if (background.computeLuminance() < 0.5) return Colors.white;
     switch (type) {
       case SbAlertBannerType.info:
         return colorScheme.onPrimaryContainer;
       case SbAlertBannerType.success:
-        return context.sb.success;
       case SbAlertBannerType.warning:
-        return context.sb.warning;
       case SbAlertBannerType.error:
-        return colorScheme.onErrorContainer;
+        return colorScheme.onSurface;
     }
   }
 
@@ -71,7 +77,7 @@ class SbAlertBanner extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final bgColor = _getBackgroundColor(context, colorScheme);
-    final textColor = _getTextColor(context, colorScheme);
+    final textColor = _getTextColor(context, colorScheme, bgColor);
     final announcement =
         semanticLabel ?? (title == null ? message : '$title. $message');
 
@@ -79,6 +85,7 @@ class SbAlertBanner extends StatelessWidget {
       container: true,
       liveRegion: true,
       label: announcement,
+      excludeSemantics: true,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(
