@@ -78,6 +78,9 @@ class EmptyStateWidget extends StatelessWidget {
                       child: Text(actionLabel!),
                     ))
             : null);
+    final effectiveIconSize = iconSize != null && iconSize!.isFinite
+        ? iconSize!.clamp(0.0, 200.0)
+        : (compact ? 24.0 : 40.0);
     final padding = compact
         ? const EdgeInsets.symmetric(
             horizontal: SBSpacing.lg,
@@ -90,6 +93,7 @@ class EmptyStateWidget extends StatelessWidget {
 
     return Semantics(
       container: true,
+      liveRegion: true,
       label: semanticsLabel ?? [title, ?subtitle, ...hints].join('. '),
       child: Center(
         child: SingleChildScrollView(
@@ -97,74 +101,92 @@ class EmptyStateWidget extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: EdgeInsets.all(compact ? SBSpacing.sm : SBSpacing.xl),
-                decoration: BoxDecoration(
-                  color: iconColor != null
-                      ? Color.alphaBlend(
-                          iconColor!.withValues(alpha: 0.12),
-                          colorScheme.surface,
-                        )
-                      : colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(SBRadius.xxl),
-                ),
-                child: Icon(
-                  icon,
-                  size: iconSize ?? (compact ? 24 : 40),
-                  color:
-                      iconColor ??
-                      colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-                ),
-              ),
-              SizedBox(height: compact ? SBSpacing.sm : SBSpacing.xl),
-              Text(
-                title,
-                style: compact ? textTheme.titleSmall : textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-              if (subtitle != null) ...[
-                const SizedBox(height: SBSpacing.sm),
-                Text(
-                  subtitle!,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              if (hints.isNotEmpty) ...[
-                SizedBox(height: compact ? SBSpacing.sm : SBSpacing.lg),
-                Column(
+              // The aggregated label above covers the badge, title, subtitle
+              // and hints; excluding them keeps actions independently
+              // focusable without reading the copy twice.
+              ExcludeSemantics(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final hint in hints)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: SBSpacing.xs),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.check_circle_outline_rounded,
-                              size: SBSizes.iconSm,
-                              color: colorScheme.primary.withValues(alpha: 0.8),
-                            ),
-                            const SizedBox(width: SBSpacing.xs),
-                            Flexible(
-                              child: Text(
-                                hint,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
+                    Container(
+                      padding: EdgeInsets.all(
+                        compact ? SBSpacing.sm : SBSpacing.xl,
+                      ),
+                      decoration: BoxDecoration(
+                        color: iconColor != null
+                            ? Color.alphaBlend(
+                                iconColor!.withValues(alpha: 0.12),
+                                colorScheme.surface,
+                              )
+                            : colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(SBRadius.xxl),
+                      ),
+                      child: Icon(
+                        icon,
+                        size: effectiveIconSize,
+                        color:
+                            iconColor ??
+                            colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    SizedBox(height: compact ? SBSpacing.sm : SBSpacing.xl),
+                    Text(
+                      title,
+                      style: compact
+                          ? textTheme.titleSmall
+                          : textTheme.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: SBSpacing.sm),
+                      Text(
+                        subtitle!,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                    if (hints.isNotEmpty) ...[
+                      SizedBox(height: compact ? SBSpacing.sm : SBSpacing.lg),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final hint in hints)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: SBSpacing.xs,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_outline_rounded,
+                                    size: SBSizes.iconSm,
+                                    color: colorScheme.primary.withValues(
+                                      alpha: 0.8,
+                                    ),
+                                  ),
+                                  const SizedBox(width: SBSpacing.xs),
+                                  Flexible(
+                                    child: Text(
+                                      hint,
+                                      style: textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
+                        ],
                       ),
+                    ],
                   ],
                 ),
-              ],
+              ),
               if (effectiveAction != null) ...[
                 SizedBox(height: compact ? SBSpacing.sm : SBSpacing.xxl),
                 effectiveAction,
