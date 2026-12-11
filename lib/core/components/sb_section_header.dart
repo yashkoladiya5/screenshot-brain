@@ -76,6 +76,7 @@ class SbSectionHeader extends StatelessWidget {
             style: textTheme.titleMedium,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textScaler: textScaler.clamp(maxScaleFactor: 1.4),
           ),
         ),
         if (subtitle != null && subtitle!.trim().isNotEmpty) ...[

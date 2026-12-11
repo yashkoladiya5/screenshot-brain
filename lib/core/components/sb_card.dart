@@ -45,9 +45,12 @@ class SbCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final safeMinHeight = minHeight != null && minHeight!.isFinite
+        ? (minHeight! < 0 ? 0.0 : minHeight)
+        : null;
     final Widget card = Container(
-      constraints: minHeight != null
-          ? BoxConstraints(minHeight: minHeight!)
+      constraints: safeMinHeight != null
+          ? BoxConstraints(minHeight: safeMinHeight)
           : null,
       padding: padding ?? const EdgeInsets.all(SBSpacing.lg),
       decoration: BoxDecoration(
@@ -155,11 +158,14 @@ class SbCardHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: compact ? textTheme.titleSmall : textTheme.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: compact ? textTheme.titleSmall : textTheme.titleMedium,
+                  maxLines: compact ? 1 : 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               if (subtitle != null && subtitle!.trim().isNotEmpty)
                 Padding(

@@ -59,43 +59,54 @@ class SbInfoCard extends StatelessWidget {
 
     final iconColor = _getIconColor(context, colorScheme);
     final bgColor = _getBackgroundColor(context, colorScheme);
+    final trimmedTitle = title.trim();
+    final trimmedDescription = description.trim();
+    final announcement = trimmedDescription.isEmpty
+        ? trimmedTitle
+        : '$trimmedTitle. $trimmedDescription';
 
-    return Container(
-      padding: const EdgeInsets.all(SBSpacing.md),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(SBRadius.md),
-        border: Border.all(color: iconColor.withValues(alpha: 0.3), width: 1),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(_icon, color: iconColor, size: 24),
-          const SizedBox(width: SBSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+    return Semantics(
+      container: true,
+      label: announcement,
+      // The icon and both text lines are already in the label.
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.all(SBSpacing.md),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(SBRadius.md),
+          border: Border.all(color: iconColor.withValues(alpha: 0.3), width: 1),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(_icon, color: iconColor, size: 24),
+            const SizedBox(width: SBSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
-                ),
-                const SizedBox(height: SBSpacing.xxs),
-                Text(
-                  description,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.4,
+                  const SizedBox(height: SBSpacing.xxs),
+                  Text(
+                    description,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.4,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

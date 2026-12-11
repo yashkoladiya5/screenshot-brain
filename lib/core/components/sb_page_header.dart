@@ -28,6 +28,8 @@ class SbPageHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final canPop = Navigator.canPop(context);
+    final trimmedSubtitle = subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -73,10 +75,12 @@ class SbPageHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (subtitle != null) ...[
+                if (hasSubtitle) ...[
                   const SizedBox(height: SBSpacing.xxs),
                   Text(
-                    subtitle!,
+                    trimmedSubtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

@@ -40,7 +40,11 @@ class SbStatCard extends StatelessWidget {
 
     final padding = EdgeInsets.all(compact ? SBSpacing.md : SBSpacing.lg);
     final radius = BorderRadius.circular(compact ? SBRadius.sm : SBRadius.md);
-    final trend = trendPercent;
+    // A NaN trend (from a division by zero in the metrics layer) used to be
+    // classified as negative and rendered "down NaN percent".
+    final trend = trendPercent != null && trendPercent!.isFinite
+        ? trendPercent
+        : null;
     final trendPositive = trend != null && trend > 0;
     final trendFlat = trend != null && trend == 0;
     final trendColor = trendFlat
@@ -57,8 +61,10 @@ class SbStatCard extends StatelessWidget {
     return Semantics(
       container: true,
       // The inner SbCard's semantics are excluded below, so the tappable role
-      // has to be declared here or a tapped stat reads as plain text.
+      // and its action have to be declared here or a tapped stat reads as a
+      // button with no way to activate it.
       button: onTap != null,
+      onTap: onTap,
       label: [
         '$label: $value',
         ?caption,
