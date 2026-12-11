@@ -43,10 +43,16 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   late Animation<double> _scaleAnimation;
   late Animation<double> _opacityAnimation;
 
+  static Duration _safeDuration(Duration value) =>
+      value <= Duration.zero ? const Duration(milliseconds: 1) : value;
+
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: _safeDuration(widget.duration),
+    );
 
     _buildAnimations();
   }
@@ -65,9 +71,12 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   }
 
   void _buildAnimations() {
+    final spread = widget.pulseSpread.isFinite
+        ? widget.pulseSpread.clamp(0.0, 80.0)
+        : 20.0;
     _scaleAnimation = Tween<double>(
       begin: 1.0,
-      end: 1.0 + (widget.pulseSpread.clamp(0.0, 80.0) / 20.0),
+      end: 1.0 + (spread / 20.0),
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _opacityAnimation = Tween<double>(
       begin: 0.6,
@@ -79,7 +88,7 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   void didUpdateWidget(covariant SbPulsingButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = _safeDuration(widget.duration);
     }
     if (widget.duration != oldWidget.duration ||
         widget.pulseSpread != oldWidget.pulseSpread) {
@@ -98,7 +107,9 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final buttonColor = widget.color ?? theme.colorScheme.primary;
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
 
     return Semantics(
       button: true,
@@ -157,7 +168,7 @@ class _SbPulsingButtonState extends State<SbPulsingButton>
                   Container(
                     decoration: BoxDecoration(
                       color: buttonColor,
-                      borderRadius: BorderRadius.circular(widget.borderRadius),
+                      borderRadius: BorderRadius.circular(radius),
                       boxShadow: [
                         BoxShadow(
                           color: buttonColor.withValues(alpha: 0.4),

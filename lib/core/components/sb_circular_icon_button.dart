@@ -39,6 +39,9 @@ class SbCircularIconButton extends StatelessWidget {
     final bg = backgroundColor ?? colorScheme.surface;
     final fg = iconColor ?? colorScheme.onSurface;
     final label = semanticLabel ?? tooltip;
+    // A NaN/negative diameter asserts inside Container and makes the icon
+    // size NaN; clamp to an empty circle instead.
+    final diameter = size.isFinite && size > 0 ? size : 0.0;
 
     final button = Semantics(
       button: true,
@@ -49,15 +52,15 @@ class SbCircularIconButton extends StatelessWidget {
       child: Opacity(
         opacity: enabled ? 1 : 0.4,
         child: Container(
-          width: size,
-          height: size,
+          width: diameter,
+          height: diameter,
           decoration: BoxDecoration(
             color: bg,
             shape: BoxShape.circle,
             boxShadow: hasShadow && enabled
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
+                      color: colorScheme.shadow.withValues(alpha: 0.08),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -69,7 +72,7 @@ class SbCircularIconButton extends StatelessWidget {
             child: InkWell(
               onTap: enabled ? onPressed : null,
               customBorder: const CircleBorder(),
-              child: Icon(icon, color: fg, size: size * 0.5),
+              child: Icon(icon, color: fg, size: diameter * 0.5),
             ),
           ),
         ),

@@ -106,12 +106,17 @@ class _SbNeonPulseButtonState extends State<SbNeonPulseButton>
 
   @override
   Widget build(BuildContext context) {
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     return Semantics(
       button: true,
       label: widget.semanticLabel ?? widget.text,
       onTap: widget.onTap,
+      excludeSemantics: true,
       child: GestureDetector(
         onTapDown: _handleTapDown,
         onTapUp: _handleTapUp,
@@ -219,6 +224,7 @@ class _NeonWireframePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     final RRect rrect = RRect.fromRectAndRadius(
       Rect.fromLTWH(0, 0, size.width, size.height),
       Radius.circular(size.height / 2),

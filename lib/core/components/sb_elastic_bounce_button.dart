@@ -31,10 +31,16 @@ class _SbElasticBounceButtonState extends State<SbElasticBounceButton>
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
+  static Duration _safeDuration(Duration value) =>
+      value.isNegative ? Duration.zero : value;
+
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: _safeDuration(widget.duration),
+    );
 
     _buildScale();
   }
@@ -56,7 +62,7 @@ class _SbElasticBounceButtonState extends State<SbElasticBounceButton>
   void didUpdateWidget(covariant SbElasticBounceButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = _safeDuration(widget.duration);
     }
     if (widget.scaleFactor != oldWidget.scaleFactor) _buildScale();
   }
@@ -85,6 +91,7 @@ class _SbElasticBounceButtonState extends State<SbElasticBounceButton>
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       button: true,
       enabled: widget.enabled,
@@ -100,7 +107,7 @@ class _SbElasticBounceButtonState extends State<SbElasticBounceButton>
             animation: _controller,
             builder: (context, child) {
               return Transform.scale(
-                scale: _scaleAnimation.value,
+                scale: reduceMotion ? 1.0 : _scaleAnimation.value,
                 child: widget.child,
               );
             },

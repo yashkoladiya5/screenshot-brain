@@ -35,10 +35,16 @@ class _SbBouncingButtonState extends State<SbBouncingButton>
   double get _safeScale =>
       widget.scaleFactor.isFinite ? widget.scaleFactor.clamp(0.5, 1.5) : 0.95;
 
+  static Duration _safeDuration(Duration value) =>
+      value.isNegative ? Duration.zero : value;
+
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: _safeDuration(widget.duration),
+    );
     _scaleAnimation = Tween<double>(
       begin: 1.0,
       end: _safeScale,
@@ -59,7 +65,7 @@ class _SbBouncingButtonState extends State<SbBouncingButton>
     // bounce: the tween is rebuilt here, and the controller picks up the new
     // duration for the next press.
     if (oldWidget.duration != widget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = _safeDuration(widget.duration);
     }
     if (oldWidget.scaleFactor != widget.scaleFactor) {
       _scaleAnimation = Tween<double>(

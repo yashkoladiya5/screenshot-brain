@@ -40,11 +40,15 @@ class SbIconButton extends StatelessWidget {
     final iconColor = color ?? colorScheme.primary;
     final bg = backgroundColor ?? colorScheme.primary.withValues(alpha: 0.1);
     final label = semanticLabel ?? tooltip ?? 'Button';
+    final iconSize = size.isFinite && size > 0 ? size : 0.0;
 
     final button = Semantics(
       button: true,
       enabled: enabled,
       label: label,
+      // Excluding the InkWell also removes its tap action, so the semantics
+      // node needs its own.
+      onTap: enabled ? onPressed : null,
       excludeSemantics: true,
       child: Material(
         color: bg,
@@ -61,7 +65,7 @@ class SbIconButton extends StatelessWidget {
               ),
               child: Padding(
                 padding: padding ?? const EdgeInsets.all(SBSpacing.sm),
-                child: Icon(icon, size: size, color: iconColor),
+                child: Icon(icon, size: iconSize, color: iconColor),
               ),
             ),
           ),
