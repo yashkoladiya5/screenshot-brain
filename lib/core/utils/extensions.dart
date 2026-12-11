@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import 'string_extensions.dart';
 import 'string_validators.dart';
 
@@ -10,6 +8,7 @@ import 'string_validators.dart';
 /// one extension — [DateTimeExtensions] in `date_extensions.dart` — so an
 /// importer of this barrel can never hit an ambiguous extension member on
 /// `DateTime`.
+export 'context_extensions.dart';
 export 'date_extensions.dart';
 export 'file_extensions.dart';
 export 'int_extensions.dart';
@@ -75,28 +74,7 @@ extension StringExtension on String {
   bool get isPhoneNumber => StringValidators.isValidPhone(this);
 }
 
-/// Screen-metric shortcuts for widgets that only import this barrel.
-///
-/// Delegates to `context_extensions.dart` semantics; kept here so lightweight
-/// widgets do not need a second import.
-extension ContextExtension on BuildContext {
-  ThemeData get theme => Theme.of(this);
-  TextTheme get textTheme => Theme.of(this).textTheme;
-  ColorScheme get colorScheme => Theme.of(this).colorScheme;
-  MediaQueryData get mediaQuery => MediaQuery.of(this);
-  Size get screenSize => MediaQuery.of(this).size;
-  bool get isDark => Theme.of(this).brightness == Brightness.dark;
-
-  /// `true` when the on-screen keyboard currently occupies space.
-  bool get isKeyboardVisible => mediaQuery.viewInsets.bottom > 0;
-
-  /// Height of the on-screen keyboard, `0` when it is closed.
-  double get keyboardInset => mediaQuery.viewInsets.bottom;
-
-  /// Horizontal padding that keeps content readable on tablets.
-  double get readableHorizontalPadding =>
-      screenSize.width >= 900 ? (screenSize.width - 720) / 2 : 16;
-
-  /// Dismisses the focused field, if any.
-  void unfocusKeyboard() => FocusScope.of(this).unfocus();
-}
+// The duplicate `ContextExtension` that used to live here made every member
+// ambiguous for files importing both this barrel and `context_extensions.dart`.
+// `context_extensions.dart` is now exported above as the single home for
+// BuildContext helpers.

@@ -93,7 +93,7 @@ class ScrollUtils {
     double offset, {
     Duration duration = const Duration(milliseconds: 300),
   }) async {
-    if (!controller.hasClients) return;
+    if (!controller.hasClients || !offset.isFinite) return;
     await Future.wait<void>(<Future<void>>[
       for (final ScrollPosition position in List<ScrollPosition>.of(
         controller.positions,
@@ -213,15 +213,24 @@ class ScrollUtils {
     double aspectRatio = 1,
     double spacing = 12,
   }) {
-    final max = maxTile.clamp(minTile, double.infinity);
-    final columns = (width / max).floor().clamp(1, 12);
-    final tile = (width - spacing * (columns - 1)) / columns;
-    final effective = tile < minTile ? minTile : tile;
+    // Guard the geometry math: NaN/Infinity (from an unbounded or pre-layout
+    // width) makes `floor()` throw, and a non-positive aspect ratio asserts
+    // inside the delegate. Degrade to a single sensible tile instead.
+    final safeWidth = width.isFinite && width > 0 ? width : minTile;
+    final safeMin = minTile.isFinite && minTile > 0 ? minTile : 1.0;
+    final safeMax = maxTile.isFinite ? maxTile : safeMin;
+    final max = safeMax.clamp(safeMin, double.infinity);
+    final safeSpacing = spacing.isFinite && spacing >= 0 ? spacing : 0.0;
+    final columns = (safeWidth / max).floor().clamp(1, 12);
+    final tile = (safeWidth - safeSpacing * (columns - 1)) / columns;
+    final effective = tile < safeMin ? safeMin : tile;
     return SliverGridDelegateWithMaxCrossAxisExtent(
       maxCrossAxisExtent: effective,
-      mainAxisSpacing: spacing,
-      crossAxisSpacing: spacing,
-      childAspectRatio: aspectRatio,
+      mainAxisSpacing: safeSpacing,
+      crossAxisSpacing: safeSpacing,
+      childAspectRatio: aspectRatio.isFinite && aspectRatio > 0
+          ? aspectRatio
+          : 1.0,
     );
   }
 

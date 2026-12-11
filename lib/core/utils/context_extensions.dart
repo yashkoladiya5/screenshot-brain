@@ -24,6 +24,9 @@ extension BuildContextExtensions on BuildContext {
   /// APIs that expect a mode rather than a resolved brightness).
   ThemeMode get themeMode => isDark ? ThemeMode.dark : ThemeMode.light;
 
+  /// Quick access to the full MediaQuery data.
+  MediaQueryData get mediaQuery => MediaQuery.of(this);
+
   /// Quick access to MediaQuery sizing.
   Size get screenSize => MediaQuery.sizeOf(this);
 
@@ -39,11 +42,24 @@ extension BuildContextExtensions on BuildContext {
   /// Checks if the keyboard is currently open by checking bottom view insets.
   bool get isKeyboardOpen => MediaQuery.viewInsetsOf(this).bottom > 0;
 
+  /// Alias used by lightweight widgets that only import the extension barrel.
+  bool get isKeyboardVisible => isKeyboardOpen;
+
+  /// Horizontal padding that keeps content readable on tablets.
+  double get readableHorizontalPadding =>
+      screenWidth >= 900 ? (screenWidth - 720) / 2 : 16;
+
   /// Removes current focus (closes keyboard).
   void unfocus() => FocusScope.of(this).unfocus();
 
+  /// Alias for [unfocus], kept for call sites on the extension barrel.
+  void unfocusKeyboard() => unfocus();
+
   /// Bottom inset the keyboard currently occupies (0 when closed).
   double get keyboardHeight => MediaQuery.viewInsetsOf(this).bottom;
+
+  /// Alias for [keyboardHeight] used by the extension barrel.
+  double get keyboardInset => keyboardHeight;
 
   /// True on narrow phones where two-column layouts should collapse.
   bool get isCompactWidth => screenWidth < SBBreakpoints.compact;
@@ -113,7 +129,10 @@ extension BuildContextExtensions on BuildContext {
     // seconds routinely expires mid-announcement.
     final accessible = MediaQuery.maybeAccessibleNavigationOf(this) ?? false;
     messenger
-      ..hideCurrentSnackBar()
+      // Clear the queue, not just the visible bar: `hideCurrentSnackBar`
+      // leaves queued messages behind, so rapid actions still played one
+      // after another despite this method's "replace" contract.
+      ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
           content: Text(
@@ -139,7 +158,7 @@ extension BuildContextExtensions on BuildContext {
     if (messenger == null) return;
     final accessible = MediaQuery.maybeAccessibleNavigationOf(this) ?? false;
     messenger
-      ..hideCurrentSnackBar()
+      ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
           content: Text(message, style: TextStyle(color: colorScheme.onError)),

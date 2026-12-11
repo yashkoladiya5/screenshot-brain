@@ -61,10 +61,12 @@ class AppConstants {
       amount.isFinite && amount >= 0 && amount <= maxExpenseAmount;
 
   /// Truncates a raw search query to [maxSearchQueryLength] characters.
+  ///
+  /// Uses [truncateSafely] so a long paste ending in an emoji cannot be cut
+  /// through its surrogate pair (which would produce invalid text that the
+  /// search matcher then has to carry around).
   static String clampSearchQuery(String query) =>
-      query.length <= maxSearchQueryLength
-      ? query
-      : query.substring(0, maxSearchQueryLength);
+      truncateSafely(query, maxSearchQueryLength);
 
   /// Truncates [text] to [maxLength] characters, backing off one code unit
   /// when the cut would split a surrogate pair (OCR/user text can contain

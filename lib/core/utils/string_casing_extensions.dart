@@ -126,9 +126,16 @@ extension StringCasingExtensions on String {
   /// A shortened middle-dot breadcrumb: `Groceries · BigBasket · Mar 3`.
   /// Blank segments are dropped so a missing merchant never leaves a double
   /// separator in the UI.
-  String toBreadcrumb([String separator = ' · ']) => split(
-    separator.trim(),
-  ).map((part) => part.trim()).where((part) => part.isNotEmpty).join(separator);
+  String toBreadcrumb([String separator = ' · ']) {
+    // `split('')` explodes a whitespace-only separator into individual
+    // characters, so fall back to splitting on whitespace runs.
+    final trimmed = separator.trim();
+    final parts = trimmed.isEmpty ? singleLine.split(' ') : split(trimmed);
+    return parts
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .join(separator);
+  }
 }
 
 /// Label helpers for settings keys and preference rows.

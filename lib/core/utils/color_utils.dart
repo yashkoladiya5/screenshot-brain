@@ -66,10 +66,11 @@ class ColorUtils {
   /// Darkens a given color by the given percentage (0.0 to 1.0)
   static Color darken(Color color, [double amount = .1]) {
     assert(amount >= 0 && amount <= 1);
-
-    // In newer flutter versions, HSLColor is standard for this
+    // Asserts are stripped in release builds; a NaN/out-of-range amount from
+    // animation math would reach HSLColor and assert there instead.
+    final factor = amount.isFinite ? amount.clamp(0.0, 1.0) : 0.0;
     final hsl = HSLColor.fromColor(color);
-    final hslDark = hsl.withLightness((hsl.lightness - amount).clamp(0.0, 1.0));
+    final hslDark = hsl.withLightness((hsl.lightness - factor).clamp(0.0, 1.0));
 
     return hslDark.toColor();
   }
@@ -77,10 +78,10 @@ class ColorUtils {
   /// Lightens a given color by the given percentage (0.0 to 1.0)
   static Color lighten(Color color, [double amount = .1]) {
     assert(amount >= 0 && amount <= 1);
-
+    final factor = amount.isFinite ? amount.clamp(0.0, 1.0) : 0.0;
     final hsl = HSLColor.fromColor(color);
     final hslLight = hsl.withLightness(
-      (hsl.lightness + amount).clamp(0.0, 1.0),
+      (hsl.lightness + factor).clamp(0.0, 1.0),
     );
 
     return hslLight.toColor();
@@ -162,7 +163,9 @@ class ColorUtils {
 
   /// Mixes two colors by [t] (0 = [a], 1 = [b]), clamped to that range.
   static Color mix(Color a, Color b, double t) {
-    final factor = t.clamp(0.0, 1.0);
+    // A NaN factor from a division-by-zero in chart geometry would reach
+    // Color.from as NaN channels and assert; resolve it to the first colour.
+    final factor = t.isFinite ? t.clamp(0.0, 1.0) : 0.0;
     return Color.from(
       alpha: a.a + (b.a - a.a) * factor,
       red: a.r + (b.r - a.r) * factor,
@@ -177,7 +180,7 @@ class ColorUtils {
   /// animation or data: an out-of-range value would otherwise assert in
   /// debug builds.
   static Color withOpacity(Color color, double opacity) =>
-      color.withValues(alpha: opacity.clamp(0.0, 1.0));
+      color.withValues(alpha: opacity.isFinite ? opacity.clamp(0.0, 1.0) : 1.0);
 
   /// [color] desaturated toward its own grey by [amount] (0..1).
   ///
@@ -185,7 +188,8 @@ class ColorUtils {
   /// so the item stays recognisable, but the saturation drop reads as muted
   /// without changing the perceived lightness.
   static Color desaturate(Color color, [double amount = .3]) {
-    final factor = 1 - amount.clamp(0.0, 1.0);
+    final safeAmount = amount.isFinite ? amount.clamp(0.0, 1.0) : 0.0;
+    final factor = 1 - safeAmount;
     final grey = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
     return Color.from(
       alpha: color.a,
@@ -201,7 +205,7 @@ class ColorUtils {
   /// inherits the surface's lightness — a tinted card stays legible in both
   /// light and dark themes instead of glowing on one of them.
   static Color tint(Color color, Color surface, {double strength = .12}) =>
-      mix(surface, color, strength.clamp(0.0, 1.0));
+      mix(surface, color, strength.isFinite ? strength.clamp(0.0, 1.0) : 0.0);
 
   /// True when [color] is close enough to [other] to be considered the same
   /// swatch by eye (per-channel distance under [tolerance], 0..1).
@@ -235,12 +239,13 @@ class ColorUtils {
   static double _pow(double base, double exponent) =>
       math.pow(base, exponent).toDouble();
 
-  /// A translucent version of [color] for soft fills (chips, badges). The
-  /// alpha is also applied to the RGB channels so the result composites over
-  /// any surface without the muddy wash a straight opacity gives on dark
-  /// backgrounds.
+  /// A translucent version of [color] for soft fills (chips, badges).
+  ///
+  /// The RGB channels are kept intact and only alpha is applied, so the tint
+  /// composites predictably over either theme surface (use [tint] when the
+  /// result must inherit the surface's lightness).
   static Color softFill(Color color, {double alpha = .14}) {
-    final clamped = alpha.clamp(0.0, 1.0);
+    final clamped = alpha.isFinite ? alpha.clamp(0.0, 1.0) : 0.0;
     return color.withValues(alpha: clamped);
   }
 
