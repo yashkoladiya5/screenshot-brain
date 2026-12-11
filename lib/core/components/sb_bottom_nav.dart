@@ -38,10 +38,21 @@ class SbBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    // NavigationBar asserts at least two destinations; a transient empty or
+    // single-item list (e.g. while permissions gate tabs) must render
+    // nothing instead of crashing the whole scaffold.
+    if (items.length < 2) return const SizedBox.shrink();
     // A stale index after the destination list shrinks would assert inside
     // NavigationBar; clamp it to the available range instead.
-    final maxIndex = items.isEmpty ? 0 : items.length - 1;
+    final maxIndex = items.length - 1;
     final safeIndex = currentIndex.clamp(0, maxIndex);
+    final safeHeight = height != null && height!.isFinite && height! >= 0
+        ? height
+        : null;
+    final safeElevation =
+        elevation != null && elevation!.isFinite && elevation! >= 0
+        ? elevation
+        : null;
 
     return Container(
       decoration: BoxDecoration(
@@ -59,8 +70,8 @@ class SbBottomNav extends StatelessWidget {
         child: NavigationBar(
           selectedIndex: safeIndex,
           onDestinationSelected: items.isEmpty ? null : onTap,
-          height: height,
-          elevation: elevation,
+          height: safeHeight,
+          elevation: safeElevation,
           labelBehavior: labelBehavior,
           backgroundColor: backgroundColor ?? colorScheme.surface,
           indicatorColor: indicatorColor ?? colorScheme.primaryContainer,

@@ -37,6 +37,10 @@ class SbBottomNavBar extends StatelessWidget {
       context,
       SBAnimations.fast,
     );
+    // A stale index after the tab list shrinks leaves every tab unselected
+    // and breaks the selected semantics; clamp like SbBottomNav does.
+    final maxIndex = items.isEmpty ? 0 : items.length - 1;
+    final safeIndex = currentIndex.clamp(0, maxIndex);
 
     return Container(
       decoration: BoxDecoration(
@@ -59,12 +63,18 @@ class SbBottomNavBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(items.length, (index) {
               final item = items[index];
-              final isSelected = index == currentIndex;
+              final isSelected = index == safeIndex;
+              // The badge is inside the excluded subtree, so its count has to
+              // join the label or screen readers never hear it.
+              final badge = item.badgeCount;
+              final label = badge != null && badge > 0
+                  ? '${item.label}, $badge unread'
+                  : item.label;
 
               return Semantics(
                 selected: isSelected,
                 button: true,
-                label: item.label,
+                label: label,
                 excludeSemantics: true,
                 child: InkWell(
                   onTap: () => onTap(index),

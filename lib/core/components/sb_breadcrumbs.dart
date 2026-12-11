@@ -40,8 +40,14 @@ class SbBreadcrumbs extends StatelessWidget {
       collapsed = true;
     }
 
+    // The generated trail describes a static breadcrumb; when crumbs are
+    // tappable each one carries its own label and the group label would be
+    // announced twice. Keep the summary only for the static case.
+    final interactive = onPathTapped != null;
     return Semantics(
-      label: 'Breadcrumb: ${paths.join(', ')}',
+      container: true,
+      explicitChildNodes: interactive,
+      label: interactive ? null : 'Breadcrumb: ${paths.join(', ')}',
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(

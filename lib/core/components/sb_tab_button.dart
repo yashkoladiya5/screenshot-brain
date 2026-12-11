@@ -37,7 +37,9 @@ class SbTabButton extends StatelessWidget {
     final disabledForeground = colorScheme.onSurface.withValues(alpha: 0.38);
 
     return Semantics(
-      button: true,
+      // A disabled tab is not actionable; announcing it as a button made
+      // screen-reader users try to activate an inert control.
+      button: enabled,
       selected: isSelected,
       enabled: enabled,
       label: semanticLabel ?? label,

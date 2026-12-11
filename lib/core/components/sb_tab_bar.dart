@@ -32,9 +32,13 @@ class SbTab extends StatelessWidget {
     final textTheme = theme.textTheme;
     final widthBox = const SizedBox(width: SBSpacing.xs);
     final borderRadius = BorderRadius.circular(SBRadius.full);
-    final countLabel = count > maxCountDisplay ? '$maxCountDisplay+' : '$count';
+    // Negative counts come from stale aggregates; render them as empty
+    // rather than a literal "-3" chip.
+    final safeCount = count < 0 ? 0 : count;
+    final safeMax = maxCountDisplay < 0 ? 0 : maxCountDisplay;
+    final countLabel = safeCount > safeMax ? '$safeMax+' : '$safeCount';
     final announcement =
-        semanticLabel ?? (count > 0 ? '$label, $count' : label);
+        semanticLabel ?? (safeCount > 0 ? '$label, $safeCount' : label);
 
     return Semantics(
       selected: selected,
@@ -58,7 +62,7 @@ class SbTab extends StatelessWidget {
               ),
             ),
           ),
-          if (count > 0) ...[
+          if (safeCount > 0) ...[
             widthBox,
             Container(
               padding: const EdgeInsets.symmetric(

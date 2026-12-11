@@ -6,7 +6,16 @@ class SbDrawer extends StatelessWidget {
   final List<Widget> children;
   final Widget? footer;
 
-  const SbDrawer({super.key, this.header, required this.children, this.footer});
+  /// Accessibility label for the drawer; localised screens override it.
+  final String semanticLabel;
+
+  const SbDrawer({
+    super.key,
+    this.header,
+    required this.children,
+    this.footer,
+    this.semanticLabel = 'Navigation menu',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +24,7 @@ class SbDrawer extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Navigation menu',
+      label: semanticLabel,
       child: Drawer(
         backgroundColor: colorScheme.surface,
         surfaceTintColor: Colors.transparent,
