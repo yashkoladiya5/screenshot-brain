@@ -92,7 +92,15 @@ class LoadingWidget extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final textTheme = context.textTheme;
     final effectiveIcon = compact ? null : icon;
-    final clampedProgress = progress?.clamp(0.0, 1.0);
+    // `clamp` propagates NaN, and a NaN `value` asserts inside
+    // CircularProgressIndicator. A progress value restored from storage or
+    // computed from a zero-length batch can be non-finite, so treat anything
+    // outside 0..1 as indeterminate instead of crashing the loading state.
+    final rawProgress = progress;
+    final clampedProgress =
+        rawProgress == null || !rawProgress.isFinite
+        ? null
+        : rawProgress.clamp(0.0, 1.0);
     final percentLabel = clampedProgress == null
         ? null
         : '${(clampedProgress * 100).round()}%';
@@ -183,7 +191,10 @@ class LoadingWidget extends StatelessWidget {
   /// screen can mirror it in a live region or app-bar subtitle.
   String get announcementText {
     if (message == null) return 'Loading';
-    final clamped = progress?.clamp(0.0, 1.0);
+    final raw = progress;
+    final clamped = raw == null || !raw.isFinite
+        ? null
+        : raw.clamp(0.0, 1.0);
     if (clamped == null) return 'Loading. $message';
     return 'Loading. $message. ${(clamped * 100).round()}% complete';
   }

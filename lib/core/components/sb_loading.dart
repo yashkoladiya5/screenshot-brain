@@ -40,7 +40,14 @@ class SbLoading extends StatelessWidget {
     final textTheme = theme.textTheme;
     final heightBox = const SizedBox(height: SBSpacing.lg);
     final hasMessage = (message ?? '').trim().isNotEmpty;
-    final clampedProgress = progress?.clamp(0.0, 1.0);
+    // Non-finite progress (NaN from a zero-length batch, Infinity from a
+    // corrupted setting) must degrade to the indeterminate spinner: passing
+    // it through to CircularProgressIndicator asserts and blanks the screen.
+    final rawProgress = progress;
+    final clampedProgress =
+        rawProgress == null || !rawProgress.isFinite
+        ? null
+        : rawProgress.clamp(0.0, 1.0);
     final announcement =
         semanticsLabel ??
         (hasMessage

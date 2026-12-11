@@ -96,7 +96,12 @@ class AppErrorWidget extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: semanticsLabel ?? message,
+      liveRegion: true,
+      // The heading is part of what the user needs announced; the previous
+      // label dropped it, so screen-reader users never heard the failure
+      // title shown visually above the message.
+      label: semanticsLabel ??
+          (title == null ? message : '${title!.trim()}. $message'),
       child: Center(
         child: SingleChildScrollView(
           padding: padding,
@@ -231,8 +236,17 @@ class AppErrorWidget extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: SBSpacing.sm),
                 ),
                 onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: details!.trim()));
-                  onDetailsCopied?.call();
+                  // Clipboard access is unavailable on some embedded/web
+                  // hosts and throws MissingPluginException; a failed copy
+                  // must not take the error screen down with it.
+                  try {
+                    await Clipboard.setData(
+                      ClipboardData(text: details!.trim()),
+                    );
+                    onDetailsCopied?.call();
+                  } catch (error, stack) {
+                    debugPrint('[AppErrorWidget] Copy failed: $error\n$stack');
+                  }
                 },
                 icon: const Icon(Icons.copy_rounded, size: SBSizes.iconSm),
                 label: const Text('Copy'),

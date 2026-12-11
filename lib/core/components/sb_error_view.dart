@@ -7,11 +7,19 @@ class SbErrorView extends StatelessWidget {
   final String buttonText;
   final VoidCallback onRetry;
 
+  /// Badge icon, overridable for warnings and offline states.
+  final IconData icon;
+
+  /// Accessibility announcement; defaults to `title. description`.
+  final String? semanticsLabel;
+
   const SbErrorView({
     super.key,
     this.title = 'Something went wrong',
     this.description = 'We encountered an unexpected error. Please try again.',
     this.buttonText = 'Try Again',
+    this.icon = Icons.error_outline_rounded,
+    this.semanticsLabel,
     required this.onRetry,
   });
 
@@ -19,11 +27,14 @@ class SbErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final effectiveButtonText = buttonText.trim().isEmpty
+        ? 'Try Again'
+        : buttonText.trim();
 
     return Semantics(
       container: true,
       liveRegion: true,
-      label: '$title. $description',
+      label: semanticsLabel ?? '$title. $description',
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(SBSpacing.xl),
@@ -37,11 +48,7 @@ class SbErrorView extends StatelessWidget {
                   color: colorScheme.errorContainer.withValues(alpha: 0.3),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.error_outline_rounded,
-                  size: 64,
-                  color: colorScheme.error,
-                ),
+                child: Icon(icon, size: 64, color: colorScheme.error),
               ),
               const SizedBox(height: SBSpacing.xl),
               Semantics(
@@ -67,7 +74,7 @@ class SbErrorView extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: Text(buttonText),
+                label: Text(effectiveButtonText),
                 style: FilledButton.styleFrom(
                   backgroundColor: colorScheme.primary,
                   foregroundColor: colorScheme.onPrimary,

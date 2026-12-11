@@ -12,12 +12,16 @@ class SbErrorState extends StatelessWidget {
   /// "Reconnect".
   final String retryLabel;
 
+  /// Badge icon, overridable for non-fatal failures (offline, permissions).
+  final IconData icon;
+
   const SbErrorState({
     super.key,
     required this.message,
     this.onRetry,
     this.title,
     this.retryLabel = 'Try Again',
+    this.icon = Icons.error_outline_rounded,
   });
 
   @override
@@ -28,10 +32,16 @@ class SbErrorState extends StatelessWidget {
     final paddingXl = const EdgeInsets.all(SBSpacing.xl);
     final radiusXxl = BorderRadius.circular(SBRadius.xxl);
     final heightBox = const SizedBox(height: SBSpacing.lg);
+    final trimmedTitle = title?.trim() ?? '';
+    final hasTitle = trimmedTitle.isNotEmpty;
+    final trimmedMessage = message.trim();
+    // A blank label produced a filled button with no readable text, which
+    // also announced as an unlabelled "button" to screen readers.
+    final showRetry = onRetry != null && retryLabel.trim().isNotEmpty;
     return Semantics(
       container: true,
       liveRegion: true,
-      label: title == null ? message : '$title. $message',
+      label: hasTitle ? '$trimmedTitle. $trimmedMessage' : trimmedMessage,
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(SBSpacing.xxl),
@@ -44,18 +54,14 @@ class SbErrorState extends StatelessWidget {
                   color: colorScheme.errorContainer.withValues(alpha: 0.3),
                   borderRadius: radiusXxl,
                 ),
-                child: Icon(
-                  Icons.error_outline_rounded,
-                  size: 40,
-                  color: colorScheme.error,
-                ),
+                child: Icon(icon, size: 40, color: colorScheme.error),
               ),
-              if (title != null) ...[
+              if (hasTitle) ...[
                 heightBox,
                 Semantics(
                   header: true,
                   child: Text(
-                    title!,
+                    trimmedTitle,
                     style: textTheme.titleMedium,
                     textAlign: TextAlign.center,
                   ),
@@ -63,16 +69,16 @@ class SbErrorState extends StatelessWidget {
               ],
               const SizedBox(height: SBSpacing.sm),
               Text(
-                message,
+                trimmedMessage,
                 style: textTheme.bodyLarge,
                 textAlign: TextAlign.center,
               ),
-              if (onRetry != null) ...[
+              if (showRetry) ...[
                 heightBox,
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh_rounded, size: SBSizes.iconMd),
-                  label: Text(retryLabel),
+                  label: Text(retryLabel.trim()),
                 ),
               ],
             ],

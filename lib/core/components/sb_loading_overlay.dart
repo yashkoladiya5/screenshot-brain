@@ -34,7 +34,13 @@ class SbLoadingOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final clampedProgress = progress?.clamp(0.0, 1.0);
+    // Treat non-finite progress as indeterminate; a NaN value asserts inside
+    // CircularProgressIndicator and would leave the overlay card empty.
+    final rawProgress = progress;
+    final clampedProgress =
+        rawProgress == null || !rawProgress.isFinite
+        ? null
+        : rawProgress.clamp(0.0, 1.0);
     final announcement =
         semanticsLabel ??
         (loadingText == null
@@ -54,6 +60,9 @@ class SbLoadingOverlay extends StatelessWidget {
               container: true,
               label: announcement,
               liveRegion: true,
+              // The visual card repeats the label as a Text; excluding it
+              // stops TalkBack/VoiceOver announcing the loading copy twice.
+              excludeSemantics: true,
               child: Container(
                 color:
                     barrierColor ?? colorScheme.surface.withValues(alpha: 0.6),
