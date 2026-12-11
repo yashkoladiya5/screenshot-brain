@@ -59,6 +59,8 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
       context,
       SBAnimations.normal,
     );
+    final trimmedSubtitle = widget.subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
 
     return Container(
       decoration: BoxDecoration(
@@ -76,9 +78,11 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
           Semantics(
             button: true,
             expanded: _isExpanded,
-            label: widget.subtitle == null
-                ? widget.title
-                : '${widget.title}. ${widget.subtitle}',
+            label: hasSubtitle
+                ? '${widget.title.trim()}. $trimmedSubtitle'
+                : widget.title.trim(),
+            // Excluding the visual row also drops its tap action.
+            onTap: _handleTap,
             excludeSemantics: true,
             child: InkWell(
               onTap: _handleTap,
@@ -100,6 +104,8 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
                         children: [
                           Text(
                             widget.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: _isExpanded
@@ -107,10 +113,12 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
                                   : colorScheme.onSurface,
                             ),
                           ),
-                          if (widget.subtitle != null) ...[
+                          if (hasSubtitle) ...[
                             const SizedBox(height: SBSpacing.xxs),
                             Text(
-                              widget.subtitle!,
+                              trimmedSubtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),

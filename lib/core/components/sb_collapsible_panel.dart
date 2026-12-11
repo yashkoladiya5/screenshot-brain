@@ -134,25 +134,34 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel>
               ),
             ),
           ),
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              return ClipRect(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  heightFactor: _heightFactor.value,
-                  child: child,
+          // Collapsed content is zero-height but still in the tree; without
+          // this, keyboard and screen-reader focus could enter invisible
+          // body controls.
+          IgnorePointer(
+            ignoring: !_isExpanded,
+            child: ExcludeSemantics(
+              excluding: !_isExpanded,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  return ClipRect(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      heightFactor: _heightFactor.value,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.only(
+                    left: SBSpacing.lg,
+                    right: SBSpacing.lg,
+                    bottom: SBSpacing.lg,
+                  ),
+                  child: widget.body,
                 ),
-              );
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.only(
-                left: SBSpacing.lg,
-                right: SBSpacing.lg,
-                bottom: SBSpacing.lg,
               ),
-              child: widget.body,
             ),
           ),
         ],

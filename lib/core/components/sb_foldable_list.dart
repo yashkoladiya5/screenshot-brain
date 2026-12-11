@@ -5,14 +5,17 @@ class SbFoldableList extends StatefulWidget {
   final List<Widget> items;
   final Widget header;
   final double itemHeight;
-  final Color backgroundColor;
+
+  /// Theme-resolved when null; a hardcoded white bar stayed white in the
+  /// dark theme.
+  final Color? backgroundColor;
 
   const SbFoldableList({
     super.key,
     required this.items,
     required this.header,
     this.itemHeight = 60.0,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
   });
 
   @override
@@ -61,6 +64,11 @@ class _SbFoldableListState extends State<SbFoldableList>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final backgroundColor = widget.backgroundColor ?? theme.colorScheme.surface;
+    final itemHeight = widget.itemHeight.isFinite && widget.itemHeight > 0
+        ? widget.itemHeight
+        : 0.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,62 +81,69 @@ class _SbFoldableListState extends State<SbFoldableList>
           child: GestureDetector(onTap: _toggle, child: widget.header),
         ),
 
-        // The folding items
-        AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: List.generate(widget.items.length, (index) {
-                // Calculate stagger so items fold out one by one
-                final double start = (index / widget.items.length) * 0.5;
-                final double end = start + 0.5;
+        // The folding items. While collapsed the content is still in the
+        // tree, so keep it out of focus and the semantics tree.
+        IgnorePointer(
+          ignoring: !_isExpanded,
+          child: ExcludeSemantics(
+            excluding: !_isExpanded,
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: List.generate(widget.items.length, (index) {
+                    // Calculate stagger so items fold out one by one
+                    final double start = (index / widget.items.length) * 0.5;
+                    final double end = start + 0.5;
 
-                final Animation<double> foldAnim = CurvedAnimation(
-                  parent: _controller,
-                  curve: Interval(start, end, curve: Curves.easeOutCubic),
-                );
+                    final Animation<double> foldAnim = CurvedAnimation(
+                      parent: _controller,
+                      curve: Interval(start, end, curve: Curves.easeOutCubic),
+                    );
 
-                if (foldAnim.value == 0) return const SizedBox.shrink();
+                    if (foldAnim.value == 0) return const SizedBox.shrink();
 
-                // Rotate around the top edge (X-axis)
-                // When 0: rotated -90 degrees (folded flat, invisible)
-                // When 1: rotated 0 degrees (fully unfolded)
-                final double angle = (1.0 - foldAnim.value) * -math.pi / 2;
+                    // Rotate around the top edge (X-axis)
+                    // When 0: rotated -90 degrees (folded flat, invisible)
+                    // When 1: rotated 0 degrees (fully unfolded)
+                    final double angle = (1.0 - foldAnim.value) * -math.pi / 2;
 
-                return Transform(
-                  transform: Matrix4.identity()
-                    ..setEntry(3, 2, 0.002) // Perspective
-                    ..rotateX(angle),
-                  alignment: FractionalOffset.topCenter,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: foldAnim
-                        .value, // Compress height to simulate folding out
-                    child: Container(
-                      height: widget.itemHeight,
-                      decoration: BoxDecoration(
-                        color: widget.backgroundColor,
-                        // Add shadow to bottom edge to give depth during folding
-                        boxShadow: [
-                          if (foldAnim.value < 1.0)
-                            BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: 0.1 * (1.0 - foldAnim.value),
-                              ),
-                              blurRadius: 4,
-                              offset: const Offset(0, 4),
-                            ),
-                        ],
+                    return Transform(
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.002) // Perspective
+                        ..rotateX(angle),
+                      alignment: FractionalOffset.topCenter,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        heightFactor: foldAnim
+                            .value, // Compress height to simulate folding out
+                        child: Container(
+                          height: itemHeight,
+                          decoration: BoxDecoration(
+                            color: backgroundColor,
+                            // Add shadow to bottom edge to give depth during folding
+                            boxShadow: [
+                              if (foldAnim.value < 1.0)
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: 0.1 * (1.0 - foldAnim.value),
+                                  ),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 4),
+                                ),
+                            ],
+                          ),
+                          child: widget.items[index],
+                        ),
                       ),
-                      child: widget.items[index],
-                    ),
-                  ),
+                    );
+                  }),
                 );
-              }),
-            );
-          },
+              },
+            ),
+          ),
         ),
       ],
     );

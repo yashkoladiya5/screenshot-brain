@@ -37,13 +37,16 @@ class SbRadioListItem<T> extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final isSelected = value == groupValue;
+    final trimmedSubtitle = subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
 
-    final baseLabel = semanticLabel ?? title;
+    final baseLabel = semanticLabel ?? title.trim();
     return Semantics(
+      container: true,
       checked: isSelected,
       inMutuallyExclusiveGroup: true,
       enabled: enabled,
-      label: subtitle == null ? baseLabel : '$baseLabel. $subtitle',
+      label: hasSubtitle ? '$baseLabel. $trimmedSubtitle' : baseLabel,
       onTap: enabled ? () => onChanged(value) : null,
       excludeSemantics: true,
       child: InkWell(
@@ -56,54 +59,67 @@ class SbRadioListItem<T> extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(
-                height: 24,
-                width: 24,
-                child: IgnorePointer(
-                  // The row owns the tap gesture; leaving the Radio live let
-                  // a tap on the dot fire onChanged a second time.
-                  child: RadioGroup<T>(
-                    groupValue: groupValue,
-                    onChanged: enabled ? onChanged : (T? _) {},
-                    child: Radio<T>(
-                      value: value,
-                      activeColor: colorScheme.primary,
-                      fillColor: WidgetStateProperty.resolveWith((states) {
-                        if (states.contains(WidgetState.selected)) {
-                          return colorScheme.primary;
-                        }
-                        return colorScheme.outlineVariant;
-                      }),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: SBSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              ExcludeSemantics(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
-                        color: isSelected
-                            ? colorScheme.primary
-                            : colorScheme.onSurface,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: SBSpacing.xxs),
-                      Text(
-                        subtitle!,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                    SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: IgnorePointer(
+                        // The row owns the tap gesture; leaving the Radio live let
+                        // a tap on the dot fire onChanged a second time.
+                        child: RadioGroup<T>(
+                          groupValue: groupValue,
+                          onChanged: enabled ? onChanged : (T? _) {},
+                          child: Radio<T>(
+                            value: value,
+                            activeColor: colorScheme.primary,
+                            fillColor: WidgetStateProperty.resolveWith((
+                              states,
+                            ) {
+                              if (states.contains(WidgetState.selected)) {
+                                return colorScheme.primary;
+                              }
+                              return colorScheme.outlineVariant;
+                            }),
+                          ),
                         ),
                       ),
-                    ],
+                    ),
+                    const SizedBox(width: SBSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface,
+                            ),
+                          ),
+                          if (hasSubtitle) ...[
+                            const SizedBox(height: SBSpacing.xxs),
+                            Text(
+                              trimmedSubtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

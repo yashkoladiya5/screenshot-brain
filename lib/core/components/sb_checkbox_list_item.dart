@@ -30,6 +30,8 @@ class SbCheckboxListItem extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    final trimmedSubtitle = subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
     final control = GestureDetector(
       onTap: enabled ? () => onChanged(!value) : null,
       child: Padding(
@@ -40,41 +42,55 @@ class SbCheckboxListItem extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            SizedBox(
-              height: 24,
-              width: 24,
-              child: Checkbox(
-                value: value,
-                onChanged: enabled ? onChanged : null,
-                activeColor: colorScheme.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                side: BorderSide(color: colorScheme.outlineVariant, width: 2),
-              ),
-            ),
-            const SizedBox(width: SBSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ExcludeSemantics(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: SBSpacing.xxs),
-                    Text(
-                      subtitle!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                  SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: Checkbox(
+                      value: value,
+                      onChanged: enabled ? onChanged : null,
+                      activeColor: colorScheme.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      side: BorderSide(
+                        color: colorScheme.outlineVariant,
+                        width: 2,
                       ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(width: SBSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        if (hasSubtitle) ...[
+                          const SizedBox(height: SBSpacing.xxs),
+                          Text(
+                            trimmedSubtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -91,7 +107,7 @@ class SbCheckboxListItem extends StatelessWidget {
       container: true,
       checked: value,
       enabled: enabled,
-      label: subtitle == null ? title : '$title. $subtitle',
+      label: hasSubtitle ? '${title.trim()}. $trimmedSubtitle' : title.trim(),
       onTap: enabled ? () => onChanged(!value) : null,
       excludeSemantics: true,
       child: Opacity(opacity: enabled ? 1 : 0.5, child: control),

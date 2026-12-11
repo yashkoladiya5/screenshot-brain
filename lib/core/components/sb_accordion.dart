@@ -28,6 +28,8 @@ class SbAccordion extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final trimmedSubtitle = subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
 
     return Theme(
       data: theme.copyWith(dividerColor: Colors.transparent),
@@ -37,19 +39,23 @@ class SbAccordion extends StatelessWidget {
         key: ValueKey('$initiallyExpanded-$title'),
         title: Text(
           title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
             color: colorScheme.onSurface,
           ),
         ),
-        subtitle: subtitle == null
-            ? null
-            : Text(
-                subtitle!,
+        subtitle: hasSubtitle
+            ? Text(
+                trimmedSubtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
-              ),
+              )
+            : null,
         onExpansionChanged: onExpansionChanged,
         leading: leading,
         initiallyExpanded: initiallyExpanded,
