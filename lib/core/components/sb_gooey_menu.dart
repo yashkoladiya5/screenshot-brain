@@ -82,8 +82,12 @@ class _SbGooeyMenuState extends State<SbGooeyMenu>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mainBtnColor = widget.mainColor ?? theme.colorScheme.primary;
-    final radius = widget.radius < 0 ? 0.0 : widget.radius;
-    final buttonSize = widget.buttonSize < 0 ? 0.0 : widget.buttonSize;
+    final radius = widget.radius.isFinite && widget.radius > 0
+        ? widget.radius
+        : 0.0;
+    final buttonSize = widget.buttonSize.isFinite && widget.buttonSize > 0
+        ? widget.buttonSize
+        : 0.0;
 
     return SizedBox(
       width: radius * 2 + buttonSize,
@@ -172,59 +176,65 @@ class _SbGooeyMenuState extends State<SbGooeyMenu>
             final double angle =
                 (index * (2 * math.pi / widget.items.length)) - (math.pi / 2);
 
-            return AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                final CurvedAnimation curve = CurvedAnimation(
-                  parent: _controller,
-                  curve: Interval(
-                    (index / widget.items.length) * 0.5,
-                    1.0,
-                    curve: Curves.elasticOut,
-                  ),
-                );
+            return IgnorePointer(
+              ignoring: !_isOpen,
+              child: ExcludeSemantics(
+                excluding: !_isOpen,
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    final CurvedAnimation curve = CurvedAnimation(
+                      parent: _controller,
+                      curve: Interval(
+                        (index / widget.items.length) * 0.5,
+                        1.0,
+                        curve: Curves.elasticOut,
+                      ),
+                    );
 
-                final double currentRadius = curve.value * radius;
-                final double dx = math.cos(angle) * currentRadius;
-                final double dy = math.sin(angle) * currentRadius;
+                    final double currentRadius = curve.value * radius;
+                    final double dx = math.cos(angle) * currentRadius;
+                    final double dy = math.sin(angle) * currentRadius;
 
-                return Transform.translate(
-                  offset: Offset(dx, dy),
-                  child: Transform.scale(
-                    scale: curve.value.clamp(
-                      0.0,
-                      1.0,
-                    ), // Don't let icon get too big during elastic bounce
-                    child: Opacity(
-                      opacity: curve.value.clamp(0.0, 1.0),
-                      child: Semantics(
-                        button: true,
-                        label: item.label ?? 'Menu item',
-                        onTap: () {
-                          _toggleMenu();
-                          item.onTap();
-                        },
-                        excludeSemantics: true,
-                        child: GestureDetector(
-                          onTap: () {
-                            _toggleMenu();
-                            item.onTap();
-                          },
-                          child: SizedBox(
-                            width: buttonSize * 0.8,
-                            height: buttonSize * 0.8,
-                            child: Icon(
-                              item.icon,
-                              color: Colors.white,
-                              size: 20,
+                    return Transform.translate(
+                      offset: Offset(dx, dy),
+                      child: Transform.scale(
+                        scale: curve.value.clamp(
+                          0.0,
+                          1.0,
+                        ), // Don't let icon get too big during elastic bounce
+                        child: Opacity(
+                          opacity: curve.value.clamp(0.0, 1.0),
+                          child: Semantics(
+                            button: true,
+                            label: item.label ?? 'Menu item',
+                            onTap: () {
+                              _toggleMenu();
+                              item.onTap();
+                            },
+                            excludeSemantics: true,
+                            child: GestureDetector(
+                              onTap: () {
+                                _toggleMenu();
+                                item.onTap();
+                              },
+                              child: SizedBox(
+                                width: buttonSize * 0.8,
+                                height: buttonSize * 0.8,
+                                child: Icon(
+                                  item.icon,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             );
           }),
 

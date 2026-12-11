@@ -31,12 +31,15 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
   bool _isOpen = false;
   bool _reduceMotion = false;
 
+  static Duration _safeDuration(Duration value) =>
+      value.isNegative ? Duration.zero : value;
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.animationDuration,
+      duration: _safeDuration(widget.animationDuration),
     );
   }
 
@@ -50,7 +53,7 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
   void didUpdateWidget(covariant SbElasticRadialMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animationDuration != oldWidget.animationDuration) {
-      _controller.duration = widget.animationDuration;
+      _controller.duration = _safeDuration(widget.animationDuration);
       if (_isOpen && !_reduceMotion && !_controller.isAnimating) {
         _controller.forward();
       }
@@ -79,11 +82,16 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
 
   @override
   Widget build(BuildContext context) {
-    final radius = widget.radius < 0 ? 0.0 : widget.radius;
-    final itemSize = widget.menuItemSize < 0 ? 0.0 : widget.menuItemSize;
-    final centerSize = widget.centerButtonSize < 0
-        ? 0.0
-        : widget.centerButtonSize;
+    final radius = widget.radius.isFinite && widget.radius > 0
+        ? widget.radius
+        : 0.0;
+    final itemSize = widget.menuItemSize.isFinite && widget.menuItemSize > 0
+        ? widget.menuItemSize
+        : 0.0;
+    final centerSize =
+        widget.centerButtonSize.isFinite && widget.centerButtonSize > 0
+        ? widget.centerButtonSize
+        : 0.0;
     return Container(
       color: widget.backgroundColor,
       width: (radius * 2) + itemSize,
@@ -105,43 +113,57 @@ class _SbElasticRadialMenuState extends State<SbElasticRadialMenu>
                 (2 * math.pi / widget.menuItems.length) * index;
             final double adjustedAngle = angle - (math.pi / 2);
 
-            return AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                final double curvedValue = Curves.elasticOut.transform(
-                  _controller.value,
-                );
+            return IgnorePointer(
+              ignoring: !_isOpen,
+              child: ExcludeSemantics(
+                excluding: !_isOpen,
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    final double curvedValue = Curves.elasticOut.transform(
+                      _controller.value,
+                    );
 
-                final double currentRadius = radius * curvedValue;
-                final double x = currentRadius * math.cos(adjustedAngle);
-                final double y = currentRadius * math.sin(adjustedAngle);
+                    final double currentRadius = radius * curvedValue;
+                    final double x = currentRadius * math.cos(adjustedAngle);
+                    final double y = currentRadius * math.sin(adjustedAngle);
 
-                final double opacity = (_controller.value * 2).clamp(0.0, 1.0);
+                    final double opacity = (_controller.value * 2).clamp(
+                      0.0,
+                      1.0,
+                    );
 
-                final double scale = (_controller.value * 1.5).clamp(0.0, 1.0);
+                    final double scale = (_controller.value * 1.5).clamp(
+                      0.0,
+                      1.0,
+                    );
 
-                return Transform.translate(
-                  offset: Offset(x, y),
-                  child: Transform.scale(
-                    scale: scale,
-                    child: Opacity(
-                      opacity: opacity,
-                      child: SizedBox(
-                        width: itemSize,
-                        height: itemSize,
-                        child: widget.menuItems[index],
+                    return Transform.translate(
+                      offset: Offset(x, y),
+                      child: Transform.scale(
+                        scale: scale,
+                        child: Opacity(
+                          opacity: opacity,
+                          child: SizedBox(
+                            width: itemSize,
+                            height: itemSize,
+                            child: widget.menuItems[index],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             );
           }),
 
           Semantics(
             button: true,
             expanded: _isOpen,
+            label: _isOpen ? 'Close menu' : 'Open menu',
             onTap: _toggleMenu,
+            excludeSemantics: true,
             child: GestureDetector(
               onTap: _toggleMenu,
               child: AnimatedBuilder(

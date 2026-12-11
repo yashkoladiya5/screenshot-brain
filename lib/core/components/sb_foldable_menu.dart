@@ -65,7 +65,10 @@ class _SbFoldableMenuState extends State<SbFoldableMenu>
 
   @override
   Widget build(BuildContext context) {
-    final itemHeight = widget.itemHeight < 0 ? 0.0 : widget.itemHeight;
+    final itemHeight = widget.itemHeight.isFinite && widget.itemHeight > 0
+        ? widget.itemHeight
+        : 0.0;
+    final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -90,7 +93,7 @@ class _SbFoldableMenuState extends State<SbFoldableMenu>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
+                    color: theme.colorScheme.shadow.withValues(alpha: 0.1),
                     offset: const Offset(0, 4),
                     blurRadius: 8,
                   ),
@@ -101,68 +104,79 @@ class _SbFoldableMenuState extends State<SbFoldableMenu>
           ),
         ),
 
-        // The 3D Foldable Children
-        AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(widget.children.length, (index) {
-                // Calculate animation phase for this specific item
-                // Items fold down sequentially (cascade effect)
-                final double start = (index / widget.children.length) * 0.5;
-                final double end = start + 0.5;
+        // The 3D Foldable Children. Folded rows are zero-height but still in
+        // the tree, so keep them out of focus and the semantics tree.
+        IgnorePointer(
+          ignoring: !_isOpen,
+          child: ExcludeSemantics(
+            excluding: !_isOpen,
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(widget.children.length, (index) {
+                    // Calculate animation phase for this specific item
+                    // Items fold down sequentially (cascade effect)
+                    final double start = (index / widget.children.length) * 0.5;
+                    final double end = start + 0.5;
 
-                final Animation<double> foldAnimation =
-                    Tween<double>(begin: 0.0, end: 1.0).animate(
-                      CurvedAnimation(
-                        parent: _controller,
-                        curve: Interval(start, end, curve: Curves.easeOutCubic),
-                      ),
-                    );
-
-                // When 0.0, it is folded up (-90 degrees). When 1.0, it is flat (0 degrees).
-                final double rotationAngle =
-                    (1.0 - foldAnimation.value) * (math.pi / -2);
-
-                // Determine if this is the last item for border radius
-                final bool isLast = index == widget.children.length - 1;
-
-                return Align(
-                  alignment: Alignment.topCenter,
-                  // Height factor naturally clips/hides the item as it folds up
-                  heightFactor: foldAnimation.value,
-                  child: Transform(
-                    alignment: Alignment.topCenter,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.001) // 3D Perspective
-                      ..rotateX(rotationAngle),
-                    child: Opacity(
-                      opacity: (foldAnimation.value * 1.5).clamp(0.0, 1.0),
-                      child: Container(
-                        height: itemHeight,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: widget.baseColor.withValues(alpha: 0.95),
-                          borderRadius: BorderRadius.only(
-                            bottomLeft: Radius.circular(isLast ? 12 : 0),
-                            bottomRight: Radius.circular(isLast ? 12 : 0),
-                          ),
-                          border: Border(
-                            top: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              width: 1,
+                    final Animation<double> foldAnimation =
+                        Tween<double>(begin: 0.0, end: 1.0).animate(
+                          CurvedAnimation(
+                            parent: _controller,
+                            curve: Interval(
+                              start,
+                              end,
+                              curve: Curves.easeOutCubic,
                             ),
                           ),
+                        );
+
+                    // When 0.0, it is folded up (-90 degrees). When 1.0, it is flat (0 degrees).
+                    final double rotationAngle =
+                        (1.0 - foldAnimation.value) * (math.pi / -2);
+
+                    // Determine if this is the last item for border radius
+                    final bool isLast = index == widget.children.length - 1;
+
+                    return Align(
+                      alignment: Alignment.topCenter,
+                      // Height factor naturally clips/hides the item as it folds up
+                      heightFactor: foldAnimation.value,
+                      child: Transform(
+                        alignment: Alignment.topCenter,
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.001) // 3D Perspective
+                          ..rotateX(rotationAngle),
+                        child: Opacity(
+                          opacity: (foldAnimation.value * 1.5).clamp(0.0, 1.0),
+                          child: Container(
+                            height: itemHeight,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: widget.baseColor.withValues(alpha: 0.95),
+                              borderRadius: BorderRadius.only(
+                                bottomLeft: Radius.circular(isLast ? 12 : 0),
+                                bottomRight: Radius.circular(isLast ? 12 : 0),
+                              ),
+                              border: Border(
+                                top: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                            child: widget.children[index],
+                          ),
                         ),
-                        child: widget.children[index],
                       ),
-                    ),
-                  ),
+                    );
+                  }),
                 );
-              }),
-            );
-          },
+              },
+            ),
+          ),
         ),
       ],
     );

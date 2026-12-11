@@ -103,6 +103,7 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu>
   Widget build(BuildContext context) {
     if (widget.icons.isEmpty) return const SizedBox.shrink();
     final selected = _selectedIndex.clamp(0, widget.icons.length - 1);
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Container(
       width: double.infinity,
       height: 80,
@@ -180,28 +181,40 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu>
                 children: List.generate(widget.icons.length, (index) {
                   final bool isActive = index == selected;
 
-                  return GestureDetector(
+                  final label = index < widget.semanticLabels.length
+                      ? widget.semanticLabels[index]
+                      : 'Tab ${index + 1}';
+                  return Semantics(
+                    button: true,
+                    selected: isActive,
+                    label: label,
                     onTap: () => _onItemTapped(index),
-                    behavior: HitTestBehavior.opaque,
-                    child: SizedBox(
-                      width: itemWidth,
-                      height: constraints.maxHeight,
-                      child: Center(
-                        // We also animate the icon popping up when selected
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOutBack,
-                          transform: Matrix4.identity()
-                            ..translateByDouble(
-                              0.0,
-                              isActive ? -8.0 : 0.0,
-                              0.0,
-                              1.0,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: () => _onItemTapped(index),
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        width: itemWidth,
+                        height: constraints.maxHeight,
+                        child: Center(
+                          // We also animate the icon popping up when selected
+                          child: AnimatedContainer(
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 300),
+                            curve: Curves.easeOutBack,
+                            transform: Matrix4.identity()
+                              ..translateByDouble(
+                                0.0,
+                                isActive ? -8.0 : 0.0,
+                                0.0,
+                                1.0,
+                              ),
+                            child: Icon(
+                              widget.icons[index],
+                              color: isActive ? Colors.white : Colors.black54,
+                              size: isActive ? 28 : 24,
                             ),
-                          child: Icon(
-                            widget.icons[index],
-                            color: isActive ? Colors.white : Colors.black54,
-                            size: isActive ? 28 : 24,
                           ),
                         ),
                       ),

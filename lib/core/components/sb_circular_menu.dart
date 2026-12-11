@@ -96,9 +96,15 @@ class _SbCircularMenuState extends State<SbCircularMenu>
         widget.toggleButtonIconColor ?? theme.colorScheme.onPrimary;
 
     // We create a bounding box large enough to hold the expanded menu
-    final radius = widget.radius < 0 ? 0.0 : widget.radius;
-    final itemSize = widget.itemSize < 0 ? 0.0 : widget.itemSize;
-    final toggleSize = widget.toggleSize < 0 ? 0.0 : widget.toggleSize;
+    final radius = widget.radius.isFinite && widget.radius > 0
+        ? widget.radius
+        : 0.0;
+    final itemSize = widget.itemSize.isFinite && widget.itemSize > 0
+        ? widget.itemSize
+        : 0.0;
+    final toggleSize = widget.toggleSize.isFinite && widget.toggleSize > 0
+        ? widget.toggleSize
+        : 0.0;
     final double boxSize = (radius + itemSize) * 2;
 
     return SizedBox(
@@ -120,54 +126,64 @@ class _SbCircularMenuState extends State<SbCircularMenu>
                 ? -math.pi / 2
                 : -math.pi / 2 + (index * (2 * math.pi / widget.items.length));
 
-            return AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                // Calculate position based on radius and animation progress
-                final double currentRadius = radius * _animation.value;
-                final double dx = math.cos(angle) * currentRadius;
-                final double dy = math.sin(angle) * currentRadius;
+            return IgnorePointer(
+              ignoring: !_isOpen,
+              child: ExcludeSemantics(
+                excluding: !_isOpen,
+                child: AnimatedBuilder(
+                  animation: _animation,
+                  builder: (context, child) {
+                    // Calculate position based on radius and animation progress
+                    final double currentRadius = radius * _animation.value;
+                    final double dx = math.cos(angle) * currentRadius;
+                    final double dy = math.sin(angle) * currentRadius;
 
-                // Add staggered scale and fade effect
-                final double itemProgress = (_animation.value - (index * 0.1))
-                    .clamp(0.0, 1.0);
+                    // Add staggered scale and fade effect
+                    final double itemProgress =
+                        (_animation.value - (index * 0.1)).clamp(0.0, 1.0);
 
-                return Transform.translate(
-                  offset: Offset(dx, dy),
-                  child: Transform.scale(
-                    scale: itemProgress,
-                    child: Opacity(opacity: itemProgress, child: child),
-                  ),
-                );
-              },
-              child: Semantics(
-                button: true,
-                label: item.label ?? 'Menu item',
-                onTap: () {
-                  _toggleMenu();
-                  item.onTap();
-                },
-                excludeSemantics: true,
-                child: GestureDetector(
-                  onTap: () {
-                    _toggleMenu();
-                    item.onTap();
+                    return Transform.translate(
+                      offset: Offset(dx, dy),
+                      child: Transform.scale(
+                        scale: itemProgress,
+                        child: Opacity(opacity: itemProgress, child: child),
+                      ),
+                    );
                   },
-                  child: Container(
-                    width: itemSize,
-                    height: itemSize,
-                    decoration: BoxDecoration(
-                      color: itemBg,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
+                  child: Semantics(
+                    button: true,
+                    label: item.label ?? 'Menu item',
+                    onTap: () {
+                      _toggleMenu();
+                      item.onTap();
+                    },
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: () {
+                        _toggleMenu();
+                        item.onTap();
+                      },
+                      child: Container(
+                        width: itemSize,
+                        height: itemSize,
+                        decoration: BoxDecoration(
+                          color: itemBg,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
-                      ],
+                        child: Icon(
+                          item.icon,
+                          color: itemFg,
+                          size: itemSize * 0.5,
+                        ),
+                      ),
                     ),
-                    child: Icon(item.icon, color: itemFg, size: itemSize * 0.5),
                   ),
                 ),
               ),
