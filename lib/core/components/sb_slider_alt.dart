@@ -32,8 +32,10 @@ class SbSliderAlt extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final lower = min < max ? min : max;
-    final upper = min < max ? max : min;
+    final finiteMin = min.isFinite ? min : 0.0;
+    final finiteMax = max.isFinite ? max : finiteMin;
+    final lower = finiteMin < finiteMax ? finiteMin : finiteMax;
+    final upper = finiteMin < finiteMax ? finiteMax : finiteMin;
     final safeValue = value.isFinite ? value.clamp(lower, upper) : lower;
     final safeDivisions = divisions == null || divisions! > 0
         ? divisions

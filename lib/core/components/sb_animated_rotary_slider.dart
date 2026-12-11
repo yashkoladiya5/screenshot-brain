@@ -31,6 +31,25 @@ class SbAnimatedRotarySlider extends StatefulWidget {
 class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
   static const double _startAngle = -math.pi / 2;
 
+  double get _radius =>
+      widget.radius.isFinite && widget.radius > 0 ? widget.radius : 0.0;
+
+  double get _stroke => widget.strokeWidth.isFinite && widget.strokeWidth > 0
+      ? widget.strokeWidth.clamp(0.0, _radius)
+      : 0.0;
+
+  double get _lower => widget.min.isFinite ? widget.min : 0.0;
+
+  double get _upper {
+    final max = widget.max.isFinite ? widget.max : _lower;
+    return max < _lower ? _lower : max;
+  }
+
+  double get _safeValue {
+    final value = widget.value.isFinite ? widget.value : _lower;
+    return value.clamp(_lower, _upper);
+  }
+
   void _onPanUpdate(DragUpdateDetails details, Offset center) {
     final Offset position = details.localPosition;
 
@@ -43,38 +62,53 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
 
     final double percentage = (angle / (2 * math.pi)).clamp(0.0, 1.0);
 
-    final double valueRange = widget.max - widget.min;
+    final double valueRange = _upper - _lower;
     if (valueRange <= 0) return;
-    final double newValue = widget.min + (percentage * valueRange);
+    final double newValue = _lower + (percentage * valueRange);
 
-    widget.onChanged(newValue.clamp(widget.min, widget.max));
+    widget.onChanged(newValue.clamp(_lower, _upper));
   }
 
   @override
   Widget build(BuildContext context) {
-    final double range = widget.max - widget.min;
+    final double range = _upper - _lower;
     final double percentage = range <= 0
         ? 0.0
-        : ((widget.value - widget.min) / range).clamp(0.0, 1.0);
+        : ((_safeValue - _lower) / range).clamp(0.0, 1.0);
 
     final double currentAngle = _startAngle + (percentage * 2 * math.pi);
+    final double radius = _radius;
+    final double stroke = _stroke;
+    final double diameter = radius * 2;
+    // The Stack is `diameter + 2 * stroke` wide and centers the painted
+    // circle, so the thumb origin needs the stroke inset too.
     final double thumbX =
-        widget.radius + (widget.radius * math.cos(currentAngle));
+        stroke + radius + (radius * math.cos(currentAngle)) - stroke;
     final double thumbY =
-        widget.radius + (widget.radius * math.sin(currentAngle));
-
-    final double diameter = widget.radius * 2;
+        stroke + radius + (radius * math.sin(currentAngle)) - stroke;
+    final double step = range <= 0 ? 0.0 : range / 20;
 
     return Semantics(
       slider: true,
       label: 'Rotary slider',
-      value: widget.value.toStringAsFixed(0),
+      value: _safeValue.toStringAsFixed(0),
+      increasedValue: (_safeValue + step)
+          .clamp(_lower, _upper)
+          .toStringAsFixed(0),
+      decreasedValue: (_safeValue - step)
+          .clamp(_lower, _upper)
+          .toStringAsFixed(0),
+      onIncrease: step == 0 || _safeValue >= _upper
+          ? null
+          : () => widget.onChanged((_safeValue + step).clamp(_lower, _upper)),
+      onDecrease: step == 0 || _safeValue <= _lower
+          ? null
+          : () => widget.onChanged((_safeValue - step).clamp(_lower, _upper)),
       child: GestureDetector(
-        onPanUpdate: (details) =>
-            _onPanUpdate(details, Offset(widget.radius, widget.radius)),
+        onPanUpdate: (details) => _onPanUpdate(details, Offset(radius, radius)),
         child: SizedBox(
-          width: diameter + widget.strokeWidth * 2,
-          height: diameter + widget.strokeWidth * 2,
+          width: diameter + stroke * 2,
+          height: diameter + stroke * 2,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -82,7 +116,7 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
                 size: Size(diameter, diameter),
                 painter: _RotarySliderPainter(
                   percentage: percentage,
-                  strokeWidth: widget.strokeWidth,
+                  strokeWidth: stroke,
                   activeColor: widget.activeColor,
                   inactiveColor: widget.inactiveColor,
                 ),
@@ -92,8 +126,8 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
                 left: thumbX,
                 top: thumbY,
                 child: Container(
-                  width: widget.strokeWidth * 2,
-                  height: widget.strokeWidth * 2,
+                  width: stroke * 2,
+                  height: stroke * 2,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
@@ -111,9 +145,9 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
 
               Center(
                 child: Text(
-                  '${widget.value.toInt()}',
+                  '${_safeValue.toInt()}',
                   style: TextStyle(
-                    fontSize: widget.radius * 0.4,
+                    fontSize: radius * 0.4,
                     fontWeight: FontWeight.bold,
                     color: widget.activeColor,
                   ),

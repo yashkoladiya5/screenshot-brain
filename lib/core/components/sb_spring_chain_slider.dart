@@ -89,6 +89,16 @@ class SbSpringChainSlider extends StatefulWidget {
     required double dt,
     double couplingBias = 0.0,
   }) {
+    if (!p.isFinite ||
+        !v.isFinite ||
+        !home.isFinite ||
+        !other.isFinite ||
+        !dt.isFinite ||
+        !anchorStiffness.isFinite ||
+        !couplingStiffness.isFinite ||
+        !dampingRatio.isFinite) {
+      return (p: p, v: v);
+    }
     final double kEff = anchorStiffness + couplingStiffness;
     final double c = 2 * dampingRatio * (kEff > 0 ? math.sqrt(kEff) : 0.0);
     final double a =
@@ -121,11 +131,23 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
   late final double _home1;
   late final double _home2;
 
+  double get _width =>
+      widget.width.isFinite && widget.width > 0 ? widget.width : 0.0;
+
+  double get _thumbRadius =>
+      widget.thumbRadius.isFinite && widget.thumbRadius > 0
+      ? widget.thumbRadius
+      : 0.0;
+
   @override
   void initState() {
     super.initState();
-    _home1 = widget.initialStart.clamp(0.0, 1.0);
-    _home2 = widget.initialEnd.clamp(0.0, 1.0);
+    _home1 = widget.initialStart.isFinite
+        ? widget.initialStart.clamp(0.0, 1.0)
+        : 0.0;
+    _home2 = widget.initialEnd.isFinite
+        ? widget.initialEnd.clamp(0.0, 1.0)
+        : 1.0;
     _p1 = _home1;
     _p2 = _home2;
     _ticker = createTicker(_onTick);
@@ -242,15 +264,13 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
   void _apply(SbChainThumb which, double localX) {
     // Gesture deltas arrive in the thumb hit-box's local space; convert
     // back to track space with the same layout mapping the Stack uses.
-    final double hit = widget.thumbRadius * 2.4;
+    final double hit = _thumbRadius * 2.4;
     final double self = which == SbChainThumb.first ? _p1 : _p2;
-    final double boxLeft = (self * widget.width - hit / 2).clamp(
-      0.0,
-      widget.width - hit,
-    );
+    final double maxLeft = math.max(0.0, _width - hit);
+    final double boxLeft = (self * _width - hit / 2).clamp(0.0, maxLeft);
     // Zero width divided to NaN, and clamp lets NaN through unchanged, which
     // propagated into the spring integration as a permanently broken position.
-    final trackWidth = widget.width <= 0 ? 1.0 : widget.width;
+    final trackWidth = _width <= 0 ? 1.0 : _width;
     final double f = ((boxLeft + localX) / trackWidth).clamp(0.0, 1.0);
     if (which == SbChainThumb.first) {
       _p1 = f;
@@ -299,13 +319,13 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
           setState(() => _apply(which, d.localPosition.dx)),
       onHorizontalDragEnd: (_) => _endDrag(),
       child: SizedBox(
-        width: widget.thumbRadius * 2.4,
-        height: widget.thumbRadius * 2.4,
+        width: _thumbRadius * 2.4,
+        height: _thumbRadius * 2.4,
         child: Center(
           child: Container(
             key: key,
-            width: widget.thumbRadius * 2,
-            height: widget.thumbRadius * 2,
+            width: _thumbRadius * 2,
+            height: _thumbRadius * 2,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: widget.thumbColor,
@@ -326,26 +346,26 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
   @override
   Widget build(BuildContext context) {
     const double trackHeight = 6.0;
-    final double hit = widget.thumbRadius * 2.4;
-    final double cx1 = _p1 * widget.width;
-    final double cx2 = _p2 * widget.width;
+    final double hit = _thumbRadius * 2.4;
+    final double cx1 = _p1 * _width;
+    final double cx2 = _p2 * _width;
     final double lo = cx1 < cx2 ? cx1 : cx2;
     final double hi = cx1 < cx2 ? cx2 : cx1;
     // A track narrower than the thumb would set an upper bound below zero,
     // and `num.clamp` throws when lower > upper.
-    final double maxLeft = math.max(0.0, widget.width - hit);
-    final double startPercent = widget.width <= 0
+    final double maxLeft = math.max(0.0, _width - hit);
+    final double startPercent = _width <= 0
         ? 0
-        : (lo / widget.width * 100).clamp(0.0, 100.0);
-    final double endPercent = widget.width <= 0
+        : (lo / _width * 100).clamp(0.0, 100.0);
+    final double endPercent = _width <= 0
         ? 0
-        : (hi / widget.width * 100).clamp(0.0, 100.0);
+        : (hi / _width * 100).clamp(0.0, 100.0);
     return Semantics(
       slider: true,
       label: 'Range',
       value: '${startPercent.round()}% to ${endPercent.round()}%',
       child: SizedBox(
-        width: widget.width,
+        width: _width,
         height: hit,
         child: Stack(
           alignment: Alignment.center,
@@ -364,8 +384,8 @@ class _SbSpringChainSliderState extends State<SbSpringChainSlider>
             ),
             // Active span between the thumbs.
             Positioned(
-              left: lo - widget.thumbRadius,
-              width: (hi - lo) + widget.thumbRadius * 2,
+              left: lo - _thumbRadius,
+              width: (hi - lo) + _thumbRadius * 2,
               child: Container(
                 height: trackHeight,
                 decoration: BoxDecoration(

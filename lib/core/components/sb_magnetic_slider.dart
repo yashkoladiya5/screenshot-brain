@@ -57,7 +57,7 @@ class _SbMagneticSliderState extends State<SbMagneticSlider>
   }
 
   void _updateValue(double dx, double maxWidth) {
-    if (maxWidth <= 0) return;
+    if (!maxWidth.isFinite || maxWidth <= 0 || !dx.isFinite) return;
     double newValue = (dx / maxWidth).clamp(0.0, 1.0);
 
     final int currentTime = DateTime.now().millisecondsSinceEpoch;
@@ -108,13 +108,25 @@ class _SbMagneticSliderState extends State<SbMagneticSlider>
     final safeValue = widget.value.isFinite
         ? widget.value.clamp(0.0, 1.0)
         : 0.0;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     return LayoutBuilder(
       builder: (context, constraints) {
         return Semantics(
           slider: true,
           label: widget.semanticLabel ?? 'Slider',
           value: '${(safeValue * 100).round()}%',
+          increasedValue:
+              '${((safeValue + 0.05).clamp(0.0, 1.0) * 100).round()}%',
+          decreasedValue:
+              '${((safeValue - 0.05).clamp(0.0, 1.0) * 100).round()}%',
+          onIncrease: safeValue >= 1
+              ? null
+              : () => widget.onChanged((safeValue + 0.05).clamp(0.0, 1.0)),
+          onDecrease: safeValue <= 0
+              ? null
+              : () => widget.onChanged((safeValue - 0.05).clamp(0.0, 1.0)),
           child: GestureDetector(
             onPanStart: (details) => _onPanStart(details, constraints),
             onPanUpdate: (details) => _onPanUpdate(details, constraints),
@@ -241,6 +253,8 @@ class _MagneticSliderPainter extends CustomPainter {
   bool shouldRepaint(covariant _MagneticSliderPainter oldDelegate) {
     return oldDelegate.value != value ||
         oldDelegate.magneticPull != magneticPull ||
-        oldDelegate.isDragging != isDragging;
+        oldDelegate.isDragging != isDragging ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.inactiveColor != inactiveColor;
   }
 }

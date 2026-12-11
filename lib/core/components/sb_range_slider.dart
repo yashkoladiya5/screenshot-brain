@@ -40,12 +40,16 @@ class SbRangeSlider extends StatefulWidget {
 class _SbRangeSliderState extends State<SbRangeSlider> {
   late RangeValues _currentValues;
 
-  double get _lower => widget.min < widget.max ? widget.min : widget.max;
-  double get _upper => widget.min < widget.max ? widget.max : widget.min;
+  double get _min => widget.min.isFinite ? widget.min : 0.0;
+  double get _max => widget.max.isFinite ? widget.max : _min;
+  double get _lower => _min < _max ? _min : _max;
+  double get _upper => _min < _max ? _max : _min;
 
   RangeValues _normalized(double start, double end) {
-    final lower = start.clamp(_lower, _upper);
-    final upper = end.clamp(_lower, _upper);
+    final safeStart = start.isFinite ? start : _lower;
+    final safeEnd = end.isFinite ? end : _upper;
+    final lower = safeStart.clamp(_lower, _upper);
+    final upper = safeEnd.clamp(_lower, _upper);
     return lower <= upper
         ? RangeValues(lower, upper)
         : RangeValues(upper, lower);
@@ -70,8 +74,11 @@ class _SbRangeSliderState extends State<SbRangeSlider> {
     }
   }
 
-  String _display(double value) =>
-      '${widget.prefixLabel ?? ''}${value.toInt()}${widget.suffixLabel ?? ''}';
+  String _display(double value) {
+    final safe = value.isFinite ? value : _lower;
+    return '${widget.prefixLabel ?? ''}${safe.toInt()}'
+        '${widget.suffixLabel ?? ''}';
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -40,8 +40,11 @@ class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
 
   @override
   Widget build(BuildContext context) {
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     return Container(
-      height: widget.height,
+      height: height,
       color: widget.backgroundColor,
       child: PageView.builder(
         controller: _pageController,
@@ -50,7 +53,7 @@ class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
           // Calculate how far this page is from the center
           // 0 = center, -1 = left, 1 = right
           final double value = index - _currentPageValue;
-          
+
           // If a page is completely out of view, don't waste math on it
           if (value <= -1.0 || value >= 1.0) {
             return const SizedBox.shrink();
@@ -58,12 +61,12 @@ class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
 
           // We want the cube faces to rotate up to 90 degrees (pi/2 radians)
           final double rotationY = value * (math.pi / 2);
-          
+
           // When rotating away, we push it back in Z space to complete the cube illusion
-          final double z = (value.abs() * widget.height / 2);
-          
+          final double z = (value.abs() * height / 2);
+
           // And we adjust X position so the edges stay perfectly aligned
-          final double x = value * (widget.height / 2);
+          final double x = value * (height / 2);
 
           // Darken the page as it turns away from the user
           final double opacity = (1 - value.abs().clamp(0.0, 1.0));
@@ -82,7 +85,9 @@ class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
                 Positioned.fill(
                   child: IgnorePointer(
                     child: Container(
-                      color: Colors.black.withValues(alpha: (1.0 - opacity) * 0.8),
+                      color: Colors.black.withValues(
+                        alpha: (1.0 - opacity) * 0.8,
+                      ),
                     ),
                   ),
                 ),
