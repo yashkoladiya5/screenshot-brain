@@ -17,7 +17,8 @@ class SbCyberpunkGlitchText extends StatefulWidget {
   State<SbCyberpunkGlitchText> createState() => _SbCyberpunkGlitchTextState();
 }
 
-class _SbCyberpunkGlitchTextState extends State<SbCyberpunkGlitchText> with SingleTickerProviderStateMixin {
+class _SbCyberpunkGlitchTextState extends State<SbCyberpunkGlitchText>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
   final math.Random _random = math.Random();
@@ -66,56 +67,63 @@ class _SbCyberpunkGlitchTextState extends State<SbCyberpunkGlitchText> with Sing
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle textStyle = widget.style ?? const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.white);
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        if (!widget.isGlitching || _controller.value == 0.0) {
-          return Text(widget.text, style: textStyle);
-        }
-
-        final double jitter = _random.nextDouble() * 3.0; 
-        
-        return Stack(
-          children: [
-            Transform.translate(
-              offset: Offset(-2.0 - jitter, 0.0),
-              child: Opacity(
-                opacity: 0.8,
-                child: Text(
-                  widget.text,
-                  style: textStyle.copyWith(color: Colors.cyanAccent),
-                ),
-              ),
-            ),
-            
-            Transform.translate(
-              offset: Offset(2.0 + jitter, jitter * 0.5),
-              child: Opacity(
-                opacity: 0.8,
-                child: Text(
-                  widget.text,
-                  style: textStyle.copyWith(color: Colors.pinkAccent),
-                ),
-              ),
-            ),
-            
-            ClipRect(
-              child: Transform.translate(
-                offset: Offset(
-                  _random.nextDouble() > 0.8 ? -jitter : 0, 
-                  _random.nextDouble() > 0.9 ? jitter : 0
-                ),
-                child: Text(
-                  widget.text,
-                  style: textStyle,
-                ),
-              ),
-            ),
-          ],
+    final TextStyle textStyle =
+        widget.style ??
+        const TextStyle(
+          fontSize: 40,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
         );
-      },
+
+    return Semantics(
+      label: widget.text,
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          if (!widget.isGlitching || _controller.value == 0.0) {
+            return Text(widget.text, style: textStyle);
+          }
+
+          final double jitter = _random.nextDouble() * 3.0;
+
+          return Stack(
+            children: [
+              Transform.translate(
+                offset: Offset(-2.0 - jitter, 0.0),
+                child: Opacity(
+                  opacity: 0.8,
+                  child: Text(
+                    widget.text,
+                    style: textStyle.copyWith(color: Colors.cyanAccent),
+                  ),
+                ),
+              ),
+
+              Transform.translate(
+                offset: Offset(2.0 + jitter, jitter * 0.5),
+                child: Opacity(
+                  opacity: 0.8,
+                  child: Text(
+                    widget.text,
+                    style: textStyle.copyWith(color: Colors.pinkAccent),
+                  ),
+                ),
+              ),
+
+              ClipRect(
+                child: Transform.translate(
+                  offset: Offset(
+                    _random.nextDouble() > 0.8 ? -jitter : 0,
+                    _random.nextDouble() > 0.9 ? jitter : 0,
+                  ),
+                  child: Text(widget.text, style: textStyle),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

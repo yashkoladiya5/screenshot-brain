@@ -71,7 +71,12 @@ class _SbGlitchTextState extends State<SbGlitchText>
   void didUpdateWidget(SbGlitchText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.glitchInterval != oldWidget.glitchInterval) {
-      _startGlitchCycle();
+      if (widget.isAnimated && !_reduceMotion) {
+        _startGlitchCycle();
+      } else {
+        _glitchTimer?.cancel();
+        _glitchTimer = null;
+      }
     }
     if (widget.isAnimated != oldWidget.isAnimated) {
       if (widget.isAnimated && !_reduceMotion) {
@@ -88,8 +93,14 @@ class _SbGlitchTextState extends State<SbGlitchText>
   }
 
   void _startGlitchCycle() {
+    if (_reduceMotion) return;
     _glitchTimer?.cancel();
-    _glitchTimer = Timer.periodic(widget.glitchInterval, (timer) {
+    // A zero/negative interval would fire the timer continuously and peg the
+    // main isolate; keep a sane minimum between bursts.
+    final interval = widget.glitchInterval < const Duration(milliseconds: 250)
+        ? const Duration(milliseconds: 250)
+        : widget.glitchInterval;
+    _glitchTimer = Timer.periodic(interval, (timer) {
       if (!mounted || _reduceMotion) return;
       // Trigger a short burst of glitching
       _isGlitching = true;

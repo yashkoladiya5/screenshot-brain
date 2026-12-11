@@ -142,7 +142,11 @@ class _GlitchSliceClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    return Path()..addRect(Rect.fromLTWH(0, sliceY, size.width, sliceHeight));
+    // The slice is generated in a fixed 0..50px window; on a short text it
+    // can run past the box, which made the inverse path below negative.
+    final top = sliceY.clamp(0.0, size.height);
+    final height = sliceHeight.clamp(0.0, size.height - top);
+    return Path()..addRect(Rect.fromLTWH(0, top, size.width, height));
   }
 
   @override
@@ -159,16 +163,12 @@ class _GlitchInverseSliceClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
+    final top = sliceY.clamp(0.0, size.height);
+    final height = sliceHeight.clamp(0.0, size.height - top);
+    final bottom = top + height;
     return Path()
-      ..addRect(Rect.fromLTWH(0, 0, size.width, sliceY))
-      ..addRect(
-        Rect.fromLTWH(
-          0,
-          sliceY + sliceHeight,
-          size.width,
-          size.height - (sliceY + sliceHeight),
-        ),
-      );
+      ..addRect(Rect.fromLTWH(0, 0, size.width, top))
+      ..addRect(Rect.fromLTWH(0, bottom, size.width, size.height - bottom));
   }
 
   @override
