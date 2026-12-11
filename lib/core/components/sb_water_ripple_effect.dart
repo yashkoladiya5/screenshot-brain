@@ -52,7 +52,9 @@ class _SbWaterRippleEffectState extends State<SbWaterRippleEffect>
 
     final controller = AnimationController(
       vsync: this,
-      duration: widget.rippleDuration,
+      duration: widget.rippleDuration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.rippleDuration,
     );
 
     final ripple = _RippleData(
@@ -70,12 +72,13 @@ class _SbWaterRippleEffectState extends State<SbWaterRippleEffect>
     });
 
     controller.forward().then((_) {
-      if (mounted) {
-        setState(() {
-          _ripples.remove(ripple);
-        });
-        controller.dispose();
-      }
+      // The max-ripples cap may already have evicted (and disposed) this
+      // ripple; disposing twice asserts.
+      if (!mounted || !_ripples.contains(ripple)) return;
+      setState(() {
+        _ripples.remove(ripple);
+      });
+      controller.dispose();
     });
   }
 

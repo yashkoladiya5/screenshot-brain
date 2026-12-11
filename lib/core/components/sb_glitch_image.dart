@@ -8,6 +8,9 @@ class SbGlitchImage extends StatefulWidget {
   final bool isGlitching;
   final Duration glitchFrequency;
 
+  /// Optional accessibility label; defaults to `Glitch image`.
+  final String? semanticLabel;
+
   const SbGlitchImage({
     super.key,
     required this.imageProvider,
@@ -15,6 +18,7 @@ class SbGlitchImage extends StatefulWidget {
     this.height = 300.0,
     this.isGlitching = true,
     this.glitchFrequency = const Duration(milliseconds: 200),
+    this.semanticLabel,
   });
 
   @override
@@ -32,7 +36,9 @@ class _SbGlitchImageState extends State<SbGlitchImage>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.glitchFrequency,
+      duration: widget.glitchFrequency <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.glitchFrequency,
     );
   }
 
@@ -54,7 +60,9 @@ class _SbGlitchImageState extends State<SbGlitchImage>
   void didUpdateWidget(SbGlitchImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.glitchFrequency != oldWidget.glitchFrequency) {
-      _controller.duration = widget.glitchFrequency;
+      _controller.duration = widget.glitchFrequency <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.glitchFrequency;
       if (widget.isGlitching && !_reduceMotion) _controller.repeat();
     }
     if (widget.isGlitching != oldWidget.isGlitching) {
@@ -74,11 +82,16 @@ class _SbGlitchImageState extends State<SbGlitchImage>
 
   @override
   Widget build(BuildContext context) {
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final label = (widget.semanticLabel ?? 'Glitch image').trim();
     return Semantics(
       image: true,
-      label: 'Glitch image',
+      label: label.isEmpty ? null : label,
       excludeSemantics: true,
       child: SizedBox(
         width: width,
@@ -86,7 +99,9 @@ class _SbGlitchImageState extends State<SbGlitchImage>
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {
-            if (!widget.isGlitching) {
+            // Reduced motion keeps the clean image; the previous condition
+            // ignored the preference and rendered static random slices.
+            if (!widget.isGlitching || _reduceMotion) {
               return Image(
                 image: widget.imageProvider,
                 width: width,

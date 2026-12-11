@@ -27,6 +27,7 @@ class _SbSpotlightOverlayState extends State<SbSpotlightOverlay>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   Offset _targetCenter = Offset.zero;
+  bool _hasTarget = false;
 
   bool _reduceMotion = false;
 
@@ -61,8 +62,15 @@ class _SbSpotlightOverlayState extends State<SbSpotlightOverlay>
         widget.targetKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox != null) {
       final size = renderBox.size;
-      final position = renderBox.localToGlobal(Offset.zero);
+      // Convert into this overlay's coordinate space; localToGlobal gave
+      // screen coordinates, so a nested overlay drew the hole offset by its
+      // own origin.
+      final overlayBox = context.findRenderObject() as RenderBox?;
+      final position = overlayBox == null
+          ? renderBox.localToGlobal(Offset.zero)
+          : renderBox.localToGlobal(Offset.zero, ancestor: overlayBox);
       setState(() {
+        _hasTarget = true;
         _targetCenter = Offset(
           position.dx + size.width / 2,
           position.dy + size.height / 2,
@@ -79,7 +87,7 @@ class _SbSpotlightOverlayState extends State<SbSpotlightOverlay>
 
   @override
   Widget build(BuildContext context) {
-    if (_targetCenter == Offset.zero) {
+    if (!_hasTarget) {
       return widget.child; // Fallback before frame renders
     }
 
@@ -115,11 +123,11 @@ class _SbSpotlightOverlayState extends State<SbSpotlightOverlay>
                   ).size.longestSide;
 
                   // Start big (no spotlight visible), animate down to target size
-                  final double currentRadius = ui.lerpDouble(
-                    screenMaxDim * 1.5,
-                    radius,
-                    curve.value,
-                  )!;
+                  // easeOutBack overshoots past 1 and can drive the radius
+                  // negative for a small spotlight on a large screen.
+                  final double currentRadius = ui
+                      .lerpDouble(screenMaxDim * 1.5, radius, curve.value)!
+                      .clamp(0.0, screenMaxDim * 2);
 
                   // Animate opacity of the dark overlay
                   final Color currentColor = widget.overlayColor.withValues(

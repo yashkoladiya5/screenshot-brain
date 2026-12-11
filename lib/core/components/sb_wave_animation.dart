@@ -26,15 +26,18 @@ class _SbWaveAnimationState extends State<SbWaveAnimation>
   late AnimationController _controller;
   bool _reduceMotion = false;
 
+  static Duration _durationFor(double speed) {
+    final safeSpeed = speed.isFinite ? speed.clamp(0.01, 100.0) : 1.0;
+    return Duration(milliseconds: (2000 / safeSpeed).round());
+  }
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      // speed is public and zero divided to Infinity, whose round() throws.
-      duration: Duration(
-        milliseconds: (2000 / math.max(0.01, widget.speed)).round(),
-      ),
+      // NaN speed survived `math.max` and made `round()` throw.
+      duration: _durationFor(widget.speed),
     );
   }
 
@@ -55,9 +58,7 @@ class _SbWaveAnimationState extends State<SbWaveAnimation>
   void didUpdateWidget(SbWaveAnimation oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.speed != oldWidget.speed) {
-      _controller.duration = Duration(
-        milliseconds: (2000 / math.max(0.01, widget.speed)).round(),
-      );
+      _controller.duration = _durationFor(widget.speed);
       _controller.repeat();
     }
   }
@@ -70,7 +71,9 @@ class _SbWaveAnimationState extends State<SbWaveAnimation>
 
   @override
   Widget build(BuildContext context) {
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     final amplitude = widget.amplitude.isFinite
         ? widget.amplitude.clamp(0.0, height)
         : 0.0;

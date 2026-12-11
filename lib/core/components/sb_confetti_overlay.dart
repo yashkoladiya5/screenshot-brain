@@ -34,11 +34,6 @@ class _SbConfettiOverlayState extends State<SbConfettiOverlay>
           ..addListener(() {
             if (mounted) setState(() {});
           });
-
-    if (widget.isPlaying) {
-      _generateParticles();
-      _controller.forward(from: 0.0);
-    }
   }
 
   @override
@@ -47,6 +42,12 @@ class _SbConfettiOverlayState extends State<SbConfettiOverlay>
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion && _controller.isAnimating) {
       _controller.stop();
+    }
+    // Generation needs `Theme.of` (fallback colour) and must not run from
+    // initState, where inherited-widget lookups are illegal.
+    if (widget.isPlaying && _particles.isEmpty && !_reduceMotion) {
+      _generateParticles();
+      _controller.forward(from: 0.0);
     }
   }
 
