@@ -71,15 +71,19 @@ class SbPendulumWaveLoader extends StatefulWidget {
   /// Accessibility label announced while the wave animates.
   final String semanticLabel;
 
-  /// Oscillations of pendulum [index] per common cycle.
-  int swingsAt(int index) => baseSwings + index;
+  /// Oscillations of pendulum [index] per common cycle. Floored at one:
+  /// `baseSwings: 0` made the length ratio 0/0 and every bob position NaN.
+  int swingsAt(int index) => (baseSwings < 1 ? 1 : baseSwings) + index;
 
   /// Small-angle solution `theta_i(t)` in radians at simulation time [t]
   /// seconds.
   double angleAt(double t, int index) {
     final micros = cycle.inMicroseconds;
-    if (micros <= 0) return 0;
-    return amplitudeRadians *
+    if (micros <= 0 || !t.isFinite) return 0;
+    final amplitude = amplitudeRadians.isFinite
+        ? amplitudeRadians.clamp(-math.pi, math.pi)
+        : 0.0;
+    return amplitude *
         math.cos(2 * math.pi * swingsAt(index) * t / micros * 1e6);
   }
 
@@ -94,13 +98,17 @@ class SbPendulumWaveLoader extends StatefulWidget {
 
   /// Pivot of pendulum [index], evenly spaced along the bar.
   Offset pivotAt(int index) {
-    final double spacing = width / (count + 1);
-    return Offset(spacing * (index + 1), height * 0.14);
+    final safeCount = count < 0 ? 0 : count;
+    final safeWidth = width.isFinite && width > 0 ? width : 0.0;
+    final safeHeight = height.isFinite && height > 0 ? height : 0.0;
+    final double spacing = safeWidth / (safeCount + 1);
+    return Offset(spacing * (index + 1), safeHeight * 0.14);
   }
 
   /// Bob centre at simulation time [t] seconds, canvas coordinates.
   Offset bobAt(int index, double t, {double? lengthMax}) {
-    final double lMax = lengthMax ?? height * 0.72;
+    final fallbackMax = height.isFinite && height > 0 ? height * 0.72 : 0.0;
+    final double lMax = lengthMax ?? fallbackMax;
     final double l = lengthAt(index, lMax);
     final double theta = angleAt(t, index);
     // Screen y grows downward; the bob hangs below the pivot.
@@ -160,13 +168,24 @@ class _SbPendulumWaveLoaderState extends State<SbPendulumWaveLoader>
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final count = widget.count < 0 ? 0 : widget.count;
+    final bobRadius = widget.bobRadius.isFinite && widget.bobRadius > 0
+        ? widget.bobRadius
+        : 0.0;
+    final label = widget.semanticLabel.trim();
     return Semantics(
-      label: widget.semanticLabel,
+      label: label.isEmpty ? null : label,
       liveRegion: true,
       child: ClipRect(
         child: SizedBox(
-          width: widget.width,
-          height: widget.height,
+          width: width,
+          height: height,
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
@@ -180,15 +199,15 @@ class _SbPendulumWaveLoaderState extends State<SbPendulumWaveLoader>
                   ),
                 ),
               ),
-              for (int i = 0; i < widget.count; i++)
+              for (int i = 0; i < count; i++)
                 Positioned(
-                  left: widget.bobAt(i, _t).dx - widget.bobRadius,
-                  top: widget.bobAt(i, _t).dy - widget.bobRadius,
+                  left: widget.bobAt(i, _t).dx - bobRadius,
+                  top: widget.bobAt(i, _t).dy - bobRadius,
                   child: IgnorePointer(
                     child: Container(
                       key: ValueKey<String>('sb-pwl-bob-$i'),
-                      width: widget.bobRadius * 2,
-                      height: widget.bobRadius * 2,
+                      width: bobRadius * 2,
+                      height: bobRadius * 2,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: widget.bobColor,

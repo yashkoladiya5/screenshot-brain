@@ -5,18 +5,23 @@ class SbAnimatedTypingDots extends StatefulWidget {
   final double dotSize;
   final Duration animationDuration;
 
+  /// Accessibility announcement for the otherwise decorative animation.
+  final String semanticLabel;
+
   const SbAnimatedTypingDots({
     super.key,
     this.dotColor = Colors.grey,
     this.dotSize = 8.0,
     this.animationDuration = const Duration(milliseconds: 1000),
+    this.semanticLabel = 'Typing',
   });
 
   @override
   State<SbAnimatedTypingDots> createState() => _SbAnimatedTypingDotsState();
 }
 
-class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with SingleTickerProviderStateMixin {
+class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _dot1Animation;
   late Animation<double> _dot2Animation;
@@ -28,7 +33,9 @@ class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with Single
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.animationDuration,
+      duration: widget.animationDuration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.animationDuration,
     );
 
     _dot1Animation = Tween<double>(begin: 0, end: 1).animate(
@@ -67,18 +74,29 @@ class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with Single
   }
 
   @override
+  void didUpdateWidget(SbAnimatedTypingDots oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animationDuration != oldWidget.animationDuration) {
+      _controller.duration = widget.animationDuration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.animationDuration;
+      if (!_reduceMotion) _controller.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
-  Widget _buildDot(Animation<double> animation) {
+  Widget _buildDot(Animation<double> animation, double dotSize) {
     return AnimatedBuilder(
       animation: animation,
       builder: (context, child) {
         double value = animation.value;
         double displacement = 0;
-        
+
         if (value > 0 && value < 0.5) {
           displacement = (value * 2) * -10.0;
         } else if (value >= 0.5 && value < 1.0) {
@@ -88,8 +106,8 @@ class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with Single
         return Transform.translate(
           offset: Offset(0, displacement),
           child: Container(
-            width: widget.dotSize,
-            height: widget.dotSize,
+            width: dotSize,
+            height: dotSize,
             decoration: BoxDecoration(
               color: widget.dotColor,
               shape: BoxShape.circle,
@@ -102,21 +120,30 @@ class _SbAnimatedTypingDotsState extends State<SbAnimatedTypingDots> with Single
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.grey.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildDot(_dot1Animation),
-          const SizedBox(width: 6),
-          _buildDot(_dot2Animation),
-          const SizedBox(width: 6),
-          _buildDot(_dot3Animation),
-        ],
+    final dotSize = widget.dotSize.isFinite && widget.dotSize > 0
+        ? widget.dotSize
+        : 0.0;
+    final label = widget.semanticLabel.trim();
+    return Semantics(
+      label: label.isEmpty ? null : label,
+      liveRegion: true,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.grey.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildDot(_dot1Animation, dotSize),
+            const SizedBox(width: 6),
+            _buildDot(_dot2Animation, dotSize),
+            const SizedBox(width: 6),
+            _buildDot(_dot3Animation, dotSize),
+          ],
+        ),
       ),
     );
   }

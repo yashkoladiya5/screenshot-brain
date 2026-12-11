@@ -66,12 +66,19 @@ class _SbSkeletonLoaderState extends State<SbSkeletonLoader>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
+    final label = widget.semanticLabel.trim();
 
     return Semantics(
-      label: widget.semanticLabel,
+      label: label.isEmpty ? null : label,
       liveRegion: true,
       child: ExcludeSemantics(
         child: AnimatedBuilder(

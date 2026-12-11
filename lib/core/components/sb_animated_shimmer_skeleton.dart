@@ -40,7 +40,12 @@ class _SbAnimatedShimmerSkeletonState extends State<SbAnimatedShimmerSkeleton>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
   }
 
   @override
@@ -69,20 +74,27 @@ class _SbAnimatedShimmerSkeletonState extends State<SbAnimatedShimmerSkeleton>
     // changing the shimmer speed later had no effect at all - the skeleton
     // kept pulsing at the original rate.
     if (oldWidget.duration != widget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
       if (!_reduceMotion) _controller.repeat();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     final radius = widget.circle
         ? BorderRadius.circular(height / 2)
         : (widget.borderRadius ?? BorderRadius.circular(8.0));
+    final label = widget.semanticLabel.trim();
     return Semantics(
-      label: widget.semanticLabel,
+      label: label.isEmpty ? null : label,
       liveRegion: true,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
