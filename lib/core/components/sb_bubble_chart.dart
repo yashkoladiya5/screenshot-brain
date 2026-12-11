@@ -38,7 +38,7 @@ class SbBubbleChart extends StatefulWidget {
 class _SbBubbleChartState extends State<SbBubbleChart>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _animation;
+  late CurvedAnimation _animation;
 
   @override
   void initState() {
@@ -67,14 +67,19 @@ class _SbBubbleChartState extends State<SbBubbleChart>
 
   @override
   void dispose() {
+    _animation.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final width = widget.width.isFinite
+        ? (widget.width < 0 ? 0.0 : widget.width)
+        : 0.0;
     final summary = widget.data
         .map((bubble) => bubble.label ?? bubble.size.toStringAsFixed(0))
         .join(', ');
@@ -205,6 +210,10 @@ class _BubblePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BubblePainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.data != data;
+    return oldDelegate.progress != progress ||
+        oldDelegate.data != data ||
+        oldDelegate.theme != theme ||
+        oldDelegate.textScaler != textScaler ||
+        oldDelegate.textDirection != textDirection;
   }
 }

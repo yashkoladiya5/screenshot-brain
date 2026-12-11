@@ -32,10 +32,13 @@ class SbRadarChart extends StatelessWidget {
 
     final active = activeColor ?? colorScheme.primary;
     final grid = gridColor ?? colorScheme.outlineVariant.withValues(alpha: 0.5);
-    final safeSize = size < 0 ? 0.0 : size;
-    final steps = gridSteps < 1 ? 1 : gridSteps;
+    final safeSize = size.isFinite && size > 0 ? size : 0.0;
+    final steps = gridSteps.clamp(1, 10);
     final summary = data
-        .map((d) => '${d.label} ${(d.value * 100).round()}%')
+        .map((d) {
+          final value = d.value.isFinite ? d.value.clamp(0.0, 1.0) : 0.0;
+          return '${d.label} ${(value * 100).round()}%';
+        })
         .join(', ');
 
     return Semantics(
@@ -56,6 +59,7 @@ class SbRadarChart extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ) ??
                 const TextStyle(),
+            textDirection: Directionality.of(context),
           ),
         ),
       ),
@@ -69,6 +73,7 @@ class _RadarChartPainter extends CustomPainter {
   final Color gridColor;
   final int gridSteps;
   final TextStyle textStyle;
+  final TextDirection textDirection;
 
   _RadarChartPainter({
     required this.data,
@@ -76,6 +81,7 @@ class _RadarChartPainter extends CustomPainter {
     required this.gridColor,
     required this.gridSteps,
     required this.textStyle,
+    required this.textDirection,
   });
 
   @override
@@ -170,7 +176,7 @@ class _RadarChartPainter extends CustomPainter {
     }
 
     // 4. Draw Labels
-    final textPainter = TextPainter(textDirection: TextDirection.ltr);
+    final textPainter = TextPainter(textDirection: textDirection);
     for (int i = 0; i < data.length; i++) {
       final angle = -math.pi / 2 + (i * angleStep);
       // Push text outside the maximum radius
@@ -187,6 +193,7 @@ class _RadarChartPainter extends CustomPainter {
         Offset(x - (textPainter.width / 2), y - (textPainter.height / 2)),
       );
     }
+    textPainter.dispose();
   }
 
   @override
@@ -194,6 +201,8 @@ class _RadarChartPainter extends CustomPainter {
     return oldDelegate.data != data ||
         oldDelegate.activeColor != activeColor ||
         oldDelegate.gridColor != gridColor ||
-        oldDelegate.gridSteps != gridSteps;
+        oldDelegate.gridSteps != gridSteps ||
+        oldDelegate.textStyle != textStyle ||
+        oldDelegate.textDirection != textDirection;
   }
 }

@@ -26,14 +26,18 @@ class SbGaugeChart extends StatelessWidget {
 
     final active = activeColor ?? colorScheme.primary;
     final bg = backgroundColor ?? colorScheme.surfaceContainerHighest;
-    final gaugeSize = size < 0 ? 0.0 : size;
-    final stroke = strokeWidth < 0 ? 0.0 : strokeWidth;
+    final gaugeSize = size.isFinite && size > 0 ? size : 0.0;
+    final stroke = strokeWidth.isFinite && strokeWidth > 0
+        ? strokeWidth.clamp(0.0, gaugeSize / 2)
+        : 0.0;
     final safeValue = value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
     final percent = (safeValue * 100).round();
 
     return Semantics(
       label: label == null ? '$percent%' : '$label: $percent%',
       value: '$percent%',
+      // The centre percentage/label duplicates the announcement.
+      excludeSemantics: true,
       child: SizedBox(
         width: gaugeSize,
         height: gaugeSize / 2 + stroke, // Half circle height + stroke
@@ -97,6 +101,7 @@ class _GaugePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height);
     final radius = (size.width - strokeWidth) / 2;
+    if (radius <= 0 || size.height <= 0) return;
 
     // Draw background track (Semi-circle from pi to 2pi)
     final bgPaint = Paint()

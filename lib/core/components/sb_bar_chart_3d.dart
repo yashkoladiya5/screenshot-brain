@@ -32,12 +32,16 @@ class SbBarChart3D extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final safeHeight = height < 0 ? 0.0 : height;
+    final safeHeight = height.isFinite && height > 0 ? height : 0.0;
     final safeMax = maxValue.isFinite && maxValue > 0 ? maxValue : 1.0;
-    final safeBarWidth = barWidth < 0 ? 0.0 : barWidth;
-    final safeDepth = depth < 0 ? 0.0 : depth;
+    final safeBarWidth = barWidth.isFinite && barWidth > 0 ? barWidth : 0.0;
+    final safeDepth = depth.isFinite && depth > 0 ? depth : 0.0;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final summary = data
-        .map((item) => '${item.label} ${item.value.toStringAsFixed(0)}')
+        .map((item) {
+          final value = item.value.isFinite ? item.value : 0.0;
+          return '${item.label} ${value.toStringAsFixed(0)}';
+        })
         .join(', ');
 
     return Semantics(
@@ -50,7 +54,8 @@ class SbBarChart3D extends StatelessWidget {
           children: data.map((item) {
             final value = item.value.isFinite ? item.value : 0.0;
             final percentage = (value / safeMax).clamp(0.0, 1.0);
-            final barHeight = percentage * (safeHeight - 40); // 40 for label
+            final barHeight =
+                percentage * (safeHeight > 40 ? safeHeight - 40 : 0.0);
 
             final baseColor = item.color ?? theme.colorScheme.primary;
 
@@ -70,7 +75,9 @@ class SbBarChart3D extends StatelessWidget {
                 // 3D Bar
                 TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0.0, end: barHeight),
-                  duration: const Duration(milliseconds: 1000),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 1000),
                   // Elastic overshoot grow-in. The layout box stays at its final
                   // size while the painter animates, so the bounce renders
                   // without overflowing the surrounding Column.
@@ -174,6 +181,10 @@ class _Bar3DPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Bar3DPainter oldDelegate) {
-    return oldDelegate.barHeight != barHeight || oldDelegate.color != color;
+    return oldDelegate.barHeight != barHeight ||
+        oldDelegate.fullBarHeight != fullBarHeight ||
+        oldDelegate.barWidth != barWidth ||
+        oldDelegate.depth != depth ||
+        oldDelegate.color != color;
   }
 }

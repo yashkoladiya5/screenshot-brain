@@ -36,12 +36,25 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
   late AnimationController _controller;
   int? _hoveredIndex;
 
+  static Duration _safeDuration(Duration value) =>
+      value <= Duration.zero ? const Duration(milliseconds: 1) : value;
+
+  double get _radius =>
+      widget.radius.isFinite && widget.radius > 0 ? widget.radius : 0.0;
+
+  double get _holeRadius {
+    final hole = widget.holeRadius.isFinite && widget.holeRadius > 0
+        ? widget.holeRadius
+        : 0.0;
+    return hole > _radius ? _radius : hole;
+  }
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.animationDuration,
+      duration: _safeDuration(widget.animationDuration),
     );
     _controller.forward();
   }
@@ -50,7 +63,7 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
   void didUpdateWidget(SbAnimatedDonutChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animationDuration != oldWidget.animationDuration) {
-      _controller.duration = widget.animationDuration;
+      _controller.duration = _safeDuration(widget.animationDuration);
     }
     if (widget.items != oldWidget.items) {
       _controller.forward(from: 0.0);
@@ -68,7 +81,7 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
     final Offset relativePosition = localPosition - center;
 
     final double distance = relativePosition.distance;
-    if (distance < widget.holeRadius || distance > widget.radius + 20) {
+    if (distance < _holeRadius || distance > _radius + 20) {
       if (_hoveredIndex != null) {
         setState(() => _hoveredIndex = null);
       }
@@ -102,8 +115,8 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
 
   @override
   Widget build(BuildContext context) {
-    final radius = widget.radius < 0 ? 0.0 : widget.radius;
-    final holeRadius = widget.holeRadius < 0 ? 0.0 : widget.holeRadius;
+    final radius = _radius;
+    final holeRadius = _holeRadius;
     final widgetSize = radius * 2 + 40;
     final total = widget.items.fold<double>(
       0,
@@ -244,6 +257,8 @@ class _DonutChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _DonutChartPainter oldDelegate) {
     return oldDelegate.animationValue != animationValue ||
         oldDelegate.hoveredIndex != hoveredIndex ||
+        oldDelegate.radius != radius ||
+        oldDelegate.holeRadius != holeRadius ||
         oldDelegate.items != items;
   }
 }

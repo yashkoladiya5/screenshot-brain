@@ -40,12 +40,15 @@ class _SbCircularChartState extends State<SbCircularChart>
   late AnimationController _controller;
   late Animation<double> _animation;
 
+  static Duration _safeDuration(Duration value) =>
+      value <= Duration.zero ? const Duration(milliseconds: 1) : value;
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.animationDuration,
+      duration: _safeDuration(widget.animationDuration),
     );
     _animation = CurvedAnimation(
       parent: _controller,
@@ -59,7 +62,7 @@ class _SbCircularChartState extends State<SbCircularChart>
     super.didUpdateWidget(oldWidget);
     // Simple re-trigger if data changes
     if (widget.animationDuration != oldWidget.animationDuration) {
-      _controller.duration = widget.animationDuration;
+      _controller.duration = _safeDuration(widget.animationDuration);
     }
     if (widget.data != oldWidget.data) {
       _controller.value = 0.0;
@@ -75,8 +78,11 @@ class _SbCircularChartState extends State<SbCircularChart>
 
   @override
   Widget build(BuildContext context) {
-    final size = widget.size < 0 ? 0.0 : widget.size;
-    final strokeWidth = widget.strokeWidth < 0 ? 0.0 : widget.strokeWidth;
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final strokeWidth = widget.strokeWidth.isFinite && widget.strokeWidth > 0
+        ? widget.strokeWidth.clamp(0.0, size / 2)
+        : 0.0;
+    final gap = widget.gap.isFinite ? widget.gap.clamp(0.0, 45.0) : 0.0;
     final total = widget.data.fold<double>(
       0,
       (sum, item) =>
@@ -107,7 +113,7 @@ class _SbCircularChartState extends State<SbCircularChart>
                     data: widget.data,
                     progress: _animation.value,
                     strokeWidth: strokeWidth,
-                    gapDegrees: widget.gap,
+                    gapDegrees: gap,
                   ),
                 );
               },
@@ -145,6 +151,7 @@ class _CircularChartPainter extends CustomPainter {
 
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width - strokeWidth) / 2;
+    if (radius <= 0) return;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
     // Calculate total value
