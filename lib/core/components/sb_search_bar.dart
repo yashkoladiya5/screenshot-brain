@@ -121,6 +121,7 @@ class _SbSearchBarState extends State<SbSearchBar> {
           Expanded(
             child: Semantics(
               textField: true,
+              enabled: widget.enabled,
               label: widget.semanticsLabel ?? widget.hintText,
               child: TextField(
                 controller: _effectiveController,
@@ -130,6 +131,10 @@ class _SbSearchBarState extends State<SbSearchBar> {
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 textInputAction: TextInputAction.search,
+                // Search queries are usually order codes or merchant names;
+                // keyboard autocorrect silently rewrote them.
+                autocorrect: false,
+                enableSuggestions: false,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurface,
                 ),

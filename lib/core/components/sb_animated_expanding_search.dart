@@ -40,6 +40,17 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
   final TextEditingController _textController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   bool _isExpanded = false;
+  bool _reduceMotion = false;
+
+  static double _safeExpandedWidth(double value) =>
+      value.isFinite && value > 50.0 ? value : 50.0;
+
+  void _rebuildTween() {
+    _widthAnimation = Tween<double>(
+      begin: 50.0,
+      end: _safeExpandedWidth(widget.expandedWidth),
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutQuart));
+  }
 
   @override
   void initState() {
@@ -48,11 +59,7 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-
-    _widthAnimation = Tween<double>(
-      begin: 50.0,
-      end: widget.expandedWidth,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutQuart));
+    _rebuildTween();
 
     _focusNode.addListener(() {
       if (!_focusNode.hasFocus && _textController.text.isEmpty) {
@@ -64,6 +71,20 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_isExpanded) _toggleSearch();
       });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
+  void didUpdateWidget(SbAnimatedExpandingSearch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.expandedWidth != oldWidget.expandedWidth) {
+      _rebuildTween();
     }
   }
 
@@ -86,7 +107,11 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
       setState(() {
         _isExpanded = true;
       });
-      _controller.forward();
+      if (_reduceMotion) {
+        _controller.value = 1;
+      } else {
+        _controller.forward();
+      }
       _focusNode.requestFocus();
     }
   }
@@ -95,7 +120,11 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
     setState(() {
       _isExpanded = false;
     });
-    _controller.reverse();
+    if (_reduceMotion) {
+      _controller.value = 0;
+    } else {
+      _controller.reverse();
+    }
     _focusNode.unfocus();
     _textController.clear();
     widget.onChanged?.call('');
@@ -127,6 +156,8 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
               Semantics(
                 button: true,
                 label: _isExpanded ? 'Submit search' : widget.semanticLabel,
+                onTap: _toggleSearch,
+                excludeSemantics: true,
                 child: GestureDetector(
                   onTap: _toggleSearch,
                   behavior: HitTestBehavior.opaque,
@@ -141,25 +172,28 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
               ),
 
               Expanded(
-                child: Opacity(
-                  opacity: _controller.value,
-                  child: IgnorePointer(
-                    ignoring: !_isExpanded,
-                    child: TextField(
-                      controller: _textController,
-                      focusNode: _focusNode,
-                      onChanged: widget.onChanged,
-                      onSubmitted: widget.onSubmitted,
-                      textInputAction: TextInputAction.search,
-                      style: TextStyle(color: widget.textColor),
-                      decoration: InputDecoration(
-                        hintText: widget.hintText,
-                        hintMaxLines: 1,
-                        hintStyle: TextStyle(
-                          color: widget.iconColor.withValues(alpha: 0.7),
+                child: ExcludeSemantics(
+                  excluding: !_isExpanded,
+                  child: Opacity(
+                    opacity: _controller.value,
+                    child: IgnorePointer(
+                      ignoring: !_isExpanded,
+                      child: TextField(
+                        controller: _textController,
+                        focusNode: _focusNode,
+                        onChanged: widget.onChanged,
+                        onSubmitted: widget.onSubmitted,
+                        textInputAction: TextInputAction.search,
+                        style: TextStyle(color: widget.textColor),
+                        decoration: InputDecoration(
+                          hintText: widget.hintText,
+                          hintMaxLines: 1,
+                          hintStyle: TextStyle(
+                            color: widget.iconColor.withValues(alpha: 0.7),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.only(right: 16.0),
                         ),
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.only(right: 16.0),
                       ),
                     ),
                   ),
@@ -172,6 +206,8 @@ class _SbAnimatedExpandingSearchState extends State<SbAnimatedExpandingSearch>
                   child: Semantics(
                     button: true,
                     label: 'Clear search',
+                    onTap: _closeSearch,
+                    excludeSemantics: true,
                     child: GestureDetector(
                       onTap: _closeSearch,
                       behavior: HitTestBehavior.opaque,

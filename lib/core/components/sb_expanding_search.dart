@@ -85,6 +85,7 @@ class _SbExpandingSearchState extends State<SbExpandingSearch>
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Assume maximum width if unconstrained, otherwise use constraint.
@@ -113,7 +114,8 @@ class _SbExpandingSearchState extends State<SbExpandingSearch>
               width: currentWidth,
               height: 56.0,
               decoration: BoxDecoration(
-                color: Colors.white,
+                // A hardcoded white pill stayed white in the dark theme.
+                color: colorScheme.surface,
                 borderRadius: BorderRadius.circular(
                   28.0,
                 ), // Always fully rounded ends
@@ -149,6 +151,9 @@ class _SbExpandingSearchState extends State<SbExpandingSearch>
                             focusNode: _focusNode,
                             onChanged: widget.onChanged,
                             onSubmitted: widget.onSubmitted,
+                            textInputAction: TextInputAction.search,
+                            autocorrect: false,
+                            enableSuggestions: false,
                             decoration: InputDecoration(
                               hintText: widget.hintText,
                               border: InputBorder.none,
@@ -167,16 +172,25 @@ class _SbExpandingSearchState extends State<SbExpandingSearch>
                     top: 0,
                     bottom: 0,
                     width: 56.0,
-                    child: GestureDetector(
+                    child: Semantics(
+                      button: !_isExpanded,
+                      enabled: !_isExpanded,
+                      label: 'Open search',
                       onTap: _isExpanded ? null : _toggleExpand,
-                      behavior: HitTestBehavior.opaque,
-                      child: Center(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          child: Icon(
-                            Icons.search,
-                            key: ValueKey(_isExpanded),
-                            color: currentColor,
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        onTap: _isExpanded ? null : _toggleExpand,
+                        behavior: HitTestBehavior.opaque,
+                        child: Center(
+                          child: AnimatedSwitcher(
+                            duration: _reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 200),
+                            child: Icon(
+                              Icons.search,
+                              key: ValueKey(_isExpanded),
+                              color: currentColor,
+                            ),
                           ),
                         ),
                       ),
@@ -192,14 +206,20 @@ class _SbExpandingSearchState extends State<SbExpandingSearch>
                       width: 56.0,
                       child: Opacity(
                         opacity: _widthAnimation.value,
-                        child: GestureDetector(
+                        child: Semantics(
+                          button: true,
+                          label: 'Close search',
                           onTap: _toggleExpand,
-                          behavior: HitTestBehavior.opaque,
-                          child: Center(
-                            child: Icon(
-                              Icons.close,
-                              color: widget.inactiveColor,
-                              size: 20,
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            onTap: _toggleExpand,
+                            behavior: HitTestBehavior.opaque,
+                            child: Center(
+                              child: Icon(
+                                Icons.close,
+                                color: widget.inactiveColor,
+                                size: 20,
+                              ),
                             ),
                           ),
                         ),

@@ -96,6 +96,7 @@ class _SbSearchFieldState extends State<SbSearchField> {
     return Semantics(
       label: widget.semanticLabel ?? widget.hintText,
       textField: true,
+      enabled: widget.enabled,
       child: TextField(
         controller: _controller,
         autofocus: widget.autofocus,
@@ -103,6 +104,8 @@ class _SbSearchFieldState extends State<SbSearchField> {
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
         textInputAction: TextInputAction.search,
+        autocorrect: false,
+        enableSuggestions: false,
         decoration: InputDecoration(
           hintText: widget.hintText,
           hintMaxLines: 1,
@@ -120,12 +123,17 @@ class _SbSearchFieldState extends State<SbSearchField> {
             color: colorScheme.onSurfaceVariant,
           ),
           suffixIcon: widget.isLoading
-              ? const Padding(
-                  padding: EdgeInsets.all(SBSpacing.md),
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+              ? Semantics(
+                  liveRegion: true,
+                  label: 'Searching',
+                  excludeSemantics: true,
+                  child: const Padding(
+                    padding: EdgeInsets.all(SBSpacing.md),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   ),
                 )
               : _hasText

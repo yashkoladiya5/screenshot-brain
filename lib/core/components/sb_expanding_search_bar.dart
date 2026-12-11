@@ -23,11 +23,29 @@ class SbExpandingSearchBar extends StatefulWidget {
   State<SbExpandingSearchBar> createState() => _SbExpandingSearchBarState();
 }
 
-class _SbExpandingSearchBarState extends State<SbExpandingSearchBar> with SingleTickerProviderStateMixin {
+class _SbExpandingSearchBarState extends State<SbExpandingSearchBar>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _widthAnimation;
   bool _isExpanded = false;
   final FocusNode _focusNode = FocusNode();
+
+  static double _safeWidth(double value, double fallback) =>
+      value.isFinite && value > 0 ? value : fallback;
+
+  double get _collapsed => _safeWidth(widget.collapsedWidth, 48.0);
+
+  double get _expanded {
+    final collapsed = _collapsed;
+    final maxWidth = _safeWidth(widget.maxWidth, 300.0);
+    return maxWidth < collapsed ? collapsed : maxWidth;
+  }
+
+  void _rebuildTween() {
+    _widthAnimation = Tween<double>(begin: _collapsed, end: _expanded).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
+    );
+  }
 
   @override
   void initState() {
@@ -36,17 +54,24 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar> with Single
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
-    _widthAnimation = Tween<double>(
-      begin: widget.collapsedWidth,
-      end: widget.maxWidth,
-    ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic));
+    _rebuildTween();
 
     _focusNode.addListener(() {
       if (!_focusNode.hasFocus && widget.controller.text.isEmpty) {
         _collapse();
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(SbExpandingSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.maxWidth != oldWidget.maxWidth ||
+        widget.collapsedWidth != oldWidget.collapsedWidth) {
+      // The tween captured the original widths at init; a responsive parent
+      // that shrank the bar kept animating to the stale target.
+      _rebuildTween();
+    }
   }
 
   void _expand() {
@@ -78,49 +103,69 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar> with Single
     final colorScheme = theme.colorScheme;
 
     return AnimatedBuilder(
-      animation: _widthAnimation,
+      // Rebuild when the controller text changes too: the clear affordance
+      // used to appear only after the parent happened to rebuild.
+      animation: Listenable.merge([_widthAnimation, widget.controller]),
       builder: (context, child) {
         return Container(
           width: _widthAnimation.value,
-          height: widget.collapsedWidth,
+          height: _collapsed,
           decoration: BoxDecoration(
             color: _isExpanded ? colorScheme.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(SBRadius.full),
-            border: _isExpanded ? Border.all(color: colorScheme.outlineVariant) : null,
-            boxShadow: _isExpanded 
+            border: _isExpanded
+                ? Border.all(color: colorScheme.outlineVariant)
+                : null,
+            boxShadow: _isExpanded
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: colorScheme.shadow.withValues(alpha: 0.05),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
-                    )
+                    ),
                   ]
                 : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GestureDetector(
+              Semantics(
+                button: !_isExpanded,
+                enabled: !_isExpanded,
+                label: 'Open search',
                 onTap: _isExpanded ? null : _expand,
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: widget.collapsedWidth,
-                  height: widget.collapsedWidth,
-                  decoration: BoxDecoration(
-                    color: _isExpanded ? Colors.transparent : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.search_rounded,
-                    color: _isExpanded ? colorScheme.primary : colorScheme.onSurfaceVariant,
-                    size: 24,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: _isExpanded ? null : _expand,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: widget.collapsedWidth,
+                    height: _collapsed,
+                    decoration: BoxDecoration(
+                      color: _isExpanded
+                          ? Colors.transparent
+                          : colorScheme.surfaceContainerHighest.withValues(
+                              alpha: 0.5,
+                            ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.search_rounded,
+                      color: _isExpanded
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
+                      size: 24,
+                    ),
                   ),
                 ),
               ),
-              if (_widthAnimation.value > widget.collapsedWidth + 20)
+              if (_widthAnimation.value > _collapsed + 20)
                 Expanded(
                   child: Opacity(
-                    opacity: (_widthAnimation.value - widget.collapsedWidth) / (widget.maxWidth - widget.collapsedWidth),
+                    opacity:
+                        ((_widthAnimation.value - _collapsed) /
+                                (_expanded - _collapsed))
+                            .clamp(0.0, 1.0),
                     child: TextField(
                       controller: widget.controller,
                       focusNode: _focusNode,
@@ -132,7 +177,9 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar> with Single
                         hintText: widget.hintText,
                         border: InputBorder.none,
                         hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                          color: colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.6,
+                          ),
                         ),
                       ),
                     ),
@@ -142,6 +189,7 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar> with Single
                 IconButton(
                   icon: const Icon(Icons.close_rounded, size: 20),
                   color: colorScheme.onSurfaceVariant,
+                  tooltip: 'Clear search',
                   onPressed: () {
                     widget.controller.clear();
                     widget.onClear?.call();
