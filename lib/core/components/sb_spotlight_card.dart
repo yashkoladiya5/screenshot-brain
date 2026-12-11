@@ -29,7 +29,7 @@ class SbSpotlightCard extends StatefulWidget {
 class _SbSpotlightCardState extends State<SbSpotlightCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _fadeController;
-  late Animation<double> _fadeAnimation;
+  late CurvedAnimation _fadeAnimation;
 
   Offset _pointerPosition = Offset.zero;
   bool _reduceMotion = false;
@@ -50,6 +50,7 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
 
   @override
   void dispose() {
+    _fadeAnimation.dispose();
     _fadeController.dispose();
     super.dispose();
   }
@@ -73,6 +74,11 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _fadeController
+        ..stop()
+        ..value = 0;
+    }
   }
 
   @override
@@ -84,9 +90,15 @@ class _SbSpotlightCardState extends State<SbSpotlightCard>
     final border =
         widget.borderColor ??
         theme.colorScheme.outlineVariant.withValues(alpha: 0.2);
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final width = widget.width.isFinite
+        ? (widget.width < 0 ? 0.0 : widget.width)
+        : double.infinity;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
 
     return MouseRegion(
       onHover: _onPointerMove,

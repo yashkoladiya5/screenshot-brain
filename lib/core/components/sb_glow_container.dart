@@ -41,17 +41,23 @@ class SbGlowContainer extends StatelessWidget {
     final theme = Theme.of(context);
     final color = glowColor ?? theme.colorScheme.primary;
     final radius = borderRadius ?? BorderRadius.circular(SBRadius.lg);
+    final safeDuration = duration.isNegative ? Duration.zero : duration;
     final effectiveDuration = animate
-        ? SBAnimations.respectReducedMotion(context, duration)
+        ? SBAnimations.respectReducedMotion(context, safeDuration)
         : Duration.zero;
+    final alpha = intensity.isFinite ? intensity.clamp(0.0, 1.0) : 0.6;
+    final blur = blurRadius.isFinite && blurRadius > 0 ? blurRadius : 0.0;
+    final spread = spreadRadius.isFinite && spreadRadius > 0
+        ? spreadRadius
+        : 0.0;
     final decoration = BoxDecoration(
       borderRadius: radius,
       boxShadow: isGlowing
           ? [
               BoxShadow(
-                color: color.withValues(alpha: intensity.clamp(0.0, 1.0)),
-                blurRadius: blurRadius,
-                spreadRadius: spreadRadius,
+                color: color.withValues(alpha: alpha),
+                blurRadius: blur,
+                spreadRadius: spread,
               ),
             ]
           : const <BoxShadow>[],

@@ -71,10 +71,18 @@ class _SbGlowingBorderCardState extends State<SbGlowingBorderCard>
 
   @override
   Widget build(BuildContext context) {
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
-    final borderWidth = widget.borderWidth < 0 ? 0.0 : widget.borderWidth;
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
+    final borderWidth = widget.borderWidth.isFinite && widget.borderWidth > 0
+        ? widget.borderWidth
+        : 0.0;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     final colors = widget.glowColors.length >= 2
         ? widget.glowColors
         : [Colors.red, Colors.blue];

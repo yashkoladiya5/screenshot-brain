@@ -56,8 +56,12 @@ class _SbMagneticCardState extends State<SbMagneticCard>
     }
 
     // Calculate the distance of the cursor from the absolute center of the card
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     final strength =
         widget.magneticStrength.isFinite && widget.magneticStrength > 0
         ? widget.magneticStrength
@@ -113,12 +117,17 @@ class _SbMagneticCardState extends State<SbMagneticCard>
 
   @override
   Widget build(BuildContext context) {
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     final strength =
         widget.magneticStrength.isFinite && widget.magneticStrength > 0
         ? widget.magneticStrength
         : 0.0;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return MouseRegion(
       onHover: (event) => _onPointerMove(event.localPosition),
       onExit: (_) => _onPointerExit(),
@@ -132,7 +141,9 @@ class _SbMagneticCardState extends State<SbMagneticCard>
             child: Transform.translate(
               offset: _currentOffset,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
                 width: width,
                 height: height,
                 decoration: BoxDecoration(

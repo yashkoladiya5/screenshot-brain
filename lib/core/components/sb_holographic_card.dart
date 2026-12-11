@@ -33,7 +33,9 @@ class _SbHolographicCardState extends State<SbHolographicCard>
 
   // Animation controller for when the user releases the card, returning it to center
   late AnimationController _restoreController;
-  late Animation<double> _restoreAnimation;
+  late CurvedAnimation _restoreAnimation;
+  double _restoreStartX = 0;
+  double _restoreStartY = 0;
   bool _reduceMotion = false;
 
   @override
@@ -52,8 +54,10 @@ class _SbHolographicCardState extends State<SbHolographicCard>
 
     _restoreController.addListener(() {
       setState(() {
-        _tiltX = _tiltX * (1.0 - _restoreAnimation.value);
-        _tiltY = _tiltY * (1.0 - _restoreAnimation.value);
+        // Lerp from captured endpoints; multiplying the live tilt compounded
+        // the elastic curve and made the card snap instead of settle.
+        _tiltX = _restoreStartX * (1.0 - _restoreAnimation.value);
+        _tiltY = _restoreStartY * (1.0 - _restoreAnimation.value);
       });
     });
   }
@@ -71,6 +75,7 @@ class _SbHolographicCardState extends State<SbHolographicCard>
 
   @override
   void dispose() {
+    _restoreAnimation.dispose();
     _restoreController.dispose();
     super.dispose();
   }
@@ -98,6 +103,8 @@ class _SbHolographicCardState extends State<SbHolographicCard>
       });
       return;
     }
+    _restoreStartX = _tiltX;
+    _restoreStartY = _tiltY;
     _restoreController.forward(from: 0.0);
   }
 
@@ -108,9 +115,15 @@ class _SbHolographicCardState extends State<SbHolographicCard>
     final double gradientShiftX = -(_tiltY / 20.0);
     final double gradientShiftY = -(_tiltX / 20.0);
 
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
     return Semantics(
       container: true,
       label: 'Holographic card',
