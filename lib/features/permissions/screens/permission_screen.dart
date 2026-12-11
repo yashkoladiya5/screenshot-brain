@@ -234,9 +234,10 @@ class _PermissionScreenState extends State<PermissionScreen>
       case GalleryPermissionStatus.restricted:
         return 'Access is restricted by a system policy and cannot be '
             'changed from the app.';
+      case GalleryPermissionStatus.granted:
+        return 'Access is granted. You can continue to your library.';
       case GalleryPermissionStatus.denied:
       case GalleryPermissionStatus.unsupported:
-      case GalleryPermissionStatus.granted:
         return 'Access is still denied. You can try again.';
     }
   }
@@ -411,13 +412,20 @@ class _PermissionScreenState extends State<PermissionScreen>
                         ),
                       ],
                       const SizedBox(height: SBSpacing.md),
-                      Text(
-                        _explain(_status ?? GalleryPermissionStatus.denied),
-                        key: const Key('permissionPurpose'),
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      // The purpose copy changes when the status is
+                      // re-checked (e.g. returning from Settings); announcing
+                      // it as a live region tells screen-reader users the
+                      // outcome without re-exploring the screen.
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _explain(_status ?? GalleryPermissionStatus.denied),
+                          key: const Key('permissionPurpose'),
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: SBSpacing.xxl),
                       SizedBox(

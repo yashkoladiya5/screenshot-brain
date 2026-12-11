@@ -126,6 +126,12 @@ class CategoriesScreen extends ConsumerWidget {
                             color: style.color,
                             count: count,
                             share: categoryShare(counts, name),
+                            // An empty canonical bucket has no screenshots to
+                            // show; opening it used to land on an empty list
+                            // with no way back except the app bar.
+                            onTap: count > 0
+                                ? () => context.push(AppRoutes.category(name))
+                                : null,
                           );
                         },
                       );
@@ -150,85 +156,96 @@ class _CategoryCard extends StatelessWidget {
   /// Fraction of the whole library in this category (0..1).
   final double share;
 
+  /// Opens the category listing; null for an empty bucket, which is shown
+  /// dimmed and non-interactive.
+  final VoidCallback? onTap;
+
   const _CategoryCard({
     required this.name,
     required this.icon,
     required this.color,
     required this.count,
     required this.share,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isEmpty = count == 0;
     return SbCard(
       padding: const EdgeInsets.all(SBSpacing.lg),
-      semanticLabel:
-          '$name, $count screenshot${count == 1 ? '' : 's'}, '
-          '${(share * 100).round()} percent of the library',
-      onTap: () => context.push(AppRoutes.category(name)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(SBSpacing.sm),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(SBRadius.md),
+      semanticLabel: isEmpty
+          ? '$name, no screenshots yet'
+          : '$name, $count screenshot${count == 1 ? '' : 's'}, '
+                '${(share * 100).round()} percent of the library',
+      semanticButton: !isEmpty,
+      onTap: onTap,
+      child: Opacity(
+        opacity: isEmpty ? 0.6 : 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(SBSpacing.sm),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(SBRadius.md),
+              ),
+              child: Icon(icon, color: color, size: 26),
             ),
-            child: Icon(icon, color: color, size: 26),
-          ),
-          // No fixed spacer here: spaceBetween already separates the two
-          // blocks, and adding one on top meant that on a 400dp-wide phone the
-          // icon block plus the two text lines exceeded the tile height
-          // (childAspectRatio 1.3) and overflowed every card by ~3px.
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  // The tile has a fixed height, so a wrapping label pushed
-                  // the count out of the card entirely.
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: SBSpacing.xxs),
-                Text(
-                  '$count screenshot${count == 1 ? '' : 's'}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: context.sb.textSecondary,
+            // No fixed spacer here: spaceBetween already separates the two
+            // blocks, and adding one on top meant that on a 400dp-wide phone the
+            // icon block plus the two text lines exceeded the tile height
+            // (childAspectRatio 1.3) and overflowed every card by ~3px.
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    // The tile has a fixed height, so a wrapping label pushed
+                    // the count out of the card entirely.
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
                   ),
-                ),
-                const SizedBox(height: SBSpacing.xs),
-                // Thin share bar: makes the relative size of each bucket
-                // readable at a glance without a separate chart screen.
-                // Wrapped in Flexible because the tile height is fixed by
-                // childAspectRatio; an unconstrained bar overflowed the card
-                // by ~2px on narrow phones.
-                Flexible(
-                  child: Semantics(
-                    label:
-                        '$name share, ${(share * 100).round()} percent of the '
-                        'library',
-                    excludeSemantics: true,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(SBRadius.full),
-                      child: LinearProgressIndicator(
-                        value: share,
-                        minHeight: 3,
-                        backgroundColor: color.withValues(alpha: 0.12),
-                        valueColor: AlwaysStoppedAnimation<Color>(color),
+                  const SizedBox(height: SBSpacing.xxs),
+                  Text(
+                    '$count screenshot${count == 1 ? '' : 's'}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: context.sb.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: SBSpacing.xs),
+                  // Thin share bar: makes the relative size of each bucket
+                  // readable at a glance without a separate chart screen.
+                  // Wrapped in Flexible because the tile height is fixed by
+                  // childAspectRatio; an unconstrained bar overflowed the card
+                  // by ~2px on narrow phones.
+                  Flexible(
+                    child: Semantics(
+                      label:
+                          '$name share, ${(share * 100).round()} percent of the '
+                          'library',
+                      excludeSemantics: true,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(SBRadius.full),
+                        child: LinearProgressIndicator(
+                          value: share,
+                          minHeight: 3,
+                          backgroundColor: color.withValues(alpha: 0.12),
+                          valueColor: AlwaysStoppedAnimation<Color>(color),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -188,8 +188,13 @@ class SearchResultsNotifier extends AsyncNotifier<List<ScreenshotModel>> {
     try {
       final results = await ref.read(screenshotSearcherProvider)(currentQuery);
       if (buildId != _buildId) return _lastResults;
-      _lastResults = results;
-      return results;
+      // Rank before publishing: the searcher returns database order, so a
+      // row matching one generic word could lead a row matching both words.
+      // `rankScreenshots` is the documented relevance contract; it was
+      // implemented but never wired into the actual search flow.
+      final ranked = rankScreenshots(results, currentQuery);
+      _lastResults = ranked;
+      return ranked;
     } catch (error) {
       if (buildId != _buildId) return _lastResults;
       // Surfaces as AsyncError on this provider; the screen shows a retry.

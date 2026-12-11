@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../services/permission_service.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/router/app_router.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -86,7 +87,9 @@ class _SplashScreenState extends State<SplashScreen>
       hasPermission = false;
     }
     if (!mounted) return;
-    context.go(hasPermission ? '/home' : '/permissions');
+    // Route through the shared constants: the hardcoded strings here were a
+    // second source of truth for paths the router already owns.
+    context.go(hasPermission ? AppRoutes.home : AppRoutes.permissions);
   }
 
   @override
@@ -121,11 +124,14 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
                 const SizedBox(height: SBSpacing.xxl),
-                Text(
-                  'Screenshot Brain',
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: scheme.onSurface,
-                    letterSpacing: -0.5,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Screenshot Brain',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: scheme.onSurface,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
                 const SizedBox(height: SBSpacing.sm),

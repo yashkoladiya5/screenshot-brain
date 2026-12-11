@@ -125,6 +125,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                         style: theme.textTheme.bodyLarge,
                         textInputAction: TextInputAction.search,
+                        // OCR queries are often product codes and bank names;
+                        // the keyboard's autocorrect rewrote them mid-search.
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        onTapOutside: (_) => _focusNode.unfocus(),
                         onSubmitted: (_) => _focusNode.unfocus(),
                         onChanged: (value) =>
                             ref.read(searchQueryProvider.notifier).state =
@@ -160,17 +165,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     List<String> suggestions,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        SBSpacing.lg,
+        0,
+        SBSpacing.lg,
+        SBSpacing.xxl,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Suggestions',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: sb.textSecondary,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'Suggestions',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: sb.textSecondary,
+                    ),
                   ),
                 ),
               ),

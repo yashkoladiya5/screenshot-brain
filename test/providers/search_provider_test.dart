@@ -364,5 +364,37 @@ void main() {
       final ranked = rankScreenshots([older, newer], 'invoice');
       expect(ranked.map((s) => s.id), [2, 1]);
     });
+
+    testWidgets('the search flow publishes relevance-ranked results', (
+      tester,
+    ) async {
+      final container = ProviderContainer(
+        overrides: [
+          screenshotSearcherProvider.overrideWithValue((query) async {
+            // Backend order: weak match first, strong match second.
+            return [
+              makeScreenshot(
+                id: 1,
+                filePath: '/a/invoice.png',
+                extractedText: 'unrelated notes',
+              ),
+              makeScreenshot(
+                id: 2,
+                filePath: '/b/receipt.png',
+                extractedText: 'invoice paid in full',
+              ),
+            ];
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(searchResultsProvider, (_, _) {});
+      container.read(searchQueryProvider.notifier).state = 'invoice paid';
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final results = container.read(searchResultsProvider).value;
+      expect(results, isNotNull);
+      expect(results!.map((s) => s.id), [2, 1]);
+    });
   });
 }
