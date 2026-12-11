@@ -81,6 +81,11 @@ class DatabaseService {
   /// Whether the database is ready for synchronous access via [db].
   static bool get isInitialized => _instance != null;
 
+  /// A snapshot for diagnostics screens: initialized state plus the
+  /// open/close generation used to invalidate cached queries.
+  static DatabaseStatus get status =>
+      DatabaseStatus(initialized: isInitialized, generation: _generation);
+
   /// Opens the database if needed. Concurrent calls await the same Future.
   static Future<void> init() {
     if (_instance != null) return Future.value();

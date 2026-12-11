@@ -50,7 +50,11 @@ class AppSettings {
       Object.hash(autoScanEnabled, ocrOnWifiOnly, scanIntervalHours, themeMode);
 
   /// Scan interval as a [Duration], for schedulers and countdown labels.
-  Duration get scanInterval => Duration(hours: scanIntervalHours);
+  ///
+  /// Uses the repaired value: a corrupted persisted interval (0, negative or
+  /// beyond a week) must not build a Duration the scheduler then treats as
+  /// "always due" or "never due".
+  Duration get scanInterval => Duration(hours: safeScanIntervalHours);
 
   /// True when automatic scanning is on and the interval is sane. Guards the
   /// scheduler against a corrupted persisted value.

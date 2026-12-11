@@ -97,9 +97,13 @@ AppSettings? decodeAppSettings(String raw) {
       ocrOnWifiOnly: decoded['ocrOnWifiOnly'] is bool
           ? decoded['ocrOnWifiOnly'] as bool
           : false,
-      scanIntervalHours: decoded['scanIntervalHours'] is num
-          ? (decoded['scanIntervalHours'] as num).toInt()
-          : 24,
+      // `num.toInt()` throws on Infinity (a JSON file can carry `1e400`)
+      // and a huge value would build an absurd scheduler Duration; fall back
+      // to the shipped default for anything non-finite.
+      scanIntervalHours: switch (decoded['scanIntervalHours']) {
+        final num hours when hours.isFinite => hours.toInt(),
+        _ => 24,
+      },
       themeMode: _themeModeFromName(decoded['themeMode']) ?? ThemeMode.system,
     );
   } catch (error, stack) {

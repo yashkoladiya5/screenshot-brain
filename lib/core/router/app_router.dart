@@ -91,11 +91,18 @@ class AppRoutes {
   /// tab shell (viewer, detail, settings, splash). Lets the nav bar keep the
   /// right tab selected on deep-linked screens.
   static String? tabFor(String location) {
-    final path = Uri.tryParse(location)?.path ?? location;
+    final uri = Uri.tryParse(location);
+    final path = uri?.path ?? location;
     if (isTabRoute(path)) return path;
-    if (path.startsWith('/viewer/') || path.startsWith('$screenshots/')) {
-      return screenshots;
+    if (path.startsWith('/viewer/')) {
+      // A viewer opened from a category keeps the Categories tab lit;
+      // otherwise it belongs to the screenshot library.
+      return uri?.queryParameters['category'] == null
+          ? screenshots
+          : categories;
     }
+    if (path.startsWith('$screenshots/')) return screenshots;
+    if (path.startsWith('$categories/')) return categories;
     return null;
   }
 }

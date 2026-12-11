@@ -32,6 +32,30 @@ Future<void> _bootstrap() async {
     return true; // Handled: log it, do not crash.
   };
 
+  // Release builds otherwise show Flutter's bare grey box when a widget
+  // build throws. Keep the red error screen in debug for developers, but give
+  // shipped users a calm, readable fallback that still lets the rest of the
+  // app render.
+  if (kReleaseMode) {
+    ErrorWidget.builder = (details) => const Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: Color(0xFF0F172A),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Something went wrong on this screen. '
+              'Go back and try again.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Color(0xFFE2E8F0), fontSize: 16),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   // 4. Initialize the database service. A failure here is reported but does
   //    not block runApp — the UI surfaces its own error states downstream.
   //    The timeout bounds the wait: a hung native open must not keep the app
