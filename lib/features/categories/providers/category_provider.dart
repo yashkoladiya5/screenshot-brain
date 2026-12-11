@@ -97,10 +97,13 @@ Map<String, int> orderCategoryCounts(
     }
   }
 
-  int canonicalRank(String category) {
-    final index = canonical.indexOf(category);
-    return index == -1 ? canonical.length : index;
-  }
+  // Precompute ranks instead of `canonical.indexOf` inside the comparator:
+  // the sort calls the rank lookup O(n log n) times, and the list grows with
+  // every OCR-invented category on large libraries.
+  final ranks = <String, int>{
+    for (var i = 0; i < canonical.length; i++) canonical[i]: i,
+  };
+  int canonicalRank(String category) => ranks[category] ?? canonical.length;
 
   final ordered = entries.entries.toList()
     ..sort((a, b) {

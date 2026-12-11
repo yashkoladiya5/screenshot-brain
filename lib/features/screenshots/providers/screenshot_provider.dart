@@ -219,7 +219,12 @@ class ScanOutcome {
   /// One-line summary suitable for a snackbar after a manual scan.
   String get summary {
     if (wasAborted) return 'Scan skipped: database not ready.';
-    if (discovered == 0) return 'No new screenshots found.';
+    // A retry-only pass can defer work without discovering a single new
+    // file; the old early return told the user "No new screenshots found"
+    // while rows were actually waiting for Wi-Fi.
+    if (discovered == 0 && deferred == 0 && reprocessed == 0) {
+      return 'No new screenshots found.';
+    }
     final parts = <String>[
       if (persisted > 0) '$persisted new',
       if (reprocessed > 0) '$reprocessed updated',

@@ -56,14 +56,18 @@ class HomeStats {
   }
 
   /// Average spend per recorded expense; 0 when there are none.
+  ///
+  /// A non-finite total (a corrupted OCR amount that slipped through a
+  /// legacy row) would otherwise render `NaN` in the dashboard summary.
   double get averageExpense {
-    if (expenseCount <= 0) return 0;
+    if (expenseCount <= 0 || !totalExpenses.isFinite) return 0;
     return totalExpenses / expenseCount;
   }
 
   /// Share of this month's spend against the all-time total (0..1).
   double get monthlyShare {
-    if (totalExpenses <= 0) return 0;
+    if (totalExpenses <= 0 || !totalExpenses.isFinite) return 0;
+    if (!monthlyExpenses.isFinite) return 0;
     return (monthlyExpenses / totalExpenses).clamp(0.0, 1.0);
   }
 
@@ -111,7 +115,7 @@ class HomeStats {
   /// Spend per category as a percentage of the all-time total, in the same
   /// order as [topCategories]. Empty when nothing has been spent.
   Map<String, double> get categoryShares {
-    if (totalExpenses <= 0) return const {};
+    if (totalExpenses <= 0 || !totalExpenses.isFinite) return const {};
     return {
       for (final entry in topCategories)
         entry.key: (entry.value / totalExpenses) * 100,
@@ -136,7 +140,7 @@ class HomeStats {
   /// Unlike [categoryShares] (percentages for labels) this is the raw ratio
   /// a progress bar or pie slice expects.
   Map<String, double> get categoryRatios {
-    if (totalExpenses <= 0) return const {};
+    if (totalExpenses <= 0 || !totalExpenses.isFinite) return const {};
     return {
       for (final entry in topCategories)
         entry.key: (entry.value / totalExpenses).clamp(0.0, 1.0),

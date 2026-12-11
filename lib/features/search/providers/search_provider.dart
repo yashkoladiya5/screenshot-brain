@@ -42,11 +42,16 @@ bool screenshotMatchesQuery(
 }
 
 /// The tokens of a normalized query, used to highlight each word in a
-/// result row. Blank tokens are dropped so `'a  b'` highlights `a` and `b`.
-List<String> searchTokens(String normalizedQuery) => [
-  for (final token in normalizedQuery.split(' '))
-    if (token.trim().isNotEmpty) token,
-];
+/// result row. Blank tokens are dropped so `'a  b'` highlights `a` and `b`,
+/// and repeats are collapsed: scoring `'otp otp'` twice inflated the match
+/// score and let a duplicate word outrank a genuinely more relevant row.
+List<String> searchTokens(String normalizedQuery) {
+  final seen = <String>{};
+  return [
+    for (final token in normalizedQuery.split(' '))
+      if (token.trim().isNotEmpty && seen.add(token)) token,
+  ];
+}
 
 /// How many of [tokens] appear in [screenshot], for ranking results that
 /// match several words above ones that match a single generic word.
@@ -72,16 +77,22 @@ List<ScreenshotModel> rankScreenshots(
   String normalizedQuery,
 ) {
   final tokens = searchTokens(normalizedQuery);
-  final ranked = results.toList();
-  ranked.sort((a, b) {
-    final byScore = matchScore(b, tokens).compareTo(matchScore(a, tokens));
+  // Score once per row instead of once per comparator call. `matchScore`
+  // rebuilds a haystack from the full OCR text, so scoring inside `sort`
+  // repeated that work O(n log n) times and made long searches janky.
+  final scored = [
+    for (final model in results)
+      (model: model, score: matchScore(model, tokens)),
+  ];
+  scored.sort((a, b) {
+    final byScore = b.score.compareTo(a.score);
     if (byScore != 0) return byScore;
-    final byNewest = b.createdAt.compareTo(a.createdAt);
+    final byNewest = b.model.createdAt.compareTo(a.model.createdAt);
     // Bulk imports share a timestamp; without an id tie-break the order of
     // equally relevant results depended on the table scan.
-    return byNewest != 0 ? byNewest : b.id.compareTo(a.id);
+    return byNewest != 0 ? byNewest : b.model.id.compareTo(a.model.id);
   });
-  return ranked;
+  return [for (final entry in scored) entry.model];
 }
 
 /// A one-line result summary: `12 results for "train"`, or the empty-state
@@ -218,8 +229,11 @@ List<String> filterSuggestions(
   List<String> suggestions, {
   int limit = 6,
 }) {
+  // `take` throws on a negative count; a caller sizing the chip row from a
+  // narrow layout can compute a negative budget, so clamp instead of crash.
+  final safeLimit = limit < 0 ? 0 : limit;
   final query = normalizeSearchQuery(rawQuery);
-  if (query.isEmpty) return suggestions.take(limit).toList();
+  if (query.isEmpty) return suggestions.take(safeLimit).toList();
   final prefix = <String>[];
   final contains = <String>[];
   for (final suggestion in suggestions) {
@@ -230,7 +244,7 @@ List<String> filterSuggestions(
       contains.add(suggestion);
     }
   }
-  return [...prefix, ...contains].take(limit).toList();
+  return [...prefix, ...contains].take(safeLimit).toList();
 }
 
 /// True when [query] is long enough to run a search (one non-space char).

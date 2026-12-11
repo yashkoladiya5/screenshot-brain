@@ -65,7 +65,9 @@ class AppSettings {
     if (scanIntervalHours == 24) return 'Daily';
     if (scanIntervalHours == 168) return 'Weekly';
     final days = scanIntervalHours ~/ 24;
-    return 'Every $days days';
+    // 25..47 hours used to read "Every 1 days"; singular units keep the
+    // settings row grammatical for intervals that do not land on a day.
+    return days == 1 ? 'Every day' : 'Every $days days';
   }
 
   /// Human label for the selected theme mode.
@@ -253,10 +255,13 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
           debugPrintStack(stackTrace: stack);
         }),
       );
-    } catch (_) {
+    } catch (error, stack) {
       // A store that throws SYNCHRONOUSLY must also not break the UI: this
       // runs straight inside a switch/radio tap handler, and the seam
-      // contract promises failures are logged and ignored here.
+      // contract promises failures are logged and ignored here. The previous
+      // empty catch swallowed the error without the promised log line.
+      debugPrint('[Settings] Could not start settings save: $error');
+      debugPrintStack(stackTrace: stack);
     }
   }
 }
