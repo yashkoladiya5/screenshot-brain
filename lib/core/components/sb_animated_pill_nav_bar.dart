@@ -4,18 +4,20 @@ class SbAnimatedPillNavBar extends StatefulWidget {
   final List<SbNavBarItem> items;
   final int currentIndex;
   final ValueChanged<int> onItemSelected;
-  final Color backgroundColor;
-  final Color activeColor;
-  final Color inactiveColor;
+
+  /// Theme-resolved when null; hardcoded white/purple ignored dark mode.
+  final Color? backgroundColor;
+  final Color? activeColor;
+  final Color? inactiveColor;
 
   const SbAnimatedPillNavBar({
     super.key,
     required this.items,
     required this.currentIndex,
     required this.onItemSelected,
-    this.backgroundColor = Colors.white,
-    this.activeColor = const Color(0xFF6200EE),
-    this.inactiveColor = Colors.grey,
+    this.backgroundColor,
+    this.activeColor,
+    this.inactiveColor,
   });
 
   @override
@@ -25,6 +27,14 @@ class SbAnimatedPillNavBar extends StatefulWidget {
 class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final backgroundColor = widget.backgroundColor ?? colorScheme.surface;
+    final activeColor = widget.activeColor ?? colorScheme.primary;
+    final inactiveColor = widget.inactiveColor ?? colorScheme.onSurfaceVariant;
+    final selectedIndex = widget.items.isEmpty
+        ? 0
+        : widget.currentIndex.clamp(0, widget.items.length - 1);
     final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
         ? Duration.zero
         : const Duration(milliseconds: 300);
@@ -32,10 +42,10 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
       height: 70,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       decoration: BoxDecoration(
-        color: widget.backgroundColor,
+        color: backgroundColor,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: colorScheme.shadow.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -44,7 +54,7 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: List.generate(widget.items.length, (index) {
-          final isSelected = widget.currentIndex == index;
+          final isSelected = selectedIndex == index;
           final item = widget.items[index];
 
           return Semantics(
@@ -65,7 +75,7 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? widget.activeColor.withValues(alpha: 0.15)
+                      ? activeColor.withValues(alpha: 0.15)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(20.0),
                 ),
@@ -74,9 +84,7 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
                   children: [
                     Icon(
                       isSelected ? item.activeIcon ?? item.icon : item.icon,
-                      color: isSelected
-                          ? widget.activeColor
-                          : widget.inactiveColor,
+                      color: isSelected ? activeColor : inactiveColor,
                       size: 24,
                     ),
                     AnimatedSize(
@@ -93,7 +101,7 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
                             overflow: TextOverflow.clip,
                             maxLines: 1,
                             style: TextStyle(
-                              color: widget.activeColor,
+                              color: activeColor,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

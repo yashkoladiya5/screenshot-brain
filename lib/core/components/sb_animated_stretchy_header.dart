@@ -42,22 +42,28 @@ class _SbAnimatedStretchyHeaderState extends State<SbAnimatedStretchyHeader> {
 
   @override
   Widget build(BuildContext context) {
-    double currentHeight = widget.expandedHeight;
+    final expandedHeight = widget.expandedHeight.isFinite
+        ? widget.expandedHeight
+        : 0.0;
+    // A collapsed height above the expanded one reversed clamp bounds, which
+    // throws ArgumentError instead of rendering.
+    final collapsedHeight = widget.collapsedHeight.isFinite
+        ? widget.collapsedHeight.clamp(0.0, expandedHeight)
+        : 0.0;
+    double currentHeight = expandedHeight;
     double scale = 1.0;
 
     if (_offset < 0) {
-      currentHeight = widget.expandedHeight + _offset.abs();
+      currentHeight = expandedHeight + _offset.abs();
       // A zero expandedHeight (collapsing the header away entirely) divided
       // to Infinity, which scaled the image by Infinity and asserted in
       // layout instead of just showing it at its natural size.
-      final stretchBase = widget.expandedHeight <= 0
-          ? 1.0
-          : widget.expandedHeight;
+      final stretchBase = expandedHeight <= 0 ? 1.0 : expandedHeight;
       scale = 1.0 + (_offset.abs() / stretchBase);
     } else {
-      currentHeight = (widget.expandedHeight - _offset).clamp(
-        widget.collapsedHeight,
-        widget.expandedHeight,
+      currentHeight = (expandedHeight - _offset).clamp(
+        collapsedHeight,
+        expandedHeight,
       );
     }
 
@@ -84,9 +90,7 @@ class _SbAnimatedStretchyHeaderState extends State<SbAnimatedStretchyHeader> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              SliverToBoxAdapter(
-                child: SizedBox(height: widget.expandedHeight),
-              ),
+              SliverToBoxAdapter(child: SizedBox(height: expandedHeight)),
               SliverToBoxAdapter(
                 child: Container(
                   color: Theme.of(context).scaffoldBackgroundColor,

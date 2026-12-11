@@ -32,8 +32,10 @@ class SbExpandingBottomBar extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    if (items.isEmpty) return const SizedBox.shrink();
     final bg = backgroundColor ?? colorScheme.surface;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final selectedIndex = currentIndex.clamp(0, items.length - 1);
     final bool reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final Duration motionDuration = reduceMotion
@@ -45,7 +47,7 @@ class SbExpandingBottomBar extends StatelessWidget {
         color: bg,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: colorScheme.shadow.withValues(alpha: 0.05),
             blurRadius: 15,
             offset: const Offset(0, -5),
           ),
@@ -61,7 +63,7 @@ class SbExpandingBottomBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: List.generate(items.length, (index) {
           final item = items[index];
-          final isSelected = index == currentIndex;
+          final isSelected = index == selectedIndex;
 
           return Semantics(
             button: true,

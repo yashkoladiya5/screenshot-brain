@@ -66,7 +66,9 @@ class _SbSlidingPanelState extends State<SbSlidingPanel>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final panelHeight = widget.panelHeight < 0 ? 0.0 : widget.panelHeight;
+    final panelHeight = widget.panelHeight.isFinite && widget.panelHeight > 0
+        ? widget.panelHeight
+        : 0.0;
 
     return Stack(
       children: [
@@ -97,67 +99,74 @@ class _SbSlidingPanelState extends State<SbSlidingPanel>
             },
           ),
 
-        // The Sliding Panel
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: AnimatedBuilder(
-            animation: _slideAnimation,
-            builder: (context, child) {
-              return FractionalTranslation(
-                translation: Offset(0, _slideAnimation.value),
-                child: child,
-              );
-            },
-            child: Container(
-              height: panelHeight,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(SBRadius.xl),
-                  topRight: Radius.circular(SBRadius.xl),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, -5),
+        // The Sliding Panel. While closed it is translated off-screen but
+        // still in the tree; keep it out of focus and the semantics tree.
+        IgnorePointer(
+          ignoring: !_isOpen,
+          child: ExcludeSemantics(
+            excluding: !_isOpen,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: AnimatedBuilder(
+                animation: _slideAnimation,
+                builder: (context, child) {
+                  return FractionalTranslation(
+                    translation: Offset(0, _slideAnimation.value),
+                    child: child,
+                  );
+                },
+                child: Container(
+                  height: panelHeight,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(SBRadius.xl),
+                      topRight: Radius.circular(SBRadius.xl),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colorScheme.shadow.withValues(alpha: 0.1),
+                        blurRadius: 20,
+                        offset: const Offset(0, -5),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Semantics(
-                    button: true,
-                    expanded: _isOpen,
-                    label: _isOpen ? 'Close panel' : 'Open panel',
-                    onTap: _togglePanel,
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                      onTap: _togglePanel,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: SBSpacing.md,
-                        ),
-                        child: Center(
+                  child: Column(
+                    children: [
+                      Semantics(
+                        button: true,
+                        expanded: _isOpen,
+                        label: _isOpen ? 'Close panel' : 'Open panel',
+                        onTap: _togglePanel,
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                          onTap: _togglePanel,
+                          behavior: HitTestBehavior.opaque,
                           child: Container(
-                            width: 40,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: colorScheme.outlineVariant,
-                              borderRadius: BorderRadius.circular(
-                                SBRadius.full,
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: SBSpacing.md,
+                            ),
+                            child: Center(
+                              child: Container(
+                                width: 40,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.outlineVariant,
+                                  borderRadius: BorderRadius.circular(
+                                    SBRadius.full,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      Expanded(child: widget.panelContent),
+                    ],
                   ),
-                  Expanded(child: widget.panelContent),
-                ],
+                ),
               ),
             ),
           ),

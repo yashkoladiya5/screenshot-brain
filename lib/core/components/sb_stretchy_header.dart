@@ -42,26 +42,32 @@ class _SbStretchyHeaderState extends State<SbStretchyHeader> {
 
   @override
   Widget build(BuildContext context) {
+    final expandedHeight = widget.expandedHeight.isFinite
+        ? widget.expandedHeight
+        : 0.0;
+    final collapsedHeight = widget.collapsedHeight.isFinite
+        ? widget.collapsedHeight.clamp(0.0, expandedHeight)
+        : 0.0;
     // When scrollOffset is negative, we are overscrolling the top
     final double overscroll = _scrollOffset < 0 ? _scrollOffset.abs() : 0.0;
 
     // Total height of the header area changes if we overscroll
-    final double currentHeaderHeight = (widget.expandedHeight + overscroll)
-        .clamp(widget.collapsedHeight, double.infinity);
+    final double currentHeaderHeight = (expandedHeight + overscroll).clamp(
+      collapsedHeight,
+      double.infinity,
+    );
 
     // Scale factor for the background image/widget to make it zoom in as it stretches
     // A zero expandedHeight divided to Infinity, which scaled the header to
     // an Infinity-high box and asserted in layout.
-    final stretchBase = widget.expandedHeight <= 0
-        ? 1.0
-        : widget.expandedHeight;
+    final stretchBase = expandedHeight <= 0 ? 1.0 : expandedHeight;
     final double scale = 1.0 + (overscroll / stretchBase);
 
     // How much the header should slide up under the status bar when scrolling down
     // A collapsed header taller than the expanded one made the upper clamp
     // bound negative, which throws; collapse to zero travel instead.
-    final double collapseTravel = widget.expandedHeight > widget.collapsedHeight
-        ? widget.expandedHeight - widget.collapsedHeight
+    final double collapseTravel = expandedHeight > collapsedHeight
+        ? expandedHeight - collapsedHeight
         : 0.0;
     final double headerTranslationY = _scrollOffset > 0
         ? -_scrollOffset.clamp(0.0, collapseTravel)
@@ -76,7 +82,7 @@ class _SbStretchyHeaderState extends State<SbStretchyHeader> {
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
-          padding: EdgeInsets.only(top: widget.expandedHeight),
+          padding: EdgeInsets.only(top: expandedHeight),
           children: [widget.body],
         ),
 
