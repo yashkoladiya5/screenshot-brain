@@ -35,7 +35,12 @@ class SbCheckbox extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(SBRadius.sm),
       ),
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      // A label-less checkbox is its own tap target; shrinkWrap left it at
+      // the ~24px box, below the 44px accessibility minimum. With a label the
+      // surrounding InkWell supplies the target, so the compact size is fine.
+      materialTapTargetSize: label == null
+          ? MaterialTapTargetSize.padded
+          : MaterialTapTargetSize.shrinkWrap,
     );
 
     if (label == null) {

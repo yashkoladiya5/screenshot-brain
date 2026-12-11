@@ -62,6 +62,12 @@ class _SbPasswordFieldState extends State<SbPasswordField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       textInputAction: widget.textInputAction,
       autofillHints: widget.autofillHints,
+      keyboardType: TextInputType.visiblePassword,
+      // Password fields must never offer autocorrect suggestions: besides
+      // leaking the secret into the keyboard's learned words, suggestions
+      // changed the text behind the caller's back.
+      autocorrect: false,
+      enableSuggestions: false,
       style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: widget.hintText,
@@ -96,7 +102,11 @@ class _SbPasswordFieldState extends State<SbPasswordField> {
           borderSide: BorderSide(color: colorScheme.error, width: 2),
         ),
         suffixIcon: IconButton(
-          tooltip: _obscureText ? 'Show password' : 'Hide password',
+          // The declared custom label was previously ignored, leaving
+          // localised screens with an English-only toggle announcement.
+          tooltip:
+              widget.visibilitySemanticsLabel ??
+              (_obscureText ? 'Show password' : 'Hide password'),
           icon: Icon(
             _obscureText
                 ? Icons.visibility_outlined

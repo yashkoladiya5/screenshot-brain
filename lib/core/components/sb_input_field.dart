@@ -64,31 +64,37 @@ class SbInputField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Text(
-              label,
-              style: textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: enabled
-                    ? colorScheme.onSurface
-                    : colorScheme.onSurface.withValues(alpha: 0.5),
-              ),
-            ),
-            if (isRequired)
+        // The field's own Semantics node already announces the label, so the
+        // visible caption is excluded to stop screen readers reading it twice
+        // before the editable value.
+        ExcludeSemantics(
+          child: Row(
+            children: [
               Text(
-                ' *',
+                label,
                 style: textTheme.labelMedium?.copyWith(
-                  color: colorScheme.error,
                   fontWeight: FontWeight.w600,
+                  color: enabled
+                      ? colorScheme.onSurface
+                      : colorScheme.onSurface.withValues(alpha: 0.5),
                 ),
               ),
-          ],
+              if (isRequired)
+                Text(
+                  ' *',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: SBSpacing.xs),
         Semantics(
           textField: true,
-          label: semanticLabel ?? label,
+          enabled: enabled,
+          label: semanticLabel ?? (isRequired ? '$label, required' : label),
           child: TextField(
             controller: controller,
             obscureText: obscureText,

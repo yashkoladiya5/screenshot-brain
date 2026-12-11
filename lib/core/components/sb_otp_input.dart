@@ -42,8 +42,12 @@ class _SbOtpInputState extends State<SbOtpInput> {
   /// same string.
   String? _completedCode;
 
+  /// At least one box always exists: a `length: 0` configuration used to
+  /// build an empty list and then crash on `_focusNodes[0]` during autofocus.
+  int get _length => widget.length < 1 ? 1 : widget.length;
+
   void _allocateNodes() {
-    _focusNodes = List.generate(widget.length, (index) {
+    _focusNodes = List.generate(_length, (index) {
       final node = FocusNode();
       // Attach the key handler to the node the TextFormField actually
       // focuses. The old separate KeyboardListener nodes were never focused,
@@ -54,10 +58,7 @@ class _SbOtpInputState extends State<SbOtpInput> {
       };
       return node;
     });
-    _controllers = List.generate(
-      widget.length,
-      (index) => TextEditingController(),
-    );
+    _controllers = List.generate(_length, (index) => TextEditingController());
   }
 
   void _disposeNodes() {
@@ -104,18 +105,18 @@ class _SbOtpInputState extends State<SbOtpInput> {
     widget.onChanged?.call(currentCode);
 
     // Auto-advance
-    if (value.isNotEmpty && index < widget.length - 1) {
+    if (value.isNotEmpty && index < _length - 1) {
       _focusNodes[index].unfocus();
       FocusScope.of(context).requestFocus(_focusNodes[index + 1]);
     }
 
     // Trigger completion once per distinct full code, not on every edit of a
     // code that was already complete.
-    if (currentCode.length == widget.length && currentCode != _completedCode) {
+    if (currentCode.length == _length && currentCode != _completedCode) {
       _completedCode = currentCode;
       widget.onCompleted?.call(currentCode);
       _focusNodes[index].unfocus();
-    } else if (currentCode.length < widget.length) {
+    } else if (currentCode.length < _length) {
       _completedCode = null;
     }
   }
@@ -150,10 +151,10 @@ class _SbOtpInputState extends State<SbOtpInput> {
 
     return Semantics(
       container: true,
-      label: widget.semanticLabel ?? 'One-time code, ${widget.length} digits',
+      label: widget.semanticLabel ?? 'One-time code, $_length digits',
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: List.generate(widget.length, (index) {
+        children: List.generate(_length, (index) {
           return Flexible(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -173,6 +174,9 @@ class _SbOtpInputState extends State<SbOtpInput> {
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onSurface,
                 ),
+                textInputAction: index == _length - 1
+                    ? TextInputAction.done
+                    : TextInputAction.next,
                 decoration: InputDecoration(
                   counterText: "",
                   filled: true,

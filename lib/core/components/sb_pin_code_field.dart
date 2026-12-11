@@ -117,49 +117,67 @@ class _SbPinCodeFieldState extends State<SbPinCodeField> {
     return Semantics(
       container: true,
       label: widget.semanticLabel ?? '$_length-digit PIN',
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: List.generate(_length, (index) {
-          return Container(
-            width: 50,
-            height: 60,
-            margin: const EdgeInsets.symmetric(horizontal: SBSpacing.xs),
-            child: TextField(
-              controller: _controllers[index],
-              focusNode: _focusNodes[index],
-              enabled: widget.enabled,
-              keyboardType: TextInputType.number,
-              textAlign: TextAlign.center,
-              maxLength: 1,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurface,
-              ),
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                counterText: '',
-                filled: true,
-                fillColor: colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.3,
-                ),
-                contentPadding: EdgeInsets.zero,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(SBRadius.md),
-                  borderSide: BorderSide(color: colorScheme.outlineVariant),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(SBRadius.md),
-                  borderSide: BorderSide(color: colorScheme.outlineVariant),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(SBRadius.md),
-                  borderSide: BorderSide(color: colorScheme.primary, width: 2),
-                ),
-              ),
-              onChanged: (val) => _onChanged(val, index),
-            ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Six fixed 50px boxes plus margins overflow a 320px phone. Size
+          // the boxes from the available width, keeping a usable minimum and
+          // the original 50px target on wider layouts.
+          const gap = SBSpacing.xs * 2;
+          final available = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : _length * 58.0;
+          final boxWidth = ((available - gap * _length) / _length).clamp(
+            24.0,
+            50.0,
           );
-        }),
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(_length, (index) {
+              return Container(
+                width: boxWidth,
+                height: 60,
+                margin: const EdgeInsets.symmetric(horizontal: SBSpacing.xs),
+                child: TextField(
+                  controller: _controllers[index],
+                  focusNode: _focusNodes[index],
+                  enabled: widget.enabled,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  maxLength: 1,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    counterText: '',
+                    filled: true,
+                    fillColor: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.3,
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(SBRadius.md),
+                      borderSide: BorderSide(color: colorScheme.outlineVariant),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(SBRadius.md),
+                      borderSide: BorderSide(color: colorScheme.outlineVariant),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(SBRadius.md),
+                      borderSide: BorderSide(
+                        color: colorScheme.primary,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  onChanged: (val) => _onChanged(val, index),
+                ),
+              );
+            }),
+          );
+        },
       ),
     );
   }

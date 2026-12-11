@@ -42,23 +42,31 @@ class SbTextArea extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    // TextField asserts when maxLines < minLines; a caller sizing the area
+    // from a responsive layout can easily compute such a pair, so normalize
+    // it instead of crashing the form.
+    final effectiveMin = minLines < 1 ? 1 : minLines;
+    final effectiveMax = maxLines < effectiveMin ? effectiveMin : maxLines;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: enabled
-                ? colorScheme.onSurface
-                : colorScheme.onSurface.withValues(alpha: 0.5),
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: enabled
+                  ? colorScheme.onSurface
+                  : colorScheme.onSurface.withValues(alpha: 0.5),
+            ),
           ),
         ),
         const SizedBox(height: SBSpacing.xs),
         Semantics(
           textField: true,
+          enabled: enabled,
           label: semanticLabel ?? label,
           child: TextField(
             controller: controller,
@@ -66,8 +74,8 @@ class SbTextArea extends StatelessWidget {
             enabled: enabled,
             autofocus: autofocus,
             maxLength: maxLength,
-            minLines: minLines,
-            maxLines: maxLines,
+            minLines: effectiveMin,
+            maxLines: effectiveMax,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
             style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface),
