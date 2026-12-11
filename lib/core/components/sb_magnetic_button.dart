@@ -79,19 +79,22 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
       _resetController.stop();
     }
 
-    // Calculate distance from center of the button
+    // Convert the pointer into the button's own coordinates: the pan path
+    // used to feed the outer (40px larger) container's local position into a
+    // centre computed from the inner box, so the pull was permanently offset
+    // by 20px. `globalToLocal` makes hover and drag paths agree.
+    final local = renderBox.globalToLocal(event.position);
     final size = renderBox.size;
     final center = Offset(size.width / 2, size.height / 2);
-    final dx = event.localPosition.dx - center.dx;
-    final dy = event.localPosition.dy - center.dy;
+    final strength = widget.magnetStrength.clamp(0.0, 1.0);
+    const maxPull = 24.0;
+    final dx = (local.dx - center.dx).clamp(-maxPull, maxPull);
+    final dy = (local.dy - center.dy).clamp(-maxPull, maxPull);
 
     setState(() {
       _isHovering = true;
       // Pull button towards cursor based on strength
-      _magnetOffset = Offset(
-        dx * widget.magnetStrength,
-        dy * widget.magnetStrength,
-      );
+      _magnetOffset = Offset(dx * strength, dy * strength);
     });
   }
 
@@ -108,7 +111,6 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
 
     _resetController.forward(from: 0.0);
   }
-
 
   @override
   void didChangeDependencies() {
@@ -133,10 +135,9 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
         onExit: (_) => _onPointerExit(),
         child: GestureDetector(
           onPanUpdate: (details) => _onPointerMove(
-            PointerHoverEvent(position: details.localPosition),
+            PointerHoverEvent(position: details.globalPosition),
           ),
           onPanEnd: (_) => _onPointerExit(),
-          onTap: widget.onPressed,
           child: Container(
             // We wrap in a slightly larger invisible container so the hover area
             // is larger than the button itself, making the magnetic pull start earlier

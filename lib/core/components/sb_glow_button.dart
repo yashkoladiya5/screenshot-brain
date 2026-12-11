@@ -51,11 +51,23 @@ class _SbGlowButtonState extends State<SbGlowButton>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (_reduceMotion) {
+    if (_reduceMotion || !widget.enabled) {
       _controller
         ..stop()
         ..value = 0.5;
     } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(SbGlowButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A disabled button kept its glow animation ticking forever, burning a
+    // frame every vsync for a state the user cannot interact with.
+    if (!widget.enabled) {
+      _controller.stop();
+    } else if (!_reduceMotion && !_controller.isAnimating) {
       _controller.repeat();
     }
   }

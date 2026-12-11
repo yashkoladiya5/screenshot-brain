@@ -40,8 +40,7 @@ class _SbLiquidButtonState extends State<SbLiquidButton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -59,44 +58,53 @@ class _SbLiquidButtonState extends State<SbLiquidButton>
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    // Negative sizes assert inside SizedBox; clamp so a responsive caller
+    // cannot crash the button while it animates.
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    return Semantics(
+      button: true,
+      label: widget.text,
       onTap: widget.onPressed,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.height / 2),
-        child: SizedBox(
-          width: widget.width,
-          height: widget.height,
-          child: Stack(
-            children: [
-              // Background
-              Container(color: widget.baseColor),
+      child: GestureDetector(
+        onTap: widget.onPressed,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(height / 2),
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Stack(
+              children: [
+                // Background
+                Container(color: widget.baseColor),
 
-              // Animated Liquid waves
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return CustomPaint(
-                    painter: _LiquidWavePainter(
-                      progress: _controller.value,
-                      color: widget.liquidColor,
+                // Animated Liquid waves
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    return CustomPaint(
+                      painter: _LiquidWavePainter(
+                        progress: _controller.value,
+                        color: widget.liquidColor,
+                      ),
+                      size: Size(widget.width, widget.height),
+                    );
+                  },
+                ),
+
+                // Text
+                Center(
+                  child: Text(
+                    widget.text,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
                     ),
-                    size: Size(widget.width, widget.height),
-                  );
-                },
-              ),
-
-              // Text
-              Center(
-                child: Text(
-                  widget.text,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -155,7 +163,10 @@ class _LiquidWavePainter extends CustomPainter {
     // x = 0 is sampled even when the button has no width, and 0/0 is NaN;
     // the NaN y then travelled into the closed path and threw in drawPath.
     final double waveSpan = size.width <= 0 ? 1.0 : size.width;
-    for (double x = 0; x <= size.width; x++) {
+    // Wide buttons only need a sample every two pixels; the wave is smooth
+    // enough at that resolution and it halves the per-frame path work.
+    final step = size.width > 600 ? 2.0 : 1.0;
+    for (double x = 0; x <= size.width; x += step) {
       final normalizedX = (x / waveSpan) * 2 * math.pi;
       final y = fillY + math.sin(normalizedX + phase) * amplitude;
       path.lineTo(x, y);

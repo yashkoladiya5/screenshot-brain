@@ -34,6 +34,12 @@ class _Sb3dButtonState extends State<Sb3dButton> {
   Widget build(BuildContext context) {
     final bool reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // Negative geometry values would assert inside SizedBox/Container; a
+    // responsive caller can compute them from a shrinking viewport.
+    final height = widget.height < 0 ? 0.0 : widget.height;
+    final depth = widget.depth < 0 ? 0.0 : widget.depth;
+    final width = widget.width < 0 ? 0.0 : widget.width;
+    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
 
     return Semantics(
       button: true,
@@ -57,17 +63,17 @@ class _Sb3dButtonState extends State<Sb3dButton> {
         },
         child: SizedBox(
           width: widget.width,
-          height: widget.height + widget.depth,
+          height: height + depth,
           child: Stack(
             alignment: Alignment.bottomCenter,
             children: [
               // Shadow / Base Layer
               Container(
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 decoration: BoxDecoration(
                   color: widget.shadowColor,
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderRadius: BorderRadius.circular(radius),
                 ),
               ),
 
@@ -76,14 +82,14 @@ class _Sb3dButtonState extends State<Sb3dButton> {
                 duration: reduceMotion
                     ? Duration.zero
                     : const Duration(milliseconds: 50),
-                bottom: _isPressed ? 0 : widget.depth,
+                bottom: _isPressed ? 0 : depth,
                 left: 0,
                 right: 0,
                 child: Container(
-                  height: widget.height,
+                  height: height,
                   decoration: BoxDecoration(
                     color: widget.color,
-                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    borderRadius: BorderRadius.circular(radius),
                   ),
                   child: Center(child: widget.child),
                 ),

@@ -32,7 +32,14 @@ class _SbPulseButtonState extends State<SbPulseButton>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      // A zero/negative duration makes `repeat()` assert; clamp to one
+      // millisecond so a misconfigured duration still animates.
+      duration: widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
   }
 
   @override
@@ -58,7 +65,9 @@ class _SbPulseButtonState extends State<SbPulseButton>
   void didUpdateWidget(SbPulseButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
       if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }
@@ -80,13 +89,17 @@ class _SbPulseButtonState extends State<SbPulseButton>
             final double phase2 = (phase1 + 0.33) % 1.0;
             final double phase3 = (phase1 + 0.66) % 1.0;
 
-            return CustomPaint(
-              painter: _PulsePainter(
-                color: widget.pulseColor,
-                radius: radius,
-                phases: [phase1, phase2, phase3],
+            // Isolate the repainting pulse from the child subtree: the
+            // painter changes every frame while the label does not.
+            return RepaintBoundary(
+              child: CustomPaint(
+                painter: _PulsePainter(
+                  color: widget.pulseColor,
+                  radius: radius,
+                  phases: [phase1, phase2, phase3],
+                ),
+                child: widget.child,
               ),
-              child: widget.child,
             );
           },
         ),
