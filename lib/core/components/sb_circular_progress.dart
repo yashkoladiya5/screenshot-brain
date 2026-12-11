@@ -33,17 +33,23 @@ class _SbCircularProgressState extends State<SbCircularProgress>
   late Animation<double> _animation;
   double _previousValue = 0.0;
 
+  static double _sanitize(double value) =>
+      value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+
+  static Duration _sanitizeDuration(Duration value) =>
+      value.isNegative ? Duration.zero : value;
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.animationDuration,
+      duration: _sanitizeDuration(widget.animationDuration),
     );
 
     _animation = Tween<double>(
       begin: _previousValue,
-      end: widget.value,
+      end: _sanitize(widget.value),
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     _controller.forward();
@@ -53,12 +59,15 @@ class _SbCircularProgressState extends State<SbCircularProgress>
   void didUpdateWidget(SbCircularProgress oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animationDuration != oldWidget.animationDuration) {
-      _controller.duration = widget.animationDuration;
+      _controller.duration = _sanitizeDuration(widget.animationDuration);
     }
     if (widget.value != oldWidget.value) {
-      _previousValue = oldWidget.value;
-      _animation = Tween<double>(begin: _previousValue, end: widget.value)
-          .animate(
+      _previousValue = _sanitize(oldWidget.value);
+      _animation =
+          Tween<double>(
+            begin: _previousValue,
+            end: _sanitize(widget.value),
+          ).animate(
             CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
           );
       _controller.forward(from: 0.0);
@@ -82,13 +91,17 @@ class _SbCircularProgressState extends State<SbCircularProgress>
         ? widget.value.clamp(0.0, 1.0)
         : 0.0;
     final percent = (safeValue * 100).round();
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final stroke = widget.strokeWidth.isFinite && widget.strokeWidth > 0
+        ? widget.strokeWidth.clamp(0.0, size / 2)
+        : 0.0;
 
     return Semantics(
       label: '$percent% complete',
       value: '$percent%',
       child: SizedBox(
-        width: widget.size,
-        height: widget.size,
+        width: size,
+        height: size,
         child: AnimatedBuilder(
           animation: _animation,
           builder: (context, child) {
@@ -96,12 +109,12 @@ class _SbCircularProgressState extends State<SbCircularProgress>
               alignment: Alignment.center,
               children: [
                 CustomPaint(
-                  size: Size(widget.size, widget.size),
+                  size: Size(size, size),
                   painter: _CircularProgressPainter(
                     progress: _animation.value,
                     activeColor: active,
                     backgroundColor: bg,
-                    strokeWidth: widget.strokeWidth,
+                    strokeWidth: stroke,
                   ),
                 ),
                 if (widget.centerChild != null)

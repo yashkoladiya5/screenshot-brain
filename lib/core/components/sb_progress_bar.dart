@@ -34,6 +34,9 @@ class SbProgressBar extends StatelessWidget {
     // NaN slips through both the constructor assert (NaN comparisons are
     // false) and clamp, then crashes AnimatedFractionallySizedBox.
     final value = progress.isFinite ? progress.clamp(0.0, 1.0) : 0.0;
+    // A negative height asserts inside Container; a responsive layout can
+    // compute one while its slot is collapsing.
+    final trackHeight = height.isFinite && height > 0 ? height : 0.0;
     final percent = (value * 100).round();
     final duration = animated
         ? SBAnimations.respectReducedMotion(context, SBAnimations.normal)
@@ -42,7 +45,7 @@ class SbProgressBar extends StatelessWidget {
       label: semanticLabel ?? '$percent% complete',
       value: '$percent%',
       child: Container(
-        height: height,
+        height: trackHeight,
         width: double.infinity,
         decoration: BoxDecoration(
           color: bgColor,

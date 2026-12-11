@@ -56,8 +56,12 @@ class _SbWavyProgressBarState extends State<SbWavyProgressBar>
 
   @override
   Widget build(BuildContext context) {
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     final progress = widget.progress.isFinite
         ? widget.progress.clamp(0.0, 1.0)
         : 0.0;
@@ -102,6 +106,7 @@ class _WavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     final paint = Paint()
       ..color = waveColor
       ..style = PaintingStyle.fill;
@@ -117,8 +122,10 @@ class _WavePainter extends CustomPainter {
     path.moveTo(0, size.height); // Start bottom left
     path.lineTo(0, 0); // Up to top left
 
-    // Draw the top edge, waving
-    for (double i = 0; i <= fillWidth; i++) {
+    // Draw the top edge, waving. Step wider bars by two pixels: the wave is
+    // smooth enough and it halves the per-frame path work.
+    final step = size.width > 600 ? 2.0 : 1.0;
+    for (double i = 0; i <= fillWidth; i += step) {
       // The wave height is small relative to the bar
       final waveHeight = size.height * 0.15;
       // We use sin wave moving backwards (animationValue * 2pi)

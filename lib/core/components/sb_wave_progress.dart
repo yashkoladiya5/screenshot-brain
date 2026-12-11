@@ -62,7 +62,7 @@ class _SbWaveProgressState extends State<SbWaveProgress>
         ? widget.progress.clamp(0.0, 1.0)
         : 0.0;
     final percent = (safeProgress * 100).round();
-    final size = widget.size < 0 ? 0.0 : widget.size;
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
 
     return Semantics(
       label: '$percent% complete',
@@ -110,7 +110,7 @@ class _WavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (progress == 0.0) return;
+    if (progress == 0.0 || size.width <= 0 || size.height <= 0) return;
 
     final paint = Paint()
       ..color = color

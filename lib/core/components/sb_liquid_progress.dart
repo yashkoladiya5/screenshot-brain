@@ -26,16 +26,20 @@ class SbLiquidProgress extends StatefulWidget {
   State<SbLiquidProgress> createState() => _SbLiquidProgressState();
 }
 
-class _SbLiquidProgressState extends State<SbLiquidProgress> with SingleTickerProviderStateMixin {
+class _SbLiquidProgressState extends State<SbLiquidProgress>
+    with SingleTickerProviderStateMixin {
   late AnimationController _waveController;
   bool _reduceMotion = false;
   double _oldValue = 0.0;
 
+  static double _sanitize(double value) =>
+      value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+
   @override
   void initState() {
     super.initState();
-    _oldValue = widget.value;
-    
+    _oldValue = _sanitize(widget.value);
+
     _waveController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
@@ -60,11 +64,7 @@ class _SbLiquidProgressState extends State<SbLiquidProgress> with SingleTickerPr
   void didUpdateWidget(SbLiquidProgress oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
-      _oldValue = oldWidget.value;
-      // We don't want to reset the wave phase, so we use a separate tween 
-      // driven by the same continuous controller but we map the current time.
-      // Actually, since the controller is repeating, it's easier to just use an implicit animation
-      // for the fill level, and keep the explicit one just for the wave.
+      _oldValue = _sanitize(oldWidget.value);
     }
   }
 
@@ -78,18 +78,29 @@ class _SbLiquidProgressState extends State<SbLiquidProgress> with SingleTickerPr
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final liquidColor = widget.color ?? theme.colorScheme.primary;
-    final bgColor = widget.backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final bgColor =
+        widget.backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : double.infinity;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
+    final value = _sanitize(widget.value);
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: _oldValue, end: widget.value),
+      tween: Tween<double>(begin: _oldValue, end: value),
       duration: const Duration(milliseconds: 800),
       curve: Curves.easeOutCubic,
       builder: (context, fillValue, child) {
         return ClipRRect(
-          borderRadius: BorderRadius.circular(widget.borderRadius),
+          borderRadius: BorderRadius.circular(radius),
           child: Container(
-            width: widget.width,
-            height: widget.height,
+            width: width,
+            height: height,
             color: bgColor,
             child: Stack(
               children: [
@@ -98,7 +109,12 @@ class _SbLiquidProgressState extends State<SbLiquidProgress> with SingleTickerPr
                   animation: _waveController,
                   builder: (context, child) {
                     return CustomPaint(
-                      size: Size(widget.width == double.infinity ? MediaQuery.of(context).size.width : widget.width, widget.height),
+                      size: Size(
+                        width == double.infinity
+                            ? MediaQuery.of(context).size.width
+                            : width,
+                        height,
+                      ),
                       painter: _LiquidPainter(
                         fillValue: fillValue,
                         wavePhase: _waveController.value * math.pi * 2,
@@ -107,7 +123,7 @@ class _SbLiquidProgressState extends State<SbLiquidProgress> with SingleTickerPr
                     );
                   },
                 ),
-                
+
                 // Percentage Text
                 if (widget.showPercentage)
                   Center(
@@ -121,10 +137,7 @@ class _SbLiquidProgressState extends State<SbLiquidProgress> with SingleTickerPr
                         // We'll use a shadow to ensure legibility.
                         color: Colors.white,
                         shadows: [
-                          const Shadow(
-                            color: Colors.black45,
-                            blurRadius: 4.0,
-                          ),
+                          const Shadow(color: Colors.black45, blurRadius: 4.0),
                         ],
                       ),
                     ),
@@ -151,15 +164,40 @@ class _LiquidPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     final double activeWidth = size.width * fillValue;
     if (activeWidth <= 0) return;
 
     // We draw two waves to give depth
-    _drawWave(canvas, size, activeWidth, wavePhase, color.withValues(alpha: 0.5), amplitude: 6.0, offset: 0);
-    _drawWave(canvas, size, activeWidth, wavePhase + math.pi, color, amplitude: 4.0, offset: 2.0);
+    _drawWave(
+      canvas,
+      size,
+      activeWidth,
+      wavePhase,
+      color.withValues(alpha: 0.5),
+      amplitude: 6.0,
+      offset: 0,
+    );
+    _drawWave(
+      canvas,
+      size,
+      activeWidth,
+      wavePhase + math.pi,
+      color,
+      amplitude: 4.0,
+      offset: 2.0,
+    );
   }
 
-  void _drawWave(Canvas canvas, Size size, double activeWidth, double phase, Color waveColor, {required double amplitude, required double offset}) {
+  void _drawWave(
+    Canvas canvas,
+    Size size,
+    double activeWidth,
+    double phase,
+    Color waveColor, {
+    required double amplitude,
+    required double offset,
+  }) {
     final paint = Paint()
       ..color = waveColor
       ..style = PaintingStyle.fill;
@@ -179,18 +217,19 @@ class _LiquidPainter extends CustomPainter {
 
     // Draw the top edge (which is a vertical line in this horizontal bar)
     // Wait, if it's a horizontal bar, the wave should be on the vertical edge!
-    
+
     // Wave on the right edge
     path.lineTo(activeWidth - amplitude, 0); // go to top right (minus wave amp)
-    
+
     // Draw the wavy vertical edge
     final int segments = 40;
     for (int i = 0; i <= segments; i++) {
       final double y = (size.height / segments) * i;
-      final double waveShift = math.sin((y / size.height * math.pi * 2) + phase) * amplitude;
+      final double waveShift =
+          math.sin((y / size.height * math.pi * 2) + phase) * amplitude;
       path.lineTo(activeWidth - amplitude + waveShift - offset, y);
     }
-    
+
     path.lineTo(0, size.height);
     path.close();
 
@@ -200,7 +239,7 @@ class _LiquidPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _LiquidPainter oldDelegate) {
     return oldDelegate.fillValue != fillValue ||
-           oldDelegate.wavePhase != wavePhase ||
-           oldDelegate.color != color;
+        oldDelegate.wavePhase != wavePhase ||
+        oldDelegate.color != color;
   }
 }

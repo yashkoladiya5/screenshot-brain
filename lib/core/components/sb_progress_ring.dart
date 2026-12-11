@@ -34,6 +34,12 @@ class SbProgressRing extends StatelessWidget {
         colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
     final safeProgress = progress.isFinite ? progress.clamp(0.0, 1.0) : 0.0;
     final percent = (safeProgress * 100).round();
+    // Negative/non-finite geometry asserts in SizedBox, and a stroke wider
+    // than the ring leaves a negative paint radius (an empty render).
+    final ringSize = size.isFinite && size > 0 ? size : 0.0;
+    final stroke = strokeWidth.isFinite && strokeWidth > 0
+        ? strokeWidth.clamp(0.0, ringSize / 2)
+        : 0.0;
     final duration = SBAnimations.respectReducedMotion(
       context,
       const Duration(milliseconds: 800),
@@ -43,15 +49,15 @@ class SbProgressRing extends StatelessWidget {
       label: semanticLabel ?? '$percent% complete',
       value: '$percent%',
       child: SizedBox(
-        width: size,
-        height: size,
+        width: ringSize,
+        height: ringSize,
         child: Stack(
           alignment: Alignment.center,
           fit: StackFit.expand,
           children: [
             CircularProgressIndicator(
               value: 1.0,
-              strokeWidth: strokeWidth,
+              strokeWidth: stroke,
               color: bgColor,
             ),
             TweenAnimationBuilder<double>(
@@ -61,7 +67,7 @@ class SbProgressRing extends StatelessWidget {
               builder: (context, value, child) {
                 return CircularProgressIndicator(
                   value: value,
-                  strokeWidth: strokeWidth,
+                  strokeWidth: stroke,
                   color: fgColor,
                   strokeCap: StrokeCap.round,
                 );
