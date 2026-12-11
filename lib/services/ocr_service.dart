@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 class OcrService {
@@ -23,11 +24,16 @@ class OcrService {
     });
   }
 
-  Future<String> extractTextFromFile(File imageFile) => _enqueue(() async {
-    final inputImage = InputImage.fromFile(imageFile);
-    final recognisedText = await _recognizer.processImage(inputImage);
-    return recognisedText.text;
-  });
+  Future<String> extractTextFromFile(File imageFile) {
+    if (imageFile.path.trim().isEmpty) {
+      return Future.error(ArgumentError.value(imageFile, 'imageFile'));
+    }
+    return _enqueue(() async {
+      final inputImage = InputImage.fromFile(imageFile);
+      final recognisedText = await _recognizer.processImage(inputImage);
+      return recognisedText.text;
+    });
+  }
 
   Future<String> _enqueue(Future<String> Function() run) {
     if (_closed) {
@@ -37,8 +43,14 @@ class OcrService {
     // Keep the queue alive after a failed image: a single unreadable
     // screenshot must not poison every later OCR call.
     _tail = task.then<void>((_) {}, onError: (Object _) {});
-    return task.catchError((Object error) {
-      throw error is Exception ? error : Exception('OCR failed: $error');
+    return task.catchError((Object error, StackTrace stack) {
+      // Preserve the original stack: the previous wrapping threw a fresh
+      // exception from the catch callback, so every OCR failure in the logs
+      // pointed at this line instead of the failing image/plugin call.
+      if (error is Exception) {
+        Error.throwWithStackTrace(error, stack);
+      }
+      Error.throwWithStackTrace(Exception('OCR failed: $error'), stack);
     });
   }
 
@@ -51,6 +63,13 @@ class OcrService {
   void dispose() {
     if (_closed) return;
     _closed = true;
-    _tail.whenComplete(_recognizer.close);
+    // `whenComplete` forwards a failure from close() into an unhandled async
+    // error; closing a native recognizer is best-effort during teardown.
+    _tail.whenComplete(_recognizer.close).catchError((
+      Object error,
+      StackTrace stack,
+    ) {
+      debugPrint('[OcrService] close failed: $error\n$stack');
+    });
   }
 }

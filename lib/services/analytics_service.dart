@@ -22,7 +22,10 @@ class MonthlyBucket {
   bool get isEmpty => count == 0 && total == 0;
 
   /// Average amount per entry in this month (0.0 when empty).
-  double get average => count == 0 ? 0.0 : total / count;
+  double get average {
+    if (count <= 0 || !total.isFinite) return 0.0;
+    return total / count;
+  }
 
   String get monthKey =>
       '${month.year.toString().padLeft(4, '0')}-'
@@ -78,10 +81,17 @@ class CategoryBucket {
   });
 
   /// Average amount per expense in this category (0.0 when empty).
-  double get average => count == 0 ? 0.0 : total / count;
+  double get average {
+    if (count <= 0 || !total.isFinite) return 0.0;
+    return total / count;
+  }
 
   /// Share formatted for a donut legend, e.g. `12.5%`.
+  ///
+  /// A non-finite share (legacy rows with NaN totals) renders as `0%` rather
+  /// than `NaN%` in the legend.
   String get percentageLabel {
+    if (!percentage.isFinite) return '0%';
     final rounded = (percentage * 10).roundToDouble() / 10;
     final text = rounded == rounded.roundToDouble()
         ? rounded.toStringAsFixed(0)
@@ -115,7 +125,10 @@ class MerchantBucket {
   });
 
   /// Average ticket size at this merchant (0.0 when empty).
-  double get average => count == 0 ? 0.0 : total / count;
+  double get average {
+    if (count <= 0 || !total.isFinite) return 0.0;
+    return total / count;
+  }
 
   /// True when the merchant was visited more than once, i.e. a repeat
   /// merchant rather than a one-off purchase.
@@ -575,7 +588,13 @@ class AnalyticsService {
       DateTime(date.year, date.month, date.day);
 
   /// Round to two decimals (also used by repositories for display totals).
-  static double roundTo2(num value) => (value * 100).roundToDouble() / 100;
+  ///
+  /// `roundToDouble()` throws on NaN/Infinity; aggregates from corrupted
+  /// legacy rows must degrade to 0 instead of crashing a dashboard.
+  static double roundTo2(num value) {
+    if (!value.isFinite) return 0;
+    return (value * 100).roundToDouble() / 100;
+  }
 }
 
 /// Aggregation helpers over analytics buckets for dashboard summaries.

@@ -98,9 +98,9 @@ bool canProcessOcr({
   required bool online,
 }) {
   if (!online) return false;
-  if (!ocrOnWifiOnly) return true;
-  if (onWifi == null) return true;
-  return onWifi;
+  // Delegate to the single deferral rule so this gate and [shouldDeferOcr]
+  // can never disagree about unknown connectivity.
+  return !shouldDeferOcr(wifiOnly: ocrOnWifiOnly, onWifi: onWifi);
 }
 
 /// True when the device is on a metered connection that "Wi-Fi only" should
@@ -136,7 +136,10 @@ bool connectionBlocksWifiOnlyScan({
   required bool ocrOnWifiOnly,
   required bool? onWifi,
   required bool online,
-}) => ocrOnWifiOnly && (onWifi == false || !online);
+}) {
+  if (!ocrOnWifiOnly) return false;
+  return !online || shouldDeferOcr(wifiOnly: true, onWifi: onWifi);
+}
 
 /// Icon-name pairs for the connection banner, kept as data so widgets can map
 /// them to their own icon sets.

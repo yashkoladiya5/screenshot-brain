@@ -307,11 +307,16 @@ class CategorizationService {
   /// without duplicating the vocabulary.
   static List<String> get knownCategories => [..._categoryPriority, 'Other'];
 
-  /// True when [category] is one this service can produce (trimmed match).
+  /// True when [category] is one this service can produce.
+  ///
+  /// Comparison is trimmed and case-insensitive: stored rows enriched by
+  /// older builds used `'bills'`/`'BILLS'`, which the previous exact match
+  /// rejected even though the picker displays those very buckets.
   static bool isKnownCategory(String? category) {
-    final value = category?.trim();
+    final value = category?.trim().toLowerCase();
     if (value == null || value.isEmpty) return false;
-    return value == 'Other' || _categoryPriority.contains(value);
+    if (value == 'other') return true;
+    return _categoryPriority.any((c) => c.toLowerCase() == value);
   }
 
   /// Confidence of [text] for [category] as a 0..1 fraction of the strongest
@@ -355,6 +360,10 @@ class CategorizationService {
   static List<String> matchingCategories(String text) {
     if (text.trim().isEmpty) return const [];
     final scored = <(String, int)>[];
+    final ranks = <String, int>{
+      for (var i = 0; i < _categoryPriority.length; i++)
+        _categoryPriority[i]: i,
+    };
     for (final category in _categoryPriority) {
       final score = weightedScore(text, _weightedKeywords[category]!);
       if (score > 0) scored.add((category, score));
@@ -362,9 +371,9 @@ class CategorizationService {
     scored.sort((a, b) {
       final byScore = b.$2.compareTo(a.$2);
       if (byScore != 0) return byScore;
-      return _categoryPriority
-          .indexOf(a.$1)
-          .compareTo(_categoryPriority.indexOf(b.$1));
+      return (ranks[a.$1] ?? ranks.length).compareTo(
+        ranks[b.$1] ?? ranks.length,
+      );
     });
     return [for (final entry in scored) entry.$1];
   }
@@ -429,8 +438,15 @@ extension CategoryVocabulary on List<String> {
     return others;
   }
 
-  /// True when [category] belongs to this vocabulary (trimmed comparison).
-  bool includesCategory(String category) => contains(category.trim());
+  /// True when [category] belongs to this vocabulary.
+  ///
+  /// Trimmed and case-insensitive so a chip built from OCR casing still
+  /// counts as part of the canonical picker vocabulary.
+  bool includesCategory(String category) {
+    final needle = category.trim().toLowerCase();
+    if (needle.isEmpty) return false;
+    return any((value) => value.trim().toLowerCase() == needle);
+  }
 }
 
 /// Confidence-band colour hints, decoupled from the theme so callers can map
