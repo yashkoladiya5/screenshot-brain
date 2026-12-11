@@ -5,7 +5,9 @@ class SbOrganicRefreshIndicator extends StatefulWidget {
   final Widget child;
   final Future<void> Function() onRefresh;
   final Color liquidColor;
-  final Color backgroundColor;
+
+  /// Theme-resolved when null.
+  final Color? backgroundColor;
   final double height;
   final double animSpeedFactor;
 
@@ -14,7 +16,7 @@ class SbOrganicRefreshIndicator extends StatefulWidget {
     required this.child,
     required this.onRefresh,
     this.liquidColor = const Color(0xFF3498DB),
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
     this.height = 120.0,
     this.animSpeedFactor = 2.0,
   });
@@ -92,6 +94,9 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
     super.dispose();
   }
 
+  double get _height =>
+      widget.height.isFinite && widget.height > 0 ? widget.height : 0.0;
+
   bool _handleScrollNotification(ScrollNotification notification) {
     if (_isRefreshing) return false;
 
@@ -100,7 +105,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
         setState(() {
           _pullDistance = (notification.metrics.pixels.abs() * 0.5).clamp(
             0.0,
-            widget.height < 0 ? 0.0 : widget.height,
+            _height,
           );
         });
       } else if (_pullDistance > 0) {
@@ -109,7 +114,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
         });
       }
     } else if (notification is ScrollEndNotification) {
-      final targetHeight = widget.height < 0 ? 0.0 : widget.height;
+      final targetHeight = _height;
       if (_pullDistance >= targetHeight * 0.8) {
         _triggerRefresh();
       } else {
@@ -126,13 +131,9 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
 
     _pullController.duration = const Duration(milliseconds: 200);
 
-    _pullAnimation =
-        Tween<double>(
-          begin: _pullDistance,
-          end: widget.height < 0 ? 0.0 : widget.height,
-        ).animate(
-          CurvedAnimation(parent: _pullController, curve: Curves.easeOutCubic),
-        );
+    _pullAnimation = Tween<double>(begin: _pullDistance, end: _height).animate(
+      CurvedAnimation(parent: _pullController, curve: Curves.easeOutCubic),
+    );
 
     await _pullController.forward(from: 0.0);
     if (!mounted) return;
@@ -163,7 +164,9 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final height = _height;
+    final background =
+        widget.backgroundColor ?? Theme.of(context).colorScheme.surface;
     return Stack(
       children: [
         Positioned(
@@ -171,7 +174,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
           left: 0,
           right: 0,
           height: height,
-          child: Container(color: widget.backgroundColor),
+          child: Container(color: background),
         ),
 
         Positioned(
@@ -208,7 +211,15 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
               ),
               child: Transform.rotate(
                 angle: _pullDistance * 0.05,
-                child: const Icon(Icons.refresh, color: Colors.white, size: 30),
+                child: Semantics(
+                  liveRegion: true,
+                  label: _isRefreshing ? 'Refreshing' : 'Release to refresh',
+                  child: const Icon(
+                    Icons.refresh,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                ),
               ),
             ),
           ),

@@ -58,12 +58,18 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader>
 
   @override
   Widget build(BuildContext context) {
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final bounceHeight = widget.bounceHeight.isFinite && widget.bounceHeight > 0
+        ? widget.bounceHeight
+        : 0.0;
+    final label = widget.semanticLabel.trim();
     return Semantics(
-      label: widget.semanticLabel,
+      label: label.isEmpty ? null : label,
       liveRegion: true,
+      excludeSemantics: true,
       child: SizedBox(
-        width: widget.size,
-        height: widget.size + widget.bounceHeight, // Extra height for the jump
+        width: size,
+        height: size + bounceHeight, // Extra height for the jump
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {
@@ -81,7 +87,7 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader>
                 (4.0 * math.pow(time - 0.5, 2)); // 0.0 at edges, 1.0 at center
 
             // Y translation (0 at floor, -bounceHeight at peak)
-            final double translateY = -arc * widget.bounceHeight;
+            final double translateY = -arc * bounceHeight;
 
             // 2. Squash and Stretch Physics
             double stretchY = 1.0;
@@ -123,7 +129,7 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader>
             final double shadowScale = 1.0 - (arc * 0.5); // 1.0 to 0.5
             final double shadowOpacity = 0.5 - (arc * 0.4); // 0.5 to 0.1
 
-            final double ballRadius = widget.size * 0.2;
+            final double ballRadius = size * 0.2;
 
             return Stack(
               alignment: Alignment.bottomCenter,
@@ -131,15 +137,15 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader>
               children: [
                 // The shadow
                 Positioned(
-                  bottom: widget.size * 0.2 - 5,
+                  bottom: size * 0.2 - 5,
                   child: Transform.scale(
                     scale: shadowScale,
                     child: Container(
-                      width: widget.size * 0.4,
-                      height: widget.size * 0.05,
+                      width: size * 0.4,
+                      height: size * 0.05,
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: shadowOpacity),
-                        borderRadius: BorderRadius.circular(widget.size * 0.2),
+                        borderRadius: BorderRadius.circular(size * 0.2),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(
@@ -155,9 +161,9 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader>
 
                 // The flexible platform
                 Positioned(
-                  bottom: widget.size * 0.2 - 10,
+                  bottom: size * 0.2 - 10,
                   child: CustomPaint(
-                    size: Size(widget.size, 20),
+                    size: Size(size, 20),
                     painter: _PlatformPainter(
                       color: widget.platformColor,
                       bendOffset: platformBend,
@@ -167,7 +173,7 @@ class _SbBouncingBallLoaderState extends State<SbBouncingBallLoader>
 
                 // The Ball
                 Positioned(
-                  bottom: widget.size * 0.2, // Base floor level
+                  bottom: size * 0.2, // Base floor level
                   child: Transform(
                     transform: Matrix4.identity()
                       ..translateByDouble(0.0, translateY, 0.0, 1.0)

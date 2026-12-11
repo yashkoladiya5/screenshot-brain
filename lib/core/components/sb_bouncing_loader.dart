@@ -30,7 +30,12 @@ class _SbBouncingLoaderState extends State<SbBouncingLoader>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
   }
 
   @override
@@ -52,7 +57,9 @@ class _SbBouncingLoaderState extends State<SbBouncingLoader>
   void didUpdateWidget(covariant SbBouncingLoader oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
       if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }
@@ -69,9 +76,12 @@ class _SbBouncingLoaderState extends State<SbBouncingLoader>
     final dotColor = widget.color ?? theme.colorScheme.primary;
 
     final dots = widget.dotCount.clamp(1, 8);
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final label = widget.semanticLabel.trim();
     return Semantics(
-      label: widget.semanticLabel,
+      label: label.isEmpty ? null : label,
       liveRegion: true,
+      excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -85,13 +95,13 @@ class _SbBouncingLoaderState extends State<SbBouncingLoader>
                 TweenSequenceItem(
                   tween: Tween(
                     begin: 0.0,
-                    end: -widget.size,
+                    end: -size,
                   ).chain(CurveTween(curve: Curves.easeOutQuad)),
                   weight: 30,
                 ),
                 TweenSequenceItem(
                   tween: Tween(
-                    begin: -widget.size,
+                    begin: -size,
                     end: 0.0,
                   ).chain(CurveTween(curve: Curves.easeInQuad)),
                   weight: 30,
@@ -117,9 +127,9 @@ class _SbBouncingLoaderState extends State<SbBouncingLoader>
               return Transform.translate(
                 offset: Offset(0, animation.value),
                 child: Container(
-                  width: widget.size,
-                  height: widget.size,
-                  margin: EdgeInsets.symmetric(horizontal: widget.size * 0.3),
+                  width: size,
+                  height: size,
+                  margin: EdgeInsets.symmetric(horizontal: size * 0.3),
                   decoration: BoxDecoration(
                     color: dotColor,
                     shape: BoxShape.circle,

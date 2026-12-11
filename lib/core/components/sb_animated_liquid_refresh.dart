@@ -5,14 +5,17 @@ class SbAnimatedLiquidRefresh extends StatefulWidget {
   final Widget child;
   final Future<void> Function() onRefresh;
   final Color liquidColor;
-  final Color backgroundColor;
+
+  /// Theme-resolved when null; a hardcoded white backdrop flashed in the
+  /// dark theme during the pull.
+  final Color? backgroundColor;
 
   const SbAnimatedLiquidRefresh({
     super.key,
     required this.child,
     required this.onRefresh,
     this.liquidColor = const Color(0xFF3498DB),
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
   });
 
   @override
@@ -80,23 +83,29 @@ class _SbAnimatedLiquidRefreshState extends State<SbAnimatedLiquidRefresh>
     // when motion is disabled.
     if (!_reduceMotion) _controller.repeat();
 
-    await widget.onRefresh();
-
-    if (mounted) {
-      _controller.stop();
-      setState(() {
-        _isRefreshing = false;
-        _dragOffset = 0.0;
-      });
+    try {
+      await widget.onRefresh();
+    } finally {
+      // A throwing refresh future used to leave the spinner and the shifted
+      // content stuck forever.
+      if (mounted) {
+        _controller.stop();
+        setState(() {
+          _isRefreshing = false;
+          _dragOffset = 0.0;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final background =
+        widget.backgroundColor ?? Theme.of(context).colorScheme.surface;
     return Stack(
       children: [
         Container(
-          color: widget.backgroundColor,
+          color: background,
           width: double.infinity,
           height: double.infinity,
         ),

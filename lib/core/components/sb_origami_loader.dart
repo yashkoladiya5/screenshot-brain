@@ -58,12 +58,15 @@ class _SbOrigamiLoaderState extends State<SbOrigamiLoader>
 
   @override
   Widget build(BuildContext context) {
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final label = widget.semanticLabel.trim();
     return Semantics(
-      label: widget.semanticLabel,
+      label: label.isEmpty ? null : label,
       liveRegion: true,
+      excludeSemantics: true,
       child: SizedBox(
-        width: widget.size,
-        height: widget.size,
+        width: size,
+        height: size,
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {
@@ -100,7 +103,7 @@ class _SbOrigamiLoaderState extends State<SbOrigamiLoader>
 
                 return _OrigamiQuadrant(
                   quadrantIndex: index,
-                  size: widget.size,
+                  size: size,
                   foldAngle: foldAngle,
                   frontColor: widget.frontColor,
                   backColor: widget.backColor,
