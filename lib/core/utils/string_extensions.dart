@@ -236,14 +236,21 @@ extension OcrTextPresentation on String {
 
   /// A word-bounded snippet of at most [maxChars], centered on the first
   /// occurrence of [needle] when present. Falls back to a plain prefix.
+  ///
+  /// Both cut points back off by one code unit when they would split a
+  /// surrogate pair, matching [limitSnippet]; a half-emoji at either edge is
+  /// invalid text and corrupted the search result row that rendered it.
   String snippetAround(String needle, {int maxChars = 120}) {
+    if (maxChars <= 0) return '';
     if (length <= maxChars) return this;
     final index = needle.isEmpty
         ? -1
         : toLowerCase().indexOf(needle.toLowerCase());
     if (index < 0) return limitSnippet(maxChars);
-    final start = (index - maxChars ~/ 3).clamp(0, length);
-    final end = (start + maxChars).clamp(0, length);
+    var start = (index - maxChars ~/ 3).clamp(0, length);
+    var end = (start + maxChars).clamp(0, length);
+    if (start > 0 && _isTrailSurrogate(codeUnitAt(start))) start -= 1;
+    if (end > 0 && end < length && _isTrailSurrogate(codeUnitAt(end))) end -= 1;
     final slice = substring(start, end).trim();
     return '${start > 0 ? '…' : ''}$slice${end < length ? '…' : ''}';
   }
@@ -268,13 +275,23 @@ extension FilterLabelStrings on String {
 
   /// This string with the query wrapped in brackets when it already contains
   /// the query, otherwise unchanged — a marker-based highlight primitive.
+  ///
+  /// The match is located with a case-insensitive [RegExp] rather than
+  /// `indexOf` on the lowercased copy: Unicode case folding can change the
+  /// length of the folded text (e.g. `İ`), which shifted the slice and
+  /// corrupted the highlighted label.
   String markSelfAgainst(String query) {
     final needle = query.trim();
     if (needle.isEmpty) return this;
-    final index = toLowerCase().indexOf(needle.toLowerCase());
-    if (index < 0) return this;
-    return '${substring(0, index)}[$needle]'
-        '${substring(index + needle.length)}';
+    final pattern = RegExp(
+      RegExp.escape(needle),
+      caseSensitive: false,
+      unicode: true,
+    );
+    final match = pattern.firstMatch(this);
+    if (match == null) return this;
+    return '${substring(0, match.start)}[${match[0]}]'
+        '${substring(match.end)}';
   }
 }
 

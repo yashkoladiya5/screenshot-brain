@@ -14,24 +14,30 @@ extension DoubleExtensions on double {
       locale: locale,
       symbol: symbol,
       decimalDigits: decimalDigits.clamp(0, 20),
-    ).format(this);
+    ).format(isFinite ? this : 0);
   }
 
   /// Formats the double as a compact currency string.
   /// Example: 1500000.toCompactCurrency() -> "$1.5M"
+  ///
+  /// NaN/Infinity render as zero for the same reason as [toCurrencyString]:
+  /// a corrupted OCR amount must not print `$NaN` in a list row.
   String toCompactCurrency({String locale = 'en_US', String symbol = '\$'}) {
     return NumberFormat.compactCurrency(
       locale: locale,
       symbol: symbol,
-    ).format(this);
+    ).format(isFinite ? this : 0);
   }
 
   /// Formats the double to a specified number of decimal places without trailing zeros.
   /// Example: 1.5000.toMaxDecimals(2) -> "1.5"
   String toMaxDecimals([int decimals = 2]) {
     // toStringAsFixed throws for a negative or >20 precision, which a stored
-    // preference could easily contain.
-    String formatted = toStringAsFixed(decimals.clamp(0, 20));
+    // preference could easily contain. Non-finite values render as zero so a
+    // stat tile never shows `NaN` after a bad OCR parse.
+    String formatted = (isFinite ? this : 0.0).toStringAsFixed(
+      decimals.clamp(0, 20),
+    );
     if (formatted.contains('.')) {
       formatted = formatted.replaceAll(RegExp(r'0*$'), '');
       formatted = formatted.replaceAll(RegExp(r'\.$'), '');

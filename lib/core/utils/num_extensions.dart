@@ -64,13 +64,16 @@ String _groupIndianDigits(String digits) {
 extension NumExtensions on num {
   /// Formats the number as currency (e.g., $1,234.56). The grouping is
   /// `en_US` unless callers outgrow the single app-wide money style.
+  ///
+  /// Non-finite values (NaN/Infinity from OCR or ratio math) render as zero:
+  /// `NumberFormat` would otherwise print `$NaN`, which leaked into totals.
   String toCurrency([String symbol = '\$']) {
     final format = NumberFormat.currency(
       locale: _moneyLocale,
       symbol: symbol,
       decimalDigits: 2,
     );
-    return format.format(this);
+    return format.format(isFinite ? this : 0);
   }
 
   /// Formats the number to a compact string (e.g., 1.2k, 3M).
@@ -98,11 +101,15 @@ extension NumExtensions on num {
 
   /// Clamps into `[min, max]`, asserting that `min <= max`.
   ///
-  /// Unlike [clampTo], misuse of bounds fails fast in debug builds.
+  /// Unlike [clampTo], misuse of bounds fails fast in debug builds. Release
+  /// builds keep the same swap the int extension uses, so a reversed pair
+  /// never returns a value outside the caller's intended interval.
   num coerceIn(num min, num max) {
     assert(min <= max, 'min ($min) must not exceed max ($max)');
-    if (this < min) return min;
-    if (this > max) return max;
+    final low = min <= max ? min : max;
+    final high = min <= max ? max : min;
+    if (this < low) return low;
+    if (this > high) return high;
     return this;
   }
 
@@ -129,9 +136,15 @@ extension NumExtensions on num {
 
   /// Inverse lerp: where does `this` sit inside `[rangeStart, rangeEnd]`.
   /// Returns 0 at [rangeStart], 1 at [rangeEnd]; may go outside [0, 1].
+  ///
+  /// A zero-width or non-finite range resolves to 0 instead of dividing by
+  /// zero: asserts are stripped in release builds, and an infinity here
+  /// propagated into animation offsets and chart geometry.
   double inverseLerp(num rangeStart, num rangeEnd) {
     assert(rangeStart != rangeEnd, 'inverseLerp requires a non-empty range');
-    return ((this - rangeStart) / (rangeEnd - rangeStart)).toDouble();
+    final span = rangeEnd - rangeStart;
+    if (span == 0 || !span.isFinite || !rangeStart.isFinite) return 0;
+    return ((this - rangeStart) / span).toDouble();
   }
 
   /// Maps from the input range `[inMin, inMax]` into `[outMin, outMax]`.

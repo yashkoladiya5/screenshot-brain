@@ -135,12 +135,15 @@ extension ComparableValueMapExtensions<K, V extends Comparable<V>>
   /// Returns a new map with entries ordered by their values.
   ///
   /// Insertion order of a Dart map is preserved, so the result of iterating
-  /// this map follows the sorted order.
+  /// this map follows the sorted order. Equal values break on the key's
+  /// string form, making leaderboard rows deterministic instead of inheriting
+  /// the source map's iteration order (`List.sort` is not stable).
   Map<K, V> sortByValue({bool descending = false}) {
     final entries = this.entries.toList();
     entries.sort((a, b) {
       final order = a.value.compareTo(b.value);
-      return descending ? -order : order;
+      if (order != 0) return descending ? -order : order;
+      return a.key.toString().compareTo(b.key.toString());
     });
     return Map<K, V>.fromEntries(entries);
   }

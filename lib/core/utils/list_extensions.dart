@@ -188,9 +188,17 @@ extension NumListExtensions<T extends num> on List<T> {
 
   /// Every value as a share of [total] (0..1); an all-zero list returns
   /// all zeros instead of dividing by zero.
+  ///
+  /// A non-finite total (NaN/Infinity from a corrupted OCR parse) and
+  /// non-finite entries are folded to zero rather than propagating NaN into
+  /// chart slices.
   List<double> sharesOf(num total) {
-    if (total <= 0) return List<double>.filled(length, 0);
-    return [for (final value in this) value / total];
+    if (!total.isFinite || total <= 0) {
+      return List<double>.filled(length, 0);
+    }
+    return [
+      for (final value in this) value.isFinite ? value / total : 0.0,
+    ];
   }
 
   /// The element appearing most often, or `null` when empty. Ties resolve to
@@ -212,9 +220,13 @@ extension NumListExtensions<T extends num> on List<T> {
   }
 
   /// The list split into pages of [size]; the last page holds the remainder.
-  /// A non-positive [size] yields a single page containing everything.
+  ///
+  /// A non-positive [size] yields a single page containing everything. An
+  /// empty list yields no pages at all: `[[]]` made paginated views believe
+  /// there was one (empty) page to render instead of showing the empty state.
   List<List<T>> chunk(int size) {
-    if (size <= 0 || isEmpty) return <List<T>>[toList()];
+    if (isEmpty) return <List<T>>[];
+    if (size <= 0) return <List<T>>[toList()];
     return [
       for (var i = 0; i < length; i += size)
         sublist(i, i + size > length ? length : i + size),

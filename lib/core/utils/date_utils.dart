@@ -155,15 +155,19 @@ class DateUtils {
 
   /// Adds [months] calendar months, clamping the day to the end of the
   /// target month: Jan 31 + 1 month -> Feb 28 (Feb 29 in leap years).
+  ///
+  /// Negative offsets roll the year back correctly. The target month is
+  /// resolved by the `DateTime` constructor (which normalizes month 0 to
+  /// December of the previous year) instead of manual `~/` + `%` arithmetic:
+  /// Dart's `~/` truncates toward zero while `%` is Euclidean, so
+  /// `Jan 2025 - 1 month` previously landed on December 2025.
   static DateTime addMonths(DateTime date, int months) {
-    final zeroBased = date.month - 1 + months;
-    final year = date.year + zeroBased ~/ 12;
-    final month = zeroBased % 12 + 1;
-    final maxDay = daysInMonth(year, month);
+    final target = DateTime(date.year, date.month + months);
+    final maxDay = daysInMonth(target.year, target.month);
     final day = date.day > maxDay ? maxDay : date.day;
     return DateTime(
-      year,
-      month,
+      target.year,
+      target.month,
       day,
       date.hour,
       date.minute,
