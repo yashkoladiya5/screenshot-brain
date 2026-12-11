@@ -30,6 +30,9 @@ class SbInfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    // Text asserts when maxLines is not positive; a dense layout can compute
+    // zero from an available-height division.
+    final effectiveMaxLines = maxValueLines < 1 ? 1 : maxValueLines;
 
     return Semantics(
       container: true,
@@ -62,7 +65,7 @@ class SbInfoRow extends StatelessWidget {
                     child: Text(
                       value,
                       textAlign: TextAlign.end,
-                      maxLines: maxValueLines,
+                      maxLines: effectiveMaxLines,
                       overflow: TextOverflow.ellipsis,
                       style:
                           valueStyle ??

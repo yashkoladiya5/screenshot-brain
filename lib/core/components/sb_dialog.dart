@@ -20,7 +20,17 @@ class SbDialog {
     bool closeOnConfirm = true,
     bool showCloseButton = false,
     Widget? titleTrailing,
+    EdgeInsets? insetPadding,
   }) {
+    // A dialog with no barrier dismissal and no cancel/close/confirm control
+    // strands the user; catch that configuration in debug builds.
+    assert(
+      barrierDismissible ||
+          cancelText != null ||
+          showCloseButton ||
+          confirmText != null,
+      'A non-dismissible dialog needs at least one way out.',
+    );
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -29,6 +39,9 @@ class SbDialog {
       barrierDismissible: barrierDismissible,
       builder: (BuildContext context) {
         return Dialog(
+          // Defaults to the platform inset when null, so wide tablets can opt
+          // into a tighter or wider dialog without rebuilding this helper.
+          insetPadding: insetPadding,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(SBRadius.xl),
           ),
@@ -60,6 +73,10 @@ class SbDialog {
                       IconButton(
                         tooltip: 'Close',
                         visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(
+                          minWidth: SBSizes.minTouchTarget,
+                          minHeight: SBSizes.minTouchTarget,
+                        ),
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: const Icon(Icons.close_rounded, size: 20),
                       ),

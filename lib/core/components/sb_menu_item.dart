@@ -42,7 +42,6 @@ class SbMenuItem extends StatelessWidget {
       enabled: enabled,
       label: label,
       onTap: enabled ? onTap : null,
-      excludeSemantics: trailing == null,
       child: InkWell(
         onTap: enabled ? onTap : null,
         child: Padding(
@@ -52,29 +51,45 @@ class SbMenuItem extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (icon != null) ...[
-                Icon(icon, size: SBSizes.iconSm, color: color),
-                const SizedBox(width: SBSpacing.sm),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+              ExcludeSemantics(
+                child: Row(
                   children: [
-                    Text(
-                      label,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: enabled ? color : color.withValues(alpha: 0.45),
-                        fontWeight: FontWeight.w500,
+                    if (icon != null) ...[
+                      Icon(icon, size: SBSizes.iconSm, color: color),
+                      const SizedBox(width: SBSpacing.sm),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            this.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: enabled
+                                  ? color
+                                  : color.withValues(alpha: 0.45),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          if (subtitle case final subtitle?)
+                            Text(
+                              subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: enabled
+                                    ? colorScheme.onSurfaceVariant
+                                    : colorScheme.onSurfaceVariant.withValues(
+                                        alpha: 0.45,
+                                      ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    if (subtitle case final subtitle?)
-                      Text(
-                        subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
                   ],
                 ),
               ),

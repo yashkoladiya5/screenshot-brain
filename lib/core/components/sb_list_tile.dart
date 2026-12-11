@@ -39,14 +39,20 @@ class SbListTile extends StatelessWidget {
     final titleColor = !enabled
         ? colorScheme.onSurface.withValues(alpha: 0.4)
         : (isDestructive ? colorScheme.error : colorScheme.onSurface);
-    final subtitleColor = isDestructive
-        ? colorScheme.error.withValues(alpha: 0.8)
-        : colorScheme.onSurfaceVariant;
-    final iconColor = isDestructive ? colorScheme.error : colorScheme.primary;
+    final subtitleColor = !enabled
+        ? colorScheme.onSurfaceVariant.withValues(alpha: 0.4)
+        : (isDestructive
+              ? colorScheme.error.withValues(alpha: 0.8)
+              : colorScheme.onSurfaceVariant);
+    final iconColor = !enabled
+        ? colorScheme.onSurfaceVariant.withValues(alpha: 0.4)
+        : (isDestructive ? colorScheme.error : colorScheme.primary);
 
     return Semantics(
       container: true,
-      button: onTap != null,
+      // A disabled row with a non-null onTap used to be announced as an
+      // actionable button even though the InkWell ignored every tap.
+      button: enabled && onTap != null,
       enabled: enabled,
       child: Material(
         color: Colors.transparent,
@@ -100,7 +106,7 @@ class SbListTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                            color: subtitleColor,
                           ),
                         ),
                       ],

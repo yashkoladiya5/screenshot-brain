@@ -47,7 +47,7 @@ class SbBottomSheet {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (showDragHandle) ...[
+                if (showDragHandle && enableDrag) ...[
                   const SizedBox(height: SBSpacing.sm),
                   ExcludeSemantics(
                     child: Container(
@@ -56,6 +56,29 @@ class SbBottomSheet {
                       decoration: BoxDecoration(
                         color: colorScheme.outlineVariant,
                         borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ],
+                if (title == null && showCloseButton) ...[
+                  // Without a title the close affordance used to disappear
+                  // entirely, even though the caller asked for it.
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        top: SBSpacing.xs,
+                        right: SBSpacing.sm,
+                      ),
+                      child: IconButton(
+                        tooltip: 'Close',
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(
+                          minWidth: SBSizes.minTouchTarget,
+                          minHeight: SBSizes.minTouchTarget,
+                        ),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.close_rounded, size: 20),
                       ),
                     ),
                   ),
@@ -83,6 +106,10 @@ class SbBottomSheet {
                           IconButton(
                             tooltip: 'Close',
                             visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(
+                              minWidth: SBSizes.minTouchTarget,
+                              minHeight: SBSizes.minTouchTarget,
+                            ),
                             onPressed: () => Navigator.of(context).maybePop(),
                             icon: const Icon(Icons.close_rounded, size: 20),
                           ),

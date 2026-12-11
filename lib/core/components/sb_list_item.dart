@@ -29,14 +29,14 @@ class SbListItem extends StatelessWidget {
       children: [
         Semantics(
           button: onTap != null,
-          label: subtitle == null || subtitle!.isEmpty
+          label: subtitle == null || subtitle!.trim().isEmpty
               ? title
-              : '$title. $subtitle',
+              : '$title. ${subtitle!.trim()}',
           onTap: onTap,
-          // Hiding the subtree made an interactive trailing widget (switch,
-          // overflow menu) unreachable for screen readers; only suppress the
-          // text when there is no trailing control to preserve.
-          excludeSemantics: trailing == null,
+          // Keep the trailing control (switch, overflow menu) reachable while
+          // hiding the duplicated title/subtitle text underneath the label.
+          // The previous `excludeSemantics: trailing == null` either hid the
+          // control or announced the copy twice.
           child: InkWell(
             onTap: onTap,
             child: Padding(
@@ -47,31 +47,43 @@ class SbListItem extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (leading != null) ...[
-                    leading!,
-                    const SizedBox(width: SBSpacing.md),
-                  ],
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: SBSpacing.xxs),
-                          Text(
-                            subtitle!,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                    child: ExcludeSemantics(
+                      child: Row(
+                        children: [
+                          if (leading != null) ...[
+                            leading!,
+                            const SizedBox(width: SBSpacing.md),
+                          ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: colorScheme.onSurface,
+                                  ),
+                                ),
+                                if (subtitle != null) ...[
+                                  const SizedBox(height: SBSpacing.xxs),
+                                  Text(
+                                    subtitle!,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   if (trailing != null) ...[
