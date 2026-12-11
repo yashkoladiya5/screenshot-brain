@@ -54,6 +54,7 @@ class SbRadioCard<T> extends StatelessWidget {
       enabled: enabled,
       label: semanticLabel,
       onTap: enabled ? () => onChanged(value) : null,
+      excludeSemantics: semanticLabel != null,
       child: Opacity(
         opacity: enabled ? 1 : 0.6,
         child: AnimatedContainer(

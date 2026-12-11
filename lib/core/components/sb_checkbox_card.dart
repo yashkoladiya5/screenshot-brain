@@ -49,6 +49,9 @@ class SbCheckboxCard extends StatelessWidget {
       enabled: enabled,
       label: semanticLabel,
       onTap: enabled ? () => onChanged(!value) : null,
+      // A custom label replaces the visible title/subtitle; without this the
+      // screen reader announced both the label and the duplicated text.
+      excludeSemantics: semanticLabel != null,
       child: Opacity(
         opacity: enabled ? 1 : 0.6,
         child: AnimatedContainer(

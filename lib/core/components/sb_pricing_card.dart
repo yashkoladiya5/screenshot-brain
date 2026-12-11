@@ -90,26 +90,39 @@ class SbPricingCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text(
-                    price,
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: colorScheme.onSurface,
+                  Flexible(
+                    child: Text(
+                      price,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    billingPeriod,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: Text(
+                      billingPeriod,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: SBSpacing.lg),
-              Divider(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
-              const SizedBox(height: SBSpacing.lg),
+              if (features.isNotEmpty) ...[
+                const SizedBox(height: SBSpacing.lg),
+                Divider(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                ),
+                const SizedBox(height: SBSpacing.lg),
+              ] else
+                const SizedBox(height: SBSpacing.lg),
               ...features.map(
                 (feature) => Padding(
                   padding: const EdgeInsets.only(bottom: SBSpacing.md),

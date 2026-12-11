@@ -206,6 +206,9 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
             onHorizontalDragStart: _onPanStart,
             onHorizontalDragUpdate: _onPanUpdate,
             onHorizontalDragEnd: _onPanEnd,
+            // A competing recognizer can cancel the drag; without this the
+            // card stayed frozen mid-swipe with the action colours exposed.
+            onHorizontalDragCancel: _reset,
             child: Transform.translate(
               offset: Offset(_dragOffset, 0),
               child: Container(

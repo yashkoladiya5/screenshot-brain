@@ -35,12 +35,14 @@ class SbActionCard extends StatelessWidget {
         ? colorScheme.errorContainer.withValues(alpha: 0.5)
         : colorScheme.primaryContainer.withValues(alpha: 0.5);
 
+    final trimmedDescription = description.trim();
     return Semantics(
-      button: true,
+      button: enabled,
       enabled: enabled,
-      label: '$title. $description',
+      label: trimmedDescription.isEmpty
+          ? title.trim()
+          : '${title.trim()}. $trimmedDescription',
       onTap: enabled ? onTap : null,
-      excludeSemantics: true,
       child: Card(
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -58,36 +60,58 @@ class SbActionCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(SBSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: iconBgColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: iconColor, size: SBSizes.iconLg),
-                ),
-                const SizedBox(width: SBSpacing.md),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isDestructive
-                              ? colorScheme.error
-                              : colorScheme.onSurface,
+                  // The card's Semantics label already carries title and
+                  // description; excluding this subtree keeps the trailing
+                  // action (switch, menu) reachable without reading the copy
+                  // twice.
+                  child: ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(SBSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: iconBgColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            icon,
+                            color: iconColor,
+                            size: SBSizes.iconLg,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: SBSpacing.xxs),
-                      Text(
-                        description,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                        const SizedBox(width: SBSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: isDestructive
+                                      ? colorScheme.error
+                                      : colorScheme.onSurface,
+                                ),
+                              ),
+                              if (trimmedDescription.isNotEmpty) ...[
+                                const SizedBox(height: SBSpacing.xxs),
+                                Text(
+                                  description,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: SBSpacing.sm),
