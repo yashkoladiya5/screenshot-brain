@@ -44,11 +44,14 @@ class SbAvatar extends StatelessWidget {
 
     final bg = backgroundColor ?? colorScheme.primaryContainer;
     final fg = foregroundColor ?? colorScheme.onPrimaryContainer;
+    // CircleAvatar asserts on a negative radius; clamp geometry from
+    // responsive callers before building either variant.
+    final avatarRadius = radius.isFinite && radius > 0 ? radius : 0.0;
 
     final Widget circle;
     if (imageUrl != null && imageUrl!.isNotEmpty) {
       circle = CircleAvatar(
-        radius: radius,
+        radius: avatarRadius,
         backgroundColor: bg,
         backgroundImage: NetworkImage(imageUrl!),
         onBackgroundImageError: (_, _) {},
@@ -63,18 +66,23 @@ class SbAvatar extends StatelessWidget {
           ? '?'
           : rawInitials.characters.take(2).toString().toUpperCase();
       circle = CircleAvatar(
-        radius: radius,
+        radius: avatarRadius,
         backgroundColor: bg,
         foregroundColor: fg,
         child: Text(
           label,
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: radius * 0.8),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: avatarRadius * 0.8,
+          ),
         ),
       );
     }
 
     final baseLabel = semanticLabel ?? initials;
-    final statusLabel = statusSemanticLabel;
+    // Only describe the dot when it is actually painted: a status label with
+    // no status colour used to announce a state the avatar did not show.
+    final statusLabel = statusColor == null ? null : statusSemanticLabel;
     final tappable = onTap == null
         ? circle
         : GestureDetector(onTap: onTap, child: circle);
@@ -91,7 +99,7 @@ class SbAvatar extends StatelessWidget {
     final status = statusColor;
     if (status == null) return labelled;
 
-    final dotSize = (radius * 0.55).clamp(8.0, 16.0);
+    final dotSize = (avatarRadius * 0.55).clamp(8.0, 16.0);
     return Stack(
       clipBehavior: Clip.none,
       children: [

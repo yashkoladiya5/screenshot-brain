@@ -26,6 +26,9 @@ class SbAvatarGroup extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     if (imageUrls.isEmpty) return const SizedBox.shrink();
+    // A negative/NaN size asserts inside SizedBox and produces a NaN stack
+    // width, blanking the whole cluster.
+    final avatarSize = size.isFinite && size > 0 ? size : 0.0;
     final limit = maxAvatars <= 0 ? 1 : maxAvatars;
     final displayUrls = imageUrls.take(limit).toList();
     final remainingCount = imageUrls.length > limit
@@ -35,7 +38,7 @@ class SbAvatarGroup extends StatelessWidget {
     // an unbounded parent therefore collapsed the cluster to zero width. Give
     // it the exact width of the overlapped row.
     final visibleCount = displayUrls.length + (remainingCount > 0 ? 1 : 0);
-    final width = size + (visibleCount - 1) * size * 0.7;
+    final width = avatarSize + (visibleCount - 1) * avatarSize * 0.7;
 
     return Semantics(
       label:
@@ -45,13 +48,13 @@ class SbAvatarGroup extends StatelessWidget {
               : '${imageUrls.length} people'),
       child: SizedBox(
         width: width,
-        height: size,
+        height: avatarSize,
         child: Stack(
           alignment: Alignment.centerLeft,
           children: [
             for (int i = 0; i < displayUrls.length; i++)
               Positioned(
-                left: i * (size * 0.7), // Overlap effect
+                left: i * (avatarSize * 0.7), // Overlap effect
                 child: Semantics(
                   button: onAvatarTapped != null,
                   label: 'Avatar ${i + 1}',
@@ -68,7 +71,7 @@ class SbAvatarGroup extends StatelessWidget {
                         ),
                       ),
                       child: CircleAvatar(
-                        radius: (size - 4) / 2, // Account for border
+                        radius: avatarSize > 4 ? (avatarSize - 4) / 2 : 0.0,
                         backgroundImage: NetworkImage(displayUrls[i]),
                         onBackgroundImageError: (_, _) {},
                         backgroundColor: colorScheme.surfaceContainerHighest,
@@ -79,10 +82,10 @@ class SbAvatarGroup extends StatelessWidget {
               ),
             if (remainingCount > 0)
               Positioned(
-                left: displayUrls.length * (size * 0.7),
+                left: displayUrls.length * (avatarSize * 0.7),
                 child: Container(
-                  width: size,
-                  height: size,
+                  width: avatarSize,
+                  height: avatarSize,
                   decoration: BoxDecoration(
                     color: colorScheme.secondaryContainer,
                     shape: BoxShape.circle,

@@ -51,12 +51,14 @@ class SbCircularAvatar extends StatelessWidget {
 
     final bg = backgroundColor ?? colorScheme.primaryContainer;
     final fg = foregroundColor ?? colorScheme.onPrimaryContainer;
+    // CircleAvatar/Container assert on negative or NaN dimensions.
+    final avatarSize = size.isFinite && size > 0 ? size : 0.0;
 
     if (imageUrl != null && imageUrl!.isNotEmpty) {
       return _withStatus(
         context,
         CircleAvatar(
-          radius: size / 2,
+          radius: avatarSize / 2,
           backgroundImage: NetworkImage(imageUrl!),
           backgroundColor: colorScheme.surfaceContainerHighest,
           onBackgroundImageError: (_, _) {
@@ -69,8 +71,8 @@ class SbCircularAvatar extends StatelessWidget {
     return _withStatus(
       context,
       Container(
-        width: size,
-        height: size,
+        width: avatarSize,
+        height: avatarSize,
         decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
         alignment: Alignment.center,
         child: name != null && name!.isNotEmpty
@@ -79,10 +81,10 @@ class SbCircularAvatar extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: fg,
                   fontWeight: FontWeight.bold,
-                  fontSize: size * 0.35, // Scale text relative to avatar size
+                  fontSize: avatarSize * 0.35,
                 ),
               )
-            : Icon(Icons.person_rounded, color: fg, size: size * 0.6),
+            : Icon(Icons.person_rounded, color: fg, size: avatarSize * 0.6),
       ),
     );
   }
@@ -90,7 +92,8 @@ class SbCircularAvatar extends StatelessWidget {
   Widget _withStatus(BuildContext context, Widget avatar) {
     final status = statusColor;
     final baseLabel = semanticLabel ?? name ?? 'Avatar';
-    final statusLabel = statusSemanticLabel;
+    // Only describe a dot that is actually drawn.
+    final statusLabel = status == null ? null : statusSemanticLabel;
     final tappable = onTap == null
         ? avatar
         : GestureDetector(onTap: onTap, child: avatar);
@@ -104,7 +107,8 @@ class SbCircularAvatar extends StatelessWidget {
       child: tappable,
     );
     if (status == null) return labelled;
-    final dot = (size * 0.28).clamp(8.0, 16.0);
+    final dotBase = size.isFinite && size > 0 ? size : 0.0;
+    final dot = (dotBase * 0.28).clamp(8.0, 16.0);
     return Stack(
       clipBehavior: Clip.none,
       children: [

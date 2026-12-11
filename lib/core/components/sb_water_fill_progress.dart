@@ -38,8 +38,7 @@ class _SbWaterFillProgressState extends State<SbWaterFillProgress>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -64,10 +63,16 @@ class _SbWaterFillProgressState extends State<SbWaterFillProgress>
           fontWeight: FontWeight.bold,
           color: Colors.white,
         );
+    // The label used to clamp progress while the painter received the raw
+    // value, so 120% drew a wave above the circle beside a "100%" label.
+    final value = widget.progress.isFinite
+        ? widget.progress.clamp(0.0, 1.0)
+        : 0.0;
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
 
     return Container(
-      width: widget.size,
-      height: widget.size,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: widget.backgroundColor,
         shape: BoxShape.circle,
@@ -89,11 +94,11 @@ class _SbWaterFillProgressState extends State<SbWaterFillProgress>
               builder: (context, child) {
                 return CustomPaint(
                   painter: _WaterWavePainter(
-                    progress: widget.progress,
+                    progress: value,
                     animationValue: _controller.value,
                     color: widget.waterColor,
                   ),
-                  size: Size(widget.size, widget.size),
+                  size: Size(size, size),
                 );
               },
             ),
@@ -102,7 +107,7 @@ class _SbWaterFillProgressState extends State<SbWaterFillProgress>
             Text(
               // toInt() truncates, so a 0.29 fill printed 28% beside a bar
               // drawn at 29%, and an out-of-range progress printed 120%.
-              '${(widget.progress.clamp(0.0, 1.0) * 100).round()}%',
+              '${(value * 100).round()}%',
               style: style,
             ),
           ],
@@ -125,6 +130,7 @@ class _WaterWavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     // We will draw two overlapping sine waves to simulate liquid
 
     // Wave parameters

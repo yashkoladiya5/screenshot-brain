@@ -34,18 +34,24 @@ class SbCircleProgress extends StatelessWidget {
     // progress indicator; normalize before both the value and label.
     final safeProgress = progress.isFinite ? progress.clamp(0.0, 1.0) : 0.0;
     final percent = (safeProgress * 100).round();
+    final diameter = size.isFinite && size > 0 ? size : 0.0;
+    final stroke = strokeWidth.isFinite && strokeWidth > 0
+        ? strokeWidth.clamp(0.0, diameter / 2)
+        : 0.0;
     return Semantics(
       label: semanticLabel ?? '$percent% complete',
       value: '$percent%',
+      // The optional centre label repeats the announced percentage.
+      excludeSemantics: true,
       child: SizedBox(
-        width: size,
-        height: size,
+        width: diameter,
+        height: diameter,
         child: Stack(
           alignment: Alignment.center,
           children: [
             CircularProgressIndicator(
               value: safeProgress,
-              strokeWidth: strokeWidth,
+              strokeWidth: stroke,
               backgroundColor: bgColor,
               valueColor: AlwaysStoppedAnimation<Color>(progressColor),
             ),

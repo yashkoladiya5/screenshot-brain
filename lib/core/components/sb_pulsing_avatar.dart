@@ -51,7 +51,13 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      // A zero/negative duration asserts in `repeat()`; keep a minimum beat.
+      duration: widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
 
     _animation = Tween<double>(
       begin: 1.0,
@@ -65,7 +71,9 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar>
   void didUpdateWidget(SbPulsingAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
     }
     if (widget.isPulsing != oldWidget.isPulsing ||
         widget.duration != oldWidget.duration) {
@@ -81,7 +89,7 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar>
 
   @override
   Widget build(BuildContext context) {
-    final size = widget.size < 0 ? 0.0 : widget.size;
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
     return Semantics(
       image: true,
       label: widget.semanticLabel ?? 'Avatar',
@@ -89,7 +97,7 @@ class _SbPulsingAvatarState extends State<SbPulsingAvatar>
       child: Stack(
         alignment: Alignment.center,
         children: [
-          if (widget.isPulsing)
+          if (widget.isPulsing && !_reduceMotion)
             AnimatedBuilder(
               animation: _animation,
               builder: (context, child) {
