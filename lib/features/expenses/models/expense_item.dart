@@ -132,8 +132,11 @@ class ExpenseItem {
 
   /// A share (0..1) of [total] this expense accounts for; 0 when [total] is
   /// not positive so chart segments never divide by zero.
+  ///
+  /// Non-finite totals are treated like zero: a NaN total made every share
+  /// NaN, which then asserted inside pie/bar geometry.
   double shareOf(double total) {
-    if (total <= 0 || !hasAmount) return 0;
+    if (!total.isFinite || total <= 0 || !hasAmount) return 0;
     return (amount! / total).clamp(0.0, 1.0);
   }
 
@@ -208,10 +211,16 @@ class ExpenseItem {
 /// Selection and bulk-action helpers over a list of expense rows.
 extension ExpenseSpreadsheetTools on List<ExpenseItem> {
   /// The total `amountDisplay`-independent sum for selected ids.
+  ///
+  /// Non-finite amounts are skipped: one NaN row selected alongside real
+  /// expenses used to make the whole bulk-action total NaN, which then
+  /// rendered as an unformattable currency string.
   double totalForIds(Set<int> ids) {
     var total = 0.0;
     for (final expense in this) {
-      if (ids.contains(expense.id)) total += expense.amount ?? 0;
+      if (!ids.contains(expense.id)) continue;
+      final amount = expense.amount;
+      if (amount != null && amount.isFinite) total += amount;
     }
     return total;
   }

@@ -136,21 +136,21 @@ class ExpenseItem {
   /// (`-₹1,234.50`), never as an empty string.
   String get amountDisplay {
     final value = amount;
-    if (value == null) return 'N/A';
+    if (value == null || !value.isFinite) return 'N/A';
     return _rupeeFormat.format(value);
   }
 
   /// Short form for tight spaces (dashboard tiles), e.g. `₹1.5L`.
   String get amountDisplayCompact {
     final value = amount;
-    if (value == null) return 'N/A';
+    if (value == null || !value.isFinite) return 'N/A';
     return _rupeeCompactFormat.format(value);
   }
 
   /// Rupee amount rounded to whole rupees (no decimals), for totals.
   String get amountDisplayWhole {
     final value = amount;
-    if (value == null) return 'N/A';
+    if (value == null || !value.isFinite) return 'N/A';
     return _rupeeWholeFormat.format(value);
   }
 
@@ -183,8 +183,6 @@ class ExpenseItem {
   String get merchantDisplay =>
       hasMerchant ? merchant!.trim() : 'Unknown merchant';
 
-  /// Spend category, or 'Uncategorized' when the row predates categorization.
-  ///
   /// True when the expense has a description or a merchant worth searching
   /// by — the row is "findable" in the expense search.
   bool get isSearchable => hasMerchant || (description ?? '').trim().isNotEmpty;
@@ -192,7 +190,10 @@ class ExpenseItem {
   /// True when the extracted amount is suspiciously high for a single
   /// receipt (over ten lakh), which almost always means OCR merged a
   /// balance with a payment. The dashboard flags these for review.
-  bool get hasSuspiciousAmount => (amount ?? 0) > 1000000;
+  bool get hasSuspiciousAmount {
+    final value = amount;
+    return value != null && value.isFinite && value > 1000000;
+  }
 
   /// Whitespace-only values fall back to the placeholder and padded values
   /// are trimmed, matching how `AnalyticsService` buckets categories —

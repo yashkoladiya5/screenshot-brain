@@ -248,7 +248,7 @@ class ScreenshotItem {
   /// name or category. The screen can then highlight matches without a second
   /// lowercasing pass; an empty query matches everything.
   bool matchesQuery(String query) {
-    final needle = query.trim().toLowerCase();
+    final needle = query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     if (needle.isEmpty) return true;
     return searchHaystack.contains(needle);
   }
@@ -268,10 +268,15 @@ class ScreenshotItem {
     return ratio != null && ratio < threshold;
   }
 
-  /// Search haystack for this row: OCR text, file name and category joined
-  /// and lowercased once, so callers do not rebuild it per keystroke.
-  String get searchHaystack =>
-      [extractedText ?? '', fileName, category ?? ''].join(' ').toLowerCase();
+  /// Search haystack for this row: OCR text, file name and category joined,
+  /// whitespace-collapsed and lowercased once, so callers do not rebuild it
+  /// per keystroke. Collapsing is what lets a two-word query match text that
+  /// OCR wrapped across lines (`"Big\nBasket"` used to miss `"big basket"`).
+  String get searchHaystack => [
+    extractedText ?? '',
+    fileName,
+    category ?? '',
+  ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
   ScreenshotItem copyWith({
     int? id,

@@ -158,13 +158,20 @@ class ScreenshotRepository {
   }
 
   Future<List<ScreenshotItem>> searchScreenshots(String query) async {
-    if (query.isEmpty) return getAllScreenshots();
-    final lowerQuery = query.toLowerCase();
+    // Trim and collapse the query before deciding it is empty: a cleared
+    // field that still held "   " used to search for a literal space and
+    // hide every row without one. Collapsing also keeps a pasted multi-line
+    // query matching OCR text that was stored with line breaks.
+    final normalized = query.trim().toLowerCase().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
+    if (normalized.isEmpty) return getAllScreenshots();
     final all = await getAllScreenshots();
     return all.where((item) {
-      return item.categoryDisplay.toLowerCase().contains(lowerQuery) ||
-          (item.extractedText?.toLowerCase().contains(lowerQuery) ?? false) ||
-          item.filePath.toLowerCase().contains(lowerQuery);
+      return item.categoryDisplay.toLowerCase().contains(normalized) ||
+          item.searchHaystack.contains(normalized) ||
+          item.filePath.toLowerCase().contains(normalized);
     }).toList();
   }
 
@@ -211,6 +218,10 @@ class ScreenshotRepository {
   /// tied rows make the cut. `isProcessed` is a non-nullable Isar bool, so
   /// `EqualTo(false)` cannot miss NULL rows — there is no NULL state to miss.
   Future<List<ScreenshotItem>> getUnprocessedScreenshots({int? limit}) async {
+    // Isar's `limit` rejects a negative count; a caller deriving the page
+    // size from an empty viewport can compute 0 or less, so return an empty
+    // page instead of throwing.
+    if (limit != null && limit <= 0) return const [];
     final query = db.screenshotModels
         .filter()
         .isProcessedEqualTo(false)

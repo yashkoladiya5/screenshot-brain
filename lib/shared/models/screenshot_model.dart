@@ -60,13 +60,22 @@ class ScreenshotModel {
 /// Presentation helpers over a batch of stored screenshots.
 extension ScreenshotModelBatch on Iterable<ScreenshotModel> {
   /// Distinct categories present in this batch, trimmed and sorted.
+  ///
+  /// De-duplication is case-insensitive (the first spelling wins): rows
+  /// enriched by older builds stored `Bills` and `bills`, which produced two
+  /// chips for one bucket. Sorted case-insensitively for the same reason, so
+  /// the order does not put every capitalised label before every lowercase
+  /// one.
   List<String> get distinctCategories {
-    final seen = <String>{};
+    final seen = <String, String>{};
     for (final model in this) {
       final category = (model.category ?? '').trim();
-      if (category.isNotEmpty) seen.add(category);
+      if (category.isEmpty) continue;
+      seen.putIfAbsent(category.toLowerCase(), () => category);
     }
-    return seen.toList()..sort();
+    final categories = seen.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return categories;
   }
 
   /// How many rows still need OCR enrichment.

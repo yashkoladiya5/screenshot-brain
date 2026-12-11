@@ -84,6 +84,16 @@ class ScreenshotItem {
   /// presented as a failure.
   bool get isProcessedNonExpense => isProcessed && !isExpense;
 
+  /// Lowercased, whitespace-collapsed search haystack for this row: OCR text,
+  /// path and category. Collapsing lets a query with spaces match OCR text
+  /// that was stored with line breaks, and lowercasing once keeps callers
+  /// from repeating the work per keystroke.
+  String get searchHaystack => [
+    extractedText ?? '',
+    filePath,
+    category ?? '',
+  ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
   /// File size rendered for a detail row, or null when unknown.
   ///
   /// Delegates to the shared formatter: the old local math rounded 512 bytes
@@ -176,12 +186,15 @@ extension ScreenshotItemPresentation on ScreenshotItem {
         createdAt.day == now.day;
   }
 
-  /// The row's secondary line: category, size and dimensions in one string.
+  /// The row's secondary line: category plus a human-readable size.
+  ///
+  /// The size goes through the shared formatter so a row reads `1.2 MB`
+  /// instead of the raw `1258291 bytes`; an unknown size is omitted rather
+  /// than printing `0 bytes`.
   String get rowSubtitleLine {
-    final parts = <String>[
-      categoryDisplay,
-      if (hasFileSize) '$fileSizeBytes bytes',
-    ];
+    final parts = <String>[categoryDisplay];
+    final size = fileSizeDisplay;
+    if (size != null) parts.add(size);
     return parts.join(' · ');
   }
 }
