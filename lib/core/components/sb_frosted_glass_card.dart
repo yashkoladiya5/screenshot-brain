@@ -11,6 +11,10 @@ class SbFrostedGlassCard extends StatelessWidget {
   final Border? border;
   final Color baseColor;
 
+  /// Falls back to a solid tint when the platform asks for reduced motion
+  /// or transparency, instead of paying for a full-screen blur.
+  final bool respectAccessibility;
+
   const SbFrostedGlassCard({
     super.key,
     required this.child,
@@ -21,6 +25,7 @@ class SbFrostedGlassCard extends StatelessWidget {
     this.borderRadius,
     this.border,
     this.baseColor = Colors.white,
+    this.respectAccessibility = true,
   });
 
   @override
@@ -30,8 +35,25 @@ class SbFrostedGlassCard extends StatelessWidget {
     final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
     final topAlpha = (alpha + 0.1).clamp(0.0, 1.0);
     final bottomAlpha = (alpha - 0.1).clamp(0.0, 1.0);
-    final safeWidth = width < 0 ? 0.0 : width;
-    final safeHeight = height < 0 ? 0.0 : height;
+    final safeWidth = width.isFinite
+        ? (width < 0 ? 0.0 : width)
+        : double.infinity;
+    final safeHeight = height.isFinite && height > 0 ? height : 0.0;
+    final reduce =
+        respectAccessibility &&
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (reduce) {
+      return Container(
+        width: safeWidth,
+        height: safeHeight,
+        decoration: BoxDecoration(
+          color: baseColor.withValues(alpha: alpha),
+          borderRadius: effectiveBorderRadius,
+          border: border ?? Border.all(color: Colors.white24, width: 1.5),
+        ),
+        child: child,
+      );
+    }
 
     return ClipRRect(
       borderRadius: effectiveBorderRadius,

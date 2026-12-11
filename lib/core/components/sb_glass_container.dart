@@ -29,6 +29,9 @@ class SbGlassContainer extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final radius = borderRadius ?? BorderRadius.circular(SBRadius.lg);
+    final sigma = blur.isFinite && blur > 0 ? blur : 0.0;
+    final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
+    final borderAlpha = (alpha + 0.1).clamp(0.0, 1.0);
     final reduce =
         respectAccessibility &&
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
@@ -47,14 +50,14 @@ class SbGlassContainer extends StatelessWidget {
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: Container(
           padding: padding ?? const EdgeInsets.all(SBSpacing.md),
           decoration: BoxDecoration(
-            color: colorScheme.surface.withValues(alpha: opacity),
+            color: colorScheme.surface.withValues(alpha: alpha),
             borderRadius: radius,
             border: Border.all(
-              color: colorScheme.outline.withValues(alpha: opacity + 0.1),
+              color: colorScheme.outline.withValues(alpha: borderAlpha),
               width: 1.0,
             ),
           ),

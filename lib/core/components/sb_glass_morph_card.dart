@@ -28,44 +28,49 @@ class SbGlassMorphCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final safeWidth = width.isFinite
+        ? (width < 0 ? 0.0 : width)
+        : double.infinity;
+    final safeHeight = height.isFinite && height > 0 ? height : 0.0;
+    final radius = borderRadius.isFinite && borderRadius > 0
+        ? borderRadius
+        : 0.0;
+    final sigma = blurSigma.isFinite && blurSigma > 0 ? blurSigma : 0.0;
+    final stroke = borderWidth.isFinite && borderWidth > 0 ? borderWidth : 0.0;
     return Container(
-      width: width,
-      height: height,
+      width: safeWidth,
+      height: safeHeight,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: BorderRadius.circular(radius),
         boxShadow: enableShadow
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color: theme.colorScheme.shadow.withValues(alpha: 0.1),
                   blurRadius: 20,
                   spreadRadius: -5,
                   offset: const Offset(0, 10),
-                )
+                ),
               ]
             : null,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: BorderRadius.circular(radius),
         child: Stack(
           fit: StackFit.expand,
           children: [
             // 1. The Blur Effect
             BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-              child: Container(
-                color: Colors.transparent,
-              ),
+              filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+              child: Container(color: Colors.transparent),
             ),
-            
+
             // 2. The Semi-Transparent Background and Content
             Container(
               decoration: BoxDecoration(
                 color: backgroundColor,
-                borderRadius: BorderRadius.circular(borderRadius),
-                border: Border.all(
-                  color: borderColor,
-                  width: borderWidth,
-                ),
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(color: borderColor, width: stroke),
                 // Add a very subtle inner glow
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,

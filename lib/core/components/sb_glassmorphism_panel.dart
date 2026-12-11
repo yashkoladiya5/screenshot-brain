@@ -24,8 +24,12 @@ class SbGlassmorphismPanel extends StatelessWidget {
     final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(16.0);
     final sigma = blur.isFinite && blur > 0 ? blur : 0.0;
     final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
-    final safeWidth = width < 0 ? 0.0 : width;
-    final safeHeight = height < 0 ? 0.0 : height;
+    final safeWidth = width.isFinite
+        ? (width < 0 ? 0.0 : width)
+        : double.infinity;
+    final safeHeight = height.isFinite
+        ? (height < 0 ? 0.0 : height)
+        : double.infinity;
 
     return ClipRRect(
       borderRadius: effectiveBorderRadius,

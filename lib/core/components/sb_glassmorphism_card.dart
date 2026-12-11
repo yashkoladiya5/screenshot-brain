@@ -32,9 +32,15 @@ class SbGlassmorphismCard extends StatelessWidget {
     final cardColor = color ?? theme.colorScheme.surface;
     final sigma = blurSigma.isFinite && blurSigma > 0 ? blurSigma : 0.0;
     final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
-    final radius = borderRadius < 0 ? 0.0 : borderRadius;
-    final safeWidth = width != null && width! < 0 ? 0.0 : width;
-    final safeHeight = height != null && height! < 0 ? 0.0 : height;
+    final radius = borderRadius.isFinite && borderRadius > 0
+        ? borderRadius
+        : 0.0;
+    final safeWidth = width != null && width!.isFinite
+        ? (width! < 0 ? 0.0 : width)
+        : null;
+    final safeHeight = height != null && height!.isFinite
+        ? (height! < 0 ? 0.0 : height)
+        : null;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -55,7 +61,7 @@ class SbGlassmorphismCard extends StatelessWidget {
                 ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
+                color: theme.colorScheme.shadow.withValues(alpha: 0.1),
                 blurRadius: 24,
                 spreadRadius: -12,
               ),

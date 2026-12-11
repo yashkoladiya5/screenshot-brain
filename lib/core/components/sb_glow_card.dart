@@ -73,9 +73,15 @@ class _SbGlowCardState extends State<SbGlowCard>
 
   @override
   Widget build(BuildContext context) {
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
+    final width = widget.width.isFinite
+        ? (widget.width < 0 ? 0.0 : widget.width)
+        : double.infinity;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovering = true),
       onHover: _onHover,
