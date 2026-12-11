@@ -72,7 +72,11 @@ class _SbCarouselState extends State<SbCarousel> {
     _autoPlayTimer?.cancel();
     _autoPlayTimer = null;
     if (!widget.autoPlay || widget.items.length <= 1) return;
-    _autoPlayTimer = Timer.periodic(widget.autoPlayInterval, (_) {
+    // A zero/negative interval fires continuously and pins the isolate.
+    final interval = widget.autoPlayInterval < const Duration(seconds: 1)
+        ? const Duration(seconds: 1)
+        : widget.autoPlayInterval;
+    _autoPlayTimer = Timer.periodic(interval, (_) {
       if (!mounted || widget.items.length <= 1) return;
       final nextPage = (_currentPage + 1) % widget.items.length;
       if (!_pageController.hasClients) return;
@@ -99,7 +103,9 @@ class _SbCarouselState extends State<SbCarousel> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     if (widget.items.isEmpty) return const SizedBox.shrink();
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

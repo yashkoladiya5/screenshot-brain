@@ -80,7 +80,11 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
 
   Future<void> _autoPlayLoop() async {
     while (_isAutoPlaying && mounted) {
-      await Future.delayed(widget.autoPlayInterval);
+      // A zero/negative delay made this loop spin without yielding frames.
+      final interval = widget.autoPlayInterval < const Duration(seconds: 1)
+          ? const Duration(seconds: 1)
+          : widget.autoPlayInterval;
+      await Future.delayed(interval);
       if (!mounted) break;
 
       int nextPage = _currentPage + 1;
@@ -104,7 +108,10 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (widget.items.isEmpty) return SizedBox(height: height);
 
     return SizedBox(
@@ -150,7 +157,9 @@ class _SbCarouselSliderState extends State<SbCarouselSlider> {
                     children: List.generate(widget.items.length, (index) {
                       final isActive = _currentPage == index;
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 300),
                         margin: const EdgeInsets.symmetric(horizontal: 2.0),
                         height: 6.0,
                         width: isActive ? 16.0 : 6.0,

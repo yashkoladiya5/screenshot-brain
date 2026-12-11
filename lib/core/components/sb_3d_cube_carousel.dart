@@ -74,7 +74,10 @@ class _Sb3DCubeCarouselState extends State<Sb3DCubeCarousel> {
 
   Future<void> _autoPlayLoop() async {
     while (_isAutoPlaying) {
-      await Future.delayed(widget.autoPlayInterval);
+      final interval = widget.autoPlayInterval < const Duration(seconds: 1)
+          ? const Duration(seconds: 1)
+          : widget.autoPlayInterval;
+      await Future.delayed(interval);
       if (!mounted || !_isAutoPlaying) break;
       if (widget.children.isEmpty) break;
 
@@ -105,7 +108,9 @@ class _Sb3DCubeCarouselState extends State<Sb3DCubeCarousel> {
   @override
   Widget build(BuildContext context) {
     if (widget.children.isEmpty) return const SizedBox();
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
 
     return Semantics(
       container: true,

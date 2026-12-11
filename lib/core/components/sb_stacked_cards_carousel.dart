@@ -66,10 +66,20 @@ class _SbStackedCardsCarouselState extends State<SbStackedCardsCarousel> {
   @override
   Widget build(BuildContext context) {
     if (widget.cards.isEmpty) return const SizedBox();
-    final cardWidth = widget.cardWidth < 0 ? 0.0 : widget.cardWidth;
-    final cardHeight = widget.cardHeight < 0 ? 0.0 : widget.cardHeight;
-    final visibleOffset = widget.visibleOffset < 0 ? 0.0 : widget.visibleOffset;
-    final depthFactor = widget.depthFactor < 0 ? 0.0 : widget.depthFactor;
+    final cardWidth = widget.cardWidth.isFinite && widget.cardWidth > 0
+        ? widget.cardWidth
+        : 0.0;
+    final cardHeight = widget.cardHeight.isFinite && widget.cardHeight > 0
+        ? widget.cardHeight
+        : 0.0;
+    final visibleOffset =
+        widget.visibleOffset.isFinite && widget.visibleOffset > 0
+        ? widget.visibleOffset
+        : 0.0;
+    final depthFactor = widget.depthFactor.isFinite
+        ? widget.depthFactor.clamp(0.0, 1.0)
+        : 0.0;
+    final theme = Theme.of(context);
 
     return Semantics(
       container: true,
@@ -93,17 +103,21 @@ class _SbStackedCardsCarouselState extends State<SbStackedCardsCarousel> {
                 final double slideOut = (relativePosition + 0.5) * cardWidth;
                 return Positioned(
                   top: 0,
-                  child: Transform.translate(
-                    offset: Offset(slideOut, 0),
-                    child: Opacity(
-                      opacity: (1.0 + (relativePosition + 0.5) * 2).clamp(
-                        0.0,
-                        1.0,
-                      ),
-                      child: SizedBox(
-                        width: widget.cardWidth,
-                        height: widget.cardHeight,
-                        child: widget.cards[index],
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: Transform.translate(
+                        offset: Offset(slideOut, 0),
+                        child: Opacity(
+                          opacity: (1.0 + (relativePosition + 0.5) * 2).clamp(
+                            0.0,
+                            1.0,
+                          ),
+                          child: SizedBox(
+                            width: cardWidth,
+                            height: cardHeight,
+                            child: widget.cards[index],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -146,7 +160,9 @@ class _SbStackedCardsCarouselState extends State<SbStackedCardsCarousel> {
                       decoration: BoxDecoration(
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
+                            color: theme.colorScheme.shadow.withValues(
+                              alpha: 0.2,
+                            ),
                             blurRadius: 15.0,
                             offset: const Offset(0, 10),
                           ),
@@ -164,6 +180,8 @@ class _SbStackedCardsCarouselState extends State<SbStackedCardsCarousel> {
                 controller: _pageController,
                 itemCount: widget.cards.length,
                 physics: const BouncingScrollPhysics(),
+                // Let taps reach the visible cards while swipes still scroll.
+                hitTestBehavior: HitTestBehavior.translucent,
                 itemBuilder: (context, index) {
                   return Container(color: Colors.transparent);
                 },

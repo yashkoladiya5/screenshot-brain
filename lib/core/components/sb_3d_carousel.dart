@@ -61,8 +61,12 @@ class _Sb3DCarouselState extends State<Sb3DCarousel> {
   @override
   Widget build(BuildContext context) {
     if (widget.items.isEmpty) return const SizedBox.shrink();
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final itemWidth = widget.itemWidth < 0 ? 0.0 : widget.itemWidth;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final itemWidth = widget.itemWidth.isFinite && widget.itemWidth > 0
+        ? widget.itemWidth
+        : 0.0;
     final perspective = widget.perspective.isFinite
         ? widget.perspective
         : 0.002;
