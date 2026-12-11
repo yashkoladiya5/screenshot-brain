@@ -55,6 +55,12 @@ class SbWeatherWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bgColor = _getBgColor();
+    // White text on the pale snowy background failed contrast; resolve the
+    // ink from the actual card colour.
+    final ink = bgColor.computeLuminance() > 0.5
+        ? Colors.black87
+        : Colors.white;
+    final mutedInk = ink.withValues(alpha: 0.75);
 
     return Container(
       width: double.infinity,
@@ -80,10 +86,10 @@ class SbWeatherWidget extends StatelessWidget {
             child: Icon(
               _getIcon(),
               size: 150,
-              color: Colors.white.withValues(alpha: 0.15),
+              color: ink.withValues(alpha: 0.15),
             ),
           ),
-          
+
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -98,7 +104,7 @@ class SbWeatherWidget extends StatelessWidget {
                       Text(
                         locationName,
                         style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
+                          color: ink,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -106,16 +112,12 @@ class SbWeatherWidget extends StatelessWidget {
                       Text(
                         description,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: mutedInk,
                         ),
                       ),
                     ],
                   ),
-                  Icon(
-                    _getIcon(),
-                    color: Colors.white,
-                    size: 40,
-                  ),
+                  Icon(_getIcon(), color: ink, size: 40),
                 ],
               ),
               const SizedBox(height: SBSpacing.xxl),
@@ -126,7 +128,7 @@ class SbWeatherWidget extends StatelessWidget {
                   Text(
                     '$currentTemp°',
                     style: theme.textTheme.displayLarge?.copyWith(
-                      color: Colors.white,
+                      color: ink,
                       fontWeight: FontWeight.w900,
                       height: 1.0,
                     ),
@@ -139,7 +141,7 @@ class SbWeatherWidget extends StatelessWidget {
                         Text(
                           'H:$highTemp°',
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: Colors.white,
+                            color: ink,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -147,7 +149,7 @@ class SbWeatherWidget extends StatelessWidget {
                         Text(
                           'L:$lowTemp°',
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: mutedInk,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

@@ -22,19 +22,21 @@ class SbCreditCard extends StatelessWidget {
   });
 
   String _formatCardNumber(String number, bool mask) {
-    // Remove all non-digits
+    // Remove all non-digits and cap at the ISO maximum, otherwise a pasted
+    // long string overflowed the card's fixed aspect ratio.
     final clean = number.replaceAll(RegExp(r'\D'), '');
+    final capped = clean.length > 16 ? clean.substring(0, 16) : clean;
     if (clean.isEmpty) return '•••• •••• •••• ••••';
 
     String formatted = '';
-    for (int i = 0; i < clean.length; i++) {
+    for (int i = 0; i < capped.length; i++) {
       if (i > 0 && i % 4 == 0) formatted += ' ';
 
       // Mask all but last 4
-      if (mask && i < clean.length - 4) {
+      if (mask && i < capped.length - 4) {
         formatted += '•';
       } else {
-        formatted += clean[i];
+        formatted += capped[i];
       }
     }
     return formatted;
@@ -162,51 +164,60 @@ class SbCreditCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'CARD HOLDER',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.6),
-                              fontSize: 10,
-                              letterSpacing: 1,
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CARD HOLDER',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.6),
+                                fontSize: 10,
+                                letterSpacing: 1,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            cardHolder.toUpperCase(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
+                            const SizedBox(height: 4),
+                            Text(
+                              cardHolder.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.5,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'EXPIRES',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.6),
-                              fontSize: 10,
-                              letterSpacing: 1,
+                      const SizedBox(width: SBSpacing.md),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'EXPIRES',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.6),
+                                fontSize: 10,
+                                letterSpacing: 1,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            expiryDate,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
+                            const SizedBox(height: 4),
+                            Text(
+                              expiryDate,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

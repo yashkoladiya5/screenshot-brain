@@ -23,7 +23,8 @@ class SbFoldingTicket extends StatefulWidget {
   State<SbFoldingTicket> createState() => _SbFoldingTicketState();
 }
 
-class _SbFoldingTicketState extends State<SbFoldingTicket> with SingleTickerProviderStateMixin {
+class _SbFoldingTicketState extends State<SbFoldingTicket>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isOpen = false;
 
@@ -46,7 +47,9 @@ class _SbFoldingTicketState extends State<SbFoldingTicket> with SingleTickerProv
     setState(() {
       _isOpen = !_isOpen;
     });
-    if (_isOpen) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _controller.value = _isOpen ? 1.0 : 0.0;
+    } else if (_isOpen) {
       _controller.forward();
     } else {
       _controller.reverse();
@@ -55,67 +58,80 @@ class _SbFoldingTicketState extends State<SbFoldingTicket> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Semantics(
+      button: true,
+      expanded: _isOpen,
+      label: 'Folding ticket',
       onTap: _toggle,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          // The rotation goes from 0 to 180 degrees (pi radians)
-          final angle = _controller.value * math.pi;
-          
-          return SizedBox(
-            width: widget.width,
-            height: widget.height,
-            child: Stack(
-              children: [
-                // 1. The Bottom Inner Content (Always stationary at the bottom)
-                Positioned(
-                  top: widget.height / 2,
-                  left: 0,
-                  right: 0,
-                  height: widget.height / 2,
-                  child: widget.innerBottom,
-                ),
-                
-                // 2. The Top Inner Content (Always stationary at the top)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: widget.height / 2,
-                  child: widget.innerTop,
-                ),
-                
-                // 3. The Top Cover (Stationary)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: widget.height / 2,
-                  child: widget.topHalf,
-                ),
+      child: GestureDetector(
+        onTap: _toggle,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            // The rotation goes from 0 to 180 degrees (pi radians)
+            final angle = _controller.value * math.pi;
 
-                // 4. The Bottom Cover (This folds up!)
-                // We anchor the transform at the top of this half (which is the middle of the ticket)
-                Positioned(
-                  top: widget.height / 2,
-                  left: 0,
-                  right: 0,
-                  height: widget.height / 2,
-                  child: Transform(
-                    alignment: Alignment.topCenter,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.002) // Perspective
-                      ..rotateX(-angle), // Rotate upwards
-                    child: angle > math.pi / 2
-                      ? const SizedBox.shrink() // Hide when folded past 90 degrees so we can see inside
-                      : widget.bottomHalf,
+            return SizedBox(
+              width: width,
+              height: height,
+              child: Stack(
+                children: [
+                  // 1. The Bottom Inner Content (Always stationary at the bottom)
+                  Positioned(
+                    top: height / 2,
+                    left: 0,
+                    right: 0,
+                    height: height / 2,
+                    child: widget.innerBottom,
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+
+                  // 2. The Top Inner Content (Always stationary at the top)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: widget.height / 2,
+                    child: widget.innerTop,
+                  ),
+
+                  // 3. The Top Cover (Stationary)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: widget.height / 2,
+                    child: widget.topHalf,
+                  ),
+
+                  // 4. The Bottom Cover (This folds up!)
+                  // We anchor the transform at the top of this half (which is the middle of the ticket)
+                  Positioned(
+                    top: height / 2,
+                    left: 0,
+                    right: 0,
+                    height: height / 2,
+                    child: Transform(
+                      alignment: Alignment.topCenter,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.002) // Perspective
+                        ..rotateX(-angle), // Rotate upwards
+                      child: angle > math.pi / 2
+                          ? const SizedBox.shrink() // Hide when folded past 90 degrees so we can see inside
+                          : widget.bottomHalf,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

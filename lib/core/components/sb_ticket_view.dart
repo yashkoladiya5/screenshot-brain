@@ -21,74 +21,80 @@ class SbTicketView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bgColor = backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final bgColor =
+        backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final radius = punchRadius.isFinite && punchRadius > 0 ? punchRadius : 0.0;
+    final dash = dashWidth.isFinite && dashWidth > 0 ? dashWidth : 6.0;
+    final gap = dashSpace.isFinite && dashSpace >= 0 ? dashSpace : 4.0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         // Top Section
         ClipPath(
-          clipper: _TicketTopClipper(punchRadius: punchRadius),
+          clipper: _TicketTopClipper(punchRadius: radius),
           child: Container(
             width: double.infinity,
             color: bgColor,
             child: topContent,
           ),
         ),
-        
+
         // Divider Section
         Container(
-          height: punchRadius * 2,
+          height: radius * 2,
           color: bgColor,
           child: Stack(
             children: [
               // Left Punch Hole (Half circle)
               Positioned(
-                left: -punchRadius,
+                left: -radius,
                 top: 0,
                 bottom: 0,
                 child: Container(
-                  width: punchRadius * 2,
+                  width: radius * 2,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).scaffoldBackgroundColor,
+                    color: theme.scaffoldBackgroundColor,
                     shape: BoxShape.circle,
                   ),
                 ),
               ),
-              
+
               // Right Punch Hole (Half circle)
               Positioned(
-                right: -punchRadius,
+                right: -radius,
                 top: 0,
                 bottom: 0,
                 child: Container(
-                  width: punchRadius * 2,
+                  width: radius * 2,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).scaffoldBackgroundColor,
+                    color: theme.scaffoldBackgroundColor,
                     shape: BoxShape.circle,
                   ),
                 ),
               ),
-              
+
               // Dashed Line
               Positioned.fill(
                 left: punchRadius,
                 right: punchRadius,
                 child: CustomPaint(
                   painter: _DashedLinePainter(
-                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-                    dashWidth: dashWidth,
-                    dashSpace: dashSpace,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.5,
+                    ),
+                    dashWidth: dash,
+                    dashSpace: gap,
                   ),
                 ),
               ),
             ],
           ),
         ),
-        
+
         // Bottom Section
         ClipPath(
-          clipper: _TicketBottomClipper(punchRadius: punchRadius),
+          clipper: _TicketBottomClipper(punchRadius: radius),
           child: Container(
             width: double.infinity,
             color: bgColor,
@@ -180,6 +186,8 @@ class _DashedLinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // A zero dash width made the loop below never advance and hang the app.
+    if (dashWidth <= 0 || dashWidth + dashSpace <= 0) return;
     final paint = Paint()
       ..color = color
       ..strokeWidth = 2.0
@@ -189,11 +197,7 @@ class _DashedLinePainter extends CustomPainter {
     final y = size.height / 2;
 
     while (startX < size.width) {
-      canvas.drawLine(
-        Offset(startX, y),
-        Offset(startX + dashWidth, y),
-        paint,
-      );
+      canvas.drawLine(Offset(startX, y), Offset(startX + dashWidth, y), paint);
       startX += dashWidth + dashSpace;
     }
   }
@@ -201,7 +205,7 @@ class _DashedLinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DashedLinePainter oldDelegate) {
     return oldDelegate.color != color ||
-           oldDelegate.dashWidth != dashWidth ||
-           oldDelegate.dashSpace != dashSpace;
+        oldDelegate.dashWidth != dashWidth ||
+        oldDelegate.dashSpace != dashSpace;
   }
 }

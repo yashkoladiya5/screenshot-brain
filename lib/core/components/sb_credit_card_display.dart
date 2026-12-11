@@ -58,7 +58,7 @@ class SbCreditCardDisplay extends StatelessWidget {
 
     final gradientStart = startColor ?? colorScheme.primary;
     final gradientEnd = endColor ?? colorScheme.tertiary;
-    final height = this.height < 0 ? 0.0 : this.height;
+    final height = this.height.isFinite && this.height > 0 ? this.height : 0.0;
 
     final digits = cardNumber.replaceAll(RegExp(r'\D'), '');
     final last4 = digits.length >= 4
@@ -182,49 +182,56 @@ class SbCreditCardDisplay extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'CARD HOLDER',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: Colors.white54,
-                                letterSpacing: 1.0,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'CARD HOLDER',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: Colors.white54,
+                                  letterSpacing: 1.0,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              cardHolderName.toUpperCase(),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.5,
+                              const SizedBox(height: 4),
+                              Text(
+                                cardHolderName.toUpperCase(),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'VALID THRU',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: Colors.white54,
-                                letterSpacing: 1.0,
+                        const SizedBox(width: SBSpacing.md),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'VALID THRU',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: Colors.white54,
+                                  letterSpacing: 1.0,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              expiryDate,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.5,
+                              const SizedBox(height: 4),
+                              Text(
+                                expiryDate,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.5,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
