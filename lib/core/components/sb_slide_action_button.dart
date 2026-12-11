@@ -27,6 +27,7 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
   late AnimationController _resetController;
   double _dragPosition = 0.0;
   bool _isCompleted = false;
+  double _resetStart = 0.0;
   final double _thumbSize = 56.0;
 
   @override
@@ -38,7 +39,9 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
     );
     _resetController.addListener(() {
       setState(() {
-        _dragPosition = _dragPosition * (1 - _resetController.value);
+        // Lerp from a captured start: multiplying the live value each tick
+        // compounded the easing and made an interrupted reset jump.
+        _dragPosition = _resetStart * (1 - _resetController.value);
       });
     });
   }
@@ -71,6 +74,7 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
       _complete(maxDrag);
     } else {
       // Reset
+      _resetStart = _dragPosition;
       _resetController.forward(from: 0.0);
     }
   }
@@ -94,7 +98,9 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth;
+        final maxWidth = constraints.maxWidth.isFinite
+            ? (constraints.maxWidth < 0 ? 0.0 : constraints.maxWidth)
+            : 0.0;
         final maxDrag = _maxDrag(maxWidth);
         final progress = maxDrag <= 0
             ? 0.0
@@ -107,6 +113,7 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
           customSemanticsActions: {
             CustomSemanticsAction(label: widget.text): () => _complete(maxDrag),
           },
+          excludeSemantics: true,
           child: Container(
             width: maxWidth,
             height: _thumbSize,
@@ -158,7 +165,7 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
+                            color: colorScheme.shadow.withValues(alpha: 0.1),
                             blurRadius: 6,
                             offset: const Offset(2, 0),
                           ),

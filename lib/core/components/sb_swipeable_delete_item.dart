@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import '../design/tokens.dart';
 
 class SbSwipeableDeleteItem extends StatefulWidget {
@@ -12,7 +13,11 @@ class SbSwipeableDeleteItem extends StatefulWidget {
     super.key,
     required this.child,
     required this.onDelete,
-    this.backgroundIcon = const Icon(Icons.delete, color: Colors.white, size: 30),
+    this.backgroundIcon = const Icon(
+      Icons.delete,
+      color: Colors.white,
+      size: 30,
+    ),
     this.backgroundColor = Colors.redAccent,
     this.deleteThreshold = 0.4, // 40% of screen width
   });
@@ -21,7 +26,8 @@ class SbSwipeableDeleteItem extends StatefulWidget {
   State<SbSwipeableDeleteItem> createState() => _SbSwipeableDeleteItemState();
 }
 
-class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem> with SingleTickerProviderStateMixin {
+class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   double _dragOffset = 0.0;
   bool _willDelete = false;
@@ -46,16 +52,23 @@ class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem> with Sing
       // Only allow swiping left (negative offset)
       _dragOffset += details.delta.dx;
       if (_dragOffset > 0) _dragOffset = 0;
-      
-      // Determine if we've crossed the threshold to trigger delete
-      final double screenWidth = MediaQuery.of(context).size.width;
-      _willDelete = (_dragOffset.abs() / screenWidth) > widget.deleteThreshold;
+
+      // Determine if we've crossed the threshold to trigger delete. A
+      // non-finite threshold or zero-width viewport made this comparison
+      // meaningless; clamp both sides.
+      final double screenWidth = MediaQuery.sizeOf(context).width;
+      final threshold = widget.deleteThreshold.isFinite
+          ? widget.deleteThreshold.clamp(0.05, 1.0)
+          : 0.4;
+      _willDelete =
+          screenWidth > 0 && (_dragOffset.abs() / screenWidth) > threshold;
     });
   }
 
   void _onPanEnd(DragEndDetails details) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    
+    final double screenWidth = MediaQuery.sizeOf(context).width;
+    if (screenWidth <= 0) return;
+
     // Snap back or delete based on threshold and velocity
     if (_willDelete || details.velocity.pixelsPerSecond.dx < -800) {
       // Animate off screen
@@ -63,13 +76,13 @@ class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem> with Sing
         begin: _dragOffset,
         end: -screenWidth,
       ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-      
+
       slideOff.addListener(() {
         setState(() {
           _dragOffset = slideOff.value;
         });
       });
-      
+
       _controller.forward(from: 0.0).then((_) {
         widget.onDelete();
       });
@@ -79,57 +92,74 @@ class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem> with Sing
         begin: _dragOffset,
         end: 0.0,
       ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
-      
+
       snapBack.addListener(() {
         setState(() {
           _dragOffset = snapBack.value;
         });
       });
-      
+
       _controller.forward(from: 0.0);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.sizeOf(context).width;
     // How much the item is currently swiped out (0.0 to 1.0+)
-    final double swipePercent = _dragOffset.abs() / MediaQuery.of(context).size.width;
-    
-    return GestureDetector(
-      onPanUpdate: _onPanUpdate,
-      onPanEnd: _onPanEnd,
-      onPanCancel: () => _onPanEnd(DragEndDetails()),
-      child: Stack(
-        children: [
-          // 1. The Background Action Layer (Revealed as you swipe)
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: _willDelete 
-                    ? widget.backgroundColor 
-                    : widget.backgroundColor.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(SBRadius.md),
-              ),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 20.0),
-                  child: Transform.scale(
-                    // Pop the icon when it crosses the deletion threshold
-                    scale: _willDelete ? 1.2 : 0.8 + (swipePercent * 0.4).clamp(0.0, 0.2),
-                    child: widget.backgroundIcon,
+    final double swipePercent = screenWidth <= 0
+        ? 0.0
+        : _dragOffset.abs() / screenWidth;
+
+    return Semantics(
+      container: true,
+      hint: 'Swipe left to delete',
+      customSemanticsActions: {
+        const CustomSemanticsAction(label: 'Delete'): widget.onDelete,
+      },
+      child: GestureDetector(
+        onPanUpdate: _onPanUpdate,
+        onPanEnd: _onPanEnd,
+        onPanCancel: () {
+          setState(() {
+            _dragOffset = 0;
+            _willDelete = false;
+          });
+        },
+        child: Stack(
+          children: [
+            // 1. The Background Action Layer (Revealed as you swipe)
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _willDelete
+                      ? widget.backgroundColor
+                      : widget.backgroundColor.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(SBRadius.md),
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 20.0),
+                    child: Transform.scale(
+                      // Pop the icon when it crosses the deletion threshold
+                      scale: _willDelete
+                          ? 1.2
+                          : 0.8 + (swipePercent * 0.4).clamp(0.0, 0.2),
+                      child: widget.backgroundIcon,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          
-          // 2. The Actual Foreground Item (Shifts left based on drag)
-          Transform.translate(
-            offset: Offset(_dragOffset, 0),
-            child: widget.child,
-          ),
-        ],
+
+            // 2. The Actual Foreground Item (Shifts left based on drag)
+            Transform.translate(
+              offset: Offset(_dragOffset, 0),
+              child: widget.child,
+            ),
+          ],
+        ),
       ),
     );
   }

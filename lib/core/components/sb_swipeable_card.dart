@@ -80,8 +80,10 @@ class SbSwipeableCard extends StatelessWidget {
       child: child,
     );
 
-    final label = semanticsLabel;
-    if (label == null) return dismissible;
-    return Semantics(label: label, child: dismissible);
+    final label = semanticsLabel?.trim();
+    if (label == null || label.isEmpty) return dismissible;
+    // Swipe instructions belong in the hint: keeping the card content as the
+    // label would hide what the row actually is.
+    return Semantics(container: true, hint: label, child: dismissible);
   }
 }

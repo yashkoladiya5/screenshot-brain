@@ -30,7 +30,11 @@ class _SbSlideActionState extends State<SbSlideAction>
   bool _reduceMotion = false;
 
   static const double _thumbPadding = 4.0;
-  double get _thumbSize => widget.height - (_thumbPadding * 2);
+
+  double get _effectiveHeight =>
+      widget.height.isFinite && widget.height > 8 ? widget.height : 8.0;
+
+  double get _thumbSize => _effectiveHeight - (_thumbPadding * 2);
 
   @override
   void initState() {
@@ -74,6 +78,10 @@ class _SbSlideActionState extends State<SbSlideAction>
       _dragPosition += details.delta.dx;
       _dragPosition = _dragPosition.clamp(0.0, maxDrag);
     });
+  }
+
+  void _onHorizontalDragCancel() {
+    if (!_isLoading) _animateToZero();
   }
 
   Future<void> _onHorizontalDragEnd(DragEndDetails details) async {
@@ -129,8 +137,8 @@ class _SbSlideActionState extends State<SbSlideAction>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final height = widget.height < 8 ? 8.0 : widget.height;
-    final thumbSize = height - (_thumbPadding * 2);
+    final height = _effectiveHeight;
+    final thumbSize = _thumbSize;
 
     return Semantics(
       container: true,
@@ -139,6 +147,9 @@ class _SbSlideActionState extends State<SbSlideAction>
       customSemanticsActions: {
         CustomSemanticsAction(label: widget.text): _complete,
       },
+      // The label and value replace the visual text; the custom action above
+      // still exposes the completion to assistive technology.
+      excludeSemantics: true,
       child: Container(
         key: _containerKey,
         height: height,
@@ -177,6 +188,7 @@ class _SbSlideActionState extends State<SbSlideAction>
                 child: GestureDetector(
                   onHorizontalDragUpdate: _onHorizontalDragUpdate,
                   onHorizontalDragEnd: _onHorizontalDragEnd,
+                  onHorizontalDragCancel: _onHorizontalDragCancel,
                   child: Container(
                     width: thumbSize,
                     height: thumbSize,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 class SbSlideToAction extends StatefulWidget {
   final VoidCallback onActionCompleted;
@@ -13,7 +14,11 @@ class SbSlideToAction extends StatefulWidget {
     super.key,
     required this.onActionCompleted,
     this.text = 'Slide to confirm',
-    this.icon = const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 20),
+    this.icon = const Icon(
+      Icons.arrow_forward_ios,
+      color: Colors.white,
+      size: 20,
+    ),
     this.width = 300.0,
     this.height = 60.0,
     this.baseColor = Colors.black12,
@@ -24,7 +29,8 @@ class SbSlideToAction extends StatefulWidget {
   State<SbSlideToAction> createState() => _SbSlideToActionState();
 }
 
-class _SbSlideToActionState extends State<SbSlideToAction> with SingleTickerProviderStateMixin {
+class _SbSlideToActionState extends State<SbSlideToAction>
+    with SingleTickerProviderStateMixin {
   double _dragPosition = 0.0;
   bool _isCompleted = false;
   late AnimationController _springController;
@@ -37,7 +43,7 @@ class _SbSlideToActionState extends State<SbSlideToAction> with SingleTickerProv
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    
+
     _springController.addListener(() {
       setState(() {
         _dragPosition = _springAnimation.value;
@@ -51,20 +57,27 @@ class _SbSlideToActionState extends State<SbSlideToAction> with SingleTickerProv
     super.dispose();
   }
 
+  double get _width =>
+      widget.width.isFinite && widget.width > 0 ? widget.width : 0.0;
+
+  double get _height =>
+      widget.height.isFinite && widget.height > 0 ? widget.height : 0.0;
+
+  double get _maxDrag {
+    final value = _width - _height;
+    return value > 0 ? value : 0.0;
+  }
+
   void _onPanUpdate(DragUpdateDetails details) {
-    if (_isCompleted) return;
-    
+    if (_isCompleted || _maxDrag <= 0) return;
+
     setState(() {
       _dragPosition += details.delta.dx;
-      
       // Clamp between 0 and max sliding distance (width - height)
       if (_dragPosition < 0) {
         _dragPosition = 0;
-      }
-      
-      final maxDrag = widget.width - widget.height;
-      if (_dragPosition > maxDrag) {
-        _dragPosition = maxDrag;
+      } else if (_dragPosition > _maxDrag) {
+        _dragPosition = _maxDrag;
       }
     });
   }
@@ -72,14 +85,19 @@ class _SbSlideToActionState extends State<SbSlideToAction> with SingleTickerProv
   void _onPanEnd(DragEndDetails details) {
     if (_isCompleted) return;
 
-    final maxDrag = widget.width - widget.height;
-    
+    final maxDrag = _maxDrag;
+    if (maxDrag <= 0) return;
+
     // If dragged past 80%, complete it
     if (_dragPosition > maxDrag * 0.8) {
-      _springAnimation = Tween<double>(begin: _dragPosition, end: maxDrag).animate(
-        CurvedAnimation(parent: _springController, curve: Curves.easeOutCubic)
-      );
-      
+      _springAnimation = Tween<double>(begin: _dragPosition, end: maxDrag)
+          .animate(
+            CurvedAnimation(
+              parent: _springController,
+              curve: Curves.easeOutCubic,
+            ),
+          );
+
       _springController.forward(from: 0.0).then((_) {
         setState(() {
           _isCompleted = true;
@@ -89,7 +107,7 @@ class _SbSlideToActionState extends State<SbSlideToAction> with SingleTickerProv
     } else {
       // Snap back to zero
       _springAnimation = Tween<double>(begin: _dragPosition, end: 0.0).animate(
-        CurvedAnimation(parent: _springController, curve: Curves.elasticOut)
+        CurvedAnimation(parent: _springController, curve: Curves.elasticOut),
       );
       _springController.forward(from: 0.0);
     }
@@ -97,73 +115,84 @@ class _SbSlideToActionState extends State<SbSlideToAction> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final maxDrag = widget.width - widget.height;
-    final opacity = 1.0 - (_dragPosition / maxDrag).clamp(0.0, 1.0);
+    final maxDrag = _maxDrag;
+    final progress = maxDrag <= 0 ? 0.0 : _dragPosition / maxDrag;
+    final opacity = 1.0 - progress.clamp(0.0, 1.0);
 
-    return Container(
-      width: widget.width,
-      height: widget.height,
-      decoration: BoxDecoration(
-        color: widget.baseColor,
-        borderRadius: BorderRadius.circular(widget.height / 2),
-      ),
-      child: Stack(
-        children: [
-          // Background Text
-          Center(
-            child: Opacity(
-              opacity: opacity,
-              child: Text(
-                widget.text,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
+    return Semantics(
+      container: true,
+      label: widget.text,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: widget.text): () {
+          if (!_isCompleted) widget.onActionCompleted();
+        },
+      },
+      excludeSemantics: true,
+      child: Container(
+        width: _width,
+        height: _height,
+        decoration: BoxDecoration(
+          color: widget.baseColor,
+          borderRadius: BorderRadius.circular(_height / 2),
+        ),
+        child: Stack(
+          children: [
+            // Background Text
+            Center(
+              child: Opacity(
+                opacity: opacity,
+                child: Text(
+                  widget.text,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black54,
+                  ),
                 ),
               ),
             ),
-          ),
-          
-          // The filled track that follows the slider
-          Container(
-            width: _dragPosition + widget.height,
-            height: widget.height,
-            decoration: BoxDecoration(
-              color: widget.slideColor.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(widget.height / 2),
+
+            // The filled track that follows the slider
+            Container(
+              width: _dragPosition + _height,
+              height: _height,
+              decoration: BoxDecoration(
+                color: widget.slideColor.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(_height / 2),
+              ),
             ),
-          ),
-          
-          // The Draggable Button
-          Positioned(
-            left: _dragPosition,
-            top: 0,
-            bottom: 0,
-            child: GestureDetector(
-              onPanUpdate: _onPanUpdate,
-              onPanEnd: _onPanEnd,
-              child: Container(
-                width: widget.height,
-                height: widget.height,
-                decoration: BoxDecoration(
-                  color: widget.slideColor,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: widget.slideColor.withValues(alpha: 0.4),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    )
-                  ]
-                ),
-                child: Center(
-                  child: _isCompleted 
-                      ? const Icon(Icons.check, color: Colors.white)
-                      : widget.icon,
+
+            // The Draggable Button
+            Positioned(
+              left: _dragPosition,
+              top: 0,
+              bottom: 0,
+              child: GestureDetector(
+                onPanUpdate: _onPanUpdate,
+                onPanEnd: _onPanEnd,
+                child: Container(
+                  width: _height,
+                  height: _height,
+                  decoration: BoxDecoration(
+                    color: widget.slideColor,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: widget.slideColor.withValues(alpha: 0.4),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: _isCompleted
+                        ? const Icon(Icons.check, color: Colors.white)
+                        : widget.icon,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

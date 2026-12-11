@@ -57,7 +57,9 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
     _maxRightOffset = (widget.rightActions?.length ?? 0) * _actionWidth;
   }
 
-  double get _actionWidth => widget.actionWidth < 0 ? 0.0 : widget.actionWidth;
+  double get _actionWidth => widget.actionWidth.isFinite
+      ? (widget.actionWidth < 0 ? 0.0 : widget.actionWidth)
+      : 0.0;
 
   @override
   void didChangeDependencies() {
@@ -103,6 +105,14 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
       } else if (_dragOffset < -_maxRightOffset) {
         _dragOffset = -_maxRightOffset + (_dragOffset + _maxRightOffset) * 0.2;
       }
+    });
+  }
+
+  void _onHorizontalDragCancel() {
+    if (!_isDragging) return;
+    setState(() {
+      _isDragging = false;
+      _dragOffset = 0;
     });
   }
 
@@ -219,6 +229,7 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
             onHorizontalDragStart: _onHorizontalDragStart,
             onHorizontalDragUpdate: _onHorizontalDragUpdate,
             onHorizontalDragEnd: _onHorizontalDragEnd,
+            onHorizontalDragCancel: _onHorizontalDragCancel,
             child: Transform.translate(
               offset: Offset(displayOffset, 0),
               child: Container(
@@ -227,7 +238,9 @@ class _SbSwipeToActionState extends State<SbSwipeToAction>
                   boxShadow: displayOffset != 0
                       ? [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.shadow.withValues(alpha: 0.1),
                             blurRadius: 10,
                             offset: Offset(displayOffset > 0 ? 5 : -5, 0),
                           ),
