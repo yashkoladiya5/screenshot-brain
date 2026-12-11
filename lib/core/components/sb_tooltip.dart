@@ -49,8 +49,11 @@ class SbTooltip extends StatelessWidget {
     // Tooltip renders its own semantics node. Suppress it and announce the
     // explicit label instead so assistive tech does not read the message
     // twice for icon-only controls.
+    // A blank message must not create an empty semantics node that focus can
+    // land on with nothing to announce.
+    final label = (semanticLabel ?? message).trim();
     return Semantics(
-      label: semanticLabel ?? message,
+      label: label.isEmpty ? null : label,
       child: Tooltip(
         message: message,
         preferBelow: preferBelow,

@@ -28,13 +28,16 @@ class SbBottomSheetHandle extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    // Negative/NaN dimensions assert inside Container.
+    final pillWidth = width.isFinite && width > 0 ? width : 0.0;
+    final pillHeight = height.isFinite && height > 0 ? height : 0.0;
     final handle = Container(
       width: double.infinity,
       alignment: Alignment.center,
       padding: padding,
       child: Container(
-        width: width,
-        height: height,
+        width: pillWidth,
+        height: pillHeight,
         decoration: BoxDecoration(
           color: color ?? colorScheme.outlineVariant.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(SBRadius.full),
@@ -42,8 +45,10 @@ class SbBottomSheetHandle extends StatelessWidget {
       ),
     );
 
-    final label = semanticLabel;
-    if (label == null) return ExcludeSemantics(child: handle);
+    final label = semanticLabel?.trim();
+    if (label == null || label.isEmpty) {
+      return ExcludeSemantics(child: handle);
+    }
     return Semantics(label: label, child: handle);
   }
 }

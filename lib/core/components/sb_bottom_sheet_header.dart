@@ -29,6 +29,10 @@ class SbBottomSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    // A whitespace-only subtitle used to render an empty line and announce
+    // nothing between the title and the actions.
+    final trimmedSubtitle = subtitle?.trim();
+    final hasSubtitle = trimmedSubtitle != null && trimmedSubtitle.isNotEmpty;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -75,10 +79,10 @@ class SbBottomSheetHeader extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (subtitle != null) ...[
+                    if (hasSubtitle) ...[
                       const SizedBox(height: SBSpacing.xxs),
                       Text(
-                        subtitle!,
+                        trimmedSubtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(

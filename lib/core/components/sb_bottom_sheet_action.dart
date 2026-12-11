@@ -16,6 +16,9 @@ class SbBottomSheetAction extends StatelessWidget {
   /// Optional screen-reader hint explaining what the action does.
   final String? semanticHint;
 
+  /// Optional label replacing [label] in the semantics tree.
+  final String? semanticLabel;
+
   const SbBottomSheetAction({
     super.key,
     required this.label,
@@ -25,6 +28,7 @@ class SbBottomSheetAction extends StatelessWidget {
     this.enabled = true,
     this.trailing,
     this.semanticHint,
+    this.semanticLabel,
   });
 
   @override
@@ -50,7 +54,7 @@ class SbBottomSheetAction extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: label,
+      label: semanticLabel ?? label,
       hint: semanticHint,
       onTap: enabled ? handleTap : null,
       excludeSemantics: true,

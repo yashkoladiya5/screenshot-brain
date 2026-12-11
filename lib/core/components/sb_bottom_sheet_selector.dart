@@ -153,10 +153,12 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final option = options[index];
                       final isSelected = option.value == selectedValue;
-                      final label =
-                          option.subtitle == null || option.subtitle!.isEmpty
-                          ? option.label
-                          : '${option.label}. ${option.subtitle}';
+                      final subtitle = option.subtitle?.trim();
+                      final hasSubtitle =
+                          subtitle != null && subtitle.isNotEmpty;
+                      final label = hasSubtitle
+                          ? '${option.label}. $subtitle'
+                          : option.label;
 
                       return Semantics(
                         button: true,
@@ -189,9 +191,9 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
                                   : FontWeight.normal,
                             ),
                           ),
-                          subtitle: option.subtitle != null
+                          subtitle: hasSubtitle
                               ? Text(
-                                  option.subtitle!,
+                                  subtitle,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall?.copyWith(
