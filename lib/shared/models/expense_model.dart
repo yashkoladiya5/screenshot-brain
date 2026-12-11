@@ -67,7 +67,9 @@ extension ExpenseModelBatch on Iterable<ExpenseModel> {
       final amount = row.amount;
       if (amount != null && amount.isFinite) total += amount;
     }
-    return total;
+    // Pathological OCR magnitudes can overflow the double sum to Infinity;
+    // callers format this total, and no currency formatter handles Infinity.
+    return total.isFinite ? total : 0;
   }
 
   /// The rows dated in [month] (by effective date), newest first.

@@ -203,9 +203,11 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
             itemCount: filtered.length,
             itemBuilder: (context, index) {
               final screenshot = filtered[index];
-              final catColor = screenshotCategoryStyle(
-                screenshot.categoryDisplay,
-              ).color;
+              // Color by the same bucket the filter chips use; styling the
+              // raw display label gave an unknown category a different dot
+              // colour than the chip that selected it.
+              final bucket = effectiveCategoryOf(screenshot.category);
+              final catColor = screenshotCategoryStyle(bucket).color;
               return SbCard(
                 padding: EdgeInsets.zero,
                 semanticLabel:
@@ -270,6 +272,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                               Expanded(
                                 child: Text(
                                   screenshot.categoryDisplay,
+                                  maxLines: 1,
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(color: catColor),
                                   overflow: TextOverflow.ellipsis,

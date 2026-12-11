@@ -103,7 +103,8 @@ double expenseCsvTotal(Iterable<ExpenseItem> expenses) {
     // non-finite, which no currency formatter can render.
     if (amount != null && amount.isFinite) total += amount;
   }
-  return total.roundTo(2);
+  // A sum that overflowed to Infinity cannot be formatted or round-tripped.
+  return total.isFinite ? total.roundTo(2) : 0;
 }
 
 /// Number of rows [buildExpenseCsv] would emit, excluding the header.

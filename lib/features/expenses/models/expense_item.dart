@@ -60,6 +60,16 @@ class ExpenseItem {
     return trimmed.isEmpty ? 'Other' : trimmed;
   }
 
+  /// Lowercased, whitespace-collapsed haystack for the in-memory expense
+  /// search. Centralising it keeps merchant/category/description matching
+  /// consistent and lets a multi-word query match text that OCR wrapped
+  /// across lines.
+  String get searchHaystack => [
+    merchant ?? '',
+    category ?? '',
+    description ?? '',
+  ].join(' ').toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
   String get dateDisplay {
     final date = expenseDate;
     if (date == null) return 'N/A';

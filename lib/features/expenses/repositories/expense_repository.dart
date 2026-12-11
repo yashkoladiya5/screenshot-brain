@@ -73,15 +73,15 @@ class ExpenseRepository {
     // one ("   ", from a cleared field that never fired onChanged) skipped the
     // early return and searched for a literal space - which drops every
     // merchant without one. Normalise before deciding.
-    final normalized = query.trim();
+    final normalized = query.trim().toLowerCase().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
     if (normalized.isEmpty) return getAllExpenses();
-    final lowerQuery = normalized.toLowerCase();
     final all = await getAllExpenses();
-    return all.where((e) {
-      return (e.merchant?.toLowerCase().contains(lowerQuery) ?? false) ||
-          (e.category?.toLowerCase().contains(lowerQuery) ?? false) ||
-          (e.description?.toLowerCase().contains(lowerQuery) ?? false);
-    }).toList();
+    return all
+        .where((expense) => expense.searchHaystack.contains(normalized))
+        .toList();
   }
 
   Future<double> getTotalExpenses() async {
@@ -95,7 +95,8 @@ class ExpenseRepository {
     }
     // Sum-then-round, like ExpenseSnapshot: a caller comparing this against a
     // displayed total would otherwise see 334.55999999999995 vs 334.56.
-    return total.roundTo(2);
+    // A sum that overflows to Infinity must not reach `roundTo`.
+    return total.isFinite ? total.roundTo(2) : 0;
   }
 
   Future<Map<String, double>> getExpensesByCategory() async {
@@ -106,6 +107,8 @@ class ExpenseRepository {
       // invisible bucket next to 'Other' (model getters already trim, and
       // AnalyticsService buckets on the trimmed value).
       final category = (e.category ?? '').trim();
+      // 'Other' matches the expense UI's categoryDisplay and the provider's
+      // fallback bucket.
       final cat = category.isEmpty ? 'Other' : category;
       final amount = e.amount;
       // Non-finite OCR amounts would make the whole category (and the total

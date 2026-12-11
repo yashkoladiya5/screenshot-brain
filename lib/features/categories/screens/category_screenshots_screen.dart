@@ -61,10 +61,16 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
             screenshotsAsync.maybeWhen(
               data: (items) => Padding(
                 padding: const EdgeInsets.only(left: SBSpacing.sm),
-                child: Text(
-                  '${items.length}',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: context.sb.textSecondary,
+                child: Semantics(
+                  label:
+                      '${items.length} '
+                      'screenshot${items.length == 1 ? '' : 's'}',
+                  excludeSemantics: true,
+                  child: Text(
+                    '${items.length}',
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: context.sb.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -143,18 +149,24 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
                   itemCount: screenshots.length,
                   itemBuilder: (context, index) {
                     final screenshot = screenshots[index];
+                    void open() => context.push(
+                      AppRoutes.viewer(
+                        screenshot.id.toString(),
+                        category: categoryName,
+                      ),
+                    );
                     return Semantics(
                       button: true,
                       label:
                           '$categoryName screenshot from '
                           '${screenshot.createdAt.formatted}',
+                      // The label replaces the image subtree, and the tap
+                      // action must live on this node: the previous button
+                      // role had no action of its own.
+                      onTap: open,
+                      excludeSemantics: true,
                       child: GestureDetector(
-                        onTap: () => context.push(
-                          AppRoutes.viewer(
-                            screenshot.id.toString(),
-                            category: categoryName,
-                          ),
-                        ),
+                        onTap: open,
                         child: Hero(
                           tag: 'screenshot_${screenshot.id}',
                           child: ClipRRect(
