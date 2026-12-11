@@ -149,15 +149,26 @@ class _SbLissajousPlotterState extends State<SbLissajousPlotter>
     super.dispose();
   }
 
+  double get _size =>
+      widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+
+  double get _speed => widget.speed.isFinite && widget.speed > 0
+      ? widget.speed.clamp(0.0, 10.0)
+      : 0.0;
+
+  int get _maxPoints => widget.maxPoints < 1 ? 1 : widget.maxPoints;
+
   Offset _penAt(double t) => SbLissajousPlotter.penAt(
-    t: t,
-    size: widget.size,
-    freqX: widget.freqX,
-    freqY: widget.freqY,
-    phase: _phase,
-    decayX: widget.decayX,
-    decayY: widget.decayY,
-    amplitudeFactor: widget.amplitudeFactor,
+    t: t.isFinite ? t : 0,
+    size: _size,
+    freqX: widget.freqX.isFinite ? widget.freqX : 0,
+    freqY: widget.freqY.isFinite ? widget.freqY : 0,
+    phase: _phase.isFinite ? _phase : 0,
+    decayX: widget.decayX.isFinite ? widget.decayX : 0,
+    decayY: widget.decayY.isFinite ? widget.decayY : 0,
+    amplitudeFactor: widget.amplitudeFactor.isFinite
+        ? widget.amplitudeFactor.clamp(0.0, 0.5)
+        : 0.42,
   );
 
   void _onTick(Duration elapsed) {
@@ -165,7 +176,7 @@ class _SbLissajousPlotterState extends State<SbLissajousPlotter>
         ? 1 / 60
         : (elapsed - _lastElapsed).inMicroseconds / 1e6;
     _lastElapsed = elapsed;
-    dt = dt.clamp(0.0001, 1 / 30) * widget.speed;
+    dt = dt.clamp(0.0001, 1 / 30) * _speed;
 
     final double t0 = _t;
     _t += dt;
@@ -181,8 +192,8 @@ class _SbLissajousPlotterState extends State<SbLissajousPlotter>
       _lastSampleT = s;
       s += _sampleDt;
     }
-    if (_trail.length > widget.maxPoints) {
-      _trail.removeRange(0, _trail.length - widget.maxPoints);
+    if (_trail.length > _maxPoints) {
+      _trail.removeRange(0, _trail.length - _maxPoints);
     }
 
     setState(() {});
@@ -204,7 +215,10 @@ class _SbLissajousPlotterState extends State<SbLissajousPlotter>
       // asserted instead of the plot simply not moving.
       _phase =
           _phase +
-          d.delta.dx / (widget.size <= 0 ? 1.0 : widget.size) * 2 * math.pi;
+          (d.delta.dx.isFinite ? d.delta.dx : 0) /
+              (_size <= 0 ? 1.0 : _size) *
+              2 *
+              math.pi;
       _lastSampleT = -1e9; // resync sampling to avoid a jump
     });
     widget.onPhaseChanged?.call(_phase);
@@ -213,53 +227,58 @@ class _SbLissajousPlotterState extends State<SbLissajousPlotter>
   @override
   Widget build(BuildContext context) {
     final Offset pen = _penAt(_t);
-    return ClipRect(
-      child: SizedBox(
-        width: widget.size,
-        height: widget.size,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.interactive ? _rewind : null,
-          onHorizontalDragUpdate: _handlePanUpdate,
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _LissajousPainter(
-                    trail: List<Offset>.from(_trail),
-                    lineColor: widget.lineColor,
-                    backgroundColor: widget.backgroundColor,
-                    maxPoints: widget.maxPoints,
+    return Semantics(
+      container: true,
+      label: 'Lissajous plot',
+      hint: widget.interactive ? 'Drag to change phase, tap to rewind' : null,
+      child: ClipRect(
+        child: SizedBox(
+          width: _size,
+          height: _size,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.interactive ? _rewind : null,
+            onHorizontalDragUpdate: _handlePanUpdate,
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _LissajousPainter(
+                      trail: List<Offset>.from(_trail),
+                      lineColor: widget.lineColor,
+                      backgroundColor: widget.backgroundColor,
+                      maxPoints: _maxPoints,
+                    ),
                   ),
                 ),
-              ),
-              // Pen marker as a real widget so its geometry is assertable.
-              Positioned(
-                left: pen.dx - 5,
-                top: pen.dy - 5,
-                child: IgnorePointer(
-                  child: KeyedSubtree(
-                    key: widget.penKey,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: widget.penColor,
-                        boxShadow: [
-                          BoxShadow(
-                            color: widget.penColor.withValues(alpha: 0.6),
-                            blurRadius: 8,
-                            spreadRadius: 2,
-                          ),
-                        ],
+                // Pen marker as a real widget so its geometry is assertable.
+                Positioned(
+                  left: pen.dx - 5,
+                  top: pen.dy - 5,
+                  child: IgnorePointer(
+                    child: KeyedSubtree(
+                      key: widget.penKey,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: widget.penColor,
+                          boxShadow: [
+                            BoxShadow(
+                              color: widget.penColor.withValues(alpha: 0.6),
+                              blurRadius: 8,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

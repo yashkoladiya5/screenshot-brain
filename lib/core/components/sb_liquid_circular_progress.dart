@@ -41,8 +41,7 @@ class _SbLiquidCircularProgressState extends State<SbLiquidCircularProgress>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -60,56 +59,65 @@ class _SbLiquidCircularProgressState extends State<SbLiquidCircularProgress>
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: widget.size,
-      height: widget.size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: widget.backgroundColor,
-        border: Border.all(
-          color: widget.borderColor,
-          width: widget.borderWidth,
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final borderWidth = widget.borderWidth.isFinite && widget.borderWidth > 0
+        ? widget.borderWidth.clamp(0.0, size / 2)
+        : 0.0;
+    final progress = widget.progress.isFinite
+        ? widget.progress.clamp(0.0, 1.0)
+        : 0.0;
+    return Semantics(
+      label: 'Progress',
+      value: '${(progress * 100).round()}%',
+      excludeSemantics: true,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: widget.backgroundColor,
+          border: Border.all(color: widget.borderColor, width: borderWidth),
         ),
-      ),
-      // Clip to circle so the liquid doesn't spill out of the bounds
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // The Liquid Wave
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              return CustomPaint(
-                size: Size(widget.size, widget.size),
-                painter: _LiquidCirclePainter(
-                  progress: widget.progress.clamp(0.0, 1.0),
-                  animationValue: _controller.value,
-                  liquidColor: widget.liquidColor,
-                ),
-              );
-            },
-          ),
-
-          // The text overlay indicating percentage
-          Text(
-            // Rounds rather than truncates: 0.29 of fill printed 28 percent
-            // while the liquid level it labels was drawn at 29.
-            '${(widget.progress.clamp(0.0, 1.0) * 100).round()}%',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              shadows: [
-                Shadow(
-                  color: Colors.black45,
-                  blurRadius: 4,
-                  offset: Offset(1, 1),
-                ),
-              ],
+        // Clip to circle so the liquid doesn't spill out of the bounds
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // The Liquid Wave
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return CustomPaint(
+                  size: Size(size, size),
+                  painter: _LiquidCirclePainter(
+                    progress: progress,
+                    animationValue: _controller.value,
+                    liquidColor: widget.liquidColor,
+                  ),
+                );
+              },
             ),
-          ),
-        ],
+
+            // The text overlay indicating percentage
+            Text(
+              // Rounds rather than truncates: 0.29 of fill printed 28 percent
+              // while the liquid level it labels was drawn at 29.
+              '${(progress * 100).round()}%',
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                shadows: [
+                  Shadow(
+                    color: Colors.black45,
+                    blurRadius: 4,
+                    offset: Offset(1, 1),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -128,6 +136,7 @@ class _LiquidCirclePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     final paint = Paint()
       ..color = liquidColor
       ..style = PaintingStyle.fill;

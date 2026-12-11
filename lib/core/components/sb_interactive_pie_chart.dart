@@ -17,7 +17,8 @@ class SbPieChartData {
 class SbInteractivePieChart extends StatefulWidget {
   final List<SbPieChartData> data;
   final double size;
-  final double donutWidth; // If > 0, it's a donut chart. If 0, it's a pie chart.
+  final double
+  donutWidth; // If > 0, it's a donut chart. If 0, it's a pie chart.
 
   const SbInteractivePieChart({
     super.key,
@@ -30,9 +31,20 @@ class SbInteractivePieChart extends StatefulWidget {
   State<SbInteractivePieChart> createState() => _SbInteractivePieChartState();
 }
 
-class _SbInteractivePieChartState extends State<SbInteractivePieChart> with SingleTickerProviderStateMixin {
+class _SbInteractivePieChartState extends State<SbInteractivePieChart>
+    with SingleTickerProviderStateMixin {
   int? _selectedIndex;
   late AnimationController _controller;
+
+  double get _size =>
+      widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+
+  double get _donutWidth {
+    final width = widget.donutWidth.isFinite && widget.donutWidth > 0
+        ? widget.donutWidth
+        : 0.0;
+    return width > _size / 2 ? _size / 2 : width;
+  }
 
   @override
   void initState() {
@@ -60,18 +72,18 @@ class _SbInteractivePieChartState extends State<SbInteractivePieChart> with Sing
   }
 
   void _onTapDown(TapDownDetails details) {
-    final center = Offset(widget.size / 2, widget.size / 2);
+    final center = Offset(_size / 2, _size / 2);
     final position = details.localPosition;
     final dx = position.dx - center.dx;
     final dy = position.dy - center.dy;
-    
+
     // Calculate distance from center
     final distance = math.sqrt(dx * dx + dy * dy);
-    
+
     // Check if outside pie chart or inside donut hole
-    final outerRadius = widget.size / 2;
-    final innerRadius = widget.donutWidth > 0 ? outerRadius - widget.donutWidth : 0.0;
-    
+    final outerRadius = _size / 2;
+    final innerRadius = _donutWidth > 0 ? outerRadius - _donutWidth : 0.0;
+
     if (distance > outerRadius || distance < innerRadius) {
       setState(() {
         _selectedIndex = null;
@@ -89,9 +101,10 @@ class _SbInteractivePieChartState extends State<SbInteractivePieChart> with Sing
 
     // Calculate which segment was tapped
     double total = 0;
-    for (var d in widget.data) {
-      total += d.value;
+    for (final d in widget.data) {
+      if (d.value.isFinite && d.value > 0) total += d.value;
     }
+    if (total <= 0) return;
 
     double currentAngle = 0;
     for (int i = 0; i < widget.data.length; i++) {
@@ -108,30 +121,41 @@ class _SbInteractivePieChartState extends State<SbInteractivePieChart> with Sing
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final summary = widget.data
+        .map(
+          (d) =>
+              '${d.label} ${d.value.isFinite ? d.value.toStringAsFixed(0) : 0}',
+        )
+        .join(', ');
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GestureDetector(
-          onTapDown: _onTapDown,
-          child: SizedBox(
-            width: widget.size,
-            height: widget.size,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                return CustomPaint(
-                  size: Size(widget.size, widget.size),
-                  painter: _PieChartPainter(
-                    data: widget.data,
-                    selectedIndex: _selectedIndex,
-                    progress: CurvedAnimation(
-                      parent: _controller,
-                      curve: Curves.easeOutCubic,
-                    ).value,
-                    donutWidth: widget.donutWidth,
-                  ),
-                );
-              },
+        Semantics(
+          label: summary.isEmpty ? 'Pie chart' : 'Pie chart. $summary',
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTapDown: _onTapDown,
+            child: SizedBox(
+              width: _size,
+              height: _size,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  return CustomPaint(
+                    size: Size(_size, _size),
+                    painter: _PieChartPainter(
+                      data: widget.data,
+                      selectedIndex: _selectedIndex,
+                      progress: CurvedAnimation(
+                        parent: _controller,
+                        curve: Curves.easeOutCubic,
+                      ).value,
+                      donutWidth: _donutWidth,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -144,9 +168,11 @@ class _SbInteractivePieChartState extends State<SbInteractivePieChart> with Sing
           children: List.generate(widget.data.length, (index) {
             final item = widget.data[index];
             final isSelected = _selectedIndex == index;
-            
+
             return AnimatedOpacity(
-              duration: const Duration(milliseconds: 200),
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
               opacity: _selectedIndex == null || isSelected ? 1.0 : 0.4,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -163,7 +189,9 @@ class _SbInteractivePieChartState extends State<SbInteractivePieChart> with Sing
                   Text(
                     item.label,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ],
@@ -197,10 +225,10 @@ class _PieChartPainter extends CustomPainter {
     final baseRadius = size.width / 2;
 
     double total = 0;
-    for (var d in data) {
-      total += d.value;
+    for (final d in data) {
+      if (d.value.isFinite && d.value > 0) total += d.value;
     }
-    if (total == 0) return;
+    if (total <= 0) return;
 
     double startAngle = -math.pi / 2; // 12 o'clock
 
@@ -212,16 +240,19 @@ class _PieChartPainter extends CustomPainter {
 
       // Outer radius increases slightly if selected
       final radius = baseRadius + (isSelected ? 8.0 : 0.0);
-      
+
       final paint = Paint()
         ..color = isFaded ? item.color.withValues(alpha: 0.4) : item.color
         ..style = donutWidth > 0 ? PaintingStyle.stroke : PaintingStyle.fill;
-        
+
       if (donutWidth > 0) {
         paint.strokeWidth = donutWidth + (isSelected ? 4.0 : 0.0);
         // Draw arc for donut
         canvas.drawArc(
-          Rect.fromCircle(center: center, radius: radius - (paint.strokeWidth / 2)),
+          Rect.fromCircle(
+            center: center,
+            radius: radius - (paint.strokeWidth / 2),
+          ),
           startAngle,
           sweepAngle,
           false,
@@ -245,8 +276,8 @@ class _PieChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PieChartPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-           oldDelegate.selectedIndex != selectedIndex ||
-           oldDelegate.data != data ||
-           oldDelegate.donutWidth != donutWidth;
+        oldDelegate.selectedIndex != selectedIndex ||
+        oldDelegate.data != data ||
+        oldDelegate.donutWidth != donutWidth;
   }
 }

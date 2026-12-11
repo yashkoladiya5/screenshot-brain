@@ -37,8 +37,7 @@ class _SbCircularLiquidProgressState extends State<SbCircularLiquidProgress>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_reduceMotion) {
       _controller
         ..stop()
@@ -56,36 +55,45 @@ class _SbCircularLiquidProgressState extends State<SbCircularLiquidProgress>
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: widget.size,
-      height: widget.size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: widget.backgroundColor,
-        border: Border.all(
-          color: widget.waveColor.withValues(alpha: 0.5),
-          width: 3,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: widget.waveColor.withValues(alpha: 0.2),
-            blurRadius: 10,
-            spreadRadius: 2,
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final progress = widget.progress.isFinite
+        ? widget.progress.clamp(0.0, 1.0)
+        : 0.0;
+    return Semantics(
+      label: 'Progress',
+      value: '${(progress * 100).round()}%',
+      excludeSemantics: true,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: widget.backgroundColor,
+          border: Border.all(
+            color: widget.waveColor.withValues(alpha: 0.5),
+            width: 3,
           ),
-        ],
-      ),
-      child: ClipOval(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return CustomPaint(
-              painter: _LiquidPainter(
-                animationValue: _controller.value,
-                progress: widget.progress,
-                color: widget.waveColor,
-              ),
-            );
-          },
+          boxShadow: [
+            BoxShadow(
+              color: widget.waveColor.withValues(alpha: 0.2),
+              blurRadius: 10,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return CustomPaint(
+                painter: _LiquidPainter(
+                  animationValue: _controller.value,
+                  progress: progress,
+                  color: widget.waveColor,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -105,7 +113,9 @@ class _LiquidPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double fillY = size.height - (size.height * progress.clamp(0.0, 1.0));
+    if (size.width <= 0 || size.height <= 0) return;
+    final safeProgress = progress.isFinite ? progress.clamp(0.0, 1.0) : 0.0;
+    final double fillY = size.height - (size.height * safeProgress);
 
     final backPaint = Paint()
       ..color = color.withValues(alpha: 0.4)
@@ -140,8 +150,8 @@ class _LiquidPainter extends CustomPainter {
     double amplitude,
     double fillY,
   ) {
-    if (progress == 0) return;
-    if (progress == 1) {
+    if (progress <= 0) return;
+    if (progress >= 1) {
       canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
       return;
     }

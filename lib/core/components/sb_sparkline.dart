@@ -27,12 +27,18 @@ class SbSparkline extends StatelessWidget {
       label: summary.isEmpty ? 'Sparkline' : 'Sparkline. $summary',
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final width = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 0.0;
+          final height = constraints.maxHeight.isFinite
+              ? constraints.maxHeight
+              : 0.0;
           return CustomPaint(
-            size: Size(constraints.maxWidth, constraints.maxHeight),
+            size: Size(width, height),
             painter: _SparklinePainter(
               data: data,
               color: lineColor,
-              lineWidth: lineWidth < 0 ? 0.0 : lineWidth,
+              lineWidth: lineWidth.isFinite && lineWidth > 0 ? lineWidth : 0.0,
             ),
           );
         },
