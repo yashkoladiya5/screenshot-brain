@@ -77,18 +77,21 @@ class SbGlassBottomSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Drag Handle
-              Container(
-                width: 40,
-                height: 5,
-                margin: const EdgeInsets.only(bottom: SBSpacing.lg),
-                decoration: BoxDecoration(
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(SBRadius.full),
+              // Drag Handle (decorative; the sheet content carries meaning)
+              ExcludeSemantics(
+                child: Container(
+                  width: 40,
+                  height: 5,
+                  margin: const EdgeInsets.only(bottom: SBSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(SBRadius.full),
+                  ),
                 ),
               ),
-              // Content
-              child,
+              // Content: Flexible lets a tall list shrink instead of
+              // overflowing the min-height column.
+              Flexible(child: child),
             ],
           ),
         ),

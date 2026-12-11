@@ -44,7 +44,7 @@ class SbGlassmorphicBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final safeHeight = height < 0 ? 0.0 : height;
+    final safeHeight = height.isFinite && height > 0 ? height : 0.0;
     final sigma = blurSigma.isFinite && blurSigma > 0 ? blurSigma : 0.0;
     return Container(
       height: safeHeight,
@@ -90,15 +90,17 @@ class SbGlassmorphicBottomSheet extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                // The drag handle indicator
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 12.0, bottom: 24.0),
-                    width: 40.0,
-                    height: 5.0,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(10.0),
+                // The drag handle indicator is decorative.
+                ExcludeSemantics(
+                  child: Center(
+                    child: Container(
+                      margin: const EdgeInsets.only(top: 12.0, bottom: 24.0),
+                      width: 40.0,
+                      height: 5.0,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
                     ),
                   ),
                 ),

@@ -5,9 +5,11 @@ class SbLiquidBottomNav extends StatefulWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
   final List<IconData> icons;
-  final Color backgroundColor;
-  final Color activeColor;
-  final Color inactiveColor;
+
+  /// Theme-resolved when null; hardcoded white stayed white in dark mode.
+  final Color? backgroundColor;
+  final Color? activeColor;
+  final Color? inactiveColor;
 
   /// Optional accessibility labels, one per icon.
   final List<String> semanticLabels;
@@ -17,9 +19,9 @@ class SbLiquidBottomNav extends StatefulWidget {
     required this.selectedIndex,
     required this.onItemSelected,
     required this.icons,
-    this.backgroundColor = Colors.white,
-    this.activeColor = Colors.blue,
-    this.inactiveColor = Colors.grey,
+    this.backgroundColor,
+    this.activeColor,
+    this.inactiveColor,
     this.semanticLabels = const [],
   });
 
@@ -68,8 +70,21 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
     super.dispose();
   }
 
+  int get _selectedIndex => widget.icons.isEmpty
+      ? 0
+      : widget.selectedIndex.clamp(0, widget.icons.length - 1);
+
   @override
   Widget build(BuildContext context) {
+    if (widget.icons.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final backgroundColor = widget.backgroundColor ?? colorScheme.surface;
+    final activeColor = widget.activeColor ?? colorScheme.primary;
+    final inactiveColor = widget.inactiveColor ?? colorScheme.onSurfaceVariant;
+    final selectedIndex = _selectedIndex;
+    final itemWidth = MediaQuery.sizeOf(context).width / widget.icons.length;
+
     return Container(
       height: 80,
       color: Colors.transparent, // Important so shadow works behind curve
@@ -83,13 +98,13 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
               // Interpolate between previous and current selected index
               final double currentIndex =
                   _previousIndex +
-                  (widget.selectedIndex - _previousIndex) *
+                  (selectedIndex - _previousIndex) *
                       Curves.easeInOutBack.transform(_controller.value);
 
               return CustomPaint(
                 size: Size(MediaQuery.of(context).size.width, 80),
                 painter: _LiquidNavPainter(
-                  backgroundColor: widget.backgroundColor,
+                  backgroundColor: backgroundColor,
                   currentIndex: currentIndex,
                   itemCount: widget.icons.length,
                 ),
@@ -103,7 +118,7 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: List.generate(widget.icons.length, (index) {
-                final bool isSelected = index == widget.selectedIndex;
+                final bool isSelected = index == selectedIndex;
 
                 final label = index < widget.semanticLabels.length
                     ? widget.semanticLabels[index]
@@ -124,9 +139,7 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
                     },
                     behavior: HitTestBehavior.opaque,
                     child: SizedBox(
-                      width:
-                          MediaQuery.of(context).size.width /
-                          widget.icons.length,
+                      width: itemWidth,
                       height: 80,
                       child: Stack(
                         alignment: Alignment.center,
@@ -154,11 +167,12 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
                                       height: 50,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: widget.activeColor,
+                                        color: activeColor,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: widget.activeColor
-                                                .withValues(alpha: 0.4),
+                                            color: activeColor.withValues(
+                                              alpha: 0.4,
+                                            ),
                                             blurRadius: 10,
                                             offset: const Offset(0, 5),
                                           ),
@@ -176,10 +190,7 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
 
                           // The inactive icon that disappears when selected
                           if (!isSelected)
-                            Icon(
-                              widget.icons[index],
-                              color: widget.inactiveColor,
-                            ),
+                            Icon(widget.icons[index], color: inactiveColor),
                         ],
                       ),
                     ),

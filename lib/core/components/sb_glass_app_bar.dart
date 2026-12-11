@@ -19,25 +19,30 @@ class SbGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.height = kToolbarHeight,
   });
 
+  double get _safeHeight => height.isFinite && height > 0 ? height : 0.0;
+
   @override
-  Size get preferredSize => Size.fromHeight(height);
+  Size get preferredSize => Size.fromHeight(_safeHeight);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     // Account for the system status bar at the top
     final statusBarHeight = MediaQuery.paddingOf(context).top;
+    final sigma = blur.isFinite && blur > 0 ? blur : 0.0;
+    final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.6;
+    final barHeight = _safeHeight;
 
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: Container(
-          height: height + statusBarHeight,
+          height: barHeight + statusBarHeight,
           padding: EdgeInsets.only(top: statusBarHeight),
           decoration: BoxDecoration(
-            color: colorScheme.surface.withValues(alpha: opacity),
+            color: colorScheme.surface.withValues(alpha: alpha),
             border: Border(
               bottom: BorderSide(
                 color: colorScheme.outlineVariant.withValues(alpha: 0.3),
@@ -48,19 +53,20 @@ class SbGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: NavigationToolbar(
             leading: leading ?? _buildDefaultLeading(context),
             middle: title != null
-                ? DefaultTextStyle(
-                    style: theme.textTheme.titleLarge!.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
+                ? Semantics(
+                    header: true,
+                    child: DefaultTextStyle(
+                      style: (theme.textTheme.titleLarge ?? const TextStyle())
+                          .copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                      child: title!,
                     ),
-                    child: title!,
                   )
                 : null,
             trailing: actions != null
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions!,
-                  )
+                ? Row(mainAxisSize: MainAxisSize.min, children: actions!)
                 : null,
             centerMiddle: true,
           ),
@@ -72,7 +78,8 @@ class SbGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget? _buildDefaultLeading(BuildContext context) {
     final ModalRoute<dynamic>? parentRoute = ModalRoute.of(context);
     final bool canPop = parentRoute?.canPop ?? false;
-    final bool useCloseButton = parentRoute is PageRoute<dynamic> && parentRoute.fullscreenDialog;
+    final bool useCloseButton =
+        parentRoute is PageRoute<dynamic> && parentRoute.fullscreenDialog;
 
     if (canPop) {
       return useCloseButton ? const CloseButton() : const BackButton();

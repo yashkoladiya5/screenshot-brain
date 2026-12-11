@@ -44,6 +44,11 @@ class _SbWaterDropNavState extends State<SbWaterDropNav>
   late Animation<double> _dropAnimation;
 
   int _previousIndex = 0;
+  bool _reduceMotion = false;
+
+  int get _selectedIndex => widget.items.isEmpty
+      ? 0
+      : widget.selectedIndex.clamp(0, widget.items.length - 1);
 
   @override
   void initState() {
@@ -61,11 +66,21 @@ class _SbWaterDropNavState extends State<SbWaterDropNav>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void didUpdateWidget(SbWaterDropNav oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.selectedIndex != oldWidget.selectedIndex) {
       _previousIndex = oldWidget.selectedIndex;
-      _dropController.forward(from: 0.0);
+      if (_reduceMotion) {
+        _dropController.value = 1.0;
+      } else {
+        _dropController.forward(from: 0.0);
+      }
     }
   }
 
@@ -86,6 +101,7 @@ class _SbWaterDropNavState extends State<SbWaterDropNav>
         widget.inactiveColor ??
         colorScheme.onSurfaceVariant.withValues(alpha: 0.5);
     final dropColor = widget.waterDropColor ?? active;
+    final selectedIndex = _selectedIndex;
 
     return Container(
       height: 70,
@@ -93,7 +109,7 @@ class _SbWaterDropNavState extends State<SbWaterDropNav>
         color: bg,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: colorScheme.shadow.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, -5),
           ),
@@ -109,7 +125,7 @@ class _SbWaterDropNavState extends State<SbWaterDropNav>
                 size: Size.infinite,
                 painter: _WaterDropPainter(
                   itemsCount: widget.items.length,
-                  selectedIndex: widget.selectedIndex,
+                  selectedIndex: selectedIndex,
                   previousIndex: _previousIndex,
                   progress: _dropAnimation.value,
                   color: dropColor,
@@ -121,46 +137,59 @@ class _SbWaterDropNavState extends State<SbWaterDropNav>
           // The Icons
           Row(
             children: List.generate(widget.items.length, (index) {
-              final isSelected = index == widget.selectedIndex;
+              final isSelected = index == selectedIndex;
               final item = widget.items[index];
 
               return Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                child: Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: item.label ?? 'Tab ${index + 1}',
                   onTap: () {
-                    if (index != widget.selectedIndex) {
+                    if (index != selectedIndex) {
                       widget.onItemSelected(index);
                     }
                   },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCubic,
-                    // Shift the icon up slightly when selected to sit in the drop
-                    transform: Matrix4.translationValues(
-                      0,
-                      isSelected ? -12 : 0,
-                      0,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          isSelected ? item.activeIcon : item.icon,
-                          color: isSelected ? Colors.white : inactive,
-                          size: 28,
-                        ),
-                        if (item.label != null && !isSelected) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            item.label!,
-                            style: TextStyle(
-                              color: inactive,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      if (index != selectedIndex) {
+                        widget.onItemSelected(index);
+                      }
+                    },
+                    child: AnimatedContainer(
+                      duration: _reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      // Shift the icon up slightly when selected to sit in the drop
+                      transform: Matrix4.translationValues(
+                        0,
+                        isSelected ? -12 : 0,
+                        0,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isSelected ? item.activeIcon : item.icon,
+                            color: isSelected ? Colors.white : inactive,
+                            size: 28,
                           ),
+                          if (item.label != null && !isSelected) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              item.label!,
+                              style: TextStyle(
+                                color: inactive,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -190,6 +219,8 @@ class _WaterDropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // A transient empty item list divided by zero and painted NaN beziers.
+    if (itemsCount <= 0 || size.width <= 0 || size.height <= 0) return;
     final double sectionWidth = size.width / itemsCount;
 
     // Calculate current horizontal position smoothly moving between previous and new

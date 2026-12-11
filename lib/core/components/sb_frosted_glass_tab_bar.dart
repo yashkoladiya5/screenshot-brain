@@ -34,6 +34,7 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
   double _indicatorPosition = 0.0;
   double _indicatorWidth = 0.0;
   bool _isInitialized = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -50,6 +51,12 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
         _isInitialized = true;
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -71,7 +78,7 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
   }
 
   void _updateIndicator(int index) {
-    if (index < 0 || index >= _tabKeys.length) return;
+    if (!mounted || index < 0 || index >= _tabKeys.length) return;
 
     final key = _tabKeys[index];
     final RenderBox? renderBox =
@@ -104,18 +111,27 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
     final highlight =
         widget.indicatorColor ??
         theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6);
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final sigma = widget.blurSigma.isFinite && widget.blurSigma > 0
+        ? widget.blurSigma
+        : 0.0;
+    final selectedIndex = widget.tabs.isEmpty
+        ? 0
+        : widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
     return Container(
-      height: widget.height,
+      height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(SBRadius.full),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.2),
           width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: theme.colorScheme.shadow.withValues(alpha: 0.1),
             blurRadius: 10,
             spreadRadius: 1,
             offset: const Offset(0, 4),
@@ -125,10 +141,7 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(SBRadius.full),
         child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: widget.blurSigma,
-            sigmaY: widget.blurSigma,
-          ),
+          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
           child: Container(
             color: theme.colorScheme.surface.withValues(
               alpha: 0.3,
@@ -139,7 +152,9 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
                 // Animated Sliding Indicator Background
                 if (_isInitialized)
                   AnimatedPositioned(
-                    duration: const Duration(milliseconds: 300),
+                    duration: _reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 300),
                     curve: Curves.easeOutCubic,
                     left: _indicatorPosition - 4, // Subtract padding
                     top: 0,
@@ -164,11 +179,12 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(widget.tabs.length, (index) {
-                    final bool isSelected = widget.selectedIndex == index;
+                    final bool isSelected = selectedIndex == index;
                     return Semantics(
                       button: true,
                       selected: isSelected,
                       label: widget.tabs[index],
+                      onTap: () => widget.onTabChanged(index),
                       excludeSemantics: true,
                       child: GestureDetector(
                         onTap: () => widget.onTabChanged(index),
@@ -180,7 +196,9 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
                           ),
                           alignment: Alignment.center,
                           child: AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 300),
+                            duration: _reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 300),
                             curve: Curves.easeOutCubic,
                             style: theme.textTheme.titleSmall!.copyWith(
                               color: isSelected ? activeColor : inactiveColor,
