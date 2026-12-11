@@ -36,6 +36,9 @@ class SBSpacing {
   /// Snaps an arbitrary gap to the nearest step on the scale so ad-hoc
   /// paddings stay visually consistent with the rest of the app.
   static double snap(double value) {
+    // A non-finite gap cannot be snapped meaningfully; return 0 so callers
+    // get a valid padding instead of the first scale step by accident.
+    if (!value.isFinite) return 0;
     var best = scale.first;
     var bestDelta = (value - best).abs();
     for (final step in scale) {
@@ -64,13 +67,15 @@ class SBRadius {
   static const double full = 999;
 
   /// Radius for a pill-shaped control of the given [height].
-  static double pill(double height) => height / 2;
+  static double pill(double height) =>
+      height.isFinite && height > 0 ? height / 2 : 0;
 
   /// Clamps a radius so it never exceeds half the shortest side, which is
   /// what Flutter does internally but silently distorts gradients.
   static double clampToSize(double radius, double shortestSide) {
+    if (!shortestSide.isFinite || shortestSide <= 0) return 0;
+    if (!radius.isFinite || radius <= 0) return 0;
     final limit = shortestSide / 2;
-    if (limit <= 0) return 0;
     return radius > limit ? limit : radius;
   }
 }
@@ -221,7 +226,10 @@ class SBAnimations {
   /// Delay for the nth item of a staggered list entrance, capped so long
   /// lists do not keep animating after the user has scrolled past them.
   static Duration staggerFor(int index, {int maxSteps = 8}) {
-    final step = index < 0 ? 0 : (index > maxSteps ? maxSteps : index);
+    // A negative cap produced a negative Duration, which Timer/animation
+    // APIs reject; clamp the cap itself before clamping the index.
+    final cap = maxSteps < 0 ? 0 : maxSteps;
+    final step = index < 0 ? 0 : (index > cap ? cap : index);
     return Duration(milliseconds: (staggerDelay * step).round());
   }
 }

@@ -142,7 +142,9 @@ class ScreenshotBrainTheme {
       shadow: Colors.black,
       inverseSurface: elevated,
       onInverseSurface: textPrimary,
-      inversePrimary: primary.withValues(alpha: 0.9),
+      // inversePrimary paints on inverseSurface; a translucent value would
+      // blend with the surface instead of staying a solid accent.
+      inversePrimary: primary,
       surfaceTint: Colors.transparent,
     );
 
@@ -596,7 +598,7 @@ class ScreenshotBrainTheme {
           borderRadius: BorderRadius.circular(SBRadius.lg),
         ),
         elevation: 4,
-        shadowColor: Colors.black38,
+        shadowColor: colorScheme.shadow.withValues(alpha: 0.22),
       ),
 
       // Menu
@@ -670,7 +672,20 @@ class ScreenshotBrainTheme {
         }),
       ),
 
-      // Extensions
+      // Desktop/web scrollbars follow the palette instead of the platform's
+      // default grey, which was nearly invisible on the dark surfaces.
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(6),
+        radius: const Radius.circular(SBRadius.full),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          final base = states.contains(WidgetState.hovered)
+              ? textSecondary
+              : textTertiary;
+          return base.withValues(alpha: 0.7);
+        }),
+        trackColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+
       // Page transitions: a gentle fade+slide reads as calmer than the
       // platform default for a dashboard-first app.
       pageTransitionsTheme: const PageTransitionsTheme(

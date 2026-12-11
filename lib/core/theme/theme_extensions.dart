@@ -91,36 +91,39 @@ class ScreenshotBrainThemeExtension
     double t,
   ) {
     if (other is! ScreenshotBrainThemeExtension) return this;
+    // Theme transitions can hand a NaN/out-of-range t to extensions when an
+    // animation is cancelled; resolve it to a valid endpoint.
+    final factor = t.isFinite ? t.clamp(0.0, 1.0) : 0.0;
     return ScreenshotBrainThemeExtension(
-      background: Color.lerp(background, other.background, t)!,
-      surface: Color.lerp(surface, other.surface, t)!,
-      card: Color.lerp(card, other.card, t)!,
-      elevated: Color.lerp(elevated, other.elevated, t)!,
-      border: Color.lerp(border, other.border, t)!,
-      borderLight: Color.lerp(borderLight, other.borderLight, t)!,
-      success: Color.lerp(success, other.success, t)!,
+      background: Color.lerp(background, other.background, factor)!,
+      surface: Color.lerp(surface, other.surface, factor)!,
+      card: Color.lerp(card, other.card, factor)!,
+      elevated: Color.lerp(elevated, other.elevated, factor)!,
+      border: Color.lerp(border, other.border, factor)!,
+      borderLight: Color.lerp(borderLight, other.borderLight, factor)!,
+      success: Color.lerp(success, other.success, factor)!,
       successContainer: Color.lerp(
         successContainer,
         other.successContainer,
-        t,
+        factor,
       )!,
-      warning: Color.lerp(warning, other.warning, t)!,
+      warning: Color.lerp(warning, other.warning, factor)!,
       warningContainer: Color.lerp(
         warningContainer,
         other.warningContainer,
-        t,
+        factor,
       )!,
-      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
-      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
-      textTertiary: Color.lerp(textTertiary, other.textTertiary, t)!,
-      textInverse: Color.lerp(textInverse, other.textInverse, t)!,
-      primaryDim: Color.lerp(primaryDim, other.primaryDim, t)!,
-      secondaryDim: Color.lerp(secondaryDim, other.secondaryDim, t)!,
-      shimmerBase: Color.lerp(shimmerBase, other.shimmerBase, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, factor)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, factor)!,
+      textTertiary: Color.lerp(textTertiary, other.textTertiary, factor)!,
+      textInverse: Color.lerp(textInverse, other.textInverse, factor)!,
+      primaryDim: Color.lerp(primaryDim, other.primaryDim, factor)!,
+      secondaryDim: Color.lerp(secondaryDim, other.secondaryDim, factor)!,
+      shimmerBase: Color.lerp(shimmerBase, other.shimmerBase, factor)!,
       shimmerHighlight: Color.lerp(
         shimmerHighlight,
         other.shimmerHighlight,
-        t,
+        factor,
       )!,
     );
   }
@@ -155,8 +158,10 @@ class ScreenshotBrainThemeExtension
 
   /// A tinted translucent surface built from [tint], e.g. for category
   /// chips and soft badges, at [alpha] opacity over the card colour.
-  Color tinted(Color tint, {double alpha = 0.14}) =>
-      Color.alphaBlend(tint.withValues(alpha: alpha), card);
+  Color tinted(Color tint, {double alpha = 0.14}) => Color.alphaBlend(
+    tint.withValues(alpha: alpha.isFinite ? alpha.clamp(0.0, 1.0) : 0.0),
+    card,
+  );
 
   /// True when [other] carries the same palette. Used by tests and by
   /// widgets that cache a palette across rebuilds.

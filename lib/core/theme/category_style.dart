@@ -85,11 +85,23 @@ const CategoryStyle _fallback = CategoryStyle(
   Icons.folder_rounded,
 );
 
-/// Style for a stored screenshot category. Padded/blank labels fall back to
-/// the `Other` style, matching `effectiveCategoryOf` bucketing.
-CategoryStyle screenshotCategoryStyle(String? category) {
-  return kScreenshotCategoryStyles[category?.trim()] ?? _fallback;
+CategoryStyle _styleFor(Map<String, CategoryStyle> styles, String? category) {
+  final key = category?.trim();
+  if (key == null || key.isEmpty) return _fallback;
+  final exact = styles[key];
+  if (exact != null) return exact;
+  final lower = key.toLowerCase();
+  for (final entry in styles.entries) {
+    if (entry.key.toLowerCase() == lower) return entry.value;
+  }
+  return _fallback;
 }
+
+/// Style for a stored screenshot category. Padded/blank labels fall back to
+/// the `Other` style, matching `effectiveCategoryOf` bucketing. Lookup is
+/// case-insensitive so legacy `bills` rows still get the Bills style.
+CategoryStyle screenshotCategoryStyle(String? category) =>
+    _styleFor(kScreenshotCategoryStyles, category);
 
 /// Every screenshot category label in display order.
 List<String> get screenshotCategoryLabels =>
@@ -99,7 +111,6 @@ List<String> get screenshotCategoryLabels =>
 List<String> get expenseCategoryLabels =>
     kExpenseCategoryStyles.keys.toList(growable: false);
 
-/// Style for an expense category label (trimmed).
-CategoryStyle expenseCategoryStyle(String? category) {
-  return kExpenseCategoryStyles[category?.trim()] ?? _fallback;
-}
+/// Style for an expense category label (trimmed, case-insensitive).
+CategoryStyle expenseCategoryStyle(String? category) =>
+    _styleFor(kExpenseCategoryStyles, category);

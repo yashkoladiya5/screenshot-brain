@@ -153,8 +153,21 @@ class AppColors {
   }
 
   /// Color for [category], falling back to [categoryOther] for unknown names.
-  static Color forCategory(String? category) =>
-      categoryColors[category] ?? categoryOther;
+  ///
+  /// Lookup is trimmed and case-insensitive: rows enriched by older builds
+  /// stored `bills`/`BILLS`, which used to paint the generic Other grey even
+  /// though the category screen showed them as Bills.
+  static Color forCategory(String? category) {
+    final key = category?.trim();
+    if (key == null || key.isEmpty) return categoryOther;
+    final exact = categoryColors[key];
+    if (exact != null) return exact;
+    final lower = key.toLowerCase();
+    for (final entry in categoryColors.entries) {
+      if (entry.key.toLowerCase() == lower) return entry.value;
+    }
+    return categoryOther;
+  }
 
   /// Success tone for the active [brightness]. Widgets that paint success
   /// text or icons on a card must not use the dark-mode [success] directly:

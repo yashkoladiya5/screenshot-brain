@@ -87,7 +87,11 @@ class ThemeUtils {
   /// silently produces a flat card; clamping keeps the intent visible.
   static double cardElevation(BuildContext context, {double preferred = 1}) {
     final theme = context.theme;
-    return preferred.clamp(0.0, theme.cardTheme.elevation ?? 3.0);
+    final max = theme.cardTheme.elevation ?? 3.0;
+    // `clamp` propagates NaN, which asserts inside Material's elevation
+    // animator; resolve invalid requests to a flat card.
+    if (!preferred.isFinite) return 0;
+    return preferred.clamp(0.0, max.isFinite && max > 0 ? max : 0.0);
   }
 
   /// A pair of (surface, border) colours for an inset/outlined panel on the
