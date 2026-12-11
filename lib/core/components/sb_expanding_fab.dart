@@ -66,7 +66,9 @@ class _SbExpandingFabState extends State<SbExpandingFab>
   void _toggle() {
     setState(() {
       _isOpen = !_isOpen;
-      if (_isOpen) {
+      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+        _controller.value = _isOpen ? 1.0 : 0.0;
+      } else if (_isOpen) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -81,6 +83,10 @@ class _SbExpandingFabState extends State<SbExpandingFab>
 
     final bg = widget.backgroundColor ?? colorScheme.primary;
     final fg = widget.iconColor ?? colorScheme.onPrimary;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final distance = widget.distance.isFinite && widget.distance > 0
+        ? widget.distance
+        : 0.0;
 
     return Stack(
       alignment: Alignment.bottomRight,
@@ -112,17 +118,19 @@ class _SbExpandingFabState extends State<SbExpandingFab>
             ),
           ),
 
-        ..._buildExpandingActionButtons(theme, colorScheme),
-        _buildTapToOpenFab(bg, fg),
+        ..._buildExpandingActionButtons(theme, colorScheme, distance),
+        _buildTapToOpenFab(bg, fg, reduceMotion),
       ],
     );
   }
 
-  Widget _buildTapToOpenFab(Color bg, Color fg) {
+  Widget _buildTapToOpenFab(Color bg, Color fg, bool reduceMotion) {
     return IgnorePointer(
       ignoring: false,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 250),
         transformAlignment: Alignment.center,
         transform: Matrix4.rotationZ(_isOpen ? math.pi / 4 : 0),
         child: FloatingActionButton(
@@ -143,6 +151,7 @@ class _SbExpandingFabState extends State<SbExpandingFab>
   List<Widget> _buildExpandingActionButtons(
     ThemeData theme,
     ColorScheme colorScheme,
+    double distance,
   ) {
     final children = <Widget>[];
     final count = widget.items.length;
@@ -155,41 +164,47 @@ class _SbExpandingFabState extends State<SbExpandingFab>
       final item = widget.items[i];
 
       children.add(
-        Semantics(
-          button: true,
-          label: item.label,
-          child: _ExpandingActionButton(
-            directionInDegrees: angleInDegrees,
-            maxDistance: widget.distance,
-            progress: _expandAnimation,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  _toggle();
-                  item.onTap();
-                },
-                customBorder: const CircleBorder(),
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: item.color ?? colorScheme.surface,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
+        IgnorePointer(
+          ignoring: !_isOpen,
+          child: ExcludeSemantics(
+            excluding: !_isOpen,
+            child: Semantics(
+              button: true,
+              label: item.label,
+              child: _ExpandingActionButton(
+                directionInDegrees: angleInDegrees,
+                maxDistance: distance,
+                progress: _expandAnimation,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      _toggle();
+                      item.onTap();
+                    },
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: item.color ?? colorScheme.surface,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Icon(
-                    item.icon,
-                    color: item.color != null
-                        ? Colors.white
-                        : colorScheme.primary,
-                    size: 22,
+                      child: Icon(
+                        item.icon,
+                        color: item.color != null
+                            ? Colors.white
+                            : colorScheme.primary,
+                        size: 22,
+                      ),
+                    ),
                   ),
                 ),
               ),

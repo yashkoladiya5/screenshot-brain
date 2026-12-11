@@ -67,6 +67,17 @@ class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab>
 
   @override
   Widget build(BuildContext context) {
+    final fabSize = widget.fabSize.isFinite && widget.fabSize > 0
+        ? widget.fabSize
+        : 56.0;
+    final expandedWidth =
+        widget.expandedWidth.isFinite && widget.expandedWidth > 0
+        ? widget.expandedWidth
+        : fabSize;
+    final expandedHeight =
+        widget.expandedHeight.isFinite && widget.expandedHeight > 0
+        ? widget.expandedHeight
+        : fabSize;
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -74,12 +85,9 @@ class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab>
           _controller.value,
         );
 
-        final double currentWidth =
-            widget.fabSize + (widget.expandedWidth - widget.fabSize) * t;
-        final double currentHeight =
-            widget.fabSize + (widget.expandedHeight - widget.fabSize) * t;
-        final double currentRadius =
-            (widget.fabSize / 2) * (1.0 - t) + 16.0 * t;
+        final double currentWidth = fabSize + (expandedWidth - fabSize) * t;
+        final double currentHeight = fabSize + (expandedHeight - fabSize) * t;
+        final double currentRadius = (fabSize / 2) * (1.0 - t) + 16.0 * t;
 
         return Stack(
           alignment: Alignment.bottomRight,
@@ -87,7 +95,9 @@ class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab>
             Semantics(
               button: true,
               expanded: _isExpanded,
+              label: _isExpanded ? 'Close quick actions' : 'Open quick actions',
               onTap: _isExpanded ? null : _toggle,
+              excludeSemantics: true,
               child: GestureDetector(
                 onTap: _isExpanded ? null : _toggle,
                 child: Container(
@@ -129,8 +139,8 @@ class _SbAnimatedMorphingFabState extends State<SbAnimatedMorphingFab>
                             child: Opacity(
                               opacity: ((t - 0.5) * 2).clamp(0.0, 1.0),
                               child: SizedBox(
-                                width: widget.expandedWidth,
-                                height: widget.expandedHeight,
+                                width: expandedWidth,
+                                height: expandedHeight,
                                 child: Stack(
                                   children: [
                                     Positioned.fill(

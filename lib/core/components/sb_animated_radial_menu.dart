@@ -82,8 +82,12 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mainBtnColor = widget.mainColor ?? theme.colorScheme.primary;
-    final radius = widget.radius < 0 ? 0.0 : widget.radius;
-    final buttonSize = widget.buttonSize < 0 ? 0.0 : widget.buttonSize;
+    final radius = widget.radius.isFinite && widget.radius > 0
+        ? widget.radius
+        : 0.0;
+    final buttonSize = widget.buttonSize.isFinite && widget.buttonSize > 0
+        ? widget.buttonSize
+        : 0.0;
 
     return SizedBox(
       width: radius * 2 + buttonSize,
@@ -98,17 +102,23 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu>
             final double angle =
                 (index * (2 * math.pi / widget.items.length)) - (math.pi / 2);
 
-            return _RadialMenuButton(
-              controller: _controller,
-              angle: angle,
-              radius: radius,
-              icon: item.icon,
-              label: item.label,
-              color: item.color ?? theme.colorScheme.secondary,
-              onTap: () {
-                _toggleMenu();
-                item.onTap();
-              },
+            return IgnorePointer(
+              ignoring: !_isOpen,
+              child: ExcludeSemantics(
+                excluding: !_isOpen,
+                child: _RadialMenuButton(
+                  controller: _controller,
+                  angle: angle,
+                  radius: radius,
+                  icon: item.icon,
+                  label: item.label,
+                  color: item.color ?? theme.colorScheme.secondary,
+                  onTap: () {
+                    _toggleMenu();
+                    item.onTap();
+                  },
+                ),
+              ),
             );
           }),
 

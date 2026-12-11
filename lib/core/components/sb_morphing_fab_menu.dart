@@ -216,27 +216,39 @@ class _AnimatedMenuItem extends StatelessWidget {
 
         return Transform.translate(
           offset: Offset(0, currentY),
-          child: Transform.scale(
-            scale: scale,
-            child: Opacity(
-              opacity: opacity,
-              child: GestureDetector(
-                onTap: onPressed,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
+          child: IgnorePointer(
+            ignoring: controller.value == 0,
+            child: ExcludeSemantics(
+              excluding: controller.value == 0,
+              child: Transform.scale(
+                scale: scale,
+                child: Opacity(
+                  opacity: opacity,
+                  child: Semantics(
+                    button: true,
+                    label: label,
+                    onTap: onPressed,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: onPressed,
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: color,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Icon(icon, color: Colors.white),
                       ),
-                    ],
+                    ),
                   ),
-                  child: Icon(icon, color: Colors.white),
                 ),
               ),
             ),

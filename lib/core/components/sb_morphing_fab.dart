@@ -23,7 +23,8 @@ class SbMorphingFab extends StatefulWidget {
   State<SbMorphingFab> createState() => _SbMorphingFabState();
 }
 
-class _SbMorphingFabState extends State<SbMorphingFab> with SingleTickerProviderStateMixin {
+class _SbMorphingFabState extends State<SbMorphingFab>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isOpen = false;
 
@@ -46,7 +47,9 @@ class _SbMorphingFabState extends State<SbMorphingFab> with SingleTickerProvider
     setState(() {
       _isOpen = !_isOpen;
     });
-    if (_isOpen) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _controller.value = _isOpen ? 1.0 : 0.0;
+    } else if (_isOpen) {
       _controller.forward();
     } else {
       _controller.reverse();
@@ -55,13 +58,19 @@ class _SbMorphingFabState extends State<SbMorphingFab> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final fabSize = widget.fabSize.isFinite && widget.fabSize > 0
+        ? widget.fabSize
+        : 56.0;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     // Determine the total size needed when expanded
     // We assume vertical expansion upwards for a standard FAB layout
-    final double expandedHeight = widget.fabSize + (widget.children.length * (widget.fabSize + 16.0));
+    final double expandedHeight =
+        fabSize + (widget.children.length * (fabSize + 16.0));
 
     return SizedBox(
-      width: widget.fabSize,
-      height: expandedHeight, // Fixed height to allow stack positioning without layout shifts
+      width: fabSize,
+      height:
+          expandedHeight, // Fixed height to allow stack positioning without layout shifts
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
@@ -70,22 +79,29 @@ class _SbMorphingFabState extends State<SbMorphingFab> with SingleTickerProvider
             animation: _controller,
             builder: (context, child) {
               // Morph from a circle (fabSize x fabSize) to a tall rounded rectangle
-              final double currentHeight = widget.fabSize + (_controller.value * (expandedHeight - widget.fabSize));
+              final double currentHeight =
+                  fabSize + (_controller.value * (expandedHeight - fabSize));
               // Color morphs from primary to secondary
-              final Color? currentColor = Color.lerp(widget.primaryColor, widget.secondaryColor, _controller.value);
-              
+              final Color? currentColor = Color.lerp(
+                widget.primaryColor,
+                widget.secondaryColor,
+                _controller.value,
+              );
+
               return Container(
-                width: widget.fabSize,
+                width: fabSize,
                 height: currentHeight,
                 decoration: BoxDecoration(
                   color: currentColor,
-                  borderRadius: BorderRadius.circular(widget.fabSize / 2),
+                  borderRadius: BorderRadius.circular(fabSize / 2),
                   boxShadow: [
                     BoxShadow(
-                      color: (currentColor ?? Colors.black).withValues(alpha: 0.3),
+                      color: (currentColor ?? Colors.black).withValues(
+                        alpha: 0.3,
+                      ),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
-                    )
+                    ),
                   ],
                 ),
               );
@@ -101,7 +117,7 @@ class _SbMorphingFabState extends State<SbMorphingFab> with SingleTickerProvider
                 // Staggered entrance animation
                 final double start = (index / widget.children.length) * 0.5;
                 final double end = start + 0.5;
-                
+
                 final CurvedAnimation curve = CurvedAnimation(
                   parent: _controller,
                   curve: Interval(start, end, curve: Curves.easeOutBack),
@@ -109,20 +125,28 @@ class _SbMorphingFabState extends State<SbMorphingFab> with SingleTickerProvider
 
                 // Calculate the final Y position for this item
                 // Bottom is 0, so higher index goes higher up
-                final double targetBottom = widget.fabSize + 16.0 + (index * (widget.fabSize * 0.8 + 16.0));
+                final double targetBottom =
+                    fabSize + 16.0 + (index * (fabSize * 0.8 + 16.0));
                 final double currentBottom = curve.value * targetBottom;
 
                 return Positioned(
                   bottom: currentBottom,
-                  child: Transform.scale(
-                    scale: curve.value.clamp(0.0, 1.0), // Scale up as it appears
-                    child: Opacity(
-                      opacity: curve.value.clamp(0.0, 1.0),
-                      child: SizedBox(
-                        width: widget.fabSize,
-                        height: widget.fabSize * 0.8, // Slightly smaller than FAB
-                        child: Center(
-                          child: widget.children[index],
+                  child: IgnorePointer(
+                    ignoring: !_isOpen,
+                    child: ExcludeSemantics(
+                      excluding: !_isOpen,
+                      child: Transform.scale(
+                        scale: curve.value.clamp(
+                          0.0,
+                          1.0,
+                        ), // Scale up as it appears
+                        child: Opacity(
+                          opacity: curve.value.clamp(0.0, 1.0),
+                          child: SizedBox(
+                            width: fabSize,
+                            height: fabSize * 0.8, // Slightly smaller than FAB
+                            child: Center(child: widget.children[index]),
+                          ),
                         ),
                       ),
                     ),
@@ -135,33 +159,41 @@ class _SbMorphingFabState extends State<SbMorphingFab> with SingleTickerProvider
           // 3. The Main Toggle Button (Stays at the bottom)
           Positioned(
             bottom: 0,
-            child: GestureDetector(
+            child: Semantics(
+              button: true,
+              expanded: _isOpen,
+              label: _isOpen ? 'Close actions' : 'Open actions',
               onTap: _toggle,
-              child: Container(
-                width: widget.fabSize,
-                height: widget.fabSize,
-                color: Colors.transparent, // Capture taps
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) {
-                    // Rotate the icon as it opens
-                    return Transform.rotate(
-                      angle: _controller.value * math.pi, // 180 degree rotation
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Opacity(
-                            opacity: 1.0 - _controller.value,
-                            child: widget.openIcon,
-                          ),
-                          Opacity(
-                            opacity: _controller.value,
-                            child: widget.closeIcon,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: _toggle,
+                child: Container(
+                  width: fabSize,
+                  height: fabSize,
+                  color: Colors.transparent, // Capture taps
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, child) {
+                      // Rotate the icon as it opens
+                      return Transform.rotate(
+                        angle:
+                            _controller.value * math.pi, // 180 degree rotation
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Opacity(
+                              opacity: 1.0 - _controller.value,
+                              child: widget.openIcon,
+                            ),
+                            Opacity(
+                              opacity: _controller.value,
+                              child: widget.closeIcon,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
