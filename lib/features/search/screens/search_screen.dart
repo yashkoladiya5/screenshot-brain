@@ -460,14 +460,33 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         setState(() => _resultStatus = filter);
                       }
                     },
-                    itemBuilder: (context) => [
-                      for (final filter in ScreenshotStatusFilter.values)
-                        CheckedPopupMenuItem<ScreenshotStatusFilter>(
-                          value: filter,
-                          checked: filter == _resultStatus,
-                          child: Text(filter.label),
-                        ),
-                    ],
+                    itemBuilder: (context) {
+                      int countFor(ScreenshotStatusFilter filter) =>
+                          categoryFiltered
+                              .where(
+                                (result) => filter.matches(
+                                  isProcessed: result.isProcessed,
+                                ),
+                              )
+                              .length;
+                      return [
+                        for (final filter in ScreenshotStatusFilter.values)
+                          CheckedPopupMenuItem<ScreenshotStatusFilter>(
+                            value: filter,
+                            checked: filter == _resultStatus,
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(filter.label)),
+                                Text(
+                                  '${countFor(filter)}',
+                                  key: Key('searchStatusCount_${filter.name}'),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                      ];
+                    },
                   ),
                   TextButton(
                     key: const Key('searchResultsClear'),

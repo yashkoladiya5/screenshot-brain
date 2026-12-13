@@ -254,6 +254,18 @@ void main() {
 
       await tester.tap(find.byKey(const Key('searchStatusFilter')));
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('searchStatusCount_pending')))
+            .data,
+        '1',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('searchStatusCount_processed')))
+            .data,
+        '1',
+      );
       await tester.tap(find.text('Pending'));
       await tester.pumpAndSettle();
 
