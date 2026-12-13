@@ -337,6 +337,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const Key('expenseMonthlyAverage')), findsOneWidget);
       await tester.tap(find.byKey(const Key('expenseMonthlyTotal')));
       await tester.pumpAndSettle();
 

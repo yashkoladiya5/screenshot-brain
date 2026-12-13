@@ -24,6 +24,7 @@ import '../../../core/theme/theme_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/category_style.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/date_utils.dart' as app_dates;
 import '../../../shared/models/expense_item.dart'
     show kExpenseCurrencyLocale, kExpenseCurrencySymbol;
 
@@ -104,9 +105,7 @@ class _ExpenseDashboardScreenState
 
   bool _isSelectedMonth(DateTime month) {
     final selected = _selectedMonth;
-    return selected != null &&
-        selected.year == month.year &&
-        selected.month == month.month;
+    return selected != null && app_dates.DateUtils.isSameMonth(selected, month);
   }
 
   /// Applies `?category=` / `?month=YYYY-MM` from the route once, before the
@@ -191,7 +190,10 @@ class _ExpenseDashboardScreenState
     final now = DateTime.now();
     final monthExpenses = [
       for (final expense in snapshot.expenses)
-        if (_isSameMonth(expense.expenseDate ?? expense.createdAt, now))
+        if (app_dates.DateUtils.isSameMonth(
+          expense.expenseDate ?? expense.createdAt,
+          now,
+        ))
           expense,
     ];
     final query = normalizeExpenseQuery(ref.read(expenseSearchQueryProvider));
@@ -260,9 +262,6 @@ class _ExpenseDashboardScreenState
       ),
     );
   }
-
-  static bool _isSameMonth(DateTime date, DateTime reference) =>
-      date.year == reference.year && date.month == reference.month;
 
   void _showMessage(String message, {bool isError = false}) {
     if (isError) {
@@ -449,6 +448,16 @@ class _ExpenseDashboardScreenState
                           color: theme.colorScheme.primary,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: SBSpacing.xxs),
+                    Text(
+                      '${_rupeeFormat.format(snapshot.monthlyTotal / DateTime.now().day)}/day',
+                      key: const Key('expenseMonthlyAverage'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
