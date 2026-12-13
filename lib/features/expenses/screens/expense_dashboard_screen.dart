@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -1105,10 +1106,36 @@ class _ExpenseCard extends ConsumerWidget {
                 AppRoutes.screenshotDetail(expense.screenshotId.toString()),
               ),
             ),
+            const SizedBox(height: SBSpacing.sm),
+            SbBottomSheetAction(
+              key: const Key('copyExpenseDetails'),
+              icon: Icons.copy_all_rounded,
+              label: 'Copy details',
+              onTap: () => _copyDetails(context),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _copyDetails(BuildContext context) async {
+    final description = (expense.description ?? '').trim();
+    final text = [
+      expense.merchantDisplay,
+      '${expense.categoryDisplay} · ${expense.dateDisplay}',
+      expense.amountDisplay,
+      if (description.isNotEmpty) description,
+    ].join('\n');
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!context.mounted) return;
+      context.showSnack('Expense details copied.');
+    } catch (error, stack) {
+      debugPrint('[Expenses] Copy details failed: $error\n$stack');
+      if (!context.mounted) return;
+      context.showErrorSnack('Could not copy the details.');
+    }
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {

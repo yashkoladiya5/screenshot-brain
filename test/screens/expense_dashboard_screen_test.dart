@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screenshot_brain/core/theme/app_theme.dart';
@@ -187,6 +188,47 @@ void main() {
       expect(find.text('Expense'), findsOneWidget);
       expect(find.text('Cafe Nero receipt'), findsOneWidget);
       expect(find.byKey(const Key('viewExpenseScreenshot')), findsOneWidget);
+    });
+
+    testWidgets('the expense sheet copies its details', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final card = find.byKey(const ValueKey('expenseCard_1'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('copyExpenseDetails')));
+      await tester.pumpAndSettle();
+
+      expect(copied, contains('Cafe Nero'));
+      expect(copied, contains('500'));
+      expect(find.text('Expense details copied.'), findsOneWidget);
     });
 
     testWidgets('tapping a top merchant runs an in-memory search', (
