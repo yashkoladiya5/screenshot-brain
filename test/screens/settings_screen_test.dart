@@ -104,6 +104,32 @@ void main() {
       expect(find.text('Library cleared.'), findsOneWidget);
     });
 
+    testWidgets('recent searches can be cleared from settings', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final fake = _FakeSettingsPersistence(
+        stored: const AppSettings(recentSearches: ['gpay', 'invoice']),
+      );
+      await tester.pumpWidget(
+        _wrapSettings(const SettingsScreen(), [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: fake),
+          ),
+        ]),
+      );
+      await _settle(tester);
+
+      final tile = find.byKey(const Key('clearRecentSearchesTile'));
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(fake.stored!.recentSearches, isEmpty);
+      expect(find.text('Recent searches cleared.'), findsOneWidget);
+    });
+
     testWidgets('rescan tile reports the pending backlog', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;

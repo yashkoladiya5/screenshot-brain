@@ -251,6 +251,28 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1, indent: 52),
                 _SettingTile(
+                  key: const Key('clearRecentSearchesTile'),
+                  icon: Icons.history_rounded,
+                  title: 'Clear Recent Searches',
+                  subtitle: settings.recentSearches.isEmpty
+                      ? 'No recent searches'
+                      : '${settings.recentSearches.length} saved',
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: sb.textTertiary,
+                    size: SBSizes.iconMd,
+                  ),
+                  onTap: settings.recentSearches.isEmpty
+                      ? null
+                      : () {
+                          ref
+                              .read(settingsProvider.notifier)
+                              .setRecentSearches(const []);
+                          context.showSnack('Recent searches cleared.');
+                        },
+                ),
+                const Divider(height: 1, indent: 52),
+                _SettingTile(
                   key: const Key('clearLibrary'),
                   icon: Icons.delete_forever_rounded,
                   title: 'Clear Library',
