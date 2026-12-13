@@ -564,7 +564,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                 semanticLabel:
                     '${screenshot.categoryDisplay} screenshot, '
                     '${screenshot.dateDisplay}'
+                    '${screenshot.fileSize != null ? ', ${screenshot.fileSize!.toReadableFileSize()}' : ''}'
                     '${screenshot.hasExtractedText ? ', contains text' : ''}'
+                    '${screenshot.isProcessed ? ', processed' : ', pending OCR'}'
                     '${isSelected ? ', selected' : ''}',
                 onTap: () {
                   if (_isSelecting) {

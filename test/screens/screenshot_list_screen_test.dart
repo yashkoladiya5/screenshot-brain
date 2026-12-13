@@ -467,6 +467,28 @@ void main() {
       expect(after.width, lessThan(before.width));
     });
 
+    testWidgets('tile semantics include size and OCR status', (tester) async {
+      final handle = tester.ensureSemantics();
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills', isProcessed: false),
+      ];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 2})),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.bySemanticsLabel(RegExp(r'1\.0 KB, pending OCR')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'1\.0 KB, processed')),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
     testWidgets('pending screenshots carry a status badge', (tester) async {
       final items = [
         _item(id: 1, path: _pngA, category: 'Bills'),
