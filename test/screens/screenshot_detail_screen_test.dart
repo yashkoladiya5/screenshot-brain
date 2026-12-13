@@ -236,6 +236,28 @@ void main() {
       expect(find.byType(SelectableText), findsOneWidget);
     });
 
+    testWidgets('changing the category updates the screenshot', (tester) async {
+      final updates = <String, String>{};
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        updateScreenshotCategoryProvider.overrideWith((ref, args) async {
+          updates[args.id.toString()] = args.category;
+        }),
+      ]);
+
+      await tester.tap(find.byKey(const Key('editScreenshotCategory')));
+      await tester.pumpAndSettle();
+      expect(find.text('Change category'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const Key('screenshotCategory_Travel Tickets')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(updates, {'7': 'Travel Tickets'});
+      expect(find.text('Moved to Travel Tickets.'), findsOneWidget);
+    });
+
     testWidgets('share-text action appears only when OCR text exists', (
       tester,
     ) async {

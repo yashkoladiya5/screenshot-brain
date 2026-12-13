@@ -9,6 +9,8 @@ import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/components/sb_bottom_sheet.dart';
+import '../../../core/components/sb_bottom_sheet_action.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/category_style.dart';
@@ -51,6 +53,55 @@ class _ScreenshotDetailScreenState
       context.showErrorSnack(
         'Could not share this screenshot.',
         onRetry: () => _share(screenshot),
+      );
+    }
+  }
+
+  Future<void> _editCategory(ScreenshotItem screenshot) async {
+    final current = screenshot.categoryDisplay;
+    final labels = screenshotCategoryLabels;
+    // Keep a legacy/custom label selectable even when it is not canonical.
+    final options = [if (!labels.contains(current)) current, ...labels];
+    await SbBottomSheet.show<void>(
+      context: context,
+      title: 'Change category',
+      // The taxonomy has a dozen buckets; a min-size Column overflowed the
+      // sheet on short screens, so the picker gets a bounded, scrollable body.
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.55,
+        child: ListView(
+          padding: const EdgeInsets.all(SBSpacing.lg),
+          children: [
+            for (final category in options)
+              Padding(
+                padding: const EdgeInsets.only(bottom: SBSpacing.sm),
+                child: SbBottomSheetAction(
+                  key: Key('screenshotCategory_$category'),
+                  icon: screenshotCategoryStyle(category).icon,
+                  label: category,
+                  onTap: () => _setCategory(screenshot, category),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setCategory(ScreenshotItem screenshot, String category) async {
+    if (category == screenshot.categoryDisplay) return;
+    final args = (id: screenshot.id, category: category);
+    try {
+      await ref.read(updateScreenshotCategoryProvider(args).future);
+      if (!mounted) return;
+      context.showSnack('Moved to $category.');
+    } catch (error, stack) {
+      ref.invalidate(updateScreenshotCategoryProvider(args));
+      debugPrint('[ScreenshotDetail] Category update failed: $error\n$stack');
+      if (!mounted) return;
+      context.showErrorSnack(
+        'Could not change the category.',
+        onRetry: () => _setCategory(screenshot, category),
       );
     }
   }
@@ -208,6 +259,7 @@ class _ScreenshotDetailScreenState
                 context.push(AppRoutes.viewer(widget.screenshotId)),
             onShare: () => _share(screenshot),
             onShareText: () => _shareText(screenshot),
+            onEditCategory: () => _editCategory(screenshot),
           );
         },
       ),
@@ -227,6 +279,7 @@ class _DetailBody extends StatelessWidget {
   final VoidCallback onOpenViewer;
   final Future<void> Function() onShare;
   final Future<void> Function() onShareText;
+  final VoidCallback onEditCategory;
 
   const _DetailBody({
     required this.screenshot,
@@ -235,6 +288,7 @@ class _DetailBody extends StatelessWidget {
     required this.onOpenViewer,
     required this.onShare,
     required this.onShareText,
+    required this.onEditCategory,
   });
 
   @override
@@ -295,6 +349,13 @@ class _DetailBody extends StatelessWidget {
                   label: 'Category',
                   value: screenshot.categoryDisplay,
                   valueColor: catColor,
+                  trailing: IconButton(
+                    key: const Key('editScreenshotCategory'),
+                    tooltip: 'Change category',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.edit_outlined, size: SBSizes.iconSm),
+                    onPressed: onEditCategory,
+                  ),
                 ),
                 const Divider(height: SBSpacing.xxl),
                 _InfoRow(
@@ -552,12 +613,14 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
   final Color? valueColor;
+  final Widget? trailing;
 
   const _InfoRow({
     required this.icon,
     required this.label,
     required this.value,
     this.valueColor,
+    this.trailing,
   });
 
   @override
@@ -594,6 +657,7 @@ class _InfoRow extends StatelessWidget {
             ],
           ),
         ),
+        ?trailing,
       ],
     );
   }

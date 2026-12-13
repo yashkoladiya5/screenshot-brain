@@ -736,6 +736,21 @@ final deleteScreenshotsProvider = FutureProvider.autoDispose
       );
     });
 
+/// Moves one screenshot to [category] and refreshes every derived cache.
+///
+/// OCR categorization is a best guess; before this the only way to correct a
+/// wrong bucket was deleting the capture. The detail screen owns the picker.
+final updateScreenshotCategoryProvider = FutureProvider.autoDispose
+    .family<void, ({int id, String category})>((ref, args) async {
+      final repo = ref.read(screenshotRepositoryProvider);
+      await repo.updateCategory(args.id, args.category);
+      _invalidateMutationCaches(ref);
+      debugPrint(
+        '[ScreenshotCategory] id=${args.id} -> ${args.category} '
+        '(caches invalidated)',
+      );
+    });
+
 /// Display helpers over a scan outcome for the scan button and snackbar.
 extension ScanOutcomePresentation on ScanOutcome {
   /// A single emoji-free badge label for the scan tile.

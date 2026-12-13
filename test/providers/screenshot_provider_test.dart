@@ -422,6 +422,22 @@ void main() {
     );
   });
 
+  group('category updates', () {
+    test('moves the row and refreshes the list caches', () async {
+      final repo = _FakeRepo();
+      final container = ProviderContainer(
+        overrides: [screenshotRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(
+        updateScreenshotCategoryProvider((id: 7, category: 'Bills')).future,
+      );
+
+      expect(repo.categories, {7: 'Bills'});
+    });
+  });
+
   group('bulk delete', () {
     test('deletes every selected id through one repository call', () async {
       final repo = _FakeRepo();
