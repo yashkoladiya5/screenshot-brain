@@ -356,6 +356,32 @@ void main() {
       expect(find.byKey(const ValueKey('screenshotTile_2')), findsOneWidget);
     });
 
+    testWidgets('app-bar clear resets the active category and status', (
+      tester,
+    ) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills', isProcessed: false),
+      ];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 2})),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('screenshotStatusFilter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pending'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('screenshotTile_1')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('clearScreenshotFilters')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('screenshotTile_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('screenshotTile_2')), findsOneWidget);
+      expect(find.byKey(const Key('clearScreenshotFilters')), findsNothing);
+    });
+
     testWidgets('status filter narrows the grid to pending or processed', (
       tester,
     ) async {

@@ -243,6 +243,14 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                   ),
                 ]
               : [
+                  if (_selectedCategory != null ||
+                      _statusFilter != ScreenshotStatusFilter.all)
+                    IconButton(
+                      key: const Key('clearScreenshotFilters'),
+                      icon: const Icon(Icons.filter_alt_off_rounded),
+                      tooltip: 'Clear filters',
+                      onPressed: _clearFilters,
+                    ),
                   IconButton(
                     icon: const Icon(Icons.search_rounded),
                     tooltip: 'Search screenshots',
