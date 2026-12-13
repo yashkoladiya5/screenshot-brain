@@ -166,4 +166,75 @@ void main() {
       },
     );
   });
+
+  group('sortScreenshotItems', () {
+    ScreenshotItem row(int id, DateTime createdAt, {int? fileSize}) =>
+        ScreenshotItem(
+          id: id,
+          filePath: '/tmp/$id.png',
+          createdAt: createdAt,
+          fileSize: fileSize,
+        );
+
+    final first = row(1, DateTime.utc(2025, 1, 1), fileSize: 100);
+    final second = row(2, DateTime.utc(2025, 2, 1), fileSize: 300);
+    final third = row(3, DateTime.utc(2025, 3, 1), fileSize: 200);
+
+    test('newest and oldest order by capture time', () {
+      expect(
+        sortScreenshotItems([
+          second,
+          third,
+          first,
+        ], ScreenshotSortOrder.newest).map((e) => e.id),
+        [3, 2, 1],
+      );
+      expect(
+        sortScreenshotItems([
+          second,
+          third,
+          first,
+        ], ScreenshotSortOrder.oldest).map((e) => e.id),
+        [1, 2, 3],
+      );
+    });
+
+    test('size orders put the largest and smallest rows first', () {
+      expect(
+        sortScreenshotItems([
+          first,
+          second,
+          third,
+        ], ScreenshotSortOrder.largest).map((e) => e.id),
+        [2, 3, 1],
+      );
+      expect(
+        sortScreenshotItems([
+          first,
+          second,
+          third,
+        ], ScreenshotSortOrder.smallest).map((e) => e.id),
+        [1, 3, 2],
+      );
+    });
+
+    test('ties break on id instead of leaving input order', () {
+      final a = row(1, DateTime.utc(2025, 1, 1), fileSize: 100);
+      final b = row(2, DateTime.utc(2025, 1, 1), fileSize: 100);
+      expect(
+        sortScreenshotItems([
+          b,
+          a,
+        ], ScreenshotSortOrder.newest).map((e) => e.id),
+        [2, 1],
+      );
+      expect(
+        sortScreenshotItems([
+          b,
+          a,
+        ], ScreenshotSortOrder.oldest).map((e) => e.id),
+        [1, 2],
+      );
+    });
+  });
 }

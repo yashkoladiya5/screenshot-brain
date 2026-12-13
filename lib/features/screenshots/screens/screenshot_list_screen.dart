@@ -40,6 +40,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// Selected chip label, or null when unfiltered.
   String? _selectedCategory;
 
+  /// Grid ordering; the repository's own newest-first order is the default.
+  ScreenshotSortOrder _sortOrder = ScreenshotSortOrder.newest;
+
   void _selectCategory(String? category) {
     if (category == _selectedCategory) return;
     setState(() => _selectedCategory = category);
@@ -71,6 +74,22 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
             icon: const Icon(Icons.search_rounded),
             tooltip: 'Search screenshots',
             onPressed: () => context.push(AppRoutes.search),
+          ),
+          PopupMenuButton<ScreenshotSortOrder>(
+            key: const Key('screenshotSortMenu'),
+            tooltip: 'Sort screenshots',
+            icon: const Icon(Icons.sort_rounded),
+            onSelected: (order) {
+              if (order != _sortOrder) setState(() => _sortOrder = order);
+            },
+            itemBuilder: (context) => [
+              for (final order in ScreenshotSortOrder.values)
+                CheckedPopupMenuItem<ScreenshotSortOrder>(
+                  value: order,
+                  checked: order == _sortOrder,
+                  child: Text(order.label),
+                ),
+            ],
           ),
         ],
       ),
@@ -120,6 +139,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
           // promise rows its grid then dropped, so both sides use the same
           // effectiveCategoryOf bucketing.
           final filtered = _applyFilter(screenshots);
+          // Sorting happens after filtering so the chip row and the grid
+          // always show the same subset; the sort menu only changes order.
+          final sorted = sortScreenshotItems(filtered, _sortOrder);
 
           return Column(
             children: [
@@ -129,7 +151,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                 totalLabel: _allLabel,
                 onSelected: _selectCategory,
               ),
-              Expanded(child: _buildBody(context, screenshots, filtered)),
+              Expanded(child: _buildBody(context, screenshots, sorted)),
             ],
           );
         },

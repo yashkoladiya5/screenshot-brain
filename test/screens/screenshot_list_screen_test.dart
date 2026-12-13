@@ -325,5 +325,51 @@ void main() {
         );
       }
     });
+
+    testWidgets('sort menu reorders the grid without changing the filter', (
+      tester,
+    ) async {
+      final older = ScreenshotItem(
+        id: 1,
+        filePath: _pngA,
+        category: 'Bills',
+        createdAt: DateTime.utc(2025, 1, 1),
+        fileSize: 100,
+        isProcessed: true,
+      );
+      final newer = ScreenshotItem(
+        id: 2,
+        filePath: _pngB,
+        category: 'Notes',
+        createdAt: DateTime.utc(2025, 2, 1),
+        fileSize: 200,
+        isProcessed: true,
+      );
+      await tester.pumpWidget(
+        _wrap(
+          _overrides(
+            items: [newer, older],
+            counts: const {'Bills': 1, 'Notes': 1},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Default (newest first) puts Notes above Bills.
+      expect(
+        tester.getTopLeft(find.text('Notes')).dy,
+        lessThan(tester.getTopLeft(find.text('Bills')).dy),
+      );
+
+      await tester.tap(find.byKey(const Key('screenshotSortMenu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oldest first'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('Bills')).dy,
+        lessThan(tester.getTopLeft(find.text('Notes')).dy),
+      );
+    });
   });
 }

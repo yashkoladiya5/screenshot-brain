@@ -169,6 +169,56 @@ class ScreenshotItem {
   );
 }
 
+/// Ordering options offered by the library's sort menu.
+///
+/// The repository already returns newest-first, so [newest] is the zero-cost
+/// default; the other orders are applied in memory over the same list.
+enum ScreenshotSortOrder {
+  newest('Newest first'),
+  oldest('Oldest first'),
+  largest('Largest first'),
+  smallest('Smallest first');
+
+  const ScreenshotSortOrder(this.label);
+
+  /// Menu / semantics label for the order.
+  final String label;
+}
+
+/// Returns a sorted copy of [items] in [order].
+///
+/// Ties always break on a second field (id, then capture time) so the grid
+/// keeps a stable order instead of inheriting the repository scan order —
+/// `List.sort` is not stable, and two captures from the same second would
+/// otherwise swap places between rebuilds.
+List<ScreenshotItem> sortScreenshotItems(
+  Iterable<ScreenshotItem> items,
+  ScreenshotSortOrder order,
+) {
+  final sorted = items.toList(growable: false);
+  sorted.sort((a, b) {
+    switch (order) {
+      case ScreenshotSortOrder.newest:
+        final byDate = b.createdAt.compareTo(a.createdAt);
+        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+      case ScreenshotSortOrder.oldest:
+        final byDate = a.createdAt.compareTo(b.createdAt);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      case ScreenshotSortOrder.largest:
+        final bySize = b.fileSizeBytes.compareTo(a.fileSizeBytes);
+        if (bySize != 0) return bySize;
+        final byDate = b.createdAt.compareTo(a.createdAt);
+        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+      case ScreenshotSortOrder.smallest:
+        final bySize = a.fileSizeBytes.compareTo(b.fileSizeBytes);
+        if (bySize != 0) return bySize;
+        final byDate = b.createdAt.compareTo(a.createdAt);
+        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+    }
+  });
+  return sorted;
+}
+
 /// Presentation helpers kept off the widget tree so list screens share one
 /// definition of the row copy.
 extension ScreenshotItemPresentation on ScreenshotItem {
