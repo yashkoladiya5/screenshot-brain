@@ -475,6 +475,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     String? selected,
     Map<String, int> counts,
   ) {
+    final total = counts.values.fold<int>(0, (sum, count) => sum + count);
     return SizedBox(
       height: 44,
       child: ListView(
@@ -486,7 +487,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             padding: const EdgeInsets.only(right: SBSpacing.sm),
             child: ChoiceChip(
               key: const Key('searchCategoryChip_All'),
-              label: const Text('All'),
+              label: Text('All ($total)'),
               selected: selected == null,
               onSelected: (_) => setState(() => _resultCategory = null),
             ),
