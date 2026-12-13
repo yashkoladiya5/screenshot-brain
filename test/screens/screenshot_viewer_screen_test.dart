@@ -681,6 +681,22 @@ void main() {
   });
 
   group('category gallery mode', () {
+    testWidgets('shows the gallery category chip', (tester) async {
+      final harness = _ViewerHarness();
+      await harness.pump(
+        tester,
+        location: '/viewer/7?category=Bills',
+        overrides: [
+          screenshotsByCategoryProvider.overrideWith(
+            (ref, category) async => [_model(7, _pngA), _model(8, _pngB)],
+          ),
+        ],
+      );
+
+      expect(find.byKey(const Key('viewerCategoryChip')), findsOneWidget);
+      expect(find.text('Bills'), findsOneWidget);
+    });
+
     List<Override> galleryOverrides(List<ScreenshotModel> models) => [
       screenshotsByCategoryProvider(
         'Bills',

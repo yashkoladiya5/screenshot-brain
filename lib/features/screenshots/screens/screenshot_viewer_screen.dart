@@ -118,6 +118,7 @@ class ScreenshotViewerScreen extends ConsumerWidget {
         return _GalleryPager(
           screenshots: screenshots,
           initialIndex: initialIndex >= 0 ? initialIndex : 0,
+          categoryName: categoryName,
         );
       },
     );
@@ -377,8 +378,13 @@ ScreenshotItem _itemFromModel(ScreenshotModel model) => ScreenshotItem(
 class _GalleryPager extends ConsumerStatefulWidget {
   final List<ScreenshotModel> screenshots;
   final int initialIndex;
+  final String? categoryName;
 
-  const _GalleryPager({required this.screenshots, required this.initialIndex});
+  const _GalleryPager({
+    required this.screenshots,
+    required this.initialIndex,
+    required this.categoryName,
+  });
 
   @override
   ConsumerState<_GalleryPager> createState() => _GalleryPagerState();
@@ -515,6 +521,35 @@ class _GalleryPagerState extends ConsumerState<_GalleryPager> {
             ),
           ),
         ),
+        if (widget.categoryName != null)
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 60,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: Container(
+                  key: const Key('viewerCategoryChip'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SBSpacing.md,
+                    vertical: SBSpacing.xxs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(SBRadius.lg),
+                  ),
+                  child: Text(
+                    widget.categoryName!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
