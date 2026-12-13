@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/theme/app_theme.dart';
 import 'package:screenshot_brain/features/permissions/screens/permission_screen.dart';
 import 'package:screenshot_brain/features/settings/providers/database_diagnostics_provider.dart';
+import 'package:screenshot_brain/features/home/providers/home_provider.dart';
 import 'package:screenshot_brain/services/connectivity_service.dart';
 import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 import 'package:screenshot_brain/features/settings/screens/settings_screen.dart';
@@ -101,6 +102,32 @@ void main() {
 
       expect(clears, 1);
       expect(find.text('Library cleared.'), findsOneWidget);
+    });
+
+    testWidgets('rescan tile reports the pending backlog', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        _wrapSettings(const SettingsScreen(), [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: _FakeSettingsPersistence()),
+          ),
+          homeStatsProvider.overrideWith(
+            (ref) async => const HomeStats(
+              screenshotCount: 5,
+              expenseCount: 0,
+              unprocessedCount: 3,
+              totalExpenses: 0,
+              recentExpenses: [],
+            ),
+          ),
+        ]),
+      );
+      await _settle(tester);
+
+      expect(find.text('Look for screenshots · 3 pending'), findsOneWidget);
     });
 
     testWidgets('database tile reports status and can be refreshed', (

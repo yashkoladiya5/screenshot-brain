@@ -11,6 +11,7 @@ import '../../../core/components/sb_card.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../services/connectivity_service.dart';
+import '../../home/providers/home_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -21,6 +22,8 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final isScanning = ref.watch(scanningProvider);
     final diagnostics = ref.watch(databaseDiagnosticsProvider);
+    final pending =
+        ref.watch(homeStatsProvider).valueOrNull?.unprocessedCount ?? 0;
     final online = ref.watch(onlineStateProvider).valueOrNull;
     final onWifi = ref.watch(wifiStateProvider).valueOrNull;
     final connection = online == null
@@ -213,10 +216,13 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingTile(
+                  key: const Key('settingsRescanTile'),
                   icon: Icons.refresh_rounded,
                   title: 'Rescan All Screenshots',
                   subtitle: isScanning
                       ? 'A scan is already running'
+                      : pending > 0
+                      ? 'Look for screenshots · $pending pending'
                       : 'Look for screenshots missing from the library',
                   trailing: Icon(
                     Icons.chevron_right_rounded,
