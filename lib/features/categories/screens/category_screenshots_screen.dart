@@ -49,6 +49,14 @@ class _CategoryScreenshotsScreenState
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            key: const Key('searchInCategory'),
+            tooltip: 'Search in $categoryName',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => context.push(
+              '${AppRoutes.search}?q=${Uri.encodeComponent(categoryName)}',
+            ),
+          ),
           PopupMenuButton<ScreenshotSortOrder>(
             key: const Key('categorySortMenu'),
             tooltip: 'Sort screenshots',

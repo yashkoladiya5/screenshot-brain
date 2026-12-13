@@ -78,13 +78,14 @@ void main() {
     return container;
   }
 
-  Widget wrap(ProviderContainer container) => UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      theme: ScreenshotBrainTheme.light,
-      home: const SearchScreen(),
-    ),
-  );
+  Widget wrap(ProviderContainer container, {Widget? screen}) =>
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ScreenshotBrainTheme.light,
+          home: screen ?? const SearchScreen(),
+        ),
+      );
 
   group('SearchScreen', () {
     testWidgets('restores the persisted query into the text field', (
@@ -159,6 +160,26 @@ void main() {
 
       expect(_highlightsToken(tester, 'paid'), isTrue);
       expect(_highlightsToken(tester, 'gpay'), isTrue);
+    });
+
+    testWidgets('initialQuery seeds the field, provider and recents', (
+      tester,
+    ) async {
+      final container = makeContainer();
+      await tester.pumpWidget(
+        wrap(container, screen: const SearchScreen(initialQuery: 'gpay')),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('searchInput')),
+      );
+      expect(field.controller!.text, 'gpay');
+      expect(container.read(searchQueryProvider), 'gpay');
+      expect(container.read(recentSearchesProvider), contains('gpay'));
+
+      // Let the debounced search timer fire before teardown.
+      await tester.pump(const Duration(milliseconds: 400));
     });
 
     testWidgets('category chips filter the result list', (tester) async {

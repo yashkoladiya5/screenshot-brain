@@ -16,7 +16,10 @@ import '../../../core/theme/category_style.dart';
 import '../../../core/utils/date_extensions.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  /// Optional query supplied by a deep link (`/search?q=Bills`).
+  final String? initialQuery;
+
+  const SearchScreen({super.key, this.initialQuery});
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -29,10 +32,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    // The query lives in a global provider and survives navigation; a fresh
-    // (empty) text field above still-visible results would desync the UI,
-    // so seed the controller with the current query.
-    _searchController.text = ref.read(searchQueryProvider);
+    final initial = widget.initialQuery?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      // A deep link is a deliberate search: seed the field immediately, but
+      // touch the providers after the frame because Riverpod forbids
+      // modifying them during initState.
+      _searchController.text = initial;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(searchQueryProvider.notifier).state = initial;
+        ref.read(recentSearchesProvider.notifier).record(initial);
+      });
+    } else {
+      // The query lives in a global provider and survives navigation; a
+      // fresh (empty) text field above still-visible results would desync
+      // the UI, so seed the controller with the current query.
+      _searchController.text = ref.read(searchQueryProvider);
+    }
     // Focus after the route transition settles so the keyboard opens against
     // the final layout instead of fighting the push animation.
     WidgetsBinding.instance.addPostFrameCallback((_) {
