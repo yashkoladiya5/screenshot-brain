@@ -73,6 +73,9 @@ class _ExpenseDashboardScreenState
   /// Ordering for search results, independent of the recent list.
   _RecentSort _searchSort = _RecentSort.newest;
 
+  /// Whether the recent list ignores its display cap.
+  bool _showAllRecent = false;
+
   /// Whether the top-merchants card ranks by payment count instead of spend.
   bool _merchantsByCount = false;
 
@@ -1201,7 +1204,9 @@ class _ExpenseDashboardScreenState
       snapshot.expenses.where(_matchesFilters).toList(growable: false),
       _recentSort,
     );
-    final limited = recent.take(ExpenseSnapshot.recentLimit).toList();
+    final limit = _showAllRecent ? recent.length : ExpenseSnapshot.recentLimit;
+    final limited = recent.take(limit).toList();
+    final hasMore = recent.length > limited.length;
     if (limited.isEmpty) {
       if (_hasFilters && snapshot.expenses.isNotEmpty) {
         return EmptyStateWidget(
@@ -1304,6 +1309,15 @@ class _ExpenseDashboardScreenState
             ),
           ),
         ),
+        if (hasMore)
+          Align(
+            alignment: Alignment.center,
+            child: TextButton(
+              key: const Key('showAllRecentExpenses'),
+              onPressed: () => setState(() => _showAllRecent = true),
+              child: Text('Show all (${recent.length})'),
+            ),
+          ),
       ],
     );
   }

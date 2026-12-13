@@ -561,6 +561,32 @@ void main() {
       expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
     });
 
+    testWidgets('the recent list can expand beyond its cap', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              for (var i = 1; i <= 12; i++)
+                _expense(id: i, amount: 100.0 + i, merchant: 'Shop $i'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      // Newest-first keeps ids 12..3; the oldest rows are the ones capped.
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsNothing);
+      expect(find.text('Show all (12)'), findsOneWidget);
+
+      final showAll = find.byKey(const Key('showAllRecentExpenses'));
+      await tester.ensureVisible(showAll);
+      await tester.tap(showAll);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+      expect(find.byKey(const Key('showAllRecentExpenses')), findsNothing);
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {
