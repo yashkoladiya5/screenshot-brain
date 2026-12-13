@@ -240,6 +240,19 @@ class ExpenseRepository {
     return models.length;
   }
 
+  /// Expenses extracted from one screenshot (normally zero or one), newest
+  /// first. Uses the `screenshotId` index so the detail screen does not scan
+  /// the whole expense table.
+  Future<List<ExpenseItem>> getExpensesForScreenshot(int screenshotId) async {
+    final models = await db.expenseModels
+        .filter()
+        .screenshotIdEqualTo(screenshotId)
+        .sortByCreatedAtDesc()
+        .thenByIdDesc()
+        .findAll();
+    return models.map(_toItem).toList(growable: false);
+  }
+
   /// Removes every expense extracted from the given screenshot.
   /// Returns the number of rows deleted.
   Future<int> deleteByScreenshotId(int screenshotId) async {

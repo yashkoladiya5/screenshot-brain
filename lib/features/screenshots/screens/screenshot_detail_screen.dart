@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../expenses/models/expense_item.dart';
+import '../../expenses/providers/expense_provider.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
 import '../../../core/router/app_router.dart';
@@ -304,6 +306,12 @@ class _DetailBody extends StatelessWidget {
           ),
           const SizedBox(height: SBSpacing.xxl),
 
+          // Detected expense data for this capture. The info card only says
+          // "Contains expense data"; this section shows the amount, merchant
+          // and category that the extractor actually stored.
+          _LinkedExpenses(screenshotId: screenshot.id),
+          _LinkedExpensesSpacing(screenshotId: screenshot.id),
+
           // Quick actions
           Row(
             children: [
@@ -395,6 +403,117 @@ class _DetailBody extends StatelessWidget {
           const SizedBox(height: SBSpacing.xxxl),
         ],
       ),
+    );
+  }
+}
+
+/// The linked-expense section, hidden entirely when the screenshot produced
+/// no expense (the common case) or the lookup fails.
+class _LinkedExpenses extends ConsumerWidget {
+  final int screenshotId;
+
+  const _LinkedExpenses({required this.screenshotId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(expensesForScreenshotProvider(screenshotId));
+    final expenses = async.valueOrNull;
+    if (expenses == null || expenses.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Detected Expense', style: theme.textTheme.titleMedium),
+        const SizedBox(height: SBSpacing.md),
+        SbCard(
+          child: Column(
+            children: [
+              for (var i = 0; i < expenses.length; i++) ...[
+                if (i > 0) const Divider(height: SBSpacing.lg),
+                _LinkedExpenseRow(expense: expenses[i]),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Keeps the gap below [LinkedExpenses] from appearing when the section is
+/// hidden (a SizedBox is always laid out, an empty Column is not).
+class _LinkedExpensesSpacing extends ConsumerWidget {
+  final int screenshotId;
+
+  const _LinkedExpensesSpacing({required this.screenshotId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final expenses = ref
+        .watch(expensesForScreenshotProvider(screenshotId))
+        .valueOrNull;
+    if (expenses == null || expenses.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return const SizedBox(height: SBSpacing.xxl);
+  }
+}
+
+class _LinkedExpenseRow extends StatelessWidget {
+  final ExpenseItem expense;
+
+  const _LinkedExpenseRow({required this.expense});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(SBSpacing.sm),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(SBRadius.sm),
+          ),
+          child: Icon(
+            Icons.receipt_rounded,
+            size: SBSizes.iconMd,
+            color: theme.colorScheme.primary,
+          ),
+        ),
+        const SizedBox(width: SBSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                expense.merchantDisplay,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: SBSpacing.xxs),
+              Text(
+                '${expense.categoryDisplay} · ${expense.dateDisplay}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: SBSpacing.md),
+        Text(
+          expense.amountDisplay,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: AppColors.successFor(theme.brightness),
+          ),
+        ),
+      ],
     );
   }
 }

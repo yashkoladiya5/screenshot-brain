@@ -352,6 +352,16 @@ final recentExpensesProvider = FutureProvider<List<ExpenseItem>>((ref) async {
   return snapshot.recent;
 });
 
+/// Expenses linked to one screenshot, for the screenshot detail screen.
+///
+/// Auto-disposed: opening and closing a detail screen should not keep the
+/// rows (or the query) alive.
+final expensesForScreenshotProvider = FutureProvider.autoDispose
+    .family<List<ExpenseItem>, int>((ref, screenshotId) async {
+      final repository = ref.watch(expenseRepositoryProvider);
+      return repository.getExpensesForScreenshot(screenshotId);
+    });
+
 final expenseSearchQueryProvider = StateProvider<String>((ref) => '');
 
 /// Filters the shared snapshot in memory, so keystrokes no longer hit the

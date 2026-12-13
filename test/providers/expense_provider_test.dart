@@ -9,11 +9,17 @@ import 'package:screenshot_brain/features/expenses/repositories/expense_reposito
 /// the repository's `final Isar db = DatabaseService.db` field initializer —
 /// which throws without a native Isar — is never evaluated.
 class _FakeExpenseRepo implements ExpenseRepository {
-  _FakeExpenseRepo({this.items = const [], this.failure, this.deleteFailure});
+  _FakeExpenseRepo({
+    this.items = const [],
+    this.failure,
+    this.deleteFailure,
+    this.linkedExpenses = const [],
+  });
 
   final List<ExpenseItem> items;
   final Object? failure;
   final Object? deleteFailure;
+  final List<ExpenseItem> linkedExpenses;
   final List<int> deletedIds = [];
   final Map<int, String> updatedCategories = {};
   int getAllCalls = 0;
@@ -35,6 +41,10 @@ class _FakeExpenseRepo implements ExpenseRepository {
   Future<void> updateCategory(int id, String category) async {
     updatedCategories[id] = category;
   }
+
+  @override
+  Future<List<ExpenseItem>> getExpensesForScreenshot(int screenshotId) async =>
+      linkedExpenses;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -536,6 +546,23 @@ void main() {
         throwsA(isA<StateError>()),
       );
       expect(repo.deletedIds, isEmpty);
+    });
+  });
+
+  group('expensesForScreenshotProvider', () {
+    test('returns the rows linked to one screenshot', () async {
+      final linked = expense(id: 4, amount: 20, merchant: 'Cafe');
+      final repo = _FakeExpenseRepo(linkedExpenses: [linked]);
+      final container = ProviderContainer(
+        overrides: [expenseRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container.read(
+        expensesForScreenshotProvider(7).future,
+      );
+
+      expect(result, [linked]);
     });
   });
 

@@ -10,6 +10,8 @@ import 'package:go_router/go_router.dart';
 import 'package:screenshot_brain/core/widgets/empty_state_widget.dart';
 import 'package:screenshot_brain/core/widgets/error_widget.dart';
 import 'package:screenshot_brain/core/widgets/loading_widget.dart';
+import 'package:screenshot_brain/features/expenses/models/expense_item.dart';
+import 'package:screenshot_brain/features/expenses/providers/expense_provider.dart';
 import 'package:screenshot_brain/features/screenshots/models/screenshot_item.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
 import 'package:screenshot_brain/features/screenshots/screens/screenshot_detail_screen.dart';
@@ -95,6 +97,42 @@ void main() {
       gate.complete(_item());
       await tester.pumpAndSettle();
       expect(find.byType(LoadingWidget), findsNothing);
+    });
+
+    testWidgets('shows the expense extracted from this screenshot', (
+      tester,
+    ) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        expensesForScreenshotProvider.overrideWith(
+          (ref, id) async => [
+            ExpenseItem(
+              id: 3,
+              screenshotId: 7,
+              amount: 249.5,
+              merchant: 'Cafe Nero',
+              category: 'Food',
+              description: 'Receipt',
+              createdAt: DateTime(2026, 2, 3, 9, 30),
+            ),
+          ],
+        ),
+      ]);
+
+      expect(find.text('Detected Expense'), findsOneWidget);
+      expect(find.text('Cafe Nero'), findsOneWidget);
+      expect(find.textContaining('249.50'), findsOneWidget);
+    });
+
+    testWidgets('hides the expense section when nothing is linked', (
+      tester,
+    ) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        expensesForScreenshotProvider.overrideWith((ref, id) async => const []),
+      ]);
+
+      expect(find.text('Detected Expense'), findsNothing);
     });
 
     testWidgets('renders formatted date/size via the shared utils', (
