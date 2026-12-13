@@ -440,6 +440,7 @@ void main() {
       await tester.tap(find.text('Pending'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Screenshots (1)'), findsOneWidget);
       expect(find.byKey(const ValueKey('screenshotTile_1')), findsNothing);
       expect(find.byKey(const ValueKey('screenshotTile_2')), findsOneWidget);
 

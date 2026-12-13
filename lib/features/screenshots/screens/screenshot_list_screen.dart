@@ -220,7 +220,12 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                 )
               : null,
           title: Text(
-            _isSelecting ? '${_selectedIds.length} selected' : 'Screenshots',
+            _isSelecting
+                ? '${_selectedIds.length} selected'
+                : _selectedCategory != null ||
+                      _statusFilter != ScreenshotStatusFilter.all
+                ? 'Screenshots (${visible.length})'
+                : 'Screenshots',
           ),
           actions: _isSelecting
               ? [
