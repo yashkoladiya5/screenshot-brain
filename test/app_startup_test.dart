@@ -124,6 +124,18 @@ void main() {
       expect(decodeAppSettings(jsonEncode([1, 2, 3])), isNull);
     });
 
+    test('recent searches round-trip, sanitized and capped', () {
+      const settings = AppSettings(recentSearches: ['gpay', 'invoice']);
+      expect(decodeAppSettings(encodeAppSettings(settings)), settings);
+
+      final decoded = decodeAppSettings(
+        jsonEncode({
+          'recentSearches': ['a', '', 42, 'b', 'c', 'd', 'e', 'f'],
+        }),
+      );
+      expect(decoded!.recentSearches, ['a', 'b', 'c', 'd', 'e']);
+    });
+
     test('missing or invalid fields fall back to defaults, not corruption', () {
       final partial = decodeAppSettings(
         jsonEncode({'themeMode': 'light', 'scanIntervalHours': 'oops'}),

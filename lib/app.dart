@@ -79,6 +79,7 @@ String encodeAppSettings(AppSettings settings) => jsonEncode({
   'ocrOnWifiOnly': settings.ocrOnWifiOnly,
   'scanIntervalHours': settings.scanIntervalHours,
   'themeMode': settings.themeMode.name,
+  'recentSearches': settings.recentSearches,
 });
 
 /// Restores an [AppSettings] from the on-disk format.
@@ -105,6 +106,13 @@ AppSettings? decodeAppSettings(String raw) {
         _ => 24,
       },
       themeMode: _themeModeFromName(decoded['themeMode']) ?? ThemeMode.system,
+      recentSearches: switch (decoded['recentSearches']) {
+        final List<dynamic> raw => [
+          for (final value in raw)
+            if (value is String && value.trim().isNotEmpty) value,
+        ].take(AppSettings.maxRecentSearches).toList(growable: false),
+        _ => const [],
+      },
     );
   } catch (error, stack) {
     // Returning null is the right user-facing behaviour, but a settings file

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,11 +15,18 @@ class AppSettings {
   final int scanIntervalHours;
   final ThemeMode themeMode;
 
+  /// Most recent distinct search queries, newest first.
+  final List<String> recentSearches;
+
+  /// Maximum number of recent queries kept.
+  static const int maxRecentSearches = 5;
+
   const AppSettings({
     this.autoScanEnabled = true,
     this.ocrOnWifiOnly = false,
     this.scanIntervalHours = 24,
     this.themeMode = ThemeMode.system,
+    this.recentSearches = const [],
   });
 
   AppSettings copyWith({
@@ -26,12 +34,14 @@ class AppSettings {
     bool? ocrOnWifiOnly,
     int? scanIntervalHours,
     ThemeMode? themeMode,
+    List<String>? recentSearches,
   }) {
     return AppSettings(
       autoScanEnabled: autoScanEnabled ?? this.autoScanEnabled,
       ocrOnWifiOnly: ocrOnWifiOnly ?? this.ocrOnWifiOnly,
       scanIntervalHours: scanIntervalHours ?? this.scanIntervalHours,
       themeMode: themeMode ?? this.themeMode,
+      recentSearches: recentSearches ?? this.recentSearches,
     );
   }
 
@@ -42,12 +52,18 @@ class AppSettings {
         other.autoScanEnabled == autoScanEnabled &&
         other.ocrOnWifiOnly == ocrOnWifiOnly &&
         other.scanIntervalHours == scanIntervalHours &&
-        other.themeMode == themeMode;
+        other.themeMode == themeMode &&
+        listEquals(other.recentSearches, recentSearches);
   }
 
   @override
-  int get hashCode =>
-      Object.hash(autoScanEnabled, ocrOnWifiOnly, scanIntervalHours, themeMode);
+  int get hashCode => Object.hash(
+    autoScanEnabled,
+    ocrOnWifiOnly,
+    scanIntervalHours,
+    themeMode,
+    Object.hashAll(recentSearches),
+  );
 
   /// Scan interval as a [Duration], for schedulers and countdown labels.
   ///
@@ -240,6 +256,16 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   void resetToDefaults() => _commit(const AppSettings());
 
   void setThemeMode(ThemeMode mode) => _commit(state.copyWith(themeMode: mode));
+
+  /// Replaces the persisted recent-search list, capped and de-duplicated by
+  /// the caller.
+  void setRecentSearches(List<String> searches) => _commit(
+    state.copyWith(
+      recentSearches: List.unmodifiable(
+        searches.take(AppSettings.maxRecentSearches),
+      ),
+    ),
+  );
 
   /// The only path that mutates [state]: no-op on identical settings, so
   /// listeners fire only on a real change.

@@ -343,11 +343,16 @@ void main() {
       await tester.pumpWidget(wrap(container));
       await tester.pump();
 
-      await tester.tap(find.byKey(const Key('removeRecentSearch_gpay')));
+      final remove = find.byKey(const Key('removeRecentSearch_gpay'));
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
       await tester.pump();
 
       expect(container.read(recentSearchesProvider), ['invoice']);
       expect(find.byKey(const Key('recentSearch_gpay')), findsNothing);
+
+      // Flush the Riverpod refresh scheduled by the settings write.
+      await tester.pump(const Duration(milliseconds: 400));
     });
 
     testWidgets('clearing recent searches hides the row', (tester) async {
@@ -358,11 +363,15 @@ void main() {
       await tester.pump();
       expect(find.text('Recent searches'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('clearRecentSearches')));
+      final clear = find.byKey(const Key('clearRecentSearches'));
+      await tester.ensureVisible(clear);
+      await tester.tap(clear);
       await tester.pump();
 
       expect(find.text('Recent searches'), findsNothing);
       expect(container.read(recentSearchesProvider), isEmpty);
+
+      await tester.pump(const Duration(milliseconds: 400));
     });
   });
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../settings/providers/settings_provider.dart';
 import 'package:isar/isar.dart';
 import '../../../services/database_service.dart';
 import '../../../shared/models/screenshot_model.dart';
@@ -131,16 +133,17 @@ final screenshotSearcherProvider = Provider<ScreenshotSearcher>((ref) {
 final searchQueryProvider = StateProvider<String>((ref) => '');
 
 /// Most recent distinct queries kept for the search screen's "Recent" row.
-const int kMaxRecentSearches = 5;
+const int kMaxRecentSearches = AppSettings.maxRecentSearches;
 
-/// Session-scoped recent search history.
+/// Recent search history, persisted with the rest of the app settings.
 ///
-/// Deliberately in memory: a search query is a convenience, not a stored
-/// preference, and writing every submitted query to the settings file would
-/// cost a disk round trip for a list that is useful only during the session.
+/// A submitted query is a small but real user preference: retyping the same
+/// merchant after a restart was the main complaint with the old session-only
+/// list. Writes go through [SettingsNotifier] so they share its debounced,
+/// atomic file persistence instead of opening a second store.
 class RecentSearchesNotifier extends Notifier<List<String>> {
   @override
-  List<String> build() => const [];
+  List<String> build() => ref.watch(settingsProvider).recentSearches;
 
   /// Records [raw] as the newest query, collapsing whitespace and moving an
   /// existing copy to the front instead of duplicating it.
@@ -153,19 +156,28 @@ class RecentSearchesNotifier extends Notifier<List<String>> {
       for (final query in state)
         if (query.toLowerCase() != key) query,
     ];
-    state = List.unmodifiable(next.take(kMaxRecentSearches));
+    final capped = List<String>.unmodifiable(next.take(kMaxRecentSearches));
+    // Update local state first so the chip row repaints on this frame; the
+    // settings write below persists the same list and rebuilds the notifier.
+    state = capped;
+    ref.read(settingsProvider.notifier).setRecentSearches(capped);
   }
 
   /// Forgets a single recorded query, matching case-insensitively.
   void remove(String query) {
     final key = query.toLowerCase();
-    state = List.unmodifiable(
-      state.where((entry) => entry.toLowerCase() != key),
-    );
+    final next = state
+        .where((entry) => entry.toLowerCase() != key)
+        .toList(growable: false);
+    state = List.unmodifiable(next);
+    ref.read(settingsProvider.notifier).setRecentSearches(next);
   }
 
   /// Forgets every recorded query.
-  void clear() => state = const [];
+  void clear() {
+    state = const [];
+    ref.read(settingsProvider.notifier).setRecentSearches(const []);
+  }
 }
 
 final recentSearchesProvider =
