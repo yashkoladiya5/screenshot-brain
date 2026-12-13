@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:screenshot_brain/core/widgets/empty_state_widget.dart';
 import 'package:screenshot_brain/core/widgets/error_widget.dart';
 import 'package:screenshot_brain/core/widgets/loading_widget.dart';
@@ -325,6 +326,34 @@ void main() {
           reason: 'unbounded full-resolution decode per tile',
         );
       }
+    });
+
+    testWidgets('the status query parameter preselects the filter', (
+      tester,
+    ) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills', isProcessed: false),
+      ];
+      final router = GoRouter(
+        initialLocation: '/screenshots?status=pending',
+        routes: [
+          GoRoute(
+            path: '/screenshots',
+            builder: (_, _) => const ScreenshotListScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: _overrides(items: items, counts: const {'Bills': 2}),
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('screenshotTile_1')), findsNothing);
+      expect(find.byKey(const ValueKey('screenshotTile_2')), findsOneWidget);
     });
 
     testWidgets('status filter narrows the grid to pending or processed', (

@@ -116,6 +116,40 @@ void main() {
       expect(find.text('LIBRARY'), findsOneWidget);
     });
 
+    testWidgets('the Unprocessed stat deep-links to pending screenshots', (
+      tester,
+    ) async {
+      const stats = HomeStats(
+        screenshotCount: 3,
+        expenseCount: 0,
+        unprocessedCount: 2,
+        totalExpenses: 0,
+        recentExpenses: [],
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomeDashboardScreen()),
+          GoRoute(
+            path: '/screenshots',
+            builder: (_, state) =>
+                Scaffold(body: Center(child: Text(state.uri.toString()))),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [homeStatsProvider.overrideWith((ref) async => stats)],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('homeUnprocessedStat')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('status=pending'), findsOneWidget);
+    });
+
     testWidgets('surfaces errors through AppErrorWidget with a working retry', (
       tester,
     ) async {

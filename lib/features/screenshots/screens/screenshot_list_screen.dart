@@ -47,6 +47,28 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// OCR status filter, applied alongside the category chip.
   _StatusFilter _statusFilter = _StatusFilter.all;
 
+  /// The `/screenshots?status=pending` deep link is applied once, before the
+  /// first build, so a tap on the home "Unprocessed" stat lands on the right
+  /// subset without adding a second filter provider.
+  bool _statusFromRouteApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_statusFromRouteApplied) return;
+    _statusFromRouteApplied = true;
+    // Plain MaterialApp harnesses (and previews) have no router; only read
+    // the query when one is actually mounted.
+    if (GoRouter.maybeOf(context) == null) return;
+    _statusFilter = switch (GoRouterState.of(
+      context,
+    ).uri.queryParameters['status']) {
+      'pending' => _StatusFilter.pending,
+      'processed' => _StatusFilter.processed,
+      _ => _StatusFilter.all,
+    };
+  }
+
   /// Ids selected for bulk actions; empty means normal browse mode.
   final Set<int> _selectedIds = <int>{};
 
