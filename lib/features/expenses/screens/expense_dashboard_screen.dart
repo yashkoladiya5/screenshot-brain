@@ -663,6 +663,12 @@ class _ExpenseDashboardScreenState
               : 0.0;
           final catColor = expenseCategoryStyle(entry.key).color;
           final selected = _selectedCategory == entry.key;
+          final count = snapshot.expenses
+              .where(
+                (expense) =>
+                    _categoryBucket(expense) == entry.key.toLowerCase(),
+              )
+              .length;
           return Padding(
             padding: const EdgeInsets.only(bottom: SBSpacing.md),
             child: InkWell(
@@ -703,6 +709,14 @@ class _ExpenseDashboardScreenState
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                              const SizedBox(width: SBSpacing.xs),
+                              Text(
+                                '$count',
+                                key: Key('expenseCategoryCount_${entry.key}'),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: sb.textTertiary,
                                 ),
                               ),
                             ],

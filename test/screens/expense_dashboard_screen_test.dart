@@ -467,6 +467,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Recent Expenses · Travel'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('expenseCategoryCount_Travel')))
+            .data,
+        '1',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('expenseCategoryCount_Food')))
+            .data,
+        '1',
+      );
       expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
       expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
 
