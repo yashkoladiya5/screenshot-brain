@@ -47,6 +47,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
+  /// Pushes [query] into both the field and the shared provider, keeping the
+  /// caret at the end so the keyboard continues editing instead of inserting
+  /// before the text.
+  void _applyQuery(String query) {
+    _searchController.text = query;
+    _searchController.selection = TextSelection.collapsed(offset: query.length);
+    ref.read(searchQueryProvider.notifier).state = query;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -59,6 +68,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final query = normalizeSearchQuery(rawQuery);
     final resultsAsync = ref.watch(searchResultsProvider);
     final suggestions = ref.watch(searchSuggestionsProvider);
+    final recentSearches = ref.watch(recentSearchesProvider);
     // Narrow the chip row to what the user has typed so far; the full list
     // stays available when the field is empty.
     final visibleSuggestions = filterSuggestions(rawQuery, suggestions);
@@ -130,7 +140,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         autocorrect: false,
                         enableSuggestions: false,
                         onTapOutside: (_) => _focusNode.unfocus(),
-                        onSubmitted: (_) => _focusNode.unfocus(),
+                        onSubmitted: (value) {
+                          // A submitted query is deliberate; keep it for the
+                          // next visit even if the user backs out without
+                          // opening a result.
+                          ref
+                              .read(recentSearchesProvider.notifier)
+                              .record(value);
+                          _focusNode.unfocus();
+                        },
                         onChanged: (value) =>
                             ref.read(searchQueryProvider.notifier).state =
                                 value,
@@ -150,7 +168,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
             Expanded(
               child: query.isEmpty
-                  ? _buildSuggestions(theme, sb, visibleSuggestions)
+                  ? _buildSuggestions(
+                      theme,
+                      sb,
+                      visibleSuggestions,
+                      recentSearches,
+                    )
                   : _buildResults(theme, sb, resultsAsync, query),
             ),
           ],
@@ -163,6 +186,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ThemeData theme,
     ScreenshotBrainThemeExtension sb,
     List<String> suggestions,
+    List<String> recentSearches,
   ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -174,6 +198,52 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (recentSearches.isNotEmpty) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'Recent searches',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: sb.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+                TextButton(
+                  key: const Key('clearRecentSearches'),
+                  onPressed: () =>
+                      ref.read(recentSearchesProvider.notifier).clear(),
+                  child: const Text('Clear'),
+                ),
+              ],
+            ),
+            const SizedBox(height: SBSpacing.sm),
+            Wrap(
+              spacing: SBSpacing.sm,
+              runSpacing: SBSpacing.sm,
+              children: [
+                for (final query in recentSearches)
+                  ActionChip(
+                    key: Key('recentSearch_$query'),
+                    avatar: Icon(
+                      Icons.history_rounded,
+                      size: SBSizes.iconSm,
+                      color: sb.textTertiary,
+                    ),
+                    label: Text(query),
+                    onPressed: () {
+                      // Re-recording moves the tapped query to the front.
+                      ref.read(recentSearchesProvider.notifier).record(query);
+                      _applyQuery(query);
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: SBSpacing.lg),
+          ],
           Row(
             children: [
               Expanded(
@@ -206,13 +276,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 key: Key('searchSuggestion_$suggestion'),
                 label: Text(suggestion),
                 onPressed: () {
-                  _searchController.text = suggestion;
-                  // Move the caret to the end so the keyboard keeps editing
-                  // the suggestion instead of inserting before it.
-                  _searchController.selection = TextSelection.collapsed(
-                    offset: suggestion.length,
-                  );
-                  ref.read(searchQueryProvider.notifier).state = suggestion;
+                  ref.read(recentSearchesProvider.notifier).record(suggestion);
+                  _applyQuery(suggestion);
                 },
               );
             }).toList(),

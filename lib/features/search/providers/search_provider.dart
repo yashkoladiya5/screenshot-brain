@@ -130,6 +130,41 @@ final screenshotSearcherProvider = Provider<ScreenshotSearcher>((ref) {
 
 final searchQueryProvider = StateProvider<String>((ref) => '');
 
+/// Most recent distinct queries kept for the search screen's "Recent" row.
+const int kMaxRecentSearches = 5;
+
+/// Session-scoped recent search history.
+///
+/// Deliberately in memory: a search query is a convenience, not a stored
+/// preference, and writing every submitted query to the settings file would
+/// cost a disk round trip for a list that is useful only during the session.
+class RecentSearchesNotifier extends Notifier<List<String>> {
+  @override
+  List<String> build() => const [];
+
+  /// Records [raw] as the newest query, collapsing whitespace and moving an
+  /// existing copy to the front instead of duplicating it.
+  void record(String raw) {
+    final display = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (display.isEmpty) return;
+    final key = display.toLowerCase();
+    final next = <String>[
+      display,
+      for (final query in state)
+        if (query.toLowerCase() != key) query,
+    ];
+    state = List.unmodifiable(next.take(kMaxRecentSearches));
+  }
+
+  /// Forgets every recorded query.
+  void clear() => state = const [];
+}
+
+final recentSearchesProvider =
+    NotifierProvider<RecentSearchesNotifier, List<String>>(
+      RecentSearchesNotifier.new,
+    );
+
 /// Debounced, error-aware search results.
 ///
 /// - Every keystroke restarts a single [Timer]; the backend is only queried

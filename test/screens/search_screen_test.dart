@@ -159,5 +159,41 @@ void main() {
       expect(_highlightsToken(tester, 'paid'), isTrue);
       expect(_highlightsToken(tester, 'gpay'), isTrue);
     });
+
+    testWidgets('recent searches render and re-run on tap', (tester) async {
+      final container = makeContainer();
+      container.read(recentSearchesProvider.notifier).record('GPAY');
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump();
+
+      expect(find.text('Recent searches'), findsOneWidget);
+      expect(find.byKey(const Key('recentSearch_GPAY')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('recentSearch_GPAY')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(container.read(searchQueryProvider), 'GPAY');
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('searchInput')),
+      );
+      expect(field.controller!.text, 'GPAY');
+    });
+
+    testWidgets('clearing recent searches hides the row', (tester) async {
+      final container = makeContainer();
+      container.read(recentSearchesProvider.notifier).record('gpay');
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump();
+      expect(find.text('Recent searches'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('clearRecentSearches')));
+      await tester.pump();
+
+      expect(find.text('Recent searches'), findsNothing);
+      expect(container.read(recentSearchesProvider), isEmpty);
+    });
   });
 }

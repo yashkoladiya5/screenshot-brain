@@ -397,4 +397,44 @@ void main() {
       expect(results!.map((s) => s.id), [2, 1]);
     });
   });
+
+  group('recentSearchesProvider', () {
+    test('records newest first and collapses case-insensitive duplicates', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recentSearchesProvider.notifier);
+
+      notifier.record('  Train   Ticket ');
+      notifier.record('gpay');
+      notifier.record('TRAIN TICKET');
+
+      expect(container.read(recentSearchesProvider), ['TRAIN TICKET', 'gpay']);
+    });
+
+    test('caps the history and ignores blank queries', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recentSearchesProvider.notifier);
+
+      for (var i = 0; i < 8; i++) {
+        notifier.record('query $i');
+      }
+      notifier.record('   ');
+
+      final history = container.read(recentSearchesProvider);
+      expect(history, hasLength(kMaxRecentSearches));
+      expect(history.first, 'query 7');
+      expect(history, isNot(contains('   ')));
+    });
+
+    test('clear empties the history', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(recentSearchesProvider.notifier).record('invoice');
+
+      container.read(recentSearchesProvider.notifier).clear();
+
+      expect(container.read(recentSearchesProvider), isEmpty);
+    });
+  });
 }
