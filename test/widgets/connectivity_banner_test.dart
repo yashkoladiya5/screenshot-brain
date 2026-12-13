@@ -35,6 +35,7 @@ void main() {
 
     expect(find.byKey(const Key('connectivityBanner')), findsOneWidget);
     expect(find.textContaining('You are offline'), findsOneWidget);
+    expect(find.byKey(const Key('connectivityBannerSettings')), findsOneWidget);
   });
 
   testWidgets('hides mobile data unless OCR is Wi-Fi only', (tester) async {

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/design/tokens.dart';
+import '../../../core/router/app_router.dart';
 import '../../../services/connectivity_service.dart';
 import '../../settings/providers/settings_provider.dart';
 
@@ -70,6 +72,21 @@ class ConnectivityBanner extends ConsumerWidget {
               message,
               style: theme.textTheme.labelSmall?.copyWith(color: foreground),
             ),
+          ),
+          IconButton(
+            key: const Key('connectivityBannerSettings'),
+            tooltip: 'Open settings',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(
+              minWidth: SBSizes.minTouchTarget,
+              minHeight: SBSizes.minTouchTarget,
+            ),
+            icon: Icon(
+              Icons.settings_outlined,
+              size: SBSizes.iconSm,
+              color: foreground,
+            ),
+            onPressed: () => context.push(AppRoutes.settings),
           ),
         ],
       ),
