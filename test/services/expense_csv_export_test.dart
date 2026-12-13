@@ -71,6 +71,12 @@ void main() {
       );
     });
 
+    test('file documents start with a UTF-8 BOM for Excel', () {
+      final document = buildExpenseCsvDocument(const []);
+      expect(document.startsWith(expenseCsvBom), isTrue);
+      expect(document.substring(1), buildExpenseCsv(const []));
+    });
+
     test('search exports slug the query and keep the daily suffix', () {
       final now = DateTime(2026, 3, 9);
       expect(

@@ -526,6 +526,37 @@ void main() {
       expect(find.text('Current search (1)'), findsOneWidget);
     });
 
+    testWidgets('export sheet offers the filtered current view', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber',
+                category: 'Travel',
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final travel = find.byKey(const Key('expenseCategory_Travel'));
+      await tester.ensureVisible(travel);
+      await tester.tap(travel);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseExportButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current view (1)'), findsOneWidget);
+    });
+
     testWidgets('deletes an expense after confirmation', (tester) async {
       final deleted = <int>[];
       await tester.pumpWidget(

@@ -167,7 +167,7 @@ class _ExpenseDashboardScreenState
     try {
       final directory = await getTemporaryDirectory();
       final file = File('${directory.path}/$fileName');
-      await file.writeAsString(buildExpenseCsv(expenses), flush: true);
+      await file.writeAsString(buildExpenseCsvDocument(expenses), flush: true);
       await Share.shareXFiles([
         XFile(file.path),
       ], subject: 'Screenshot Brain expenses');
@@ -198,6 +198,9 @@ class _ExpenseDashboardScreenState
     final searchExpenses = query.isEmpty
         ? const <ExpenseItem>[]
         : snapshot.search(query);
+    final viewExpenses = snapshot.expenses
+        .where(_matchesFilters)
+        .toList(growable: false);
 
     await SbBottomSheet.show<void>(
       context: context,
@@ -223,6 +226,22 @@ class _ExpenseDashboardScreenState
               onTap: () =>
                   _exportExpenses(monthExpenses, expenseCsvMonthFileName(now)),
             ),
+            if (_hasFilters) ...[
+              const SizedBox(height: SBSpacing.sm),
+              SbBottomSheetAction(
+                key: const Key('exportCurrentView'),
+                icon: Icons.filter_alt_rounded,
+                label: 'Current view (${viewExpenses.length})',
+                enabled: viewExpenses.isNotEmpty,
+                onTap: () => _exportExpenses(
+                  viewExpenses,
+                  expenseCsvFilteredFileName(
+                    month: _selectedMonth,
+                    category: _selectedCategory,
+                  ),
+                ),
+              ),
+            ],
             if (query.isNotEmpty) ...[
               const SizedBox(height: SBSpacing.sm),
               SbBottomSheetAction(

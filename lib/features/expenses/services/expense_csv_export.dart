@@ -18,6 +18,18 @@ const List<String> kExpenseCsvHeader = [
 /// opens in Sheets/Excel/Numbers and stays testable. Amounts are written with
 /// a dot decimal and no currency symbol; dates use the locale-independent
 /// `yyyy-MM-dd` form the expense models already store.
+/// UTF-8 byte-order mark understood by Excel and Numbers.
+const String expenseCsvBom = '\uFEFF';
+
+/// [buildExpenseCsv] prefixed with [expenseCsvBom].
+///
+/// Without the BOM Excel guesses the system encoding and renders the ₹
+/// currency symbol and non-ASCII merchant names as mojibake. Kept separate
+/// from [buildExpenseCsv] so the pure row-building contract (and its tests)
+/// stays unchanged.
+String buildExpenseCsvDocument(Iterable<ExpenseItem> expenses) =>
+    '$expenseCsvBom${buildExpenseCsv(expenses)}';
+
 String buildExpenseCsv(Iterable<ExpenseItem> expenses) {
   final rows = <List<String>>[
     kExpenseCsvHeader,
