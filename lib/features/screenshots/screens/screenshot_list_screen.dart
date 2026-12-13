@@ -267,14 +267,45 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                           : Theme.of(context).colorScheme.primary,
                     ),
                     onSelected: _selectStatusFilter,
-                    itemBuilder: (context) => [
-                      for (final filter in ScreenshotStatusFilter.values)
-                        CheckedPopupMenuItem<ScreenshotStatusFilter>(
-                          value: filter,
-                          checked: filter == _statusFilter,
-                          child: Text(filter.label),
-                        ),
-                    ],
+                    itemBuilder: (context) {
+                      // Counts respect the category chip but not the status
+                      // filter itself, so the menu always shows how many rows
+                      // each choice would leave.
+                      final scoped = loaded == null
+                          ? const <ScreenshotItem>[]
+                          : loaded
+                                .where(
+                                  (s) =>
+                                      _selectedCategory == null ||
+                                      effectiveCategoryOf(s.category) ==
+                                          _selectedCategory,
+                                )
+                                .toList(growable: false);
+                      int countFor(ScreenshotStatusFilter filter) => scoped
+                          .where(
+                            (s) => filter.matches(isProcessed: s.isProcessed),
+                          )
+                          .length;
+                      return [
+                        for (final filter in ScreenshotStatusFilter.values)
+                          CheckedPopupMenuItem<ScreenshotStatusFilter>(
+                            value: filter,
+                            checked: filter == _statusFilter,
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(filter.label)),
+                                Text(
+                                  '${countFor(filter)}',
+                                  key: Key(
+                                    'screenshotStatusCount_${filter.name}',
+                                  ),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                      ];
+                    },
                   ),
                   PopupMenuButton<ScreenshotSortOrder>(
                     key: const Key('screenshotSortMenu'),
