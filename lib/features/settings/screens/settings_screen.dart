@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/database_diagnostics_provider.dart';
 import '../providers/settings_provider.dart';
 import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
@@ -15,6 +16,7 @@ class SettingsScreen extends ConsumerWidget {
     final sb = context.sb;
     final settings = ref.watch(settingsProvider);
     final isScanning = ref.watch(scanningProvider);
+    final diagnostics = ref.watch(databaseDiagnosticsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -135,7 +137,13 @@ class SettingsScreen extends ConsumerWidget {
                 _SettingTile(
                   icon: Icons.storage_rounded,
                   title: 'Database',
-                  subtitle: 'Isar Local Database',
+                  // Real row counts when the store is open; the static
+                  // "Isar Local Database" copy never told the user whether
+                  // the database had even initialized.
+                  subtitle: diagnostics.maybeWhen(
+                    data: (value) => value.label,
+                    orElse: () => 'Isar Local Database',
+                  ),
                 ),
               ],
             ),
