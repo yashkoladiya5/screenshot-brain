@@ -413,59 +413,80 @@ class _ExpenseDashboardScreenState
     );
   }
 
+  /// Fills the in-memory search with [query], moving the caret to the end so
+  /// the keyboard keeps editing instead of inserting before the text.
+  void _searchFor(String query) {
+    _searchController.text = query;
+    _searchController.selection = TextSelection.collapsed(offset: query.length);
+    ref.read(expenseSearchQueryProvider.notifier).state = query;
+  }
+
   Widget _buildTopMerchants(ThemeData theme, ExpenseInsights insights) {
     return SbCard(
       child: Column(
         children: [
           for (var i = 0; i < insights.topMerchants.length; i++) ...[
             if (i > 0) const Divider(height: SBSpacing.xl),
-            Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(SBRadius.sm),
-                  ),
-                  child: Text(
-                    '${i + 1}',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: SBSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        insights.topMerchants[i].merchant,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w500,
+            InkWell(
+              key: Key('expenseMerchant_${insights.topMerchants[i].merchant}'),
+              borderRadius: BorderRadius.circular(SBRadius.sm),
+              onTap: () => _searchFor(insights.topMerchants[i].merchant),
+              child: Semantics(
+                button: true,
+                label:
+                    'Search expenses for '
+                    '${insights.topMerchants[i].merchant}',
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(SBRadius.sm),
+                      ),
+                      child: Text(
+                        '${i + 1}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Text(
-                        '${insights.topMerchants[i].count} '
-                        'payment${insights.topMerchants[i].count == 1 ? '' : 's'}',
-                        style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(width: SBSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            insights.topMerchants[i].merchant,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            '${insights.topMerchants[i].count} '
+                            'payment${insights.topMerchants[i].count == 1 ? '' : 's'}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: SBSpacing.sm),
+                    Text(
+                      _rupeeFormat.format(insights.topMerchants[i].total),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: SBSpacing.sm),
-                Text(
-                  _rupeeFormat.format(insights.topMerchants[i].total),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ],

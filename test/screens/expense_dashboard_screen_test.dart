@@ -165,6 +165,40 @@ void main() {
       expect(scanner.scanCalls, 1);
     });
 
+    testWidgets('tapping a top merchant runs an in-memory search', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber',
+                category: 'Travel',
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final merchant = find.byKey(const Key('expenseMerchant_Uber'));
+      await tester.ensureVisible(merchant);
+      await tester.tap(merchant);
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 found'), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Uber',
+      );
+    });
+
     testWidgets('recategorizes an expense from its card', (tester) async {
       final updates = <String, String>{};
       await tester.pumpWidget(
