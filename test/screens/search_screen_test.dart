@@ -271,6 +271,12 @@ void main() {
 
       expect(find.byKey(const ValueKey('searchResult_1')), findsNothing);
       expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('clearSearchFilters')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('searchResult_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
     });
 
     testWidgets('category chips filter the result list', (tester) async {

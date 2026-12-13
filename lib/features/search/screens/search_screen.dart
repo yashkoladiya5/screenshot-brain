@@ -445,6 +445,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                     ),
                   ),
+                  if (_resultCategory != null ||
+                      _resultStatus != ScreenshotStatusFilter.all)
+                    IconButton(
+                      key: const Key('clearSearchFilters'),
+                      tooltip: 'Clear filters',
+                      icon: const Icon(Icons.filter_alt_off_rounded),
+                      onPressed: () => setState(() {
+                        _resultCategory = null;
+                        _resultStatus = ScreenshotStatusFilter.all;
+                      }),
+                    ),
                   PopupMenuButton<ScreenshotStatusFilter>(
                     key: const Key('searchStatusFilter'),
                     tooltip: 'Filter by status',
