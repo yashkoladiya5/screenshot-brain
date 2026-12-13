@@ -18,13 +18,15 @@ ScreenshotModel _make({
   String? category,
   int id = 0,
   DateTime? createdAt,
+  bool isProcessed = false,
 }) {
   return ScreenshotModel()
     ..id = id
     ..filePath = _png
     ..extractedText = text
     ..category = category
-    ..createdAt = createdAt ?? DateTime(2026, 1, 1);
+    ..createdAt = createdAt ?? DateTime(2026, 1, 1)
+    ..isProcessed = isProcessed;
 }
 
 /// True when some RichText in the tree renders [token] as its own span with
@@ -227,6 +229,36 @@ void main() {
           tester.getTopLeft(find.byKey(const ValueKey('searchResult_2'))).dy,
         ),
       );
+    });
+
+    testWidgets('status filter narrows the results', (tester) async {
+      seed = [
+        _make(
+          id: 1,
+          text: 'station bill',
+          category: 'Bills',
+          isProcessed: true,
+        ),
+        _make(
+          id: 2,
+          text: 'station ticket',
+          category: 'Travel Tickets',
+          isProcessed: false,
+        ),
+      ];
+      final container = makeContainer();
+      container.read(searchQueryProvider.notifier).state = 'station';
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      await tester.tap(find.byKey(const Key('searchStatusFilter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pending'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('searchResult_1')), findsNothing);
+      expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
     });
 
     testWidgets('category chips filter the result list', (tester) async {

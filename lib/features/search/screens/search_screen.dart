@@ -60,6 +60,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   /// Category selected from the result chips, or null for all results.
   String? _resultCategory;
 
+  /// OCR status filter for the result list.
+  ScreenshotStatusFilter _resultStatus = ScreenshotStatusFilter.all;
+
   /// Result ordering; the repository already returns newest-first.
   ScreenshotSortOrder _resultSort = ScreenshotSortOrder.newest;
 
@@ -74,8 +77,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   /// caret at the end so the keyboard continues editing instead of inserting
   /// before the text.
   void _applyQuery(String query) {
-    if (_resultCategory != null) {
-      setState(() => _resultCategory = null);
+    if (_resultCategory != null ||
+        _resultStatus != ScreenshotStatusFilter.all) {
+      setState(() {
+        _resultCategory = null;
+        _resultStatus = ScreenshotStatusFilter.all;
+      });
     }
     _searchController.text = query;
     _searchController.selection = TextSelection.collapsed(offset: query.length);
@@ -178,8 +185,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onChanged: (value) {
                           // A new query invalidates the old result-category
                           // filter; keeping it could hide every new hit.
-                          if (_resultCategory != null) {
-                            setState(() => _resultCategory = null);
+                          if (_resultCategory != null ||
+                              _resultStatus != ScreenshotStatusFilter.all) {
+                            setState(() {
+                              _resultCategory = null;
+                              _resultStatus = ScreenshotStatusFilter.all;
+                            });
                           }
                           ref.read(searchQueryProvider.notifier).state = value;
                         },
@@ -376,7 +387,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         final selected = categories.contains(_resultCategory)
             ? _resultCategory
             : null;
-        final visible = selected == null
+        final categoryFiltered = selected == null
             ? results
             : results
                   .where(
@@ -384,6 +395,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         effectiveCategoryOf(result.category) == selected,
                   )
                   .toList(growable: false);
+        final visible = categoryFiltered
+            .where(
+              (result) =>
+                  _resultStatus.matches(isProcessed: result.isProcessed),
+            )
+            .toList(growable: false);
         final sorted = sortByScreenshotOrder<ScreenshotModel>(
           visible,
           _resultSort,
@@ -427,6 +444,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         color: sb.textTertiary,
                       ),
                     ),
+                  ),
+                  PopupMenuButton<ScreenshotStatusFilter>(
+                    key: const Key('searchStatusFilter'),
+                    tooltip: 'Filter by status',
+                    icon: Icon(
+                      Icons.filter_list_rounded,
+                      size: SBSizes.iconMd,
+                      color: _resultStatus == ScreenshotStatusFilter.all
+                          ? null
+                          : theme.colorScheme.primary,
+                    ),
+                    onSelected: (filter) {
+                      if (filter != _resultStatus) {
+                        setState(() => _resultStatus = filter);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      for (final filter in ScreenshotStatusFilter.values)
+                        CheckedPopupMenuItem<ScreenshotStatusFilter>(
+                          value: filter,
+                          checked: filter == _resultStatus,
+                          child: Text(filter.label),
+                        ),
+                    ],
                   ),
                   TextButton(
                     key: const Key('searchResultsClear'),
