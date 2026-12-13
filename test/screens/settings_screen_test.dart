@@ -125,10 +125,8 @@ void main() {
       await _settle(tester);
 
       expect(find.text('Local database not opened yet'), findsOneWidget);
-      expect(
-        find.byKey(const Key('settingsPermissionsTile')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('settingsPermissionsTile')), findsOneWidget);
+      expect(find.byKey(const Key('settingsLicensesTile')), findsOneWidget);
       final refresh = find.byKey(const Key('refreshDatabaseDiagnostics'));
       await tester.ensureVisible(refresh);
       await tester.tap(refresh);
@@ -373,6 +371,36 @@ void main() {
       await _settle(tester);
       expect(requestCalls, 0);
       expect(navigations, 2);
+    });
+
+    testWidgets('granted state can re-check access without navigating', (
+      tester,
+    ) async {
+      var checkCalls = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PermissionScreen(
+            checkPermission: () async {
+              checkCalls++;
+              return const GalleryPermissionResult(
+                GalleryPermissionStatus.granted,
+              );
+            },
+            requestPermission: () async =>
+                const GalleryPermissionResult(GalleryPermissionStatus.granted),
+            purposeExplainer: PermissionService.purposeExplanationFor,
+            onPermissionGranted: (_) {},
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(checkCalls, 1);
+
+      await tester.tap(find.byKey(const Key('permissionRecheck')));
+      await _settle(tester);
+
+      expect(checkCalls, 2);
+      expect(find.text('Continue'), findsOneWidget);
     });
 
     testWidgets('denied state still requests exactly once (fix must not '

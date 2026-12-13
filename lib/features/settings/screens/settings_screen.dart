@@ -137,6 +137,18 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1, indent: 52),
                 _SettingTile(
+                  key: const Key('settingsLicensesTile'),
+                  icon: Icons.article_rounded,
+                  title: 'Open source licenses',
+                  subtitle: 'Libraries used by Screenshot Brain',
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'Screenshot Brain',
+                    applicationVersion: '1.0.0',
+                  ),
+                ),
+                const Divider(height: SBSpacing.xxl),
+                _SettingTile(
                   key: const Key('settingsPermissionsTile'),
                   icon: Icons.security_rounded,
                   title: 'App permissions',
