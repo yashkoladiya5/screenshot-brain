@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,7 @@ import '../../../core/utils/date_extensions.dart';
 import '../../../core/utils/file_extensions.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../../core/widgets/sb_file_image.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
 
@@ -246,11 +246,9 @@ class _DetailBody extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(SBRadius.xl),
-                  child: Image(
-                    image: ResizeImage(
-                      FileImage(File(screenshot.filePath)),
-                      width: _previewDecodeWidth,
-                    ),
+                  child: SbFileImage(
+                    path: screenshot.filePath,
+                    decodeWidth: _previewDecodeWidth,
                     width: double.infinity,
                     height: 300,
                     fit: BoxFit.contain,

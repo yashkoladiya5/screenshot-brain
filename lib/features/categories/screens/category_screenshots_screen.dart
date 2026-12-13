@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +8,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/utils/scroll_utils.dart';
 import '../../../core/utils/date_extensions.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../../core/widgets/sb_file_image.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../../../core/theme/category_style.dart';
@@ -171,16 +171,12 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
                           tag: 'screenshot_${screenshot.id}',
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(SBRadius.sm),
-                            child: Image(
-                              // Same bound the screenshot grid uses: the codec
-                              // decodes at _thumbDecodeWidth instead of the
-                              // capture's real width, so the library can hold
-                              // thousands of tiles.
-                              image: ResizeImage(
-                                FileImage(File(screenshot.filePath)),
-                                width: _thumbDecodeWidth,
-                              ),
-                              fit: BoxFit.cover,
+                            // Same bounded decode the screenshot grid uses,
+                            // now with a skeleton + fade instead of a blank
+                            // tile while the capture decodes.
+                            child: SbFileImage(
+                              path: screenshot.filePath,
+                              decodeWidth: _thumbDecodeWidth,
                               errorBuilder: (_, _, _) => Container(
                                 color: Theme.of(
                                   context,

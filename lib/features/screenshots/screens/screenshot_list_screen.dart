@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +10,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/category_style.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../../core/widgets/sb_file_image.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
 
@@ -225,15 +225,13 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(SBRadius.xl),
                         ),
-                        child: Image(
-                          // ResizeImage bounds the actual decode (targetWidth in
-                          // the codec), so a row costs thumbnail-scale memory
-                          // even when the screenshot file is full resolution.
-                          image: ResizeImage(
-                            FileImage(File(screenshot.filePath)),
-                            width: _tileDecodeWidth,
-                          ),
-                          fit: BoxFit.cover,
+                        // SbFileImage keeps the decode bounded (a native
+                        // capture would cost 5-10x the memory for this tile)
+                        // and fades the frame in over a skeleton instead of
+                        // leaving a blank hole while the grid scrolls.
+                        child: SbFileImage(
+                          path: screenshot.filePath,
+                          decodeWidth: _tileDecodeWidth,
                           width: double.infinity,
                           errorBuilder: (_, _, _) => Semantics(
                             label: 'Preview unavailable',

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +7,7 @@ import '../../../shared/models/screenshot_model.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../../core/widgets/sb_file_image.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
 import '../../../core/components/sb_card.dart';
@@ -329,12 +329,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                     child: SizedBox(
                       width: 88,
-                      child: Image(
-                        image: ResizeImage(
-                          FileImage(File(screenshot.filePath)),
-                          width: 176,
-                        ),
-                        fit: BoxFit.cover,
+                      // Decode at 2x the rendered width, with the shared
+                      // skeleton/fade so a result row never flashes blank
+                      // while its thumbnail loads.
+                      child: SbFileImage(
+                        path: screenshot.filePath,
+                        decodeWidth: 176,
                         errorBuilder: (_, _, _) => Container(
                           color: theme.colorScheme.surfaceContainerHighest,
                           child: const Icon(Icons.broken_image_rounded),
