@@ -70,6 +70,28 @@ void main() {
         'expenses-2026-03-09.csv',
       );
     });
+
+    test('search exports slug the query and keep the daily suffix', () {
+      final now = DateTime(2026, 3, 9);
+      expect(
+        expenseCsvSearchFileName(now, 'GPAY'),
+        'expenses-gpay-2026-03-09.csv',
+      );
+      expect(
+        expenseCsvSearchFileName(now, '  Train   Ticket '),
+        'expenses-train-ticket-2026-03-09.csv',
+      );
+      expect(
+        expenseCsvSearchFileName(now, '../=evil'),
+        'expenses-evil-2026-03-09.csv',
+      );
+      expect(expenseCsvSearchFileName(now, '   '), 'expenses-2026-03-09.csv');
+    });
+
+    test('long search queries are truncated in the file name', () {
+      final name = expenseCsvSearchFileName(DateTime(2026, 3, 9), 'a' * 80);
+      expect(name, 'expenses-${'a' * 40}-2026-03-09.csv');
+    });
   });
   group('CSV safety', () {
     test('non-finite amounts serialize as an empty cell', () {

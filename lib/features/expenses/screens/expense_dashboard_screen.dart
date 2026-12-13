@@ -14,6 +14,8 @@ import '../../../core/design/tokens.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
+import '../../../core/components/sb_bottom_sheet.dart';
+import '../../../core/components/sb_bottom_sheet_action.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/components/sb_section_header.dart';
 import '../../../core/theme/theme_extensions.dart';
@@ -61,26 +63,94 @@ class _ExpenseDashboardScreenState
     super.dispose();
   }
 
-  Future<void> _exportExpenses(ExpenseSnapshot snapshot) async {
-    if (snapshot.expenses.isEmpty) {
+  Future<void> _exportExpenses(
+    List<ExpenseItem> expenses,
+    String fileName,
+  ) async {
+    if (expenses.isEmpty) {
       _showMessage('There are no expenses to export yet.');
       return;
     }
     try {
       final directory = await getTemporaryDirectory();
-      final file = File(
-        '${directory.path}/${expenseCsvFileName(DateTime.now())}',
-      );
-      await file.writeAsString(buildExpenseCsv(snapshot.expenses), flush: true);
+      final file = File('${directory.path}/$fileName');
+      await file.writeAsString(buildExpenseCsv(expenses), flush: true);
       await Share.shareXFiles([
         XFile(file.path),
       ], subject: 'Screenshot Brain expenses');
+      if (!mounted) return;
+      _showMessage(expenseCsvConfirmation(expenses));
     } catch (error, stack) {
       debugPrint('[Expenses] CSV export failed: $error\n$stack');
       if (!mounted) return;
       _showMessage('Could not export expenses.', isError: true);
     }
   }
+
+  /// Lets the user choose the export scope instead of always dumping every
+  /// row: the CSV helpers for a month and for the active search already
+  /// existed, but the screen never offered them.
+  Future<void> _showExportOptions(ExpenseSnapshot snapshot) async {
+    if (snapshot.expenses.isEmpty) {
+      _showMessage('There are no expenses to export yet.');
+      return;
+    }
+    final now = DateTime.now();
+    final monthExpenses = [
+      for (final expense in snapshot.expenses)
+        if (_isSameMonth(expense.expenseDate ?? expense.createdAt, now))
+          expense,
+    ];
+    final query = normalizeExpenseQuery(ref.read(expenseSearchQueryProvider));
+    final searchExpenses = query.isEmpty
+        ? const <ExpenseItem>[]
+        : snapshot.search(query);
+
+    await SbBottomSheet.show<void>(
+      context: context,
+      title: 'Export expenses',
+      child: Padding(
+        padding: const EdgeInsets.all(SBSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SbBottomSheetAction(
+              key: const Key('exportAllExpenses'),
+              icon: Icons.receipt_long_rounded,
+              label: 'All expenses (${snapshot.count})',
+              onTap: () =>
+                  _exportExpenses(snapshot.expenses, expenseCsvFileName(now)),
+            ),
+            const SizedBox(height: SBSpacing.sm),
+            SbBottomSheetAction(
+              key: const Key('exportMonthExpenses'),
+              icon: Icons.calendar_month_rounded,
+              label: 'This month (${monthExpenses.length})',
+              enabled: monthExpenses.isNotEmpty,
+              onTap: () =>
+                  _exportExpenses(monthExpenses, expenseCsvMonthFileName(now)),
+            ),
+            if (query.isNotEmpty) ...[
+              const SizedBox(height: SBSpacing.sm),
+              SbBottomSheetAction(
+                key: const Key('exportSearchExpenses'),
+                icon: Icons.search_rounded,
+                label: 'Current search (${searchExpenses.length})',
+                enabled: searchExpenses.isNotEmpty,
+                onTap: () => _exportExpenses(
+                  searchExpenses,
+                  expenseCsvSearchFileName(now, query),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static bool _isSameMonth(DateTime date, DateTime reference) =>
+      date.year == reference.year && date.month == reference.month;
 
   void _showMessage(String message, {bool isError = false}) {
     if (isError) {
@@ -112,7 +182,7 @@ class _ExpenseDashboardScreenState
             icon: const Icon(Icons.ios_share_rounded),
             onPressed: () {
               final snapshot = snapshotAsync.valueOrNull;
-              if (snapshot != null) _exportExpenses(snapshot);
+              if (snapshot != null) _showExportOptions(snapshot);
             },
           ),
         ],

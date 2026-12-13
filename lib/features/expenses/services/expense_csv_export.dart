@@ -79,6 +79,23 @@ String expenseCsvFileName(DateTime now) => 'expenses-${_isoDate(now)}.csv';
 String expenseCsvMonthFileName(DateTime month) =>
     'expenses-${month.year}-${month.month.toString().padLeft(2, '0')}.csv';
 
+/// File name for an export of the current search results
+/// (`expenses-gpay-2026-12-13.csv`).
+///
+/// The query is slugged to letters/digits so a search for `=HYPERLINK(...)`
+/// cannot inject path separators or formula characters into the file name.
+/// Long queries are truncated; an empty query falls back to the daily name.
+String expenseCsvSearchFileName(DateTime now, String query) {
+  final slug = query
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+  if (slug.isEmpty) return expenseCsvFileName(now);
+  final safe = slug.length > 40 ? slug.substring(0, 40) : slug;
+  return 'expenses-$safe-${_isoDate(now)}.csv';
+}
+
 /// Builds a CSV document containing only expenses dated in [month].
 ///
 /// Uses the same `expenseDate ?? createdAt` fallback as the row builder, so a

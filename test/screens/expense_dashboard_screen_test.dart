@@ -165,6 +165,53 @@ void main() {
       expect(scanner.scanCalls, 1);
     });
 
+    testWidgets('export sheet offers all and this-month scopes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(id: 2, amount: 250, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseExportButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Export expenses'), findsOneWidget);
+      expect(find.text('All expenses (2)'), findsOneWidget);
+      expect(find.text('This month (2)'), findsOneWidget);
+      expect(find.textContaining('Current search'), findsNothing);
+    });
+
+    testWidgets('export sheet includes the active search scope', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(id: 2, amount: 250, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'cafe');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('expenseExportButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current search (1)'), findsOneWidget);
+    });
+
     testWidgets('deletes an expense after confirmation', (tester) async {
       final deleted = <int>[];
       await tester.pumpWidget(
