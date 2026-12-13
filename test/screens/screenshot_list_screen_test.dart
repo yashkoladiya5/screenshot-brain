@@ -608,6 +608,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('screenshotTile_2')));
       await tester.pumpAndSettle();
       expect(find.text('2 selected'), findsOneWidget);
+      expect(find.text('2.0 KB'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('deleteSelectedScreenshots')));
       await tester.pumpAndSettle();

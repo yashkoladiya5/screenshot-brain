@@ -9,6 +9,7 @@ import '../providers/screenshot_provider.dart';
 import '../widgets/connectivity_banner.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../core/utils/file_extensions.dart';
 import '../../../core/utils/scroll_utils.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../../core/design/tokens.dart';
@@ -233,6 +234,11 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         : _applyFilter(loaded);
     final allVisibleSelected =
         visible.isNotEmpty && _selectedIds.length == visible.length;
+    final selectedBytes = loaded == null
+        ? 0
+        : loaded
+              .where((item) => _selectedIds.contains(item.id))
+              .fold<int>(0, (sum, item) => sum + (item.fileSize ?? 0));
 
     return PopScope(
       // While tiles are selected, back should cancel the selection rather
@@ -252,14 +258,25 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                   onPressed: _exitSelection,
                 )
               : null,
-          title: Text(
-            _isSelecting
-                ? '${_selectedIds.length} selected'
-                : _selectedCategory != null ||
-                      _statusFilter != ScreenshotStatusFilter.all
-                ? 'Screenshots (${visible.length})'
-                : 'Screenshots',
-          ),
+          title: _isSelecting
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${_selectedIds.length} selected'),
+                    if (selectedBytes > 0)
+                      Text(
+                        selectedBytes.toReadableFileSize(),
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                  ],
+                )
+              : Text(
+                  _selectedCategory != null ||
+                          _statusFilter != ScreenshotStatusFilter.all
+                      ? 'Screenshots (${visible.length})'
+                      : 'Screenshots',
+                ),
           actions: _isSelecting
               ? [
                   IconButton(
