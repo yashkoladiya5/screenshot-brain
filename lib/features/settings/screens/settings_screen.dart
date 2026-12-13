@@ -9,6 +9,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/context_extensions.dart';
+import '../../../services/connectivity_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,6 +20,11 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final isScanning = ref.watch(scanningProvider);
     final diagnostics = ref.watch(databaseDiagnosticsProvider);
+    final online = ref.watch(onlineStateProvider).valueOrNull;
+    final onWifi = ref.watch(wifiStateProvider).valueOrNull;
+    final connection = online == null
+        ? 'Checking connection...'
+        : connectivityLabel(onWifi: onWifi, online: online);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -49,6 +55,15 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: (_) =>
                       ref.read(settingsProvider.notifier).toggleOcrWifiOnly(),
                 ),
+                if (settings.ocrOnWifiOnly) ...[
+                  const Divider(height: 1, indent: 52),
+                  _SettingTile(
+                    key: const Key('settingsConnectionTile'),
+                    icon: Icons.lan_rounded,
+                    title: 'Connection',
+                    subtitle: connection,
+                  ),
+                ],
                 const Divider(height: 1, indent: 52),
                 _SettingTile(
                   key: const Key('scanIntervalTile'),

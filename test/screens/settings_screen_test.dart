@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/theme/app_theme.dart';
 import 'package:screenshot_brain/features/permissions/screens/permission_screen.dart';
 import 'package:screenshot_brain/features/settings/providers/database_diagnostics_provider.dart';
+import 'package:screenshot_brain/services/connectivity_service.dart';
 import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 import 'package:screenshot_brain/features/settings/screens/settings_screen.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
@@ -111,7 +112,11 @@ void main() {
       await tester.pumpWidget(
         _wrapSettings(const SettingsScreen(), [
           settingsProvider.overrideWith(
-            (ref) => SettingsNotifier(persistence: _FakeSettingsPersistence()),
+            (ref) => SettingsNotifier(
+              persistence: _FakeSettingsPersistence(
+                stored: const AppSettings(ocrOnWifiOnly: true),
+              ),
+            ),
           ),
           databaseDiagnosticsProvider.overrideWith(
             (ref) async => const DatabaseDiagnostics(
@@ -120,6 +125,8 @@ void main() {
               expenseCount: 0,
             ),
           ),
+          onlineStateProvider.overrideWith((ref) => Stream.value(true)),
+          wifiStateProvider.overrideWith((ref) => Stream.value(true)),
         ]),
       );
       await _settle(tester);
@@ -127,6 +134,7 @@ void main() {
       expect(find.text('Local database not opened yet'), findsOneWidget);
       expect(find.byKey(const Key('settingsPermissionsTile')), findsOneWidget);
       expect(find.byKey(const Key('settingsLicensesTile')), findsOneWidget);
+      expect(find.text('Wi-Fi'), findsOneWidget);
       final refresh = find.byKey(const Key('refreshDatabaseDiagnostics'));
       await tester.ensureVisible(refresh);
       await tester.tap(refresh);
