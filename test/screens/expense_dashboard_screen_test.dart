@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:screenshot_brain/core/theme/app_theme.dart';
 import 'package:screenshot_brain/core/widgets/error_widget.dart';
 import 'package:screenshot_brain/core/widgets/loading_widget.dart';
@@ -25,6 +26,7 @@ ExpenseItem _expense({
   required double amount,
   required String merchant,
   String category = 'Food',
+  DateTime? expenseDate,
 }) {
   final now = DateTime.now();
   return ExpenseItem(
@@ -32,7 +34,7 @@ ExpenseItem _expense({
     screenshotId: id,
     amount: amount,
     merchant: merchant,
-    expenseDate: now,
+    expenseDate: expenseDate ?? now,
     category: category,
     description: '$merchant receipt',
     createdAt: now,
@@ -212,13 +214,171 @@ void main() {
       await tester.tap(merchant);
       await tester.pumpAndSettle();
 
-      expect(find.text('1 found'), findsOneWidget);
+      expect(find.textContaining('1 found'), findsOneWidget);
       expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
       expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'Uber',
       );
+    });
+
+    testWidgets('route query preselects month and category filters', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final lastMonth = DateTime(now.year, now.month - 1, 1);
+      final monthParam =
+          '${lastMonth.year}-${lastMonth.month.toString().padLeft(2, '0')}';
+      final router = GoRouter(
+        initialLocation: '/expenses?month=$monthParam&category=Travel',
+        routes: [
+          GoRoute(
+            path: '/expenses',
+            builder: (_, _) => const ExpenseDashboardScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            expenseListProvider.overrideWith(
+              (ref) async => [
+                _expense(
+                  id: 1,
+                  amount: 500,
+                  merchant: 'Cafe',
+                  expenseDate: lastMonth,
+                ),
+                _expense(
+                  id: 2,
+                  amount: 250,
+                  merchant: 'Uber',
+                  category: 'Travel',
+                  expenseDate: lastMonth,
+                ),
+                _expense(
+                  id: 3,
+                  amount: 100,
+                  merchant: 'Metro',
+                  category: 'Travel',
+                  expenseDate: DateTime(now.year, now.month - 2, 15),
+                ),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: ScreenshotBrainTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
+      expect(find.byKey(const ValueKey('expenseCard_3')), findsNothing);
+      expect(find.textContaining('Recent Expenses · Travel ·'), findsOneWidget);
+    });
+
+    testWidgets('tapping a trend bar filters by month and can be cleared', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final lastMonth = DateTime(now.year, now.month - 1, 15);
+      final twoMonthsAgo = DateTime(now.year, now.month - 2, 15);
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(
+                id: 1,
+                amount: 500,
+                merchant: 'Cafe',
+                expenseDate: lastMonth,
+              ),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber',
+                category: 'Travel',
+                expenseDate: twoMonthsAgo,
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final bar = find.byKey(
+        Key('expenseMonth_${lastMonth.year}_${lastMonth.month}'),
+      );
+      await tester.ensureVisible(bar);
+      await tester.tap(bar);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Recent Expenses ·'), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsNothing);
+
+      final clear = find.byKey(const Key('clearExpenseFilters'));
+      await tester.ensureVisible(clear);
+      await tester.tap(clear);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+    });
+
+    testWidgets('the category filter also narrows search results', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber Ride',
+                category: 'Travel',
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final travel = find.byKey(const Key('expenseCategory_Travel'));
+      await tester.ensureVisible(travel);
+      await tester.tap(travel);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'e');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
+    });
+
+    testWidgets('search results show the matching total', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(id: 2, amount: 250, merchant: 'Cafe Mocha'),
+              _expense(id: 3, amount: 900, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'cafe');
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 found · ₹750.00'), findsOneWidget);
     });
 
     testWidgets('recategorizes an expense from its card', (tester) async {
@@ -276,7 +436,7 @@ void main() {
       expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
       expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
 
-      final clear = find.byKey(const Key('clearExpenseCategoryFilter'));
+      final clear = find.byKey(const Key('clearExpenseFilters'));
       await tester.ensureVisible(clear);
       await tester.tap(clear);
       await tester.pumpAndSettle();

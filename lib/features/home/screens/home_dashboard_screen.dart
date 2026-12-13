@@ -289,10 +289,17 @@ class _StatsGrid extends StatelessWidget {
             const SizedBox(width: SBSpacing.md),
             Expanded(
               child: SbStatCard(
+                key: const Key('homeMonthlyStat'),
                 icon: Icons.calendar_month_rounded,
                 label: 'This Month',
                 value: stats.monthlyExpenses.toIndianRupees(),
                 color: theme.colorScheme.primary,
+                onTap: () {
+                  final now = DateTime.now();
+                  final month =
+                      '${now.year}-${now.month.toString().padLeft(2, '0')}';
+                  context.push('${AppRoutes.expenses}?month=$month');
+                },
               ),
             ),
           ],
@@ -337,36 +344,44 @@ class _CategoryBreakdown extends StatelessWidget {
         children: [
           ...top.map((entry) {
             final percentage = total > 0 ? (entry.value / total) * 100 : 0.0;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: SBSpacing.sm),
-              child: Row(
-                children: [
-                  Expanded(
-                    // Long/uncategorised labels must not wrap into a second
-                    // line and outgrow the fixed-width amount column.
-                    child: Text(
-                      entry.key,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
+            return InkWell(
+              key: Key('homeCategory_${entry.key}'),
+              borderRadius: BorderRadius.circular(SBRadius.sm),
+              onTap: () => context.push(
+                '${AppRoutes.expenses}?category='
+                '${Uri.encodeComponent(entry.key)}',
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: SBSpacing.sm),
+                child: Row(
+                  children: [
+                    Expanded(
+                      // Long/uncategorised labels must not wrap into a second
+                      // line and outgrow the fixed-width amount column.
+                      child: Text(
+                        entry.key,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ),
-                  ),
-                  Text(
-                    entry.value.toIndianRupees(),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
+                    Text(
+                      entry.value.toIndianRupees(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: SBSpacing.sm),
-                  SizedBox(
-                    width: 44,
-                    child: Text(
-                      '${percentage.toStringAsFixed(0)}%',
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.labelSmall,
+                    const SizedBox(width: SBSpacing.sm),
+                    SizedBox(
+                      width: 44,
+                      child: Text(
+                        '${percentage.toStringAsFixed(0)}%',
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.labelSmall,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           }),

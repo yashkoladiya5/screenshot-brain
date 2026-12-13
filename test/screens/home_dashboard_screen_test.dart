@@ -116,6 +116,86 @@ void main() {
       expect(find.text('LIBRARY'), findsOneWidget);
     });
 
+    testWidgets('the This Month stat deep-links to the current month', (
+      tester,
+    ) async {
+      const stats = HomeStats(
+        screenshotCount: 3,
+        expenseCount: 2,
+        unprocessedCount: 0,
+        totalExpenses: 1000,
+        monthlyExpenses: 500,
+        expensesByCategory: {'Travel': 700, 'Food': 300},
+        recentExpenses: [],
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomeDashboardScreen()),
+          GoRoute(
+            path: '/expenses',
+            builder: (_, state) =>
+                Scaffold(body: Center(child: Text(state.uri.toString()))),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [homeStatsProvider.overrideWith((ref) async => stats)],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('homeMonthlyStat')));
+      await tester.pumpAndSettle();
+
+      final now = DateTime.now();
+      final month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+      expect(find.textContaining('month=$month'), findsOneWidget);
+    });
+
+    testWidgets('a top category deep-links to the filtered dashboard', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const stats = HomeStats(
+        screenshotCount: 3,
+        expenseCount: 2,
+        unprocessedCount: 0,
+        totalExpenses: 1000,
+        monthlyExpenses: 500,
+        expensesByCategory: {'Travel': 700, 'Food': 300},
+        recentExpenses: [],
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomeDashboardScreen()),
+          GoRoute(
+            path: '/expenses',
+            builder: (_, state) =>
+                Scaffold(body: Center(child: Text(state.uri.toString()))),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [homeStatsProvider.overrideWith((ref) async => stats)],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final category = find.byKey(const Key('homeCategory_Travel'));
+      await tester.ensureVisible(category);
+      await tester.tap(category);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('category=Travel'), findsOneWidget);
+    });
+
     testWidgets('the Unprocessed stat deep-links to pending screenshots', (
       tester,
     ) async {

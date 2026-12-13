@@ -62,6 +62,81 @@ class _ExpenseDashboardScreenState
   /// Category selected from the breakdown, or null when unfiltered.
   String? _selectedCategory;
 
+  /// Month selected from the spending trend, or null when unfiltered.
+  DateTime? _selectedMonth;
+
+  bool get _hasFilters => _selectedCategory != null || _selectedMonth != null;
+
+  void _clearExpenseFilters() {
+    setState(() {
+      _selectedCategory = null;
+      _selectedMonth = null;
+    });
+  }
+
+  /// True when [expense] passes every active dashboard filter (category and
+  /// month). Search and the recent list share it so the chip, the trend bar
+  /// and the search field can never disagree.
+  bool _matchesFilters(ExpenseItem expense) {
+    final category = _selectedCategory;
+    if (category != null &&
+        _categoryBucket(expense) != category.toLowerCase()) {
+      return false;
+    }
+    final month = _selectedMonth;
+    if (month != null) {
+      final date = expense.expenseDate ?? expense.createdAt;
+      if (date.year != month.year || date.month != month.month) return false;
+    }
+    return true;
+  }
+
+  String get _filterLabel {
+    final parts = <String>[
+      ?_selectedCategory,
+      if (_selectedMonth != null)
+        DateFormat('MMM yyyy').format(_selectedMonth!),
+    ];
+    return parts.isEmpty
+        ? 'Recent Expenses'
+        : 'Recent Expenses · ${parts.join(' · ')}';
+  }
+
+  bool _isSelectedMonth(DateTime month) {
+    final selected = _selectedMonth;
+    return selected != null &&
+        selected.year == month.year &&
+        selected.month == month.month;
+  }
+
+  /// Applies `?category=` / `?month=YYYY-MM` from the route once, before the
+  /// first build, so home cards can open a pre-filtered dashboard.
+  bool _routeFiltersApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_routeFiltersApplied) return;
+    _routeFiltersApplied = true;
+    if (GoRouter.maybeOf(context) == null) return;
+    final params = GoRouterState.of(context).uri.queryParameters;
+    final category = params['category']?.trim();
+    if (category != null && category.isNotEmpty) {
+      _selectedCategory = category;
+    }
+    final month = params['month']?.split('-');
+    if (month != null && month.length == 2) {
+      final year = int.tryParse(month[0]);
+      final monthNumber = int.tryParse(month[1]);
+      if (year != null &&
+          monthNumber != null &&
+          monthNumber >= 1 &&
+          monthNumber <= 12) {
+        _selectedMonth = DateTime(year, monthNumber);
+      }
+    }
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -371,39 +446,67 @@ class _ExpenseDashboardScreenState
                       padding: const EdgeInsets.symmetric(
                         horizontal: SBSpacing.xxs,
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            bucket.total <= 0
-                                ? ''
-                                : _rupeeCompactFormat.format(bucket.total),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall,
-                          ),
-                          const SizedBox(height: SBSpacing.xs),
-                          Container(
-                            width: 22,
-                            height: maxTotal <= 0
-                                ? 4
-                                : 6 + (76 * (bucket.total / maxTotal)),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withValues(
-                                alpha: bucket.total <= 0 ? 0.2 : 0.85,
+                      child: InkWell(
+                        key: Key(
+                          'expenseMonth_${bucket.month.year}_'
+                          '${bucket.month.month}',
+                        ),
+                        borderRadius: BorderRadius.circular(SBRadius.sm),
+                        onTap: () => setState(() {
+                          _selectedMonth = _isSelectedMonth(bucket.month)
+                              ? null
+                              : bucket.month;
+                        }),
+                        child: Semantics(
+                          button: true,
+                          selected: _isSelectedMonth(bucket.month),
+                          label:
+                              'Filter by '
+                              '${DateFormat('MMMM yyyy').format(bucket.month)}',
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text(
+                                bucket.total <= 0
+                                    ? ''
+                                    : _rupeeCompactFormat.format(bucket.total),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall,
                               ),
-                              borderRadius: BorderRadius.circular(SBRadius.xs),
-                            ),
+                              const SizedBox(height: SBSpacing.xs),
+                              Container(
+                                width: 22,
+                                height: maxTotal <= 0
+                                    ? 4
+                                    : 6 + (76 * (bucket.total / maxTotal)),
+                                decoration: BoxDecoration(
+                                  color: _isSelectedMonth(bucket.month)
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.primary.withValues(
+                                          alpha: bucket.total <= 0 ? 0.2 : 0.85,
+                                        ),
+                                  borderRadius: BorderRadius.circular(
+                                    SBRadius.xs,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: SBSpacing.xs),
+                              Text(
+                                _monthAbbreviation.format(bucket.month),
+                                maxLines: 1,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: _isSelectedMonth(bucket.month)
+                                      ? theme.colorScheme.primary
+                                      : sb.textTertiary,
+                                  fontWeight: _isSelectedMonth(bucket.month)
+                                      ? FontWeight.w600
+                                      : null,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: SBSpacing.xs),
-                          Text(
-                            _monthAbbreviation.format(bucket.month),
-                            maxLines: 1,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: sb.textTertiary,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -665,10 +768,26 @@ class _ExpenseDashboardScreenState
 
   Widget _buildSearchResults(ThemeData theme, ExpenseSnapshot snapshot) {
     // Filtering the in-memory snapshot: keystrokes never hit the database.
-    final results = snapshot.search(
+    final queryResults = snapshot.search(
       normalizeExpenseQuery(ref.watch(expenseSearchQueryProvider)),
     );
+    // The category chip is still visible above the results, so it must also
+    // narrow a search; leaving it ignored made the highlighted filter lie.
+    final selected = _selectedCategory;
+    final results = queryResults.where(_matchesFilters).toList(growable: false);
     if (results.isEmpty) {
+      if (selected != null && queryResults.isNotEmpty) {
+        return EmptyStateWidget(
+          icon: Icons.filter_alt_off_outlined,
+          title: 'No $selected matches',
+          subtitle:
+              'Nothing in $selected matches this search. Clear the category '
+              'filter to search every expense.',
+          iconSize: 32,
+          actionLabel: 'Clear filter',
+          onAction: () => setState(() => _selectedCategory = null),
+        );
+      }
       return EmptyStateWidget(
         icon: Icons.search_off_rounded,
         title: 'No Expenses Found',
@@ -678,6 +797,13 @@ class _ExpenseDashboardScreenState
         onAction: _clearExpenseSearch,
       );
     }
+    // The count alone hid how much the matching set was worth; a search for
+    // "uber" should answer "how much did I spend on Uber", not just "how many
+    // rows". Non-finite amounts are skipped, matching the CSV total contract.
+    final matchingTotal = results.fold<double>(0, (sum, expense) {
+      final amount = expense.amount;
+      return amount != null && amount.isFinite ? sum + amount : sum;
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -685,7 +811,7 @@ class _ExpenseDashboardScreenState
           children: [
             const Expanded(child: SbSectionHeader(title: 'Search Results')),
             Text(
-              '${results.length} found',
+              '${results.length} found · ${_rupeeFormat.format(matchingTotal)}',
               key: const Key('expenseSearchResultCount'),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -708,21 +834,21 @@ class _ExpenseDashboardScreenState
   }
 
   Widget _buildRecentExpenses(ExpenseSnapshot snapshot) {
-    final selected = _selectedCategory;
-    final recent = selected == null
-        ? snapshot.recent
-        : _expensesInCategory(snapshot, selected);
+    final recent = snapshot.expenses
+        .where(_matchesFilters)
+        .take(ExpenseSnapshot.recentLimit)
+        .toList(growable: false);
     if (recent.isEmpty) {
-      if (selected != null) {
+      if (_hasFilters && snapshot.expenses.isNotEmpty) {
         return EmptyStateWidget(
-          icon: Icons.filter_alt_off_rounded,
-          title: 'No $selected expenses',
+          icon: Icons.filter_alt_off_outlined,
+          title: 'No matching expenses',
           subtitle:
-              'No expenses are filed under "$selected". Clear the filter to '
-              'see everything.',
+              'Nothing matches the active category and month filters. Clear '
+              'them to see every expense.',
           iconSize: 32,
-          actionLabel: 'Clear filter',
-          onAction: () => setState(() => _selectedCategory = null),
+          actionLabel: 'Clear filters',
+          onAction: _clearExpenseFilters,
         );
       }
       return EmptyStateWidget(
@@ -739,17 +865,11 @@ class _ExpenseDashboardScreenState
       children: [
         Row(
           children: [
-            Expanded(
-              child: SbSectionHeader(
-                title: selected == null
-                    ? 'Recent Expenses'
-                    : 'Recent Expenses · $selected',
-              ),
-            ),
-            if (selected != null)
+            Expanded(child: SbSectionHeader(title: _filterLabel)),
+            if (_hasFilters)
               TextButton(
-                key: const Key('clearExpenseCategoryFilter'),
-                onPressed: () => setState(() => _selectedCategory = null),
+                key: const Key('clearExpenseFilters'),
+                onPressed: _clearExpenseFilters,
                 child: const Text('Clear'),
               ),
           ],
@@ -768,22 +888,11 @@ class _ExpenseDashboardScreenState
     );
   }
 
-  /// All expenses in [category], newest first, capped at the recent-list
-  /// length. Uses the same trimmed 'Other' bucketing as the breakdown so the
-  /// filter can never select a bucket that matches no rows.
-  List<ExpenseItem> _expensesInCategory(
-    ExpenseSnapshot snapshot,
-    String category,
-  ) {
-    final wanted = category.trim().toLowerCase();
-    return snapshot.expenses
-        .where((expense) {
-          final stored = (expense.category ?? '').trim();
-          final bucket = stored.isEmpty ? 'Other' : stored;
-          return bucket.toLowerCase() == wanted;
-        })
-        .take(ExpenseSnapshot.recentLimit)
-        .toList(growable: false);
+  /// Lower-cased category bucket, folding blank labels into 'Other' exactly
+  /// like the breakdown rows.
+  String _categoryBucket(ExpenseItem expense) {
+    final stored = (expense.category ?? '').trim();
+    return (stored.isEmpty ? 'Other' : stored).toLowerCase();
   }
 }
 
