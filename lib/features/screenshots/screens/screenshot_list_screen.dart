@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../categories/providers/category_provider.dart';
@@ -102,6 +103,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   }
 
   void _toggleSelection(int id) {
+    HapticFeedback.selectionClick();
     setState(() {
       if (!_selectedIds.add(id)) _selectedIds.remove(id);
     });
@@ -510,6 +512,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                   if (_isSelecting) {
                     _toggleSelection(screenshot.id);
                   } else {
+                    HapticFeedback.mediumImpact();
                     setState(() => _selectedIds.add(screenshot.id));
                   }
                 },

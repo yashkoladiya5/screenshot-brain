@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -359,6 +360,47 @@ void main() {
 
       expect(find.byKey(const ValueKey('screenshotTile_1')), findsNothing);
       expect(find.byKey(const ValueKey('screenshotTile_2')), findsOneWidget);
+    });
+
+    testWidgets('selection taps provide haptic feedback', (tester) async {
+      final haptics = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            // InkWell's own long-press feedback calls vibrate() with no
+            // argument; record it without breaking the type contract.
+            final type = call.arguments;
+            haptics.add(
+              type is String ? type : 'HapticFeedbackType.vibrate',
+            );
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills'),
+      ];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 2})),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('screenshotTile_2')));
+      await tester.pumpAndSettle();
+
+      expect(haptics, contains('HapticFeedbackType.mediumImpact'));
+      expect(haptics, contains('HapticFeedbackType.selectionClick'));
     });
 
     testWidgets('offline banner warns above the grid', (tester) async {
