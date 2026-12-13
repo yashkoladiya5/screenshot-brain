@@ -359,12 +359,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             },
           );
         }
-        final categories =
-            results
-                .map((result) => effectiveCategoryOf(result.category))
-                .toSet()
-                .toList()
-              ..sort();
+        final categoryCounts = <String, int>{};
+        for (final result in results) {
+          final category = effectiveCategoryOf(result.category);
+          categoryCounts[category] = (categoryCounts[category] ?? 0) + 1;
+        }
+        final categories = categoryCounts.keys.toList()..sort();
         // Ignore a stale selection that no longer exists after a live refresh.
         final selected = categories.contains(_resultCategory)
             ? _resultCategory
@@ -388,7 +388,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (categories.length > 1)
-              _buildCategoryFilters(theme, sb, categories, selected),
+              _buildCategoryFilters(
+                theme,
+                sb,
+                categories,
+                selected,
+                categoryCounts,
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 SBSpacing.lg,
@@ -449,6 +455,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ScreenshotBrainThemeExtension sb,
     List<String> categories,
     String? selected,
+    Map<String, int> counts,
   ) {
     return SizedBox(
       height: 44,
@@ -471,7 +478,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               padding: const EdgeInsets.only(right: SBSpacing.sm),
               child: ChoiceChip(
                 key: Key('searchCategoryChip_$category'),
-                label: Text(category),
+                label: Text('$category (${counts[category] ?? 0})'),
                 selected: selected == category,
                 onSelected: (_) => setState(() => _resultCategory = category),
               ),

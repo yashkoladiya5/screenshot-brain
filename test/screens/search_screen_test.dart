@@ -243,6 +243,9 @@ void main() {
       expect(find.byKey(const ValueKey('searchResult_1')), findsOneWidget);
       expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
 
+      expect(find.text('Bills (1)'), findsOneWidget);
+      expect(find.text('Travel Tickets (1)'), findsOneWidget);
+
       await tester.tap(find.byKey(const Key('searchCategoryChip_Bills')));
       await tester.pump();
 
