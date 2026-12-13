@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../categories/providers/category_provider.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
@@ -126,6 +127,26 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
     });
   }
 
+  Future<void> _shareSelected() async {
+    final selected = ref
+        .read(screenshotListProvider)
+        .valueOrNull
+        ?.where((item) => _selectedIds.contains(item.id))
+        .toList(growable: false);
+    if (selected == null || selected.isEmpty) return;
+    try {
+      await Share.shareXFiles([
+        for (final item in selected) XFile(item.filePath),
+      ], subject: 'Screenshot Brain screenshots');
+    } catch (error, stack) {
+      // A file can disappear between selection and the share sheet; the
+      // plugin then throws, and without this the tap did nothing visible.
+      debugPrint('[ScreenshotList] Bulk share failed: $error\n$stack');
+      if (!mounted) return;
+      context.showErrorSnack('Could not share the selected screenshots.');
+    }
+  }
+
   Future<void> _confirmBulkDelete() async {
     final ids = Set<int>.from(_selectedIds);
     if (ids.isEmpty) return;
@@ -242,6 +263,12 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                     onPressed: visible.isEmpty
                         ? null
                         : () => _toggleSelectAll(visible),
+                  ),
+                  IconButton(
+                    key: const Key('shareSelectedScreenshots'),
+                    icon: const Icon(Icons.share_rounded),
+                    tooltip: 'Share selected',
+                    onPressed: _shareSelected,
                   ),
                   IconButton(
                     key: const Key('deleteSelectedScreenshots'),

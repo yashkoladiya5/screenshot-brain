@@ -371,9 +371,7 @@ void main() {
             // InkWell's own long-press feedback calls vibrate() with no
             // argument; record it without breaking the type contract.
             final type = call.arguments;
-            haptics.add(
-              type is String ? type : 'HapticFeedbackType.vibrate',
-            );
+            haptics.add(type is String ? type : 'HapticFeedbackType.vibrate');
           }
           return null;
         },
@@ -532,6 +530,21 @@ void main() {
 
       expect(find.text('Screenshots'), findsOneWidget);
       expect(find.byKey(const Key('exitScreenshotSelection')), findsNothing);
+    });
+
+    testWidgets('selection mode offers sharing the selected tiles', (
+      tester,
+    ) async {
+      final items = [_item(id: 1, path: _pngA, category: 'Bills')];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 1})),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('shareSelectedScreenshots')), findsOneWidget);
     });
 
     testWidgets('long-press selects tiles and bulk delete removes them', (
