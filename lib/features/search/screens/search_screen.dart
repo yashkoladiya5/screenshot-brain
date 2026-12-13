@@ -421,6 +421,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                     ),
                   ),
+                  TextButton(
+                    key: const Key('searchResultsClear'),
+                    onPressed: () {
+                      _searchController.clear();
+                      ref.read(searchQueryProvider.notifier).state = '';
+                      if (_resultCategory != null) {
+                        setState(() => _resultCategory = null);
+                      }
+                    },
+                    child: const Text('Clear'),
+                  ),
                   PopupMenuButton<ScreenshotSortOrder>(
                     key: const Key('searchSortMenu'),
                     tooltip: 'Sort results',

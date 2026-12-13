@@ -258,6 +258,28 @@ void main() {
       expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
     });
 
+    testWidgets('the results header clears the query', (tester) async {
+      final container = makeContainer();
+      container.read(searchQueryProvider.notifier).state = 'gpay';
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('searchResultCount')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('searchResultsClear')));
+      await tester.pump();
+
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('searchInput')),
+      );
+      expect(field.controller!.text, isEmpty);
+      expect(container.read(searchQueryProvider), isEmpty);
+      expect(find.byKey(const Key('searchResultCount')), findsNothing);
+
+      // Let the debounced search timer fire before teardown.
+      await tester.pump(const Duration(milliseconds: 400));
+    });
+
     testWidgets('recent searches render and re-run on tap', (tester) async {
       final container = makeContainer();
       container.read(recentSearchesProvider.notifier).record('GPAY');
