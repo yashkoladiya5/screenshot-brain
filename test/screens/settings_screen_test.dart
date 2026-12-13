@@ -224,6 +224,17 @@ void main() {
   });
 
   group('SettingsScreen persistence', () {
+    test('screenshot sort persists through the notifier', () async {
+      final fake = _FakeSettingsPersistence();
+      final notifier = SettingsNotifier(persistence: fake);
+      addTearDown(notifier.dispose);
+
+      notifier.setScreenshotSort('oldest');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(fake.stored!.screenshotSort, 'oldest');
+    });
+
     testWidgets('auto-scan switch persists through the notifier seam', (
       tester,
     ) async {

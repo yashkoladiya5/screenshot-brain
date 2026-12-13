@@ -18,6 +18,9 @@ class AppSettings {
   /// Most recent distinct search queries, newest first.
   final List<String> recentSearches;
 
+  /// Library sort order name (`newest`, `oldest`, `largest`, `smallest`).
+  final String screenshotSort;
+
   /// Maximum number of recent queries kept.
   static const int maxRecentSearches = 5;
 
@@ -27,6 +30,7 @@ class AppSettings {
     this.scanIntervalHours = 24,
     this.themeMode = ThemeMode.system,
     this.recentSearches = const [],
+    this.screenshotSort = 'newest',
   });
 
   AppSettings copyWith({
@@ -35,6 +39,7 @@ class AppSettings {
     int? scanIntervalHours,
     ThemeMode? themeMode,
     List<String>? recentSearches,
+    String? screenshotSort,
   }) {
     return AppSettings(
       autoScanEnabled: autoScanEnabled ?? this.autoScanEnabled,
@@ -42,6 +47,7 @@ class AppSettings {
       scanIntervalHours: scanIntervalHours ?? this.scanIntervalHours,
       themeMode: themeMode ?? this.themeMode,
       recentSearches: recentSearches ?? this.recentSearches,
+      screenshotSort: screenshotSort ?? this.screenshotSort,
     );
   }
 
@@ -53,6 +59,7 @@ class AppSettings {
         other.ocrOnWifiOnly == ocrOnWifiOnly &&
         other.scanIntervalHours == scanIntervalHours &&
         other.themeMode == themeMode &&
+        other.screenshotSort == screenshotSort &&
         listEquals(other.recentSearches, recentSearches);
   }
 
@@ -63,6 +70,7 @@ class AppSettings {
     scanIntervalHours,
     themeMode,
     Object.hashAll(recentSearches),
+    screenshotSort,
   );
 
   /// Scan interval as a [Duration], for schedulers and countdown labels.
@@ -259,6 +267,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   /// Replaces the persisted recent-search list, capped and de-duplicated by
   /// the caller.
+  void setScreenshotSort(String sort) =>
+      _commit(state.copyWith(screenshotSort: sort));
+
   void setRecentSearches(List<String> searches) => _commit(
     state.copyWith(
       recentSearches: List.unmodifiable(

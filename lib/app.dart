@@ -80,6 +80,7 @@ String encodeAppSettings(AppSettings settings) => jsonEncode({
   'scanIntervalHours': settings.scanIntervalHours,
   'themeMode': settings.themeMode.name,
   'recentSearches': settings.recentSearches,
+  'screenshotSort': settings.screenshotSort,
 });
 
 /// Restores an [AppSettings] from the on-disk format.
@@ -106,6 +107,9 @@ AppSettings? decodeAppSettings(String raw) {
         _ => 24,
       },
       themeMode: _themeModeFromName(decoded['themeMode']) ?? ThemeMode.system,
+      screenshotSort: decoded['screenshotSort'] is String
+          ? decoded['screenshotSort'] as String
+          : 'newest',
       recentSearches: switch (decoded['recentSearches']) {
         final List<dynamic> raw => [
           for (final value in raw)

@@ -115,6 +115,7 @@ void main() {
         ocrOnWifiOnly: true,
         scanIntervalHours: 6,
         themeMode: ThemeMode.dark,
+        screenshotSort: 'oldest',
       );
       expect(decodeAppSettings(encodeAppSettings(settings)), settings);
     });

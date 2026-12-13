@@ -10,6 +10,7 @@ import '../widgets/connectivity_banner.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/scroll_utils.dart';
+import '../../settings/providers/settings_provider.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/category_style.dart';
@@ -44,8 +45,14 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// Selected chip label, or null when unfiltered.
   String? _selectedCategory;
 
-  /// Grid ordering; the repository's own newest-first order is the default.
-  ScreenshotSortOrder _sortOrder = ScreenshotSortOrder.newest;
+  /// Grid ordering, persisted in settings so it survives a restart.
+  ScreenshotSortOrder get _sortOrder {
+    final saved = ref.watch(settingsProvider).screenshotSort;
+    return ScreenshotSortOrder.values.firstWhere(
+      (order) => order.name == saved,
+      orElse: () => ScreenshotSortOrder.newest,
+    );
+  }
 
   /// OCR status filter, applied alongside the category chip.
   ScreenshotStatusFilter _statusFilter = ScreenshotStatusFilter.all;
@@ -347,7 +354,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                     icon: const Icon(Icons.sort_rounded),
                     onSelected: (order) {
                       if (order != _sortOrder) {
-                        setState(() => _sortOrder = order);
+                        ref
+                            .read(settingsProvider.notifier)
+                            .setScreenshotSort(order.name);
                       }
                     },
                     itemBuilder: (context) => [
