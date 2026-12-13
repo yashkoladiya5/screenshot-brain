@@ -414,20 +414,45 @@ class _ExpenseDashboardScreenState
           // Unbounded: a seven-figure monthly total pushed this column past
           // the card edge and threw a RenderFlex overflow.
           Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  _rupeeFormat.format(snapshot.monthlyTotal),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
+            child: InkWell(
+              key: const Key('expenseMonthlyTotal'),
+              borderRadius: BorderRadius.circular(SBRadius.sm),
+              onTap: () {
+                final now = DateTime.now();
+                final current = DateTime(now.year, now.month);
+                setState(() {
+                  _selectedMonth = _isSelectedMonth(current) ? null : current;
+                });
+              },
+              child: Semantics(
+                button: true,
+                label: 'Filter expenses by this month',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      _rupeeFormat.format(snapshot.monthlyTotal),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: SBSpacing.xxs),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('This Month', style: theme.textTheme.bodySmall),
+                        Icon(
+                          Icons.filter_alt_rounded,
+                          size: SBSizes.iconSm,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                const SizedBox(height: SBSpacing.xxs),
-                Text('This Month', style: theme.textTheme.bodySmall),
-              ],
+              ),
             ),
           ),
         ],

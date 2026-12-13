@@ -315,6 +315,36 @@ void main() {
       expect(find.textContaining('Recent Expenses · Travel ·'), findsOneWidget);
     });
 
+    testWidgets('tapping the monthly total filters to this month', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final lastMonth = DateTime(now.year, now.month - 1, 15);
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber',
+                expenseDate: lastMonth,
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseMonthlyTotal')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Recent Expenses ·'), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsNothing);
+    });
+
     testWidgets('tapping a trend bar filters by month and can be cleared', (
       tester,
     ) async {
