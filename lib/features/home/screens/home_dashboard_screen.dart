@@ -102,7 +102,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                       child: SbSectionHeader(
                         title: 'Top Categories',
                         actionLabel: 'View All',
-                        onAction: () => context.push(AppRoutes.expenses),
+                        onAction: () => context.push(AppRoutes.categories),
                       ),
                     ),
                   ),

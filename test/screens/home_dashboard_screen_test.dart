@@ -239,6 +239,48 @@ void main() {
       expect(find.textContaining('month=$month'), findsOneWidget);
     });
 
+    testWidgets('Top Categories View All opens the Categories screen', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const stats = HomeStats(
+        screenshotCount: 3,
+        expenseCount: 2,
+        unprocessedCount: 0,
+        totalExpenses: 1000,
+        monthlyExpenses: 500,
+        expensesByCategory: {'Travel': 700, 'Food': 300},
+        recentExpenses: [],
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomeDashboardScreen()),
+          GoRoute(
+            path: '/categories',
+            builder: (_, state) =>
+                Scaffold(body: Center(child: Text(state.uri.toString()))),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [homeStatsProvider.overrideWith((ref) async => stats)],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final viewAll = find.text('View All').first;
+      await tester.ensureVisible(viewAll);
+      await tester.tap(viewAll);
+      await tester.pumpAndSettle();
+
+      expect(find.text('/categories'), findsOneWidget);
+    });
+
     testWidgets('a top category deep-links to the filtered dashboard', (
       tester,
     ) async {
