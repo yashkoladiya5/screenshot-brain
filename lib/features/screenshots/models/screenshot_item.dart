@@ -194,26 +194,43 @@ enum ScreenshotSortOrder {
 List<ScreenshotItem> sortScreenshotItems(
   Iterable<ScreenshotItem> items,
   ScreenshotSortOrder order,
-) {
+) => sortByScreenshotOrder(
+  items,
+  order,
+  createdAt: (item) => item.createdAt,
+  id: (item) => item.id,
+  fileSize: (item) => item.fileSizeBytes,
+);
+
+/// Order-agnostic core of [sortScreenshotItems], so screens that render the
+/// shared `ScreenshotModel` directly (the category grid) share one ordering
+/// definition instead of mapping rows into view models just to sort them.
+List<T> sortByScreenshotOrder<T>(
+  Iterable<T> items,
+  ScreenshotSortOrder order, {
+  required DateTime Function(T item) createdAt,
+  required int Function(T item) id,
+  required int Function(T item) fileSize,
+}) {
   final sorted = items.toList(growable: false);
   sorted.sort((a, b) {
     switch (order) {
       case ScreenshotSortOrder.newest:
-        final byDate = b.createdAt.compareTo(a.createdAt);
-        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+        final byDate = createdAt(b).compareTo(createdAt(a));
+        return byDate != 0 ? byDate : id(b).compareTo(id(a));
       case ScreenshotSortOrder.oldest:
-        final byDate = a.createdAt.compareTo(b.createdAt);
-        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+        final byDate = createdAt(a).compareTo(createdAt(b));
+        return byDate != 0 ? byDate : id(a).compareTo(id(b));
       case ScreenshotSortOrder.largest:
-        final bySize = b.fileSizeBytes.compareTo(a.fileSizeBytes);
+        final bySize = fileSize(b).compareTo(fileSize(a));
         if (bySize != 0) return bySize;
-        final byDate = b.createdAt.compareTo(a.createdAt);
-        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+        final byDate = createdAt(b).compareTo(createdAt(a));
+        return byDate != 0 ? byDate : id(b).compareTo(id(a));
       case ScreenshotSortOrder.smallest:
-        final bySize = a.fileSizeBytes.compareTo(b.fileSizeBytes);
+        final bySize = fileSize(a).compareTo(fileSize(b));
         if (bySize != 0) return bySize;
-        final byDate = b.createdAt.compareTo(a.createdAt);
-        return byDate != 0 ? byDate : b.id.compareTo(a.id);
+        final byDate = createdAt(b).compareTo(createdAt(a));
+        return byDate != 0 ? byDate : id(b).compareTo(id(a));
     }
   });
   return sorted;

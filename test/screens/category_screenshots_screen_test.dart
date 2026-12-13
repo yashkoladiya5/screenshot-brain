@@ -436,6 +436,30 @@ void main() {
       expect(find.text('Bills'), findsOneWidget);
     });
 
+    testWidgets('sort menu reorders tiles by capture date', (tester) async {
+      final screenshots = [
+        _model(id: 1, path: _pngA, category: 'Bills'),
+        _model(id: 2, path: _pngB, category: 'Bills'),
+      ];
+      await pumpCategory(tester, screenshots: screenshots);
+      await tester.pumpAndSettle();
+
+      List<Object?> heroTags() => tester
+          .widgetList<Hero>(find.byType(Hero))
+          .map((hero) => hero.tag)
+          .toList();
+
+      // Newest first (Jan 2 before Jan 1).
+      expect(heroTags(), ['screenshot_2', 'screenshot_1']);
+
+      await tester.tap(find.byKey(const Key('categorySortMenu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oldest first'));
+      await tester.pumpAndSettle();
+
+      expect(heroTags(), ['screenshot_1', 'screenshot_2']);
+    });
+
     testWidgets('tapping a tile opens the viewer with the screenshot id '
         'and a decodable category', (tester) async {
       await pumpCategory(

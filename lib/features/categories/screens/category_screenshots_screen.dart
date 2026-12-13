@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/category_provider.dart';
+import '../../screenshots/models/screenshot_item.dart';
 import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/router/app_router.dart';
+import '../../../shared/models/screenshot_model.dart';
 import '../../../core/design/tokens.dart';
-import '../../../core/utils/scroll_utils.dart';
 import '../../../core/utils/date_extensions.dart';
+import '../../../core/utils/scroll_utils.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/sb_file_image.dart';
 import '../../../core/widgets/error_widget.dart';
@@ -14,7 +16,7 @@ import '../../../core/widgets/loading_widget.dart';
 import '../../../core/theme/category_style.dart';
 import '../../../core/theme/theme_extensions.dart';
 
-class CategoryScreenshotsScreen extends ConsumerWidget {
+class CategoryScreenshotsScreen extends ConsumerStatefulWidget {
   final String categoryName;
 
   /// Longest edge (physical px) a grid thumbnail is decoded at. Three columns
@@ -26,7 +28,18 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
   const CategoryScreenshotsScreen({super.key, required this.categoryName});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CategoryScreenshotsScreen> createState() =>
+      _CategoryScreenshotsScreenState();
+}
+
+class _CategoryScreenshotsScreenState
+    extends ConsumerState<CategoryScreenshotsScreen> {
+  /// Same default the repository returns, so the first paint does not shuffle.
+  ScreenshotSortOrder _sortOrder = ScreenshotSortOrder.newest;
+
+  @override
+  Widget build(BuildContext context) {
+    final categoryName = widget.categoryName;
     final screenshotsAsync = ref.watch(
       screenshotsByCategoryProvider(categoryName),
     );
@@ -35,6 +48,24 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          PopupMenuButton<ScreenshotSortOrder>(
+            key: const Key('categorySortMenu'),
+            tooltip: 'Sort screenshots',
+            icon: const Icon(Icons.sort_rounded),
+            onSelected: (order) {
+              if (order != _sortOrder) setState(() => _sortOrder = order);
+            },
+            itemBuilder: (context) => [
+              for (final order in ScreenshotSortOrder.values)
+                CheckedPopupMenuItem<ScreenshotSortOrder>(
+                  value: order,
+                  checked: order == _sortOrder,
+                  child: Text(order.label),
+                ),
+            ],
+          ),
+        ],
         title: Row(
           children: [
             Container(
@@ -103,7 +134,14 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
           );
         },
         data: (screenshots) {
-          if (screenshots.isEmpty) {
+          final sorted = sortByScreenshotOrder<ScreenshotModel>(
+            screenshots,
+            _sortOrder,
+            createdAt: (model) => model.createdAt,
+            id: (model) => model.id,
+            fileSize: (model) => model.fileSize ?? 0,
+          );
+          if (sorted.isEmpty) {
             return EmptyStateWidget(
               icon: style.icon,
               title: 'No $categoryName Screenshots',
@@ -146,9 +184,9 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(SBSpacing.sm),
                   gridDelegate: gridDelegate,
-                  itemCount: screenshots.length,
+                  itemCount: sorted.length,
                   itemBuilder: (context, index) {
-                    final screenshot = screenshots[index];
+                    final screenshot = sorted[index];
                     void open() => context.push(
                       AppRoutes.viewer(
                         screenshot.id.toString(),
@@ -176,7 +214,8 @@ class CategoryScreenshotsScreen extends ConsumerWidget {
                             // tile while the capture decodes.
                             child: SbFileImage(
                               path: screenshot.filePath,
-                              decodeWidth: _thumbDecodeWidth,
+                              decodeWidth:
+                                  CategoryScreenshotsScreen._thumbDecodeWidth,
                               errorBuilder: (_, _, _) => Container(
                                 color: Theme.of(
                                   context,
