@@ -576,6 +576,32 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                                 ),
                               ),
                             ),
+                            if (!screenshot.isProcessed)
+                              Positioned(
+                                top: SBSpacing.sm,
+                                left: SBSpacing.sm,
+                                child: IgnorePointer(
+                                  child: Container(
+                                    key: Key('pendingBadge_${screenshot.id}'),
+                                    padding: const EdgeInsets.all(
+                                      SBSpacing.xxs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.tertiary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.hourglass_empty_rounded,
+                                      size: SBSizes.iconSm,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onTertiary,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             if (isSelected)
                               Positioned(
                                 top: SBSpacing.sm,

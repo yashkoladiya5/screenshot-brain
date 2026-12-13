@@ -445,6 +445,20 @@ void main() {
       expect(find.byKey(const Key('clearScreenshotFilters')), findsNothing);
     });
 
+    testWidgets('pending screenshots carry a status badge', (tester) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills', isProcessed: false),
+      ];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 2})),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('pendingBadge_1')), findsNothing);
+      expect(find.byKey(const Key('pendingBadge_2')), findsOneWidget);
+    });
+
     testWidgets('status filter narrows the grid to pending or processed', (
       tester,
     ) async {
