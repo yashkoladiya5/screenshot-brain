@@ -157,6 +157,20 @@ class ScreenshotRepository {
     });
   }
 
+  /// Deletes several screenshots (and their linked expense rows) in one
+  /// transaction, so a bulk delete can never leave half the selection removed
+  /// when the database fails midway.
+  Future<void> deleteScreenshots(Iterable<int> ids) async {
+    final idSet = ids.toSet();
+    if (idSet.isEmpty) return;
+    await db.writeTxn(() async {
+      for (final id in idSet) {
+        await db.expenseModels.filter().screenshotIdEqualTo(id).deleteAll();
+        await db.screenshotModels.delete(id);
+      }
+    });
+  }
+
   Future<List<ScreenshotItem>> searchScreenshots(String query) async {
     // Trim and collapse the query before deciding it is empty: a cleared
     // field that still held "   " used to search for a literal space and

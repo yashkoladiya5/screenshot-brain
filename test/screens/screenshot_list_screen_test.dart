@@ -326,6 +326,68 @@ void main() {
       }
     });
 
+    testWidgets('long-press selects tiles and bulk delete removes them', (
+      tester,
+    ) async {
+      final deleted = <Set<int>>[];
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills'),
+      ];
+      await tester.pumpWidget(
+        _wrap([
+          ..._overrides(items: items, counts: const {'Bills': 2}),
+          deleteScreenshotsProvider.overrideWith((ref, ids) async {
+            deleted.add(ids);
+          }),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('screenshotTile_2')));
+      await tester.pumpAndSettle();
+      expect(find.text('2 selected'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('deleteSelectedScreenshots')));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete 2 screenshots?'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('confirmBulkDelete')));
+      await tester.pumpAndSettle();
+
+      expect(deleted.single, {1, 2});
+      expect(find.text('Screenshots'), findsOneWidget);
+      expect(find.text('2 screenshots deleted.'), findsOneWidget);
+    });
+
+    testWidgets('select-all toggles every visible tile and clears again', (
+      tester,
+    ) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills'),
+      ];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 2})),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('selectAllScreenshots')));
+      await tester.pumpAndSettle();
+      expect(find.text('2 selected'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('selectAllScreenshots')));
+      await tester.pumpAndSettle();
+      expect(find.text('Screenshots'), findsOneWidget);
+    });
+
     testWidgets('sort menu reorders the grid without changing the filter', (
       tester,
     ) async {

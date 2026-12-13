@@ -25,6 +25,7 @@ class _FakeRepo implements ScreenshotRepository {
   final Map<int, String> categories = {};
   final Map<int, String> texts = {};
   final Set<int> expenses = {};
+  final Set<int> deletedScreenshots = {};
   int getAllCalls = 0;
 
   @override
@@ -62,6 +63,11 @@ class _FakeRepo implements ScreenshotRepository {
   @override
   Future<void> markAsExpense(int id, bool isExpense) async {
     if (isExpense) expenses.add(id);
+  }
+
+  @override
+  Future<void> deleteScreenshots(Iterable<int> ids) async {
+    deletedScreenshots.addAll(ids);
   }
 
   @override
@@ -414,6 +420,32 @@ void main() {
         expect(attempts, 2, reason: 'the failed attempt was served from cache');
       },
     );
+  });
+
+  group('bulk delete', () {
+    test('deletes every selected id through one repository call', () async {
+      final repo = _FakeRepo();
+      final container = ProviderContainer(
+        overrides: [screenshotRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(deleteScreenshotsProvider({1, 2, 3}).future);
+
+      expect(repo.deletedScreenshots, {1, 2, 3});
+    });
+
+    test('an empty selection is a no-op', () async {
+      final repo = _FakeRepo();
+      final container = ProviderContainer(
+        overrides: [screenshotRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(deleteScreenshotsProvider(const {}).future);
+
+      expect(repo.deletedScreenshots, isEmpty);
+    });
   });
 
   group('mutation cache invalidation', () {

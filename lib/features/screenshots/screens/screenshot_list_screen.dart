@@ -5,6 +5,7 @@ import '../../categories/providers/category_provider.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/scroll_utils.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/components/sb_card.dart';
@@ -43,9 +44,91 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// Grid ordering; the repository's own newest-first order is the default.
   ScreenshotSortOrder _sortOrder = ScreenshotSortOrder.newest;
 
+  /// Ids selected for bulk actions; empty means normal browse mode.
+  final Set<int> _selectedIds = <int>{};
+
+  bool get _isSelecting => _selectedIds.isNotEmpty;
+
   void _selectCategory(String? category) {
     if (category == _selectedCategory) return;
-    setState(() => _selectedCategory = category);
+    setState(() {
+      _selectedCategory = category;
+      // Hidden rows must not stay selected behind a filter the user just
+      // changed; bulk actions should only ever touch what is on screen.
+      _selectedIds.clear();
+    });
+  }
+
+  void _toggleSelection(int id) {
+    setState(() {
+      if (!_selectedIds.add(id)) _selectedIds.remove(id);
+    });
+  }
+
+  void _exitSelection() {
+    if (_selectedIds.isEmpty) return;
+    setState(_selectedIds.clear);
+  }
+
+  void _toggleSelectAll(List<ScreenshotItem> visible) {
+    setState(() {
+      if (_selectedIds.length == visible.length) {
+        _selectedIds.clear();
+      } else {
+        _selectedIds
+          ..clear()
+          ..addAll(visible.map((item) => item.id));
+      }
+    });
+  }
+
+  Future<void> _confirmBulkDelete() async {
+    final ids = Set<int>.from(_selectedIds);
+    if (ids.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          'Delete ${ids.length} screenshot${ids.length == 1 ? '' : 's'}?',
+        ),
+        content: const Text(
+          'This also removes any expenses extracted from these screenshots.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            key: const Key('confirmBulkDelete'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'Delete',
+              style: TextStyle(
+                color: Theme.of(dialogContext).colorScheme.error,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await ref.read(deleteScreenshotsProvider(ids).future);
+      if (!mounted) return;
+      setState(_selectedIds.clear);
+      context.showSnack(
+        '${ids.length} screenshot${ids.length == 1 ? '' : 's'} deleted.',
+      );
+    } catch (error, stack) {
+      ref.invalidate(deleteScreenshotsProvider(ids));
+      debugPrint('[ScreenshotList] Bulk delete failed: $error\n$stack');
+      if (!mounted) return;
+      context.showErrorSnack(
+        'Could not delete the selected screenshots.',
+        onRetry: _confirmBulkDelete,
+      );
+    }
   }
 
   /// Rows matching the active chip, or every row when unfiltered.
@@ -65,51 +148,95 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
     final screenshotsAsync = ref.watch(screenshotListProvider);
     final isScanning = ref.watch(scanningProvider);
     final categoryCounts = ref.watch(categoryCountsProvider);
+    final loaded = screenshotsAsync.valueOrNull;
+    final visible = loaded == null
+        ? const <ScreenshotItem>[]
+        : _applyFilter(loaded);
+    final allVisibleSelected =
+        visible.isNotEmpty && _selectedIds.length == visible.length;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Screenshots'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search_rounded),
-            tooltip: 'Search screenshots',
-            onPressed: () => context.push(AppRoutes.search),
-          ),
-          PopupMenuButton<ScreenshotSortOrder>(
-            key: const Key('screenshotSortMenu'),
-            tooltip: 'Sort screenshots',
-            icon: const Icon(Icons.sort_rounded),
-            onSelected: (order) {
-              if (order != _sortOrder) setState(() => _sortOrder = order);
-            },
-            itemBuilder: (context) => [
-              for (final order in ScreenshotSortOrder.values)
-                CheckedPopupMenuItem<ScreenshotSortOrder>(
-                  value: order,
-                  checked: order == _sortOrder,
-                  child: Text(order.label),
-                ),
-            ],
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        tooltip: isScanning ? 'Scan in progress' : 'Scan screenshots',
-        onPressed: isScanning
-            ? null
-            : () => ref.read(scanScreenshotsProvider.notifier).scan(),
-        icon: isScanning
-            ? SizedBox(
-                width: SBSizes.iconMd,
-                height: SBSizes.iconMd,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                ),
+        leading: _isSelecting
+            ? IconButton(
+                key: const Key('exitScreenshotSelection'),
+                icon: const Icon(Icons.close_rounded),
+                tooltip: 'Cancel selection',
+                onPressed: _exitSelection,
               )
-            : const Icon(Icons.document_scanner_rounded, size: SBSizes.iconMd),
-        label: Text(isScanning ? 'Scanning...' : 'Scan'),
+            : null,
+        title: Text(
+          _isSelecting ? '${_selectedIds.length} selected' : 'Screenshots',
+        ),
+        actions: _isSelecting
+            ? [
+                IconButton(
+                  key: const Key('selectAllScreenshots'),
+                  icon: Icon(
+                    allVisibleSelected
+                        ? Icons.deselect_rounded
+                        : Icons.select_all_rounded,
+                  ),
+                  tooltip: allVisibleSelected ? 'Deselect all' : 'Select all',
+                  onPressed: visible.isEmpty
+                      ? null
+                      : () => _toggleSelectAll(visible),
+                ),
+                IconButton(
+                  key: const Key('deleteSelectedScreenshots'),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  tooltip: 'Delete selected',
+                  onPressed: _confirmBulkDelete,
+                ),
+              ]
+            : [
+                IconButton(
+                  icon: const Icon(Icons.search_rounded),
+                  tooltip: 'Search screenshots',
+                  onPressed: () => context.push(AppRoutes.search),
+                ),
+                PopupMenuButton<ScreenshotSortOrder>(
+                  key: const Key('screenshotSortMenu'),
+                  tooltip: 'Sort screenshots',
+                  icon: const Icon(Icons.sort_rounded),
+                  onSelected: (order) {
+                    if (order != _sortOrder) {
+                      setState(() => _sortOrder = order);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    for (final order in ScreenshotSortOrder.values)
+                      CheckedPopupMenuItem<ScreenshotSortOrder>(
+                        value: order,
+                        checked: order == _sortOrder,
+                        child: Text(order.label),
+                      ),
+                  ],
+                ),
+              ],
       ),
+      floatingActionButton: _isSelecting
+          ? null
+          : FloatingActionButton.extended(
+              tooltip: isScanning ? 'Scan in progress' : 'Scan screenshots',
+              onPressed: isScanning
+                  ? null
+                  : () => ref.read(scanScreenshotsProvider.notifier).scan(),
+              icon: isScanning
+                  ? SizedBox(
+                      width: SBSizes.iconMd,
+                      height: SBSizes.iconMd,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.document_scanner_rounded,
+                      size: SBSizes.iconMd,
+                    ),
+              label: Text(isScanning ? 'Scanning...' : 'Scan'),
+            ),
       body: screenshotsAsync.when(
         loading: () => const LoadingWidget(
           message: 'Loading screenshots...',
@@ -230,15 +357,31 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
               // colour than the chip that selected it.
               final bucket = effectiveCategoryOf(screenshot.category);
               final catColor = screenshotCategoryStyle(bucket).color;
+              final isSelected = _selectedIds.contains(screenshot.id);
               return SbCard(
+                key: ValueKey('screenshotTile_${screenshot.id}'),
                 padding: EdgeInsets.zero,
                 semanticLabel:
                     '${screenshot.categoryDisplay} screenshot, '
                     '${screenshot.dateDisplay}'
-                    '${screenshot.hasExtractedText ? ', contains text' : ''}',
-                onTap: () => context.push(
-                  AppRoutes.screenshotDetail(screenshot.id.toString()),
-                ),
+                    '${screenshot.hasExtractedText ? ', contains text' : ''}'
+                    '${isSelected ? ', selected' : ''}',
+                onTap: () {
+                  if (_isSelecting) {
+                    _toggleSelection(screenshot.id);
+                    return;
+                  }
+                  context.push(
+                    AppRoutes.screenshotDetail(screenshot.id.toString()),
+                  );
+                },
+                onLongPress: () {
+                  if (_isSelecting) {
+                    _toggleSelection(screenshot.id);
+                  } else {
+                    setState(() => _selectedIds.add(screenshot.id));
+                  }
+                },
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -251,23 +394,53 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                         // capture would cost 5-10x the memory for this tile)
                         // and fades the frame in over a skeleton instead of
                         // leaving a blank hole while the grid scrolls.
-                        child: SbFileImage(
-                          path: screenshot.filePath,
-                          decodeWidth: _tileDecodeWidth,
-                          width: double.infinity,
-                          errorBuilder: (_, _, _) => Semantics(
-                            label: 'Preview unavailable',
-                            image: true,
-                            child: Container(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainerHighest,
-                              child: const Icon(
-                                Icons.broken_image_rounded,
-                                size: 48,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            SbFileImage(
+                              path: screenshot.filePath,
+                              decodeWidth: _tileDecodeWidth,
+                              width: double.infinity,
+                              errorBuilder: (_, _, _) => Semantics(
+                                label: 'Preview unavailable',
+                                image: true,
+                                child: Container(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.surfaceContainerHighest,
+                                  child: const Icon(
+                                    Icons.broken_image_rounded,
+                                    size: 48,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                            if (isSelected)
+                              Positioned(
+                                top: SBSpacing.sm,
+                                right: SBSpacing.sm,
+                                child: IgnorePointer(
+                                  child: Container(
+                                    padding: const EdgeInsets.all(
+                                      SBSpacing.xxs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.check_rounded,
+                                      size: SBSizes.iconSm,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),

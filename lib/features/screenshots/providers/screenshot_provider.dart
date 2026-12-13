@@ -718,6 +718,24 @@ final deleteScreenshotProvider = FutureProvider.autoDispose.family<void, int>((
   debugPrint('[DeleteProvider] Deleted screenshot id=$id (caches invalidated)');
 });
 
+/// Deletes a multi-select batch in one repository transaction, then refreshes
+/// the same caches as the single delete.
+///
+/// The key is the id set itself, so each distinct selection is a separate
+/// retryable future; a failed batch is invalidated by the screen before the
+/// retry, exactly like [deleteScreenshotProvider].
+final deleteScreenshotsProvider = FutureProvider.autoDispose
+    .family<void, Set<int>>((ref, ids) async {
+      if (ids.isEmpty) return;
+      final repo = ref.read(screenshotRepositoryProvider);
+      await repo.deleteScreenshots(ids);
+      _invalidateMutationCaches(ref);
+      debugPrint(
+        '[DeleteProvider] Deleted ${ids.length} screenshots '
+        '(caches invalidated)',
+      );
+    });
+
 /// Display helpers over a scan outcome for the scan button and snackbar.
 extension ScanOutcomePresentation on ScanOutcome {
   /// A single emoji-free badge label for the scan tile.
