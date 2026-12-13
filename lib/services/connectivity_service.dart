@@ -15,6 +15,10 @@ abstract interface class ConnectivityService {
   /// Emits the Wi-Fi state whenever the platform reports a connectivity
   /// change, so the scan policy can react without polling.
   Stream<bool> watchWifi();
+
+  /// Emits whether any usable connection exists, starting with the current
+  /// state. Lets banners distinguish "offline" from "on mobile data".
+  Stream<bool> watchOnline();
 }
 
 class PlatformConnectivityService implements ConnectivityService {
@@ -60,6 +64,17 @@ class PlatformConnectivityService implements ConnectivityService {
     }).distinct();
   }
 
+  @override
+  Stream<bool> watchOnline() async* {
+    yield await isOnline();
+    yield* _connectivity.onConnectivityChanged
+        .map((results) => results.any((r) => r != ConnectivityResult.none))
+        .handleError((Object error, StackTrace stack) {
+          debugPrint('[Connectivity] online watch failed: $error\n$stack');
+        })
+        .distinct();
+  }
+
   static bool _isWifi(List<ConnectivityResult> results) =>
       results.contains(ConnectivityResult.wifi) ||
       results.contains(ConnectivityResult.ethernet);
@@ -68,6 +83,16 @@ class PlatformConnectivityService implements ConnectivityService {
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
   return PlatformConnectivityService();
 });
+
+/// Live Wi-Fi state for banners and status chips.
+final wifiStateProvider = StreamProvider<bool>(
+  (ref) => ref.watch(connectivityServiceProvider).watchWifi(),
+);
+
+/// Live online state for banners. Null while the first check is in flight.
+final onlineStateProvider = StreamProvider<bool>(
+  (ref) => ref.watch(connectivityServiceProvider).watchOnline(),
+);
 
 /// Pure gate for the "OCR on Wi-Fi only" setting.
 ///

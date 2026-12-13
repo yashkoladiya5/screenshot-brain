@@ -12,6 +12,7 @@ import 'package:screenshot_brain/core/widgets/loading_widget.dart';
 import 'package:screenshot_brain/features/categories/providers/category_provider.dart';
 import 'package:screenshot_brain/features/screenshots/models/screenshot_item.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
+import 'package:screenshot_brain/services/connectivity_service.dart';
 import 'package:screenshot_brain/features/screenshots/screens/screenshot_list_screen.dart';
 
 /// 1x1 transparent PNG written to a temp dir so Image.file decodes cleanly.
@@ -37,9 +38,13 @@ ScreenshotItem _item({
 List<Override> _overrides({
   required List<ScreenshotItem> items,
   Map<String, int> counts = const {'Bills': 2, 'Travel Tickets': 1},
+  bool online = true,
+  bool onWifi = true,
 }) => [
   screenshotListProvider.overrideWith((ref) async => items),
   categoryCountsProvider.overrideWith((ref) async => counts),
+  onlineStateProvider.overrideWith((ref) => Stream.value(online)),
+  wifiStateProvider.overrideWith((ref) => Stream.value(onWifi)),
 ];
 
 Widget _wrap(List<Override> overrides) => ProviderScope(
@@ -354,6 +359,24 @@ void main() {
 
       expect(find.byKey(const ValueKey('screenshotTile_1')), findsNothing);
       expect(find.byKey(const ValueKey('screenshotTile_2')), findsOneWidget);
+    });
+
+    testWidgets('offline banner warns above the grid', (tester) async {
+      final items = [_item(id: 1, path: _pngA, category: 'Bills')];
+      await tester.pumpWidget(
+        _wrap(
+          _overrides(
+            items: items,
+            counts: const {'Bills': 1},
+            online: false,
+            onWifi: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('connectivityBanner')), findsOneWidget);
+      expect(find.textContaining('You are offline'), findsOneWidget);
     });
 
     testWidgets('app-bar clear resets the active category and status', (

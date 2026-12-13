@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../categories/providers/category_provider.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
+import '../widgets/connectivity_banner.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/scroll_utils.dart';
@@ -352,6 +353,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
 
             return Column(
               children: [
+                const ConnectivityBanner(),
                 _CategoryFilterBar(
                   categoryCounts: categoryCounts,
                   selectedCategory: _selectedCategory,
