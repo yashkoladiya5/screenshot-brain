@@ -11,6 +11,7 @@ import 'package:screenshot_brain/core/widgets/empty_state_widget.dart';
 import 'package:screenshot_brain/core/widgets/error_widget.dart';
 import 'package:screenshot_brain/core/widgets/loading_widget.dart';
 import 'package:screenshot_brain/features/expenses/models/expense_item.dart';
+import 'package:screenshot_brain/features/expenses/providers/expense_mutations.dart';
 import 'package:screenshot_brain/features/expenses/providers/expense_provider.dart';
 import 'package:screenshot_brain/features/screenshots/models/screenshot_item.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
@@ -300,6 +301,42 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('search=Cafe'), findsOneWidget);
+    });
+
+    testWidgets('a linked expense can be deleted from its sheet', (
+      tester,
+    ) async {
+      final deleted = <int>[];
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        expensesForScreenshotProvider.overrideWith(
+          (ref, id) async => [
+            ExpenseItem(
+              id: 3,
+              screenshotId: 7,
+              amount: 249.5,
+              merchant: 'Cafe Nero',
+              category: 'Food',
+              createdAt: DateTime(2026, 2, 3),
+            ),
+          ],
+        ),
+        deleteExpenseProvider.overrideWith((ref, id) async {
+          deleted.add(id);
+        }),
+      ]);
+
+      final linked = find.byKey(const Key('linkedExpense_3'));
+      await tester.ensureVisible(linked);
+      await tester.tap(linked);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('deleteLinkedExpense')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmLinkedExpenseDelete')));
+      await tester.pumpAndSettle();
+
+      expect(deleted, [3]);
+      expect(find.text('Expense deleted.'), findsOneWidget);
     });
 
     testWidgets('changing the category updates the screenshot', (tester) async {

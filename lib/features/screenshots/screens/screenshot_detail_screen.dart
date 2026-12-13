@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../expenses/models/expense_item.dart';
+import '../../expenses/providers/expense_mutations.dart';
 import '../../expenses/providers/expense_provider.dart';
 import '../models/screenshot_item.dart';
 import '../providers/screenshot_provider.dart';
@@ -562,12 +563,55 @@ class _LinkedExpensesSpacing extends ConsumerWidget {
   }
 }
 
-class _LinkedExpenseRow extends StatelessWidget {
+class _LinkedExpenseRow extends ConsumerWidget {
   final ExpenseItem expense;
 
   const _LinkedExpenseRow({required this.expense});
 
-  Future<void> _showDetails(BuildContext context) async {
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Expense?'),
+        content: Text(
+          'Remove "${expense.merchantDisplay}" '
+          '(${expense.amountDisplay}) from your expenses?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            key: const Key('confirmLinkedExpenseDelete'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'Delete',
+              style: TextStyle(
+                color: Theme.of(dialogContext).colorScheme.error,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref.read(deleteExpenseProvider(expense.id).future);
+      if (!context.mounted) return;
+      context.showSnack('Expense deleted.');
+    } catch (error, stack) {
+      ref.invalidate(deleteExpenseProvider(expense.id));
+      debugPrint('[ScreenshotDetail] Expense delete failed: $error\n$stack');
+      if (!context.mounted) return;
+      context.showErrorSnack(
+        'Could not delete this expense.',
+        onRetry: () => _confirmDelete(context, ref),
+      );
+    }
+  }
+
+  Future<void> _showDetails(BuildContext context, WidgetRef ref) async {
     final theme = Theme.of(context);
     await SbBottomSheet.show<void>(
       context: context,
@@ -631,6 +675,13 @@ class _LinkedExpenseRow extends StatelessWidget {
                 '${Uri.encodeComponent(expense.merchantDisplay)}',
               ),
             ),
+            const SizedBox(height: SBSpacing.sm),
+            SbBottomSheetAction(
+              key: const Key('deleteLinkedExpense'),
+              icon: Icons.delete_outline_rounded,
+              label: 'Delete expense',
+              onTap: () => _confirmDelete(context, ref),
+            ),
           ],
         ),
       ),
@@ -638,12 +689,12 @@ class _LinkedExpenseRow extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return InkWell(
       key: Key('linkedExpense_${expense.id}'),
       borderRadius: BorderRadius.circular(SBRadius.sm),
-      onTap: () => _showDetails(context),
+      onTap: () => _showDetails(context, ref),
       child: Row(
         children: [
           Container(

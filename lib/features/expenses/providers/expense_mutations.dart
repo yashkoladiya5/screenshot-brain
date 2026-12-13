@@ -26,6 +26,7 @@ final deleteExpenseProvider = FutureProvider.autoDispose.family<void, int>((
   await repository.deleteExpense(id);
   ref.invalidate(expenseListProvider);
   ref.invalidate(homeStatsProvider);
+  ref.invalidate(expensesForScreenshotProvider);
   debugPrint('[Expenses] Deleted expense id=$id (caches invalidated)');
 });
 
@@ -40,6 +41,7 @@ final updateExpenseCategoryProvider = FutureProvider.autoDispose
       await repository.updateCategory(args.id, args.category);
       ref.invalidate(expenseListProvider);
       ref.invalidate(homeStatsProvider);
+      ref.invalidate(expensesForScreenshotProvider);
       debugPrint(
         '[Expenses] Expense ${args.id} moved to ${args.category} '
         '(caches invalidated)',
