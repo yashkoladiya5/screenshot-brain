@@ -24,11 +24,13 @@ ScreenshotModel _model({
   required int id,
   required String path,
   required String category,
+  bool isProcessed = true,
 }) => ScreenshotModel()
   ..id = id
   ..filePath = path
   ..category = category
-  ..createdAt = DateTime(2026, 1, id);
+  ..createdAt = DateTime(2026, 1, id)
+  ..isProcessed = isProcessed;
 
 /// Category names in the order their cards appear in the grid.
 List<String> _renderedCardNames(WidgetTester tester) => tester
@@ -434,6 +436,26 @@ void main() {
 
       expect(find.byType(Hero), findsNWidgets(2));
       expect(find.text('Bills'), findsOneWidget);
+    });
+
+    testWidgets('status filter narrows the category grid', (tester) async {
+      final screenshots = [
+        _model(id: 1, path: _pngA, category: 'Bills'),
+        _model(id: 2, path: _pngB, category: 'Bills', isProcessed: false),
+      ];
+      await pumpCategory(tester, screenshots: screenshots);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('categoryStatusFilter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pending'));
+      await tester.pumpAndSettle();
+
+      final tags = tester
+          .widgetList<Hero>(find.byType(Hero))
+          .map((hero) => hero.tag)
+          .toList();
+      expect(tags, ['screenshot_2']);
     });
 
     testWidgets('sort menu reorders tiles by capture date', (tester) async {

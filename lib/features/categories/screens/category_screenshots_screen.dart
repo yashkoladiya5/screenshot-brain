@@ -37,6 +37,9 @@ class _CategoryScreenshotsScreenState
   /// Same default the repository returns, so the first paint does not shuffle.
   ScreenshotSortOrder _sortOrder = ScreenshotSortOrder.newest;
 
+  /// OCR status filter, shared with the main library.
+  ScreenshotStatusFilter _statusFilter = ScreenshotStatusFilter.all;
+
   @override
   Widget build(BuildContext context) {
     final categoryName = widget.categoryName;
@@ -56,6 +59,29 @@ class _CategoryScreenshotsScreenState
             onPressed: () => context.push(
               '${AppRoutes.search}?q=${Uri.encodeComponent(categoryName)}',
             ),
+          ),
+          PopupMenuButton<ScreenshotStatusFilter>(
+            key: const Key('categoryStatusFilter'),
+            tooltip: 'Filter by status',
+            icon: Icon(
+              Icons.filter_list_rounded,
+              color: _statusFilter == ScreenshotStatusFilter.all
+                  ? null
+                  : Theme.of(context).colorScheme.primary,
+            ),
+            onSelected: (filter) {
+              if (filter != _statusFilter) {
+                setState(() => _statusFilter = filter);
+              }
+            },
+            itemBuilder: (context) => [
+              for (final filter in ScreenshotStatusFilter.values)
+                CheckedPopupMenuItem<ScreenshotStatusFilter>(
+                  value: filter,
+                  checked: filter == _statusFilter,
+                  child: Text(filter.label),
+                ),
+            ],
           ),
           PopupMenuButton<ScreenshotSortOrder>(
             key: const Key('categorySortMenu'),
@@ -142,14 +168,38 @@ class _CategoryScreenshotsScreenState
           );
         },
         data: (screenshots) {
+          final statusFiltered = screenshots
+              .where(
+                (model) =>
+                    _statusFilter.matches(isProcessed: model.isProcessed),
+              )
+              .toList(growable: false);
           final sorted = sortByScreenshotOrder<ScreenshotModel>(
-            screenshots,
+            statusFiltered,
             _sortOrder,
             createdAt: (model) => model.createdAt,
             id: (model) => model.id,
             fileSize: (model) => model.fileSize ?? 0,
           );
           if (sorted.isEmpty) {
+            if (screenshots.isNotEmpty &&
+                _statusFilter != ScreenshotStatusFilter.all) {
+              final pending = _statusFilter == ScreenshotStatusFilter.pending;
+              return EmptyStateWidget(
+                icon: Icons.filter_alt_off_outlined,
+                title:
+                    'No ${pending ? 'pending' : 'processed'} '
+                    '$categoryName screenshots',
+                subtitle: pending
+                    ? 'Every $categoryName screenshot has already been '
+                          'processed.'
+                    : 'No $categoryName screenshots have finished '
+                          'processing yet.',
+                actionLabel: 'Clear filter',
+                onAction: () =>
+                    setState(() => _statusFilter = ScreenshotStatusFilter.all),
+              );
+            }
             return EmptyStateWidget(
               icon: style.icon,
               title: 'No $categoryName Screenshots',

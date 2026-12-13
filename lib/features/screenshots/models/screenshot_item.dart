@@ -169,6 +169,24 @@ class ScreenshotItem {
   );
 }
 
+/// OCR status filter shared by the library and category grids.
+enum ScreenshotStatusFilter {
+  all('All statuses'),
+  processed('Processed'),
+  pending('Pending');
+
+  const ScreenshotStatusFilter(this.label);
+
+  /// Menu / semantics label for the status.
+  final String label;
+
+  bool matches({required bool isProcessed}) => switch (this) {
+    ScreenshotStatusFilter.all => true,
+    ScreenshotStatusFilter.processed => isProcessed,
+    ScreenshotStatusFilter.pending => !isProcessed,
+  };
+}
+
 /// Ordering options offered by the library's sort menu.
 ///
 /// The repository already returns newest-first, so [newest] is the zero-cost
