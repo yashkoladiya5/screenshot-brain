@@ -591,9 +591,14 @@ class _RecentExpensesList extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: SBSpacing.sm),
           child: SbCard(
+            key: Key('homeRecentExpense_${expense.id}'),
             padding: const EdgeInsets.symmetric(
               horizontal: SBSpacing.lg,
               vertical: SBSpacing.md,
+            ),
+            onTap: () => context.push(
+              '${AppRoutes.expenses}?search='
+              '${Uri.encodeComponent(expense.merchantDisplay)}',
             ),
             child: Row(
               children: [

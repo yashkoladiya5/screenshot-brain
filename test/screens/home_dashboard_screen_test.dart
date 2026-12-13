@@ -116,6 +116,54 @@ void main() {
       expect(find.text('LIBRARY'), findsOneWidget);
     });
 
+    testWidgets('a recent expense opens Expenses pre-searched', (tester) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final stats = HomeStats(
+        screenshotCount: 1,
+        expenseCount: 1,
+        unprocessedCount: 0,
+        totalExpenses: 250,
+        monthlyExpenses: 250,
+        recentExpenses: [
+          ExpenseItem(
+            id: 4,
+            screenshotId: 1,
+            amount: 250,
+            merchant: 'Cafe Nero',
+            category: 'Food',
+            createdAt: DateTime(2026, 2, 3),
+          ),
+        ],
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomeDashboardScreen()),
+          GoRoute(
+            path: '/expenses',
+            builder: (_, state) =>
+                Scaffold(body: Center(child: Text(state.uri.toString()))),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [homeStatsProvider.overrideWith((ref) async => stats)],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final card = find.byKey(const Key('homeRecentExpense_4'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('search=Cafe'), findsOneWidget);
+    });
+
     testWidgets('the processing bar deep-links to pending screenshots', (
       tester,
     ) async {
