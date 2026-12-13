@@ -70,6 +70,9 @@ class _ExpenseDashboardScreenState
   /// Ordering for the recent-expenses list.
   _RecentSort _recentSort = _RecentSort.newest;
 
+  /// Ordering for search results, independent of the recent list.
+  _RecentSort _searchSort = _RecentSort.newest;
+
   bool get _hasFilters => _selectedCategory != null || _selectedMonth != null;
 
   void _clearExpenseFilters() {
@@ -884,7 +887,10 @@ class _ExpenseDashboardScreenState
     // The category chip is still visible above the results, so it must also
     // narrow a search; leaving it ignored made the highlighted filter lie.
     final selected = _selectedCategory;
-    final results = queryResults.where(_matchesFilters).toList(growable: false);
+    final results = _sortExpenses(
+      queryResults.where(_matchesFilters).toList(growable: false),
+      _searchSort,
+    );
     if (results.isEmpty) {
       if (selected != null && queryResults.isNotEmpty) {
         return EmptyStateWidget(
@@ -927,6 +933,24 @@ class _ExpenseDashboardScreenState
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+            PopupMenuButton<_RecentSort>(
+              key: const Key('expenseSearchSort'),
+              tooltip: 'Sort search results',
+              icon: const Icon(Icons.sort_rounded, size: SBSizes.iconMd),
+              onSelected: (sort) {
+                if (sort != _searchSort) {
+                  setState(() => _searchSort = sort);
+                }
+              },
+              itemBuilder: (context) => [
+                for (final sort in _RecentSort.values)
+                  CheckedPopupMenuItem<_RecentSort>(
+                    value: sort,
+                    checked: sort == _searchSort,
+                    child: Text(sort.label),
+                  ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: SBSpacing.md),
@@ -943,27 +967,26 @@ class _ExpenseDashboardScreenState
     );
   }
 
-  Widget _buildRecentExpenses(ExpenseSnapshot snapshot) {
-    final recent = snapshot.expenses
-        .where(_matchesFilters)
-        .toList(growable: false);
-    switch (_recentSort) {
+  /// Sorts [items] in place and returns them, so the recent list and search
+  /// results share one definition of newest/oldest/highest.
+  List<ExpenseItem> _sortExpenses(List<ExpenseItem> items, _RecentSort sort) {
+    switch (sort) {
       case _RecentSort.newest:
-        recent.sort((a, b) {
+        items.sort((a, b) {
           final byDate = (b.expenseDate ?? b.createdAt).compareTo(
             a.expenseDate ?? a.createdAt,
           );
           return byDate != 0 ? byDate : b.id.compareTo(a.id);
         });
       case _RecentSort.oldest:
-        recent.sort((a, b) {
+        items.sort((a, b) {
           final byDate = (a.expenseDate ?? a.createdAt).compareTo(
             b.expenseDate ?? b.createdAt,
           );
           return byDate != 0 ? byDate : a.id.compareTo(b.id);
         });
       case _RecentSort.highest:
-        recent.sort((a, b) {
+        items.sort((a, b) {
           final byAmount = (b.amount ?? 0).compareTo(a.amount ?? 0);
           if (byAmount != 0) return byAmount;
           return (b.expenseDate ?? b.createdAt).compareTo(
@@ -971,6 +994,14 @@ class _ExpenseDashboardScreenState
           );
         });
     }
+    return items;
+  }
+
+  Widget _buildRecentExpenses(ExpenseSnapshot snapshot) {
+    final recent = _sortExpenses(
+      snapshot.expenses.where(_matchesFilters).toList(growable: false),
+      _recentSort,
+    );
     final limited = recent.take(ExpenseSnapshot.recentLimit).toList();
     if (limited.isEmpty) {
       if (_hasFilters && snapshot.expenses.isNotEmpty) {

@@ -260,6 +260,38 @@ void main() {
       expect(uber.dy, lessThan(cafe.dy));
     });
 
+    testWidgets('search results can be sorted by amount', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(id: 2, amount: 900, merchant: 'Cafe Mocha'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'cafe');
+      await tester.pumpAndSettle();
+
+      final sort = find.byKey(const Key('expenseSearchSort'));
+      await tester.ensureVisible(sort);
+      await tester.tap(sort);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Highest amount'));
+      await tester.pumpAndSettle();
+
+      final higher = tester.getTopLeft(
+        find.byKey(const ValueKey('expenseCard_2')),
+      );
+      final lower = tester.getTopLeft(
+        find.byKey(const ValueKey('expenseCard_1')),
+      );
+      expect(higher.dy, lessThan(lower.dy));
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {
