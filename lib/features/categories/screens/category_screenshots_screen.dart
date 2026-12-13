@@ -124,21 +124,28 @@ class _CategoryScreenshotsScreenState
             // Count badge: the grid itself gives no sense of how many items
             // the category holds until the user scrolls to the end.
             screenshotsAsync.maybeWhen(
-              data: (items) => Padding(
-                padding: const EdgeInsets.only(left: SBSpacing.sm),
-                child: Semantics(
-                  label:
-                      '${items.length} '
-                      'screenshot${items.length == 1 ? '' : 's'}',
-                  excludeSemantics: true,
-                  child: Text(
-                    '${items.length}',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: context.sb.textSecondary,
+              data: (items) {
+                final pending = items.where((m) => !m.isProcessed).length;
+                return Padding(
+                  padding: const EdgeInsets.only(left: SBSpacing.sm),
+                  child: Semantics(
+                    label:
+                        '${items.length} '
+                        'screenshot${items.length == 1 ? '' : 's'}'
+                        '${pending > 0 ? ', $pending pending' : ''}',
+                    excludeSemantics: true,
+                    child: Text(
+                      pending > 0
+                          ? '${items.length} · $pending pending'
+                          : '${items.length}',
+                      key: const Key('categoryCountBadge'),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: context.sb.textSecondary,
+                      ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
               orElse: () => const SizedBox.shrink(),
             ),
           ],

@@ -446,6 +446,11 @@ void main() {
       await pumpCategory(tester, screenshots: screenshots);
       await tester.pumpAndSettle();
 
+      expect(
+        tester.widget<Text>(find.byKey(const Key('categoryCountBadge'))).data,
+        '2 · 1 pending',
+      );
+
       await tester.tap(find.byKey(const Key('categoryStatusFilter')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pending'));
