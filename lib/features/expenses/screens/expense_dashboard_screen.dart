@@ -76,6 +76,9 @@ class _ExpenseDashboardScreenState
   /// Whether the top-merchants card ranks by payment count instead of spend.
   bool _merchantsByCount = false;
 
+  /// Whether the category breakdown ranks by entry count instead of spend.
+  bool _categoriesByCount = false;
+
   bool get _hasFilters => _selectedCategory != null || _selectedMonth != null;
 
   void _clearExpenseFilters() {
@@ -394,7 +397,12 @@ class _ExpenseDashboardScreenState
                   _buildTopMerchants(theme, insights),
                 ],
                 const SizedBox(height: SBSpacing.xxl),
-                const SbSectionHeader(title: 'Categories'),
+                SbSectionHeader(
+                  title: 'Categories',
+                  actionLabel: _categoriesByCount ? 'By amount' : 'By count',
+                  onAction: () =>
+                      setState(() => _categoriesByCount = !_categoriesByCount),
+                ),
                 const SizedBox(height: SBSpacing.md),
                 _buildCategoryBreakdown(theme, sb, snapshot),
                 const SizedBox(height: SBSpacing.xxl),
@@ -847,10 +855,17 @@ class _ExpenseDashboardScreenState
         onAction: () => ref.read(scanScreenshotsProvider.notifier).scan(),
       );
     }
+    int countFor(String key) => snapshot.expenses
+        .where((expense) => _categoryBucket(expense) == key.toLowerCase())
+        .length;
     final sorted = categories.entries.toList()
       // Tie-break on the label: List.sort is not stable, so two categories
       // with equal spend swapped rows between rebuilds.
       ..sort((a, b) {
+        if (_categoriesByCount) {
+          final byCount = countFor(b.key).compareTo(countFor(a.key));
+          if (byCount != 0) return byCount;
+        }
         final byTotal = b.value.compareTo(a.value);
         return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
       });
@@ -863,12 +878,7 @@ class _ExpenseDashboardScreenState
               : 0.0;
           final catColor = expenseCategoryStyle(entry.key).color;
           final selected = _selectedCategory == entry.key;
-          final count = snapshot.expenses
-              .where(
-                (expense) =>
-                    _categoryBucket(expense) == entry.key.toLowerCase(),
-              )
-              .length;
+          final count = countFor(entry.key);
           return Padding(
             padding: const EdgeInsets.only(bottom: SBSpacing.md),
             child: InkWell(

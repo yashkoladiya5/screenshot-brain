@@ -440,6 +440,46 @@ void main() {
       expect(top('Frequent'), lessThan(top('Big')));
     });
 
+    testWidgets('categories can rank by count', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 900, merchant: 'Cafe'),
+              _expense(id: 2, amount: 40, merchant: 'Bus', category: 'Travel'),
+              _expense(
+                id: 3,
+                amount: 40,
+                merchant: 'Metro',
+                category: 'Travel',
+              ),
+              _expense(
+                id: 4,
+                amount: 40,
+                merchant: 'Train',
+                category: 'Travel',
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      double top(String category) =>
+          tester.getTopLeft(find.byKey(Key('expenseCategory_$category'))).dy;
+
+      expect(top('Food'), lessThan(top('Travel')));
+
+      // The merchants card also exposes a "By count" action; the category
+      // one is the last in the scroll view.
+      final byCount = find.text('By count').last;
+      await tester.ensureVisible(byCount);
+      await tester.tap(byCount);
+      await tester.pumpAndSettle();
+
+      expect(top('Travel'), lessThan(top('Food')));
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {
