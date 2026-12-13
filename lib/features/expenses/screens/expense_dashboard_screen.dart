@@ -183,6 +183,24 @@ class _ExpenseDashboardScreenState
     }
   }
 
+  Future<void> _copyCsv(List<ExpenseItem> expenses) async {
+    if (expenses.isEmpty) return;
+    try {
+      await Clipboard.setData(
+        ClipboardData(text: buildExpenseCsvDocument(expenses)),
+      );
+      if (!mounted) return;
+      _showMessage(
+        '${expenses.length} expense${expenses.length == 1 ? '' : 's'} '
+        'copied as CSV.',
+      );
+    } catch (error, stack) {
+      debugPrint('[Expenses] Copy CSV failed: $error\n$stack');
+      if (!mounted) return;
+      _showMessage('Could not copy the CSV.', isError: true);
+    }
+  }
+
   /// Lets the user choose the export scope instead of always dumping every
   /// row: the CSV helpers for a month and for the active search already
   /// existed, but the screen never offered them.
@@ -216,6 +234,14 @@ class _ExpenseDashboardScreenState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            SbBottomSheetAction(
+              key: const Key('copyExpenseCsv'),
+              icon: Icons.copy_all_rounded,
+              label: 'Copy CSV (${viewExpenses.length})',
+              enabled: viewExpenses.isNotEmpty,
+              onTap: () => _copyCsv(viewExpenses),
+            ),
+            const SizedBox(height: SBSpacing.sm),
             SbBottomSheetAction(
               key: const Key('exportAllExpenses'),
               icon: Icons.receipt_long_rounded,

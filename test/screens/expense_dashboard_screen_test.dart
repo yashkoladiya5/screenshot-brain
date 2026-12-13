@@ -640,6 +640,48 @@ void main() {
       expect(find.text('Current search (1)'), findsOneWidget);
     });
 
+    testWidgets('the export sheet can copy the CSV to the clipboard', (
+      tester,
+    ) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseExportButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('copyExpenseCsv')));
+      await tester.pumpAndSettle();
+
+      expect(copied, isNotNull);
+      expect(copied!.startsWith('﻿'), isTrue);
+      expect(copied, contains('Cafe Nero'));
+      expect(find.textContaining('copied as CSV'), findsOneWidget);
+    });
+
     testWidgets('export sheet offers the filtered current view', (
       tester,
     ) async {
