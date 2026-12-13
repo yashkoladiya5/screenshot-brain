@@ -57,6 +57,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// OCR status filter, applied alongside the category chip.
   ScreenshotStatusFilter _statusFilter = ScreenshotStatusFilter.all;
 
+  /// Denser three/four-column grid; off by default for readability.
+  bool _compactGrid = false;
+
   /// The `/screenshots?status=pending` deep link is applied once, before the
   /// first build, so a tap on the home "Unprocessed" stat lands on the right
   /// subset without adding a second filter provider.
@@ -298,6 +301,17 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                     tooltip: 'Search screenshots',
                     onPressed: () => context.push(AppRoutes.search),
                   ),
+                  IconButton(
+                    key: const Key('toggleGridDensity'),
+                    icon: Icon(
+                      _compactGrid
+                          ? Icons.view_comfy_rounded
+                          : Icons.grid_view_rounded,
+                    ),
+                    tooltip: _compactGrid ? 'Comfortable grid' : 'Compact grid',
+                    onPressed: () =>
+                        setState(() => _compactGrid = !_compactGrid),
+                  ),
                   PopupMenuButton<ScreenshotStatusFilter>(
                     key: const Key('screenshotStatusFilter'),
                     tooltip: 'Filter by status',
@@ -510,9 +524,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
           // width inside the library bounds at every viewport.
           final gridDelegate = ScrollUtils.gridDelegateFor(
             constraints.maxWidth - SBSpacing.lg * 2,
-            minTile: SBBreakpoints.libraryTileMin,
-            maxTile: SBBreakpoints.libraryTileMax,
-            aspectRatio: 0.72,
+            minTile: _compactGrid ? 96 : SBBreakpoints.libraryTileMin,
+            maxTile: _compactGrid ? 132 : SBBreakpoints.libraryTileMax,
+            aspectRatio: _compactGrid ? 0.82 : 0.72,
             spacing: SBSpacing.md,
           );
           return GridView.builder(

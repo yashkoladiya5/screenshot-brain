@@ -445,6 +445,28 @@ void main() {
       expect(find.byKey(const Key('clearScreenshotFilters')), findsNothing);
     });
 
+    testWidgets('grid density toggle shrinks the tiles', (tester) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills'),
+      ];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 2})),
+      );
+      await tester.pumpAndSettle();
+
+      final before = tester.getSize(
+        find.byKey(const ValueKey('screenshotTile_1')),
+      );
+      await tester.tap(find.byKey(const Key('toggleGridDensity')));
+      await tester.pumpAndSettle();
+      final after = tester.getSize(
+        find.byKey(const ValueKey('screenshotTile_1')),
+      );
+
+      expect(after.width, lessThan(before.width));
+    });
+
     testWidgets('pending screenshots carry a status badge', (tester) async {
       final items = [
         _item(id: 1, path: _pngA, category: 'Bills'),
