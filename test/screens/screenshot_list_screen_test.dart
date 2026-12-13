@@ -404,6 +404,26 @@ void main() {
       expect(find.byKey(const ValueKey('screenshotTile_1')), findsOneWidget);
     });
 
+    testWidgets('system back cancels selection instead of popping', (
+      tester,
+    ) async {
+      final items = [_item(id: 1, path: _pngA, category: 'Bills')];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 1})),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+      await tester.pumpAndSettle();
+      expect(find.text('1 selected'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Screenshots'), findsOneWidget);
+      expect(find.byKey(const Key('exitScreenshotSelection')), findsNothing);
+    });
+
     testWidgets('long-press selects tiles and bulk delete removes them', (
       tester,
     ) async {

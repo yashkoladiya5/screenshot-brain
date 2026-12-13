@@ -45,7 +45,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   ScreenshotSortOrder _sortOrder = ScreenshotSortOrder.newest;
 
   /// OCR status filter, applied alongside the category chip.
-  _StatusFilter _statusFilter = _StatusFilter.all;
+  ScreenshotStatusFilter _statusFilter = ScreenshotStatusFilter.all;
 
   /// The `/screenshots?status=pending` deep link is applied once, before the
   /// first build, so a tap on the home "Unprocessed" stat lands on the right
@@ -63,9 +63,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
     _statusFilter = switch (GoRouterState.of(
       context,
     ).uri.queryParameters['status']) {
-      'pending' => _StatusFilter.pending,
-      'processed' => _StatusFilter.processed,
-      _ => _StatusFilter.all,
+      'pending' => ScreenshotStatusFilter.pending,
+      'processed' => ScreenshotStatusFilter.processed,
+      _ => ScreenshotStatusFilter.all,
     };
   }
 
@@ -84,7 +84,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
     });
   }
 
-  void _selectStatusFilter(_StatusFilter filter) {
+  void _selectStatusFilter(ScreenshotStatusFilter filter) {
     if (filter == _statusFilter) return;
     setState(() {
       _statusFilter = filter;
@@ -95,7 +95,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   void _clearFilters() {
     setState(() {
       _selectedCategory = null;
-      _statusFilter = _StatusFilter.all;
+      _statusFilter = ScreenshotStatusFilter.all;
       _selectedIds.clear();
     });
   }
@@ -183,11 +183,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
           if (selected != null && effectiveCategoryOf(s.category) != selected) {
             return false;
           }
-          return switch (_statusFilter) {
-            _StatusFilter.all => true,
-            _StatusFilter.processed => s.isProcessed,
-            _StatusFilter.pending => !s.isProcessed,
-          };
+          return _statusFilter.matches(isProcessed: s.isProcessed);
         })
         .toList(growable: false);
   }
@@ -204,152 +200,161 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
     final allVisibleSelected =
         visible.isNotEmpty && _selectedIds.length == visible.length;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: _isSelecting
-            ? IconButton(
-                key: const Key('exitScreenshotSelection'),
-                icon: const Icon(Icons.close_rounded),
-                tooltip: 'Cancel selection',
-                onPressed: _exitSelection,
-              )
-            : null,
-        title: Text(
-          _isSelecting ? '${_selectedIds.length} selected' : 'Screenshots',
-        ),
-        actions: _isSelecting
-            ? [
-                IconButton(
-                  key: const Key('selectAllScreenshots'),
-                  icon: Icon(
-                    allVisibleSelected
-                        ? Icons.deselect_rounded
-                        : Icons.select_all_rounded,
-                  ),
-                  tooltip: allVisibleSelected ? 'Deselect all' : 'Select all',
-                  onPressed: visible.isEmpty
-                      ? null
-                      : () => _toggleSelectAll(visible),
-                ),
-                IconButton(
-                  key: const Key('deleteSelectedScreenshots'),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  tooltip: 'Delete selected',
-                  onPressed: _confirmBulkDelete,
-                ),
-              ]
-            : [
-                IconButton(
-                  icon: const Icon(Icons.search_rounded),
-                  tooltip: 'Search screenshots',
-                  onPressed: () => context.push(AppRoutes.search),
-                ),
-                PopupMenuButton<_StatusFilter>(
-                  key: const Key('screenshotStatusFilter'),
-                  tooltip: 'Filter by status',
-                  icon: Icon(
-                    Icons.filter_list_rounded,
-                    color: _statusFilter == _StatusFilter.all
-                        ? null
-                        : Theme.of(context).colorScheme.primary,
-                  ),
-                  onSelected: _selectStatusFilter,
-                  itemBuilder: (context) => [
-                    for (final filter in _StatusFilter.values)
-                      CheckedPopupMenuItem<_StatusFilter>(
-                        value: filter,
-                        checked: filter == _statusFilter,
-                        child: Text(filter.label),
-                      ),
-                  ],
-                ),
-                PopupMenuButton<ScreenshotSortOrder>(
-                  key: const Key('screenshotSortMenu'),
-                  tooltip: 'Sort screenshots',
-                  icon: const Icon(Icons.sort_rounded),
-                  onSelected: (order) {
-                    if (order != _sortOrder) {
-                      setState(() => _sortOrder = order);
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    for (final order in ScreenshotSortOrder.values)
-                      CheckedPopupMenuItem<ScreenshotSortOrder>(
-                        value: order,
-                        checked: order == _sortOrder,
-                        child: Text(order.label),
-                      ),
-                  ],
-                ),
-              ],
-      ),
-      floatingActionButton: _isSelecting
-          ? null
-          : FloatingActionButton.extended(
-              tooltip: isScanning ? 'Scan in progress' : 'Scan screenshots',
-              onPressed: isScanning
-                  ? null
-                  : () => ref.read(scanScreenshotsProvider.notifier).scan(),
-              icon: isScanning
-                  ? SizedBox(
-                      width: SBSizes.iconMd,
-                      height: SBSizes.iconMd,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                      ),
-                    )
-                  : const Icon(
-                      Icons.document_scanner_rounded,
-                      size: SBSizes.iconMd,
+    return PopScope(
+      // While tiles are selected, back should cancel the selection rather
+      // than pop the whole library route and silently drop it.
+      canPop: !_isSelecting,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _exitSelection();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: _isSelecting
+              ? IconButton(
+                  key: const Key('exitScreenshotSelection'),
+                  icon: const Icon(Icons.close_rounded),
+                  tooltip: 'Cancel selection',
+                  onPressed: _exitSelection,
+                )
+              : null,
+          title: Text(
+            _isSelecting ? '${_selectedIds.length} selected' : 'Screenshots',
+          ),
+          actions: _isSelecting
+              ? [
+                  IconButton(
+                    key: const Key('selectAllScreenshots'),
+                    icon: Icon(
+                      allVisibleSelected
+                          ? Icons.deselect_rounded
+                          : Icons.select_all_rounded,
                     ),
-              label: Text(isScanning ? 'Scanning...' : 'Scan'),
-            ),
-      body: screenshotsAsync.when(
-        loading: () => const LoadingWidget(
-          message: 'Loading screenshots...',
-          detail: 'Reading your library from local storage',
-          icon: Icons.photo_library_outlined,
+                    tooltip: allVisibleSelected ? 'Deselect all' : 'Select all',
+                    onPressed: visible.isEmpty
+                        ? null
+                        : () => _toggleSelectAll(visible),
+                  ),
+                  IconButton(
+                    key: const Key('deleteSelectedScreenshots'),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    tooltip: 'Delete selected',
+                    onPressed: _confirmBulkDelete,
+                  ),
+                ]
+              : [
+                  IconButton(
+                    icon: const Icon(Icons.search_rounded),
+                    tooltip: 'Search screenshots',
+                    onPressed: () => context.push(AppRoutes.search),
+                  ),
+                  PopupMenuButton<ScreenshotStatusFilter>(
+                    key: const Key('screenshotStatusFilter'),
+                    tooltip: 'Filter by status',
+                    icon: Icon(
+                      Icons.filter_list_rounded,
+                      color: _statusFilter == ScreenshotStatusFilter.all
+                          ? null
+                          : Theme.of(context).colorScheme.primary,
+                    ),
+                    onSelected: _selectStatusFilter,
+                    itemBuilder: (context) => [
+                      for (final filter in ScreenshotStatusFilter.values)
+                        CheckedPopupMenuItem<ScreenshotStatusFilter>(
+                          value: filter,
+                          checked: filter == _statusFilter,
+                          child: Text(filter.label),
+                        ),
+                    ],
+                  ),
+                  PopupMenuButton<ScreenshotSortOrder>(
+                    key: const Key('screenshotSortMenu'),
+                    tooltip: 'Sort screenshots',
+                    icon: const Icon(Icons.sort_rounded),
+                    onSelected: (order) {
+                      if (order != _sortOrder) {
+                        setState(() => _sortOrder = order);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      for (final order in ScreenshotSortOrder.values)
+                        CheckedPopupMenuItem<ScreenshotSortOrder>(
+                          value: order,
+                          checked: order == _sortOrder,
+                          child: Text(order.label),
+                        ),
+                    ],
+                  ),
+                ],
         ),
-        // Previously this branch swallowed the failure behind a plain
-        // message; now it surfaces through the shared error widget with a
-        // retry that invalidates and re-runs the query.
-        error: (error, stack) {
-          // Technical detail stays in the logs (repo-wide debugPrint pattern);
-          // the user sees a short, actionable sentence instead of a dump.
-          debugPrint(
-            '[ScreenshotList] Could not load screenshots: $error\n$stack',
-          );
-          return AppErrorWidget(
-            title: 'Could not load screenshots',
-            message: "We couldn't load your screenshots. Please try again.",
-            retryLabel: 'Try again',
-            onRetry: () => ref.invalidate(screenshotListProvider),
-          );
-        },
-        data: (screenshots) {
-          // The chip badges come from categoryCountsProvider, which buckets
-          // uncategorized rows (category == null) into `Other`. Filtering on
-          // categoryDisplay ('Uncategorized') instead made the 'Other' badge
-          // promise rows its grid then dropped, so both sides use the same
-          // effectiveCategoryOf bucketing.
-          final filtered = _applyFilter(screenshots);
-          // Sorting happens after filtering so the chip row and the grid
-          // always show the same subset; the sort menu only changes order.
-          final sorted = sortScreenshotItems(filtered, _sortOrder);
-
-          return Column(
-            children: [
-              _CategoryFilterBar(
-                categoryCounts: categoryCounts,
-                selectedCategory: _selectedCategory,
-                totalLabel: _allLabel,
-                onSelected: _selectCategory,
+        floatingActionButton: _isSelecting
+            ? null
+            : FloatingActionButton.extended(
+                tooltip: isScanning ? 'Scan in progress' : 'Scan screenshots',
+                onPressed: isScanning
+                    ? null
+                    : () => ref.read(scanScreenshotsProvider.notifier).scan(),
+                icon: isScanning
+                    ? SizedBox(
+                        width: SBSizes.iconMd,
+                        height: SBSizes.iconMd,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.document_scanner_rounded,
+                        size: SBSizes.iconMd,
+                      ),
+                label: Text(isScanning ? 'Scanning...' : 'Scan'),
               ),
-              Expanded(child: _buildBody(context, screenshots, sorted)),
-            ],
-          );
-        },
+        body: screenshotsAsync.when(
+          loading: () => const LoadingWidget(
+            message: 'Loading screenshots...',
+            detail: 'Reading your library from local storage',
+            icon: Icons.photo_library_outlined,
+          ),
+          // Previously this branch swallowed the failure behind a plain
+          // message; now it surfaces through the shared error widget with a
+          // retry that invalidates and re-runs the query.
+          error: (error, stack) {
+            // Technical detail stays in the logs (repo-wide debugPrint pattern);
+            // the user sees a short, actionable sentence instead of a dump.
+            debugPrint(
+              '[ScreenshotList] Could not load screenshots: $error\n$stack',
+            );
+            return AppErrorWidget(
+              title: 'Could not load screenshots',
+              message: "We couldn't load your screenshots. Please try again.",
+              retryLabel: 'Try again',
+              onRetry: () => ref.invalidate(screenshotListProvider),
+            );
+          },
+          data: (screenshots) {
+            // The chip badges come from categoryCountsProvider, which buckets
+            // uncategorized rows (category == null) into `Other`. Filtering on
+            // categoryDisplay ('Uncategorized') instead made the 'Other' badge
+            // promise rows its grid then dropped, so both sides use the same
+            // effectiveCategoryOf bucketing.
+            final filtered = _applyFilter(screenshots);
+            // Sorting happens after filtering so the chip row and the grid
+            // always show the same subset; the sort menu only changes order.
+            final sorted = sortScreenshotItems(filtered, _sortOrder);
+
+            return Column(
+              children: [
+                _CategoryFilterBar(
+                  categoryCounts: categoryCounts,
+                  selectedCategory: _selectedCategory,
+                  totalLabel: _allLabel,
+                  onSelected: _selectCategory,
+                ),
+                Expanded(child: _buildBody(context, screenshots, sorted)),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -375,8 +380,8 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
               ref.read(scanScreenshotsProvider.notifier).scan(),
         );
       }
-      if (_statusFilter != _StatusFilter.all && all.isNotEmpty) {
-        final pending = _statusFilter == _StatusFilter.pending;
+      if (_statusFilter != ScreenshotStatusFilter.all && all.isNotEmpty) {
+        final pending = _statusFilter == ScreenshotStatusFilter.pending;
         return EmptyStateWidget(
           icon: Icons.filter_alt_off_outlined,
           title: 'No ${pending ? 'pending' : 'processed'} screenshots',
@@ -652,15 +657,4 @@ class _CategoryFilterBar extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Status options offered by the library's filter menu.
-enum _StatusFilter {
-  all('All statuses'),
-  processed('Processed'),
-  pending('Pending');
-
-  const _StatusFilter(this.label);
-
-  final String label;
 }
