@@ -461,6 +461,11 @@ void main() {
           .map((hero) => hero.tag)
           .toList();
       expect(tags, ['screenshot_2']);
+
+      await tester.tap(find.byKey(const Key('clearCategoryFilters')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Hero), findsNWidgets(2));
     });
 
     testWidgets('sort menu reorders tiles by capture date', (tester) async {

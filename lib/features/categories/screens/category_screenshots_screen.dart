@@ -52,6 +52,14 @@ class _CategoryScreenshotsScreenState
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (_statusFilter != ScreenshotStatusFilter.all)
+            IconButton(
+              key: const Key('clearCategoryFilters'),
+              tooltip: 'Clear filter',
+              icon: const Icon(Icons.filter_alt_off_rounded),
+              onPressed: () =>
+                  setState(() => _statusFilter = ScreenshotStatusFilter.all),
+            ),
           IconButton(
             key: const Key('searchInCategory'),
             tooltip: 'Search in $categoryName',
