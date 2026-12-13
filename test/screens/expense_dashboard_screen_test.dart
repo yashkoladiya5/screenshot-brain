@@ -223,6 +223,40 @@ void main() {
       );
     });
 
+    testWidgets('route search query seeds the search field', (tester) async {
+      final router = GoRouter(
+        initialLocation: '/expenses?search=cafe',
+        routes: [
+          GoRoute(
+            path: '/expenses',
+            builder: (_, _) => const ExpenseDashboardScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            expenseListProvider.overrideWith(
+              (ref) async => [
+                _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+                _expense(id: 2, amount: 250, merchant: 'Uber'),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: ScreenshotBrainTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, 'cafe');
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsNothing);
+    });
+
     testWidgets('route query preselects month and category filters', (
       tester,
     ) async {

@@ -44,6 +44,11 @@ Widget _wrap(List<Override> overrides) {
         builder: (context, state) =>
             ScreenshotDetailScreen(screenshotId: state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/expenses',
+        builder: (context, state) =>
+            Scaffold(body: Center(child: Text(state.uri.toString()))),
+      ),
     ],
   );
   return ProviderScope(
@@ -234,6 +239,42 @@ void main() {
       expect(find.text('Show less'), findsOneWidget);
       expect(find.byKey(const Key('extractedTextScroller')), findsOneWidget);
       expect(find.byType(SelectableText), findsOneWidget);
+    });
+
+    testWidgets('linked expense opens details and can jump to Expenses', (
+      tester,
+    ) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        expensesForScreenshotProvider.overrideWith(
+          (ref, id) async => [
+            ExpenseItem(
+              id: 3,
+              screenshotId: 7,
+              amount: 249.5,
+              merchant: 'Cafe Nero',
+              category: 'Food',
+              description: 'Lunch',
+              createdAt: DateTime(2026, 2, 3),
+            ),
+          ],
+        ),
+      ]);
+
+      final linked = find.byKey(const Key('linkedExpense_3'));
+      await tester.ensureVisible(linked);
+      await tester.tap(linked);
+      await tester.pumpAndSettle();
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(
+        find.byKey(const Key('openExpenseFromScreenshot')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('openExpenseFromScreenshot')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('search=Cafe'), findsOneWidget);
     });
 
     testWidgets('changing the category updates the screenshot', (tester) async {

@@ -135,6 +135,19 @@ class _ExpenseDashboardScreenState
         _selectedMonth = DateTime(year, monthNumber);
       }
     }
+    final search = params['search']?.trim();
+    if (search != null && search.isNotEmpty) {
+      // Riverpod forbids writes during didChangeDependencies, so seed the
+      // field now and push the shared query after the first frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _searchController.text = search;
+        _searchController.selection = TextSelection.collapsed(
+          offset: search.length,
+        );
+        ref.read(expenseSearchQueryProvider.notifier).state = search;
+      });
+    }
   }
 
   @override

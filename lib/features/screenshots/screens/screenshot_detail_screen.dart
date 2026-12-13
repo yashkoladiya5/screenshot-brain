@@ -556,54 +556,129 @@ class _LinkedExpenseRow extends StatelessWidget {
 
   const _LinkedExpenseRow({required this.expense});
 
+  Future<void> _showDetails(BuildContext context) async {
+    final theme = Theme.of(context);
+    await SbBottomSheet.show<void>(
+      context: context,
+      title: 'Expense',
+      child: Padding(
+        padding: const EdgeInsets.all(SBSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        expense.merchantDisplay,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: SBSpacing.xxs),
+                      Text(
+                        '${expense.categoryDisplay} · '
+                        '${expense.dateDisplay}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: SBSpacing.md),
+                Text(
+                  expense.amountDisplay,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: AppColors.successFor(theme.brightness),
+                  ),
+                ),
+              ],
+            ),
+            if ((expense.description ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: SBSpacing.lg),
+              Text(
+                'Description',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: SBSpacing.xs),
+              Text(
+                expense.description!.trim(),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+            const SizedBox(height: SBSpacing.lg),
+            SbBottomSheetAction(
+              key: const Key('openExpenseFromScreenshot'),
+              icon: Icons.receipt_long_rounded,
+              label: 'Open in Expenses',
+              onTap: () => context.push(
+                '${AppRoutes.expenses}?search='
+                '${Uri.encodeComponent(expense.merchantDisplay)}',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(SBSpacing.sm),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(SBRadius.sm),
+    return InkWell(
+      key: Key('linkedExpense_${expense.id}'),
+      borderRadius: BorderRadius.circular(SBRadius.sm),
+      onTap: () => _showDetails(context),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(SBSpacing.sm),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(SBRadius.sm),
+            ),
+            child: Icon(
+              Icons.receipt_rounded,
+              size: SBSizes.iconMd,
+              color: theme.colorScheme.primary,
+            ),
           ),
-          child: Icon(
-            Icons.receipt_rounded,
-            size: SBSizes.iconMd,
-            color: theme.colorScheme.primary,
-          ),
-        ),
-        const SizedBox(width: SBSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                expense.merchantDisplay,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
+          const SizedBox(width: SBSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  expense.merchantDisplay,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              const SizedBox(height: SBSpacing.xxs),
-              Text(
-                '${expense.categoryDisplay} · ${expense.dateDisplay}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+                const SizedBox(height: SBSpacing.xxs),
+                Text(
+                  '${expense.categoryDisplay} · ${expense.dateDisplay}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: SBSpacing.md),
-        Text(
-          expense.amountDisplay,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: AppColors.successFor(theme.brightness),
+          const SizedBox(width: SBSpacing.md),
+          Text(
+            expense.amountDisplay,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: AppColors.successFor(theme.brightness),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
