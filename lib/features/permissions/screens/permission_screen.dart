@@ -468,6 +468,15 @@ class _PermissionScreenState extends State<PermissionScreen>
                           ),
                         ),
                       ],
+                      if (_status == GalleryPermissionStatus.granted) ...[
+                        const SizedBox(height: SBSpacing.sm),
+                        TextButton.icon(
+                          key: const Key('permissionRecheck'),
+                          onPressed: _isBusy ? null : _recheck,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Re-check access'),
+                        ),
+                      ],
                       if (_showSecondarySettings) ...[
                         const SizedBox(height: SBSpacing.md),
                         TextButton.icon(
