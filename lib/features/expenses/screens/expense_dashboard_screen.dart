@@ -434,6 +434,18 @@ class _ExpenseDashboardScreenState
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall,
                 ),
+                if (snapshot.isNotEmpty) ...[
+                  const SizedBox(height: SBSpacing.xxs),
+                  Text(
+                    'Avg ${_rupeeFormat.format(snapshot.total / snapshot.count)}',
+                    key: const Key('expenseAverage'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

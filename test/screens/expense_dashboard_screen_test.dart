@@ -292,6 +292,22 @@ void main() {
       expect(higher.dy, lessThan(lower.dy));
     });
 
+    testWidgets('summary shows the average expense', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(id: 2, amount: 250, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Avg ₹375.00'), findsOneWidget);
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {
