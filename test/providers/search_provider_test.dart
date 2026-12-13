@@ -427,6 +427,18 @@ void main() {
       expect(history, isNot(contains('   ')));
     });
 
+    test('remove drops one query case-insensitively', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(recentSearchesProvider.notifier);
+      notifier.record('GPAY');
+      notifier.record('invoice');
+
+      notifier.remove('gpay');
+
+      expect(container.read(recentSearchesProvider), ['invoice']);
+    });
+
     test('clear empties the history', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);

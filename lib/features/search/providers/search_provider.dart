@@ -156,6 +156,14 @@ class RecentSearchesNotifier extends Notifier<List<String>> {
     state = List.unmodifiable(next.take(kMaxRecentSearches));
   }
 
+  /// Forgets a single recorded query, matching case-insensitively.
+  void remove(String query) {
+    final key = query.toLowerCase();
+    state = List.unmodifiable(
+      state.where((entry) => entry.toLowerCase() != key),
+    );
+  }
+
   /// Forgets every recorded query.
   void clear() => state = const [];
 }

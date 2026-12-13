@@ -257,7 +257,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               runSpacing: SBSpacing.sm,
               children: [
                 for (final query in recentSearches)
-                  ActionChip(
+                  InputChip(
                     key: Key('recentSearch_$query'),
                     avatar: Icon(
                       Icons.history_rounded,
@@ -265,6 +265,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       color: sb.textTertiary,
                     ),
                     label: Text(query),
+                    deleteIcon: Icon(
+                      Icons.close_rounded,
+                      key: Key('removeRecentSearch_$query'),
+                      size: SBSizes.iconSm,
+                    ),
+                    onDeleted: () =>
+                        ref.read(recentSearchesProvider.notifier).remove(query),
                     onPressed: () {
                       // Re-recording moves the tapped query to the front.
                       ref.read(recentSearchesProvider.notifier).record(query);

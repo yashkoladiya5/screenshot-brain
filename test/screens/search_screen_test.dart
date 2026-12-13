@@ -301,6 +301,22 @@ void main() {
       expect(field.controller!.text, 'GPAY');
     });
 
+    testWidgets('a recent search can be removed individually', (tester) async {
+      final container = makeContainer();
+      final notifier = container.read(recentSearchesProvider.notifier);
+      notifier.record('gpay');
+      notifier.record('invoice');
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('removeRecentSearch_gpay')));
+      await tester.pump();
+
+      expect(container.read(recentSearchesProvider), ['invoice']);
+      expect(find.byKey(const Key('recentSearch_gpay')), findsNothing);
+    });
+
     testWidgets('clearing recent searches hides the row', (tester) async {
       final container = makeContainer();
       container.read(recentSearchesProvider.notifier).record('gpay');
