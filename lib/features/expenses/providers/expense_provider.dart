@@ -173,11 +173,27 @@ class ExpenseSnapshot {
     if (normalizedQuery.isEmpty) return expenses;
     String field(String? value) =>
         value == null ? '' : value.toLowerCase().replaceAll(_spaces, ' ');
-    return expenses.where((e) {
-      return field(e.merchant).contains(normalizedQuery) ||
-          field(e.category).contains(normalizedQuery) ||
-          field(e.description).contains(normalizedQuery);
-    }).toList();
+    final tokens = normalizedQuery
+        .split(' ')
+        .where((token) => token.isNotEmpty)
+        .toList(growable: false);
+    if (tokens.isEmpty) return expenses;
+    return expenses
+        .where((e) {
+          // Search the rendered amount too: "249" or "₹249.50" should find the
+          // row even though the stored value is a double. Joining the fields and
+          // matching every token makes word order irrelevant ("outlet zomato"
+          // finds "Zomato Outlet") instead of requiring the contiguous phrase.
+          final haystack = [
+            field(e.merchant),
+            field(e.category),
+            field(e.description),
+            e.amount?.toStringAsFixed(2) ?? '',
+            field(e.amountDisplay),
+          ].join(' ');
+          return tokens.every(haystack.contains);
+        })
+        .toList(growable: false);
   }
 }
 

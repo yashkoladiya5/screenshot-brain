@@ -303,6 +303,20 @@ void main() {
       expect(snapshot.search('no-match'), isEmpty);
     });
 
+    test('tokens match in any order across fields', () {
+      final snapshot = ExpenseSnapshot.from(items, now: january);
+      expect(snapshot.search('outlet zomato').map((e) => e.id), [1]);
+      expect(snapshot.search('ride cab').map((e) => e.id), [2]);
+      expect(snapshot.search('groceries bigbasket').map((e) => e.id), [3]);
+    });
+
+    test('matches the amount as stored or as displayed', () {
+      final snapshot = ExpenseSnapshot.from(items, now: january);
+      expect(snapshot.search('9.00').map((e) => e.id), [3]);
+      expect(snapshot.search('₹5').map((e) => e.id), [1]);
+      expect(snapshot.search('uber 7').map((e) => e.id), [2]);
+    });
+
     test('empty query returns the whole ordered list', () {
       final snapshot = ExpenseSnapshot.from(items, now: january);
       expect(snapshot.search('').map((e) => e.id), [3, 2, 1]);
