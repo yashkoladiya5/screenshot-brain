@@ -308,6 +308,44 @@ void main() {
       expect(find.text('Avg ₹375.00'), findsOneWidget);
     });
 
+    testWidgets('summary names the largest expense', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(id: 2, amount: 900, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Largest Uber'), findsOneWidget);
+    });
+
+    testWidgets('summary compares this month with last month', (tester) async {
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(
+                id: 2,
+                amount: 400,
+                merchant: 'Uber',
+                expenseDate: DateTime(now.year, now.month - 1, 15),
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('+25% vs last month'), findsOneWidget);
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {

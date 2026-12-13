@@ -400,6 +400,20 @@ class _ExpenseDashboardScreenState
 
   Widget _buildSummary(ThemeData theme, ExpenseSnapshot snapshot) {
     final success = AppColors.successFor(theme.brightness);
+    final largest = snapshot.largestExpense;
+    final now = DateTime.now();
+    final lastMonth = DateTime(now.year, now.month - 1);
+    final lastMonthTotal = snapshot.expenses
+        .where(
+          (expense) => app_dates.DateUtils.isSameMonth(
+            expense.expenseDate ?? expense.createdAt,
+            lastMonth,
+          ),
+        )
+        .fold<double>(0, (sum, expense) => sum + (expense.amount ?? 0));
+    final delta = lastMonthTotal > 0
+        ? (snapshot.monthlyTotal - lastMonthTotal) / lastMonthTotal * 100
+        : null;
     return SbCard(
       child: Row(
         children: [
@@ -439,6 +453,19 @@ class _ExpenseDashboardScreenState
                   Text(
                     'Avg ${_rupeeFormat.format(snapshot.total / snapshot.count)}',
                     key: const Key('expenseAverage'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                if (largest != null) ...[
+                  const SizedBox(height: SBSpacing.xxs),
+                  Text(
+                    'Largest ${largest.merchantDisplay} · '
+                    '${largest.amountDisplay}',
+                    key: const Key('expenseLargest'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -504,6 +531,17 @@ class _ExpenseDashboardScreenState
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (delta != null)
+                      Text(
+                        '${delta >= 0 ? '+' : ''}'
+                        '${delta.toStringAsFixed(0)}% vs last month',
+                        key: const Key('expenseMonthlyDelta'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: delta <= 0 ? success : theme.colorScheme.error,
+                        ),
+                      ),
                   ],
                 ),
               ),
