@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../providers/database_diagnostics_provider.dart';
 import '../providers/settings_provider.dart';
 import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/components/sb_card.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/context_extensions.dart';
@@ -134,6 +136,14 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: '1.0.0',
                 ),
                 const Divider(height: 1, indent: 52),
+                _SettingTile(
+                  key: const Key('settingsPermissionsTile'),
+                  icon: Icons.security_rounded,
+                  title: 'App permissions',
+                  subtitle: 'Review gallery access',
+                  onTap: () => context.push(AppRoutes.permissions),
+                ),
+                const Divider(height: SBSpacing.xxl),
                 _SettingTile(
                   icon: Icons.storage_rounded,
                   title: 'Database',

@@ -125,6 +125,10 @@ void main() {
       await _settle(tester);
 
       expect(find.text('Local database not opened yet'), findsOneWidget);
+      expect(
+        find.byKey(const Key('settingsPermissionsTile')),
+        findsOneWidget,
+      );
       final refresh = find.byKey(const Key('refreshDatabaseDiagnostics'));
       await tester.ensureVisible(refresh);
       await tester.tap(refresh);
