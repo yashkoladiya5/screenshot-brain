@@ -73,6 +73,9 @@ class _ExpenseDashboardScreenState
   /// Ordering for search results, independent of the recent list.
   _RecentSort _searchSort = _RecentSort.newest;
 
+  /// Whether the top-merchants card ranks by payment count instead of spend.
+  bool _merchantsByCount = false;
+
   bool get _hasFilters => _selectedCategory != null || _selectedMonth != null;
 
   void _clearExpenseFilters() {
@@ -373,9 +376,20 @@ class _ExpenseDashboardScreenState
                   const SizedBox(height: SBSpacing.md),
                   _buildSpendingTrend(theme, sb, insights),
                 ],
+                if (snapshot.expenses.isNotEmpty) ...[
+                  const SizedBox(height: SBSpacing.xxl),
+                  const SbSectionHeader(title: 'Spending by Weekday'),
+                  const SizedBox(height: SBSpacing.md),
+                  _buildWeekdayBreakdown(theme, sb, snapshot),
+                ],
                 if (insights != null && insights.hasMerchants) ...[
                   const SizedBox(height: SBSpacing.xxl),
-                  const SbSectionHeader(title: 'Top Merchants'),
+                  SbSectionHeader(
+                    title: 'Top Merchants',
+                    actionLabel: _merchantsByCount ? 'By amount' : 'By count',
+                    onAction: () =>
+                        setState(() => _merchantsByCount = !_merchantsByCount),
+                  ),
                   const SizedBox(height: SBSpacing.md),
                   _buildTopMerchants(theme, insights),
                 ],
@@ -676,20 +690,26 @@ class _ExpenseDashboardScreenState
   }
 
   Widget _buildTopMerchants(ThemeData theme, ExpenseInsights insights) {
+    final merchants = [...insights.topMerchants]
+      ..sort(
+        (a, b) => _merchantsByCount
+            ? b.count.compareTo(a.count)
+            : b.total.compareTo(a.total),
+      );
     return SbCard(
       child: Column(
         children: [
-          for (var i = 0; i < insights.topMerchants.length; i++) ...[
+          for (var i = 0; i < merchants.length; i++) ...[
             if (i > 0) const Divider(height: SBSpacing.xl),
             InkWell(
-              key: Key('expenseMerchant_${insights.topMerchants[i].merchant}'),
+              key: Key('expenseMerchant_${merchants[i].merchant}'),
               borderRadius: BorderRadius.circular(SBRadius.sm),
-              onTap: () => _searchFor(insights.topMerchants[i].merchant),
+              onTap: () => _searchFor(merchants[i].merchant),
               child: Semantics(
                 button: true,
                 label:
                     'Search expenses for '
-                    '${insights.topMerchants[i].merchant}',
+                    '${merchants[i].merchant}',
                 child: Row(
                   children: [
                     Container(
@@ -716,7 +736,7 @@ class _ExpenseDashboardScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            insights.topMerchants[i].merchant,
+                            merchants[i].merchant,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyMedium?.copyWith(
@@ -724,8 +744,8 @@ class _ExpenseDashboardScreenState
                             ),
                           ),
                           Text(
-                            '${insights.topMerchants[i].count} '
-                            'payment${insights.topMerchants[i].count == 1 ? '' : 's'}',
+                            '${merchants[i].count} '
+                            'payment${merchants[i].count == 1 ? '' : 's'}',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
@@ -733,7 +753,7 @@ class _ExpenseDashboardScreenState
                     ),
                     const SizedBox(width: SBSpacing.sm),
                     Text(
-                      _rupeeFormat.format(insights.topMerchants[i].total),
+                      _rupeeFormat.format(merchants[i].total),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
@@ -743,6 +763,69 @@ class _ExpenseDashboardScreenState
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeekdayBreakdown(
+    ThemeData theme,
+    ScreenshotBrainThemeExtension sb,
+    ExpenseSnapshot snapshot,
+  ) {
+    final totals = List<double>.filled(7, 0);
+    for (final expense in snapshot.expenses) {
+      final date = expense.expenseDate ?? expense.createdAt;
+      totals[date.weekday - 1] += expense.amount ?? 0;
+    }
+    var max = 0.0;
+    for (final total in totals) {
+      if (total > max) max = total;
+    }
+    const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    return SbCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < 7; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: SBSpacing.xxs),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      totals[i] <= 0
+                          ? ''
+                          : _rupeeCompactFormat.format(totals[i]),
+                      maxLines: 1,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: SBSpacing.xs),
+                    Container(
+                      key: Key('weekdayBar_${i + 1}'),
+                      width: 18,
+                      height: max <= 0 ? 4 : 6 + (64 * (totals[i] / max)),
+                      decoration: BoxDecoration(
+                        color: max > 0 && totals[i] == max
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.primary.withValues(
+                                alpha: totals[i] <= 0 ? 0.15 : 0.6,
+                              ),
+                        borderRadius: BorderRadius.circular(SBRadius.xs),
+                      ),
+                    ),
+                    const SizedBox(height: SBSpacing.xs),
+                    Text(
+                      labels[i],
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: sb.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -1078,6 +1161,38 @@ class _ExpenseDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (_hasFilters)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SBSpacing.sm),
+            child: Wrap(
+              spacing: SBSpacing.sm,
+              runSpacing: SBSpacing.xs,
+              children: [
+                if (_selectedCategory != null)
+                  InputChip(
+                    key: const Key('expenseCategoryFilterChip'),
+                    label: Text(_selectedCategory!),
+                    deleteIcon: const Icon(
+                      Icons.close_rounded,
+                      key: Key('removeExpenseCategoryFilter'),
+                      size: SBSizes.iconSm,
+                    ),
+                    onDeleted: () => setState(() => _selectedCategory = null),
+                  ),
+                if (_selectedMonth != null)
+                  InputChip(
+                    key: const Key('expenseMonthFilterChip'),
+                    label: Text(DateFormat('MMM yyyy').format(_selectedMonth!)),
+                    deleteIcon: const Icon(
+                      Icons.close_rounded,
+                      key: Key('removeExpenseMonthFilter'),
+                      size: SBSizes.iconSm,
+                    ),
+                    onDeleted: () => setState(() => _selectedMonth = null),
+                  ),
+              ],
+            ),
+          ),
         Row(
           children: [
             Expanded(child: SbSectionHeader(title: _filterLabel)),

@@ -346,6 +346,100 @@ void main() {
       expect(find.text('+25% vs last month'), findsOneWidget);
     });
 
+    testWidgets('weekday card bars follow the daily totals', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(
+                id: 1,
+                amount: 500,
+                merchant: 'Cafe',
+                expenseDate: DateTime(2026, 1, 5),
+              ),
+              _expense(
+                id: 2,
+                amount: 100,
+                merchant: 'Uber',
+                expenseDate: DateTime(2026, 1, 6),
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Spending by Weekday'), findsOneWidget);
+      expect(find.byKey(const Key('weekdayBar_1')), findsOneWidget);
+      expect(find.byKey(const Key('weekdayBar_7')), findsOneWidget);
+      final monday = tester.getSize(find.byKey(const Key('weekdayBar_1')));
+      final tuesday = tester.getSize(find.byKey(const Key('weekdayBar_2')));
+      expect(monday.height, greaterThan(tuesday.height));
+    });
+
+    testWidgets('active filters render as removable chips', (tester) async {
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber',
+                category: 'Travel',
+                expenseDate: DateTime(now.year, now.month - 1, 15),
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final travel = find.byKey(const Key('expenseCategory_Travel'));
+      await tester.ensureVisible(travel);
+      await tester.tap(travel);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('expenseCategoryFilterChip')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('removeExpenseCategoryFilter')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('expenseCategoryFilterChip')), findsNothing);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsOneWidget);
+    });
+
+    testWidgets('top merchants can rank by amount or by count', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 900, merchant: 'Big'),
+              _expense(id: 2, amount: 50, merchant: 'Frequent'),
+              _expense(id: 3, amount: 50, merchant: 'Frequent'),
+              _expense(id: 4, amount: 50, merchant: 'Frequent'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      double top(String merchant) =>
+          tester.getTopLeft(find.byKey(Key('expenseMerchant_$merchant'))).dy;
+
+      expect(top('Big'), lessThan(top('Frequent')));
+
+      final byCount = find.text('By count');
+      await tester.ensureVisible(byCount);
+      await tester.tap(byCount);
+      await tester.pumpAndSettle();
+
+      expect(top('Frequent'), lessThan(top('Big')));
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {
