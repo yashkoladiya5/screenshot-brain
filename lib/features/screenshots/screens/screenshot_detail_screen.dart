@@ -359,6 +359,17 @@ class _DetailBody extends StatelessWidget {
                 ),
                 const Divider(height: SBSpacing.xxl),
                 _InfoRow(
+                  icon: screenshot.isProcessed
+                      ? Icons.check_circle_rounded
+                      : Icons.hourglass_empty_rounded,
+                  label: 'Status',
+                  value: screenshot.isProcessed ? 'Processed' : 'Pending OCR',
+                  valueColor: screenshot.isProcessed
+                      ? AppColors.successFor(Theme.of(context).brightness)
+                      : Theme.of(context).colorScheme.tertiary,
+                ),
+                const Divider(height: SBSpacing.xxl),
+                _InfoRow(
                   icon: Icons.calendar_today_rounded,
                   label: 'Taken',
                   value: screenshot.createdAt.toRelativeString(),

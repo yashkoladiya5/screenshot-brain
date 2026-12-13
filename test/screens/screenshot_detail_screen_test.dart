@@ -19,15 +19,20 @@ import 'package:screenshot_brain/features/screenshots/screens/screenshot_detail_
 late final Directory _tmpDir;
 late final String _pngPath;
 
-ScreenshotItem _item({String? text, DateTime? createdAt, int? fileSize}) =>
-    ScreenshotItem(
-      id: 7,
-      filePath: _pngPath,
-      category: 'Bills',
-      extractedText: text,
-      createdAt: createdAt ?? DateTime(2026, 2, 3, 9, 30),
-      fileSize: fileSize,
-    );
+ScreenshotItem _item({
+  String? text,
+  DateTime? createdAt,
+  int? fileSize,
+  bool isProcessed = false,
+}) => ScreenshotItem(
+  id: 7,
+  filePath: _pngPath,
+  category: 'Bills',
+  extractedText: text,
+  createdAt: createdAt ?? DateTime(2026, 2, 3, 9, 30),
+  fileSize: fileSize,
+  isProcessed: isProcessed,
+);
 
 /// The screen keeps its go_router contract (`context.pop` on delete, push to
 /// `/viewer/:id`), so tests mount it inside a real router harness.
@@ -138,6 +143,26 @@ void main() {
       ]);
 
       expect(find.text('Detected Expense'), findsNothing);
+    });
+
+    testWidgets('marks an unprocessed screenshot as pending OCR', (
+      tester,
+    ) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+      ]);
+
+      expect(find.text('Pending OCR'), findsOneWidget);
+    });
+
+    testWidgets('marks a processed screenshot as processed', (tester) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith(
+          (ref, id) async => _item(isProcessed: true),
+        ),
+      ]);
+
+      expect(find.text('Processed'), findsOneWidget);
     });
 
     testWidgets('renders formatted date/size via the shared utils', (
