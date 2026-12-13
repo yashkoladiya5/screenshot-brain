@@ -19,9 +19,33 @@ class CategoriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final countsAsync = ref.watch(categoryCountsProvider);
+    final sortByName = ref.watch(categorySortByNameProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Categories')),
+      appBar: AppBar(
+        title: const Text('Categories'),
+        actions: [
+          PopupMenuButton<bool>(
+            key: const Key('categorySortMenu'),
+            tooltip: 'Sort categories',
+            icon: const Icon(Icons.sort_rounded),
+            onSelected: (value) =>
+                ref.read(categorySortByNameProvider.notifier).state = value,
+            itemBuilder: (context) => [
+              CheckedPopupMenuItem<bool>(
+                value: false,
+                checked: !sortByName,
+                child: const Text('Most used'),
+              ),
+              CheckedPopupMenuItem<bool>(
+                value: true,
+                checked: sortByName,
+                child: const Text('Name (A-Z)'),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: countsAsync.when(
         loading: () => const LoadingWidget(
           detail: 'Grouping screenshots by category',
@@ -56,6 +80,9 @@ class CategoriesScreen extends ConsumerWidget {
           // canonical categories on screen and surfacing unknown labels.
           final ordered = orderCategoryCounts(counts, includeEmpty: true);
           final entries = ordered.entries.toList();
+          if (sortByName) {
+            entries.sort((a, b) => a.key.compareTo(b.key));
+          }
           // Categories that actually hold screenshots, used for the summary
           // line above the grid ("3 of 11 categories in use").
           final usedCategories = nonEmptyCategories(counts).length;

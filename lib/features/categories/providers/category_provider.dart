@@ -239,6 +239,10 @@ List<MapEntry<String, int>> topCategoriesByCount(
 bool hasSingleCategory(Map<String, int> counts) =>
     occupiedCategoryCount(counts) == 1;
 
+/// When true, the categories screen lists buckets alphabetically instead of
+/// by usage count. Session-scoped: it is a view preference, not app config.
+final categorySortByNameProvider = StateProvider<bool>((ref) => false);
+
 final categoryCountsProvider = FutureProvider<Map<String, int>>((ref) async {
   final db = DatabaseService.db;
   final all = await db.screenshotModels.where().findAll();
