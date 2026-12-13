@@ -166,6 +166,37 @@ void main() {
       expect(find.text('Processed'), findsOneWidget);
     });
 
+    testWidgets('copies the file path', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+      ]);
+
+      final copy = find.byKey(const Key('copyScreenshotPath'));
+      await tester.ensureVisible(copy);
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+
+      expect(copied, _pngPath);
+      expect(find.text('File path copied.'), findsOneWidget);
+    });
+
     testWidgets('renders formatted date/size via the shared utils', (
       tester,
     ) async {

@@ -107,6 +107,21 @@ class _ScreenshotDetailScreenState
     }
   }
 
+  Future<void> _copyPath(
+    BuildContext context,
+    ScreenshotItem screenshot,
+  ) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: screenshot.filePath));
+      if (!context.mounted) return;
+      context.showSnack('File path copied.');
+    } catch (error, stack) {
+      debugPrint('[ScreenshotDetail] Copy path failed: $error\n$stack');
+      if (!context.mounted) return;
+      context.showErrorSnack('Could not copy the file path.');
+    }
+  }
+
   Future<void> _shareText(ScreenshotItem screenshot) async {
     final text = screenshot.trimmedText;
     if (text == null) return;
@@ -261,6 +276,7 @@ class _ScreenshotDetailScreenState
             onShare: () => _share(screenshot),
             onShareText: () => _shareText(screenshot),
             onEditCategory: () => _editCategory(screenshot),
+            onCopyPath: () => _copyPath(context, screenshot),
           );
         },
       ),
@@ -281,6 +297,7 @@ class _DetailBody extends StatelessWidget {
   final Future<void> Function() onShare;
   final Future<void> Function() onShareText;
   final VoidCallback onEditCategory;
+  final VoidCallback onCopyPath;
 
   const _DetailBody({
     required this.screenshot,
@@ -290,6 +307,7 @@ class _DetailBody extends StatelessWidget {
     required this.onShare,
     required this.onShareText,
     required this.onEditCategory,
+    required this.onCopyPath,
   });
 
   @override
@@ -380,6 +398,16 @@ class _DetailBody extends StatelessWidget {
                   icon: Icons.sd_card_outlined,
                   label: 'File size',
                   value: sizeLabel,
+                  trailing: IconButton(
+                    key: const Key('copyScreenshotPath'),
+                    tooltip: 'Copy file path',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(
+                      Icons.copy_all_rounded,
+                      size: SBSizes.iconSm,
+                    ),
+                    onPressed: onCopyPath,
+                  ),
                 ),
                 if (screenshot.isExpense) ...[
                   const Divider(height: SBSpacing.xxl),
