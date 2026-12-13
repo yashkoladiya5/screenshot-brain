@@ -355,10 +355,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Default (newest first) puts Notes above Bills.
+      // Two tiles share one grid row, so reading order is left-to-right:
+      // newest first puts Notes in the leading column.
       expect(
-        tester.getTopLeft(find.text('Notes')).dy,
-        lessThan(tester.getTopLeft(find.text('Bills')).dy),
+        tester.getTopLeft(find.text('Notes')).dx,
+        lessThan(tester.getTopLeft(find.text('Bills')).dx),
       );
 
       await tester.tap(find.byKey(const Key('screenshotSortMenu')));
@@ -367,8 +368,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.getTopLeft(find.text('Bills')).dy,
-        lessThan(tester.getTopLeft(find.text('Notes')).dy),
+        tester.getTopLeft(find.text('Bills')).dx,
+        lessThan(tester.getTopLeft(find.text('Notes')).dx),
       );
     });
   });

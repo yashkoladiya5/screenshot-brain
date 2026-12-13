@@ -22,7 +22,6 @@ void main() {
 
   testWidgets('announces its semantic label as an image', (tester) async {
     final handle = tester.ensureSemantics();
-    addTearDown(handle.dispose);
 
     await tester.pumpWidget(
       _wrap(
@@ -36,6 +35,10 @@ void main() {
     await tester.pump();
 
     expect(find.bySemanticsLabel('Receipt screenshot'), findsOneWidget);
+
+    // The tester verifies semantics handles before addTearDown callbacks run,
+    // so dispose here instead of registering a teardown.
+    handle.dispose();
   });
 
   testWidgets('applies the requested corner radius to the frame', (

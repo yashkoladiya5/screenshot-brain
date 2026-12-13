@@ -95,6 +95,13 @@ class SbFileImage extends StatelessWidget {
       },
     );
 
+    // The frameBuilder receives the incoming constraints, not the Image's own
+    // width/height. Wrapping in a SizedBox first means a caller-supplied size
+    // bounds the skeleton Stack too; without it, an unbounded parent (the
+    // detail preview inside a scroll view) forces an infinite-height layout.
+    if (width != null || height != null) {
+      image = SizedBox(width: width, height: height, child: image);
+    }
     if (borderRadius != null) {
       image = ClipRRect(borderRadius: borderRadius!, child: image);
     }
