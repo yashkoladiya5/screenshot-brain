@@ -23,13 +23,14 @@ ScreenshotItem _item({
   required int id,
   required String path,
   required String? category,
+  bool isProcessed = true,
 }) => ScreenshotItem(
   id: id,
   filePath: path,
   category: category,
   createdAt: DateTime.now(),
   fileSize: 1024,
-  isProcessed: true,
+  isProcessed: isProcessed,
 );
 
 List<Override> _overrides({
@@ -192,7 +193,7 @@ void main() {
       expect(find.byType(EmptyStateWidget), findsOneWidget);
       expect(find.text('No Notes screenshots'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Clear filter'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Clear filters'));
       await tester.pumpAndSettle();
       expect(find.text('Bills'), findsNWidgets(1));
     });
@@ -324,6 +325,54 @@ void main() {
           reason: 'unbounded full-resolution decode per tile',
         );
       }
+    });
+
+    testWidgets('status filter narrows the grid to pending or processed', (
+      tester,
+    ) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills', isProcessed: false),
+      ];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 2})),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('screenshotStatusFilter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pending'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('screenshotTile_1')), findsNothing);
+      expect(find.byKey(const ValueKey('screenshotTile_2')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('screenshotStatusFilter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Processed'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('screenshotTile_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('screenshotTile_2')), findsNothing);
+    });
+
+    testWidgets('empty status result clears both filters', (tester) async {
+      final items = [_item(id: 1, path: _pngA, category: 'Bills')];
+      await tester.pumpWidget(
+        _wrap(_overrides(items: items, counts: const {'Bills': 1})),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('screenshotStatusFilter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pending'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No pending screenshots'), findsOneWidget);
+      await tester.tap(find.text('Clear filters'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('screenshotTile_1')), findsOneWidget);
     });
 
     testWidgets('long-press selects tiles and bulk delete removes them', (

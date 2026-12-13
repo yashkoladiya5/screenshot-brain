@@ -44,6 +44,9 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// Grid ordering; the repository's own newest-first order is the default.
   ScreenshotSortOrder _sortOrder = ScreenshotSortOrder.newest;
 
+  /// OCR status filter, applied alongside the category chip.
+  _StatusFilter _statusFilter = _StatusFilter.all;
+
   /// Ids selected for bulk actions; empty means normal browse mode.
   final Set<int> _selectedIds = <int>{};
 
@@ -55,6 +58,22 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
       _selectedCategory = category;
       // Hidden rows must not stay selected behind a filter the user just
       // changed; bulk actions should only ever touch what is on screen.
+      _selectedIds.clear();
+    });
+  }
+
+  void _selectStatusFilter(_StatusFilter filter) {
+    if (filter == _statusFilter) return;
+    setState(() {
+      _statusFilter = filter;
+      _selectedIds.clear();
+    });
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _selectedCategory = null;
+      _statusFilter = _StatusFilter.all;
       _selectedIds.clear();
     });
   }
@@ -137,9 +156,17 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// agree on where uncategorized rows land.
   List<ScreenshotItem> _applyFilter(List<ScreenshotItem> all) {
     final selected = _selectedCategory;
-    if (selected == null) return all;
     return all
-        .where((s) => effectiveCategoryOf(s.category) == selected)
+        .where((s) {
+          if (selected != null && effectiveCategoryOf(s.category) != selected) {
+            return false;
+          }
+          return switch (_statusFilter) {
+            _StatusFilter.all => true,
+            _StatusFilter.processed => s.isProcessed,
+            _StatusFilter.pending => !s.isProcessed,
+          };
+        })
         .toList(growable: false);
   }
 
@@ -194,6 +221,25 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                   icon: const Icon(Icons.search_rounded),
                   tooltip: 'Search screenshots',
                   onPressed: () => context.push(AppRoutes.search),
+                ),
+                PopupMenuButton<_StatusFilter>(
+                  key: const Key('screenshotStatusFilter'),
+                  tooltip: 'Filter by status',
+                  icon: Icon(
+                    Icons.filter_list_rounded,
+                    color: _statusFilter == _StatusFilter.all
+                        ? null
+                        : Theme.of(context).colorScheme.primary,
+                  ),
+                  onSelected: _selectStatusFilter,
+                  itemBuilder: (context) => [
+                    for (final filter in _StatusFilter.values)
+                      CheckedPopupMenuItem<_StatusFilter>(
+                        value: filter,
+                        checked: filter == _statusFilter,
+                        child: Text(filter.label),
+                      ),
+                  ],
                 ),
                 PopupMenuButton<ScreenshotSortOrder>(
                   key: const Key('screenshotSortMenu'),
@@ -299,12 +345,24 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
           title: 'No $selected screenshots',
           subtitle:
               'No screenshots are filed under "$selected" yet. Clear the '
-              'filter to see everything, or scan for new captures.',
-          actionLabel: 'Clear filter',
-          onAction: () => _selectCategory(null),
+              'filters to see everything, or scan for new captures.',
+          actionLabel: 'Clear filters',
+          onAction: _clearFilters,
           secondaryActionLabel: 'Scan now',
           onSecondaryAction: () =>
               ref.read(scanScreenshotsProvider.notifier).scan(),
+        );
+      }
+      if (_statusFilter != _StatusFilter.all && all.isNotEmpty) {
+        final pending = _statusFilter == _StatusFilter.pending;
+        return EmptyStateWidget(
+          icon: Icons.filter_alt_off_outlined,
+          title: 'No ${pending ? 'pending' : 'processed'} screenshots',
+          subtitle: pending
+              ? 'Every screenshot in your library has already been processed.'
+              : 'No screenshots have finished processing yet.',
+          actionLabel: 'Clear filters',
+          onAction: _clearFilters,
         );
       }
       return EmptyStateWidget(
@@ -572,4 +630,15 @@ class _CategoryFilterBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Status options offered by the library's filter menu.
+enum _StatusFilter {
+  all('All statuses'),
+  processed('Processed'),
+  pending('Pending');
+
+  const _StatusFilter(this.label);
+
+  final String label;
 }
