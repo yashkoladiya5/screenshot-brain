@@ -165,6 +165,28 @@ void main() {
       expect(scanner.scanCalls, 1);
     });
 
+    testWidgets('tapping an expense opens its detail sheet', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final card = find.byKey(const ValueKey('expenseCard_1'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Expense'), findsOneWidget);
+      expect(find.text('Cafe Nero receipt'), findsOneWidget);
+      expect(find.byKey(const Key('viewExpenseScreenshot')), findsOneWidget);
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {

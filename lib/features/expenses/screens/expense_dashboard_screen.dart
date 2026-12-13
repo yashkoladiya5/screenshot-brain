@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -11,6 +12,7 @@ import '../providers/expense_provider.dart';
 import '../services/expense_csv_export.dart';
 import '../../screenshots/providers/screenshot_provider.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
@@ -849,6 +851,77 @@ class _ExpenseCard extends ConsumerWidget {
     }
   }
 
+  /// Shows the fields the card cannot fit (description, full date) and a
+  /// route back to the screenshot the row was extracted from.
+  Future<void> _showDetails(BuildContext context) async {
+    final theme = Theme.of(context);
+    await SbBottomSheet.show<void>(
+      context: context,
+      title: 'Expense',
+      child: Padding(
+        padding: const EdgeInsets.all(SBSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        expense.merchantDisplay,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: SBSpacing.xxs),
+                      Text(
+                        '${expense.categoryDisplay} · '
+                        '${expense.dateDisplay}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: SBSpacing.md),
+                Text(
+                  expense.amountDisplay,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: AppColors.successFor(theme.brightness),
+                  ),
+                ),
+              ],
+            ),
+            if ((expense.description ?? '').trim().isNotEmpty) ...[
+              const SizedBox(height: SBSpacing.lg),
+              Text(
+                'Description',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: SBSpacing.xs),
+              Text(
+                expense.description!.trim(),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+            const SizedBox(height: SBSpacing.lg),
+            SbBottomSheetAction(
+              key: const Key('viewExpenseScreenshot'),
+              icon: Icons.image_rounded,
+              label: 'View source screenshot',
+              onTap: () => context.push(
+                AppRoutes.screenshotDetail(expense.screenshotId.toString()),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(deleteExpenseProvider(expense.id).future);
@@ -875,6 +948,7 @@ class _ExpenseCard extends ConsumerWidget {
         horizontal: SBSpacing.lg,
         vertical: SBSpacing.md,
       ),
+      onTap: () => _showDetails(context),
       child: Row(
         children: [
           Container(
