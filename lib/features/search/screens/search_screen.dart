@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../screenshots/models/screenshot_item.dart';
 import '../providers/search_provider.dart';
 import '../../categories/providers/category_provider.dart';
 import '../../../shared/models/screenshot_model.dart';
@@ -58,6 +59,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   /// Category selected from the result chips, or null for all results.
   String? _resultCategory;
+
+  /// Result ordering; the repository already returns newest-first.
+  ScreenshotSortOrder _resultSort = ScreenshotSortOrder.newest;
 
   @override
   void dispose() {
@@ -373,6 +377,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         effectiveCategoryOf(result.category) == selected,
                   )
                   .toList(growable: false);
+        final sorted = sortByScreenshotOrder<ScreenshotModel>(
+          visible,
+          _resultSort,
+          createdAt: (result) => result.createdAt,
+          id: (result) => result.id,
+          fileSize: (result) => result.fileSize ?? 0,
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -382,26 +393,51 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               padding: const EdgeInsets.fromLTRB(
                 SBSpacing.lg,
                 0,
-                SBSpacing.lg,
                 SBSpacing.sm,
+                SBSpacing.xs,
               ),
-              child: Text(
-                selected == null
-                    ? '${results.length} '
-                          '${results.length == 1 ? 'result' : 'results'} '
-                          'for "$query"'
-                    : '${visible.length} of ${results.length} '
-                          '${results.length == 1 ? 'result' : 'results'} '
-                          'in $selected',
-                key: const Key('searchResultCount'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: sb.textTertiary,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      selected == null
+                          ? '${results.length} '
+                                '${results.length == 1 ? 'result' : 'results'} '
+                                'for "$query"'
+                          : '${visible.length} of ${results.length} '
+                                '${results.length == 1 ? 'result' : 'results'} '
+                                'in $selected',
+                      key: const Key('searchResultCount'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: sb.textTertiary,
+                      ),
+                    ),
+                  ),
+                  PopupMenuButton<ScreenshotSortOrder>(
+                    key: const Key('searchSortMenu'),
+                    tooltip: 'Sort results',
+                    iconSize: SBSizes.iconMd,
+                    icon: const Icon(Icons.sort_rounded),
+                    onSelected: (order) {
+                      if (order != _resultSort) {
+                        setState(() => _resultSort = order);
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      for (final order in ScreenshotSortOrder.values)
+                        CheckedPopupMenuItem<ScreenshotSortOrder>(
+                          value: order,
+                          checked: order == _resultSort,
+                          child: Text(order.label),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            Expanded(child: _buildResultList(theme, sb, visible, query)),
+            Expanded(child: _buildResultList(theme, sb, sorted, query)),
           ],
         );
       },

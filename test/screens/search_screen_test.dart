@@ -13,13 +13,18 @@ import 'package:screenshot_brain/shared/models/screenshot_model.dart';
 late final Directory _tmpDir;
 late final String _png;
 
-ScreenshotModel _make({required String text, String? category, int id = 0}) {
+ScreenshotModel _make({
+  required String text,
+  String? category,
+  int id = 0,
+  DateTime? createdAt,
+}) {
   return ScreenshotModel()
     ..id = id
     ..filePath = _png
     ..extractedText = text
     ..category = category
-    ..createdAt = DateTime(2026, 1, 1);
+    ..createdAt = createdAt ?? DateTime(2026, 1, 1);
 }
 
 /// True when some RichText in the tree renders [token] as its own span with
@@ -180,6 +185,48 @@ void main() {
 
       // Let the debounced search timer fire before teardown.
       await tester.pump(const Duration(milliseconds: 400));
+    });
+
+    testWidgets('sort menu reorders results by capture date', (tester) async {
+      seed = [
+        _make(
+          id: 1,
+          text: 'station older bill',
+          category: 'Bills',
+          createdAt: DateTime(2026, 1, 1),
+        ),
+        _make(
+          id: 2,
+          text: 'station newer ticket',
+          category: 'Travel Tickets',
+          createdAt: DateTime(2026, 2, 1),
+        ),
+      ];
+      final container = makeContainer();
+      container.read(searchQueryProvider.notifier).state = 'station';
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // Newest first: the February row leads.
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('searchResult_2'))).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const ValueKey('searchResult_1'))).dy,
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('searchSortMenu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oldest first'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('searchResult_1'))).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const ValueKey('searchResult_2'))).dy,
+        ),
+      );
     });
 
     testWidgets('category chips filter the result list', (tester) async {
