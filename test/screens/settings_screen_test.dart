@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/theme/app_theme.dart';
@@ -135,6 +136,31 @@ void main() {
       expect(find.byKey(const Key('settingsPermissionsTile')), findsOneWidget);
       expect(find.byKey(const Key('settingsLicensesTile')), findsOneWidget);
       expect(find.text('Wi-Fi'), findsOneWidget);
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final copy = find.byKey(const Key('copyDatabaseDiagnostics'));
+      await tester.ensureVisible(copy);
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+
+      expect(copied, contains('Local database not opened yet'));
+      expect(find.text('Database status copied.'), findsOneWidget);
+
       final refresh = find.byKey(const Key('refreshDatabaseDiagnostics'));
       await tester.ensureVisible(refresh);
       await tester.tap(refresh);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/database_diagnostics_provider.dart';
@@ -182,12 +183,24 @@ class SettingsScreen extends ConsumerWidget {
                     loading: () => 'Reading database status...',
                     error: (_, _) => 'Could not read database status',
                   ),
-                  trailing: IconButton(
-                    key: const Key('refreshDatabaseDiagnostics'),
-                    tooltip: 'Refresh database status',
-                    icon: const Icon(Icons.refresh_rounded),
-                    onPressed: () =>
-                        ref.invalidate(databaseDiagnosticsProvider),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: const Key('copyDatabaseDiagnostics'),
+                        tooltip: 'Copy database status',
+                        icon: const Icon(Icons.copy_all_rounded),
+                        onPressed: () =>
+                            _copyDiagnostics(context, diagnostics.valueOrNull),
+                      ),
+                      IconButton(
+                        key: const Key('refreshDatabaseDiagnostics'),
+                        tooltip: 'Refresh database status',
+                        icon: const Icon(Icons.refresh_rounded),
+                        onPressed: () =>
+                            ref.invalidate(databaseDiagnosticsProvider),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -452,6 +465,23 @@ class SettingsScreen extends ConsumerWidget {
     // through scanningProvider, and awaiting it here would keep the settings
     // screen blocked on a pass that can run for minutes.
     ref.read(scanScreenshotsProvider.notifier).scan();
+  }
+
+  Future<void> _copyDiagnostics(
+    BuildContext context,
+    DatabaseDiagnostics? diagnostics,
+  ) async {
+    final text =
+        'Screenshot Brain · ${diagnostics?.label ?? 'Database status unavailable'}';
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!context.mounted) return;
+      context.showSnack('Database status copied.');
+    } catch (error, stack) {
+      debugPrint('[Settings] Copy diagnostics failed: $error\n$stack');
+      if (!context.mounted) return;
+      context.showErrorSnack('Could not copy the database status.');
+    }
   }
 }
 
