@@ -7,6 +7,7 @@ import 'package:screenshot_brain/core/theme/app_theme.dart';
 import 'package:screenshot_brain/core/widgets/error_widget.dart';
 import 'package:screenshot_brain/core/widgets/loading_widget.dart';
 import 'package:screenshot_brain/features/expenses/models/expense_item.dart';
+import 'package:screenshot_brain/features/expenses/providers/expense_mutations.dart';
 import 'package:screenshot_brain/features/expenses/providers/expense_provider.dart';
 import 'package:screenshot_brain/features/expenses/screens/expense_dashboard_screen.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
@@ -162,6 +163,62 @@ void main() {
       await tester.tap(find.text('Scan Now').first);
       await tester.pump();
       expect(scanner.scanCalls, 1);
+    });
+
+    testWidgets('deletes an expense after confirmation', (tester) async {
+      final deleted = <int>[];
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [_expense(id: 1, amount: 500, merchant: 'Cafe')],
+          ),
+          deleteExpenseProvider.overrideWith((ref, id) async {
+            deleted.add(id);
+          }),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final deleteButton = find.byKey(const Key('deleteExpense_1'));
+      await tester.ensureVisible(deleteButton);
+      await tester.tap(deleteButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete Expense?'), findsOneWidget);
+      expect(find.textContaining('Cafe'), findsWidgets);
+
+      await tester.tap(find.byKey(const Key('confirmDeleteExpense')));
+      await tester.pumpAndSettle();
+
+      expect(deleted, [1]);
+      expect(find.text('Expense deleted.'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the delete dialog keeps the expense', (
+      tester,
+    ) async {
+      final deleted = <int>[];
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [_expense(id: 2, amount: 90, merchant: 'Metro')],
+          ),
+          deleteExpenseProvider.overrideWith((ref, id) async {
+            deleted.add(id);
+          }),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final deleteButton = find.byKey(const Key('deleteExpense_2'));
+      await tester.ensureVisible(deleteButton);
+      await tester.tap(deleteButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(deleted, isEmpty);
+      expect(find.text('Metro'), findsWidgets);
     });
   });
 }

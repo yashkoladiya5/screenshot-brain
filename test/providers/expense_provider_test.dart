@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/features/expenses/models/expense_item.dart';
+import 'package:screenshot_brain/features/expenses/providers/expense_mutations.dart';
 import 'package:screenshot_brain/features/expenses/providers/expense_provider.dart';
 import 'package:screenshot_brain/features/expenses/repositories/expense_repository.dart';
 
@@ -8,10 +9,12 @@ import 'package:screenshot_brain/features/expenses/repositories/expense_reposito
 /// the repository's `final Isar db = DatabaseService.db` field initializer —
 /// which throws without a native Isar — is never evaluated.
 class _FakeExpenseRepo implements ExpenseRepository {
-  _FakeExpenseRepo({this.items = const [], this.failure});
+  _FakeExpenseRepo({this.items = const [], this.failure, this.deleteFailure});
 
   final List<ExpenseItem> items;
   final Object? failure;
+  final Object? deleteFailure;
+  final List<int> deletedIds = [];
   int getAllCalls = 0;
 
   @override
@@ -19,6 +22,12 @@ class _FakeExpenseRepo implements ExpenseRepository {
     getAllCalls++;
     if (failure != null) throw failure!;
     return items;
+  }
+
+  @override
+  Future<void> deleteExpense(int id) async {
+    if (deleteFailure != null) throw deleteFailure!;
+    deletedIds.add(id);
   }
 
   @override
@@ -484,6 +493,43 @@ void main() {
       expect(insights.monthly.single.total, 25);
       expect(insights.topMerchants.single.total, 25);
       expect(insights.averageMonthly, 25);
+    });
+  });
+
+  group('deleteExpenseProvider', () {
+    test('deletes through the repository and refreshes the list', () async {
+      final repo = _FakeExpenseRepo(
+        items: [expense(id: 7, amount: 10, merchant: 'Cafe')],
+      );
+      final container = ProviderContainer(
+        overrides: [expenseRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      final before = await container.read(expenseListProvider.future);
+      expect(before, hasLength(1));
+
+      await container.read(deleteExpenseProvider(7).future);
+      expect(repo.deletedIds, [7]);
+
+      // The list provider was invalidated, so the next read hits the
+      // repository again instead of serving the cached pre-delete rows.
+      await container.read(expenseListProvider.future);
+      expect(repo.getAllCalls, greaterThan(1));
+    });
+
+    test('propagates repository failures to the caller', () async {
+      final repo = _FakeExpenseRepo(deleteFailure: StateError('locked'));
+      final container = ProviderContainer(
+        overrides: [expenseRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      await expectLater(
+        container.read(deleteExpenseProvider(3).future),
+        throwsA(isA<StateError>()),
+      );
+      expect(repo.deletedIds, isEmpty);
     });
   });
 }

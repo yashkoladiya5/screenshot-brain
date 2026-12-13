@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../models/expense_item.dart';
+import '../providers/expense_mutations.dart';
 import '../providers/expense_provider.dart';
 import '../services/expense_csv_export.dart';
 import '../../screenshots/providers/screenshot_provider.dart';
@@ -613,13 +614,66 @@ class _ExpenseDashboardScreenState
   }
 }
 
-class _ExpenseCard extends StatelessWidget {
+class _ExpenseCard extends ConsumerWidget {
   final ExpenseItem expense;
 
   const _ExpenseCard({required this.expense});
 
+  /// Confirms before removing an OCR-detected row. The screenshot itself is
+  /// kept, so the only thing lost is the parsed amount/merchant — which is
+  /// exactly the data a bad extraction gets wrong.
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Expense?'),
+        content: Text(
+          'Remove "${expense.merchantDisplay}" '
+          '(${expense.amountDisplay}) from your expenses? '
+          'The screenshot itself is kept.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            key: const Key('confirmDeleteExpense'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'Delete',
+              style: TextStyle(
+                color: Theme.of(dialogContext).colorScheme.error,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await _delete(context, ref);
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(deleteExpenseProvider(expense.id).future);
+      if (!context.mounted) return;
+      context.showSnack('Expense deleted.');
+    } catch (error, stack) {
+      // Drop the failed attempt so a second tap retries instead of replaying
+      // the cached AsyncError.
+      ref.invalidate(deleteExpenseProvider(expense.id));
+      debugPrint('[Expenses] Delete failed: $error\n$stack');
+      if (!context.mounted) return;
+      context.showErrorSnack(
+        'Could not delete this expense.',
+        onRetry: () => _delete(context, ref),
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return SbCard(
       padding: const EdgeInsets.symmetric(
@@ -669,6 +723,17 @@ class _ExpenseCard extends StatelessWidget {
             style: theme.textTheme.titleMedium?.copyWith(
               color: AppColors.successFor(theme.brightness),
             ),
+          ),
+          IconButton(
+            key: Key('deleteExpense_${expense.id}'),
+            tooltip: 'Delete expense',
+            visualDensity: VisualDensity.compact,
+            icon: Icon(
+              Icons.delete_outline_rounded,
+              size: SBSizes.iconMd,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () => _confirmDelete(context, ref),
           ),
         ],
       ),
