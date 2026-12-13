@@ -113,6 +113,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                     sliver: SliverToBoxAdapter(
                       child: _CategoryBreakdown(
                         byCategory: stats.expensesByCategory,
+                        counts: stats.expenseCountsByCategory,
                         total: stats.totalExpenses,
                       ),
                     ),
@@ -320,9 +321,14 @@ class _StatsGrid extends StatelessWidget {
 /// ad-hoc recomputation or extra database scans on the screen side.
 class _CategoryBreakdown extends StatelessWidget {
   final Map<String, double> byCategory;
+  final Map<String, int> counts;
   final double total;
 
-  const _CategoryBreakdown({required this.byCategory, required this.total});
+  const _CategoryBreakdown({
+    required this.byCategory,
+    required this.counts,
+    required this.total,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -356,13 +362,26 @@ class _CategoryBreakdown extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      // Long/uncategorised labels must not wrap into a second
-                      // line and outgrow the fixed-width amount column.
-                      child: Text(
-                        entry.key,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Long/uncategorised labels must not wrap into a
+                          // second line and outgrow the amount column.
+                          Text(
+                            entry.key,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          Text(
+                            '${counts[entry.key] ?? 0} '
+                            '${(counts[entry.key] ?? 0) == 1 ? 'expense' : 'expenses'}',
+                            key: Key('homeCategoryCount_${entry.key}'),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     Text(

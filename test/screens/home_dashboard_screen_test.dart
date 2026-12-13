@@ -210,6 +210,7 @@ void main() {
         totalExpenses: 1000,
         monthlyExpenses: 500,
         expensesByCategory: {'Travel': 700, 'Food': 300},
+        expenseCountsByCategory: {'Travel': 2, 'Food': 1},
         recentExpenses: [],
       );
       final router = GoRouter(
@@ -252,6 +253,7 @@ void main() {
         totalExpenses: 1000,
         monthlyExpenses: 500,
         expensesByCategory: {'Travel': 700, 'Food': 300},
+        expenseCountsByCategory: {'Travel': 2, 'Food': 1},
         recentExpenses: [],
       );
       final router = GoRouter(
@@ -272,6 +274,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('homeCategoryCount_Travel')))
+            .data,
+        '2 expenses',
+      );
       final category = find.byKey(const Key('homeCategory_Travel'));
       await tester.ensureVisible(category);
       await tester.tap(category);

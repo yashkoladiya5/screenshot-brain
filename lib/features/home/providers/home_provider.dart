@@ -18,6 +18,9 @@ class HomeStats {
   /// Spend per category across all known expenses.
   final Map<String, double> expensesByCategory;
 
+  /// Number of expenses per category, keyed like [expensesByCategory].
+  final Map<String, int> expenseCountsByCategory;
+
   final List<ExpenseItem> recentExpenses;
 
   const HomeStats({
@@ -28,6 +31,7 @@ class HomeStats {
     required this.recentExpenses,
     this.monthlyExpenses = 0,
     this.expensesByCategory = const {},
+    this.expenseCountsByCategory = const {},
   });
 
   /// True when there is nothing worth showing on the dashboard yet, used to
@@ -249,6 +253,15 @@ final homeStatsProvider = FutureProvider<HomeStats>((ref) async {
     totalExpenses: snapshot.total,
     monthlyExpenses: snapshot.monthlyTotal,
     expensesByCategory: snapshot.byCategory,
+    expenseCountsByCategory: () {
+      final counts = <String, int>{};
+      for (final expense in snapshot.expenses) {
+        final stored = (expense.category ?? '').trim();
+        final bucket = stored.isEmpty ? 'Other' : stored;
+        counts[bucket] = (counts[bucket] ?? 0) + 1;
+      }
+      return counts;
+    }(),
     recentExpenses: snapshot.recent.take(5).toList(),
   );
 });
