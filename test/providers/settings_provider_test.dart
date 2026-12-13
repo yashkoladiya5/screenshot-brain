@@ -185,6 +185,25 @@ void main() {
       },
     );
 
+    test('recents and sort mark settings as customized', () {
+      const base = AppSettings();
+      expect(base.isCustomized, isFalse);
+      expect(base.copyWith(screenshotSort: 'oldest').isCustomized, isTrue);
+      expect(
+        base.copyWith(recentSearches: const ['gpay']).isCustomized,
+        isTrue,
+      );
+    });
+
+    test('setRecentSearches caps the stored history', () {
+      final notifier = SettingsNotifier(persistence: FakeSettingsPersistence());
+      addTearDown(notifier.dispose);
+
+      notifier.setRecentSearches(['a', 'b', 'c', 'd', 'e', 'f']);
+
+      expect(notifier.state.recentSearches, ['a', 'b', 'c', 'd', 'e']);
+    });
+
     test('every mutation persists an identical value-based snapshot', () async {
       final fake = FakeSettingsPersistence();
       final notifier = SettingsNotifier(persistence: fake);
