@@ -165,6 +165,42 @@ void main() {
       expect(scanner.scanCalls, 1);
     });
 
+    testWidgets('category breakdown filters recent expenses', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(
+                id: 2,
+                amount: 250,
+                merchant: 'Uber',
+                category: 'Travel',
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final travel = find.byKey(const Key('expenseCategory_Travel'));
+      await tester.ensureVisible(travel);
+      await tester.tap(travel);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recent Expenses · Travel'), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
+
+      final clear = find.byKey(const Key('clearExpenseCategoryFilter'));
+      await tester.ensureVisible(clear);
+      await tester.tap(clear);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+    });
+
     testWidgets('export sheet offers all and this-month scopes', (
       tester,
     ) async {

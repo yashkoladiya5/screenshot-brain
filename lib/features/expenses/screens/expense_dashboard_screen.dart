@@ -57,6 +57,9 @@ class _ExpenseDashboardScreenState
     extends ConsumerState<ExpenseDashboardScreen> {
   final _searchController = TextEditingController();
 
+  /// Category selected from the breakdown, or null when unfiltered.
+  String? _selectedCategory;
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -501,68 +504,90 @@ class _ExpenseDashboardScreenState
               ? (entry.value / snapshot.total) * 100
               : 0.0;
           final catColor = expenseCategoryStyle(entry.key).color;
+          final selected = _selectedCategory == entry.key;
           return Padding(
             padding: const EdgeInsets.only(bottom: SBSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: InkWell(
+              key: Key('expenseCategory_${entry.key}'),
+              borderRadius: BorderRadius.circular(SBRadius.sm),
+              onTap: () => setState(() {
+                _selectedCategory = selected ? null : entry.key;
+              }),
+              child: Semantics(
+                button: true,
+                selected: selected,
+                label: 'Filter expenses by ${entry.key}',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // The label is the only elastic child; without Expanded a
-                    // long category name pushed the amount off the right edge.
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: catColor,
-                              borderRadius: BorderRadius.circular(
-                                SBRadius.full,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // The label is the only elastic child; without Expanded a
+                        // long category name pushed the amount off the right edge.
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: catColor,
+                                  borderRadius: BorderRadius.circular(
+                                    SBRadius.full,
+                                  ),
+                                ),
                               ),
+                              const SizedBox(width: SBSpacing.sm),
+                              Flexible(
+                                child: Text(
+                                  entry.key,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: SBSpacing.sm),
+                        if (selected)
+                          Padding(
+                            padding: const EdgeInsets.only(right: SBSpacing.xs),
+                            child: Icon(
+                              Icons.filter_alt_rounded,
+                              size: SBSizes.iconSm,
+                              color: catColor,
                             ),
                           ),
-                          const SizedBox(width: SBSpacing.sm),
-                          Flexible(
-                            child: Text(
-                              entry.key,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium,
-                            ),
+                        Text(
+                          _rupeeFormat.format(entry.value),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w500,
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: SBSpacing.sm),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(SBRadius.xs),
+                      child: LinearProgressIndicator(
+                        value: (percentage / 100).clamp(0.0, 1.0),
+                        minHeight: 6,
+                        backgroundColor: sb.borderLight,
+                        color: catColor,
                       ),
                     ),
-                    const SizedBox(width: SBSpacing.sm),
+                    const SizedBox(height: SBSpacing.xxs),
                     Text(
-                      _rupeeFormat.format(entry.value),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w500,
+                      '${percentage.toStringAsFixed(1)}%',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: sb.textTertiary,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: SBSpacing.sm),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(SBRadius.xs),
-                  child: LinearProgressIndicator(
-                    value: (percentage / 100).clamp(0.0, 1.0),
-                    minHeight: 6,
-                    backgroundColor: sb.borderLight,
-                    color: catColor,
-                  ),
-                ),
-                const SizedBox(height: SBSpacing.xxs),
-                Text(
-                  '${percentage.toStringAsFixed(1)}%',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: sb.textTertiary,
-                  ),
-                ),
-              ],
+              ),
             ),
           );
         }).toList(),
@@ -649,7 +674,10 @@ class _ExpenseDashboardScreenState
         ...results.map(
           (e) => Padding(
             padding: const EdgeInsets.only(bottom: SBSpacing.sm),
-            child: _ExpenseCard(expense: e),
+            child: _ExpenseCard(
+              key: ValueKey('expenseCard_${e.id}'),
+              expense: e,
+            ),
           ),
         ),
       ],
@@ -657,8 +685,23 @@ class _ExpenseDashboardScreenState
   }
 
   Widget _buildRecentExpenses(ExpenseSnapshot snapshot) {
-    final recent = snapshot.recent;
+    final selected = _selectedCategory;
+    final recent = selected == null
+        ? snapshot.recent
+        : _expensesInCategory(snapshot, selected);
     if (recent.isEmpty) {
+      if (selected != null) {
+        return EmptyStateWidget(
+          icon: Icons.filter_alt_off_rounded,
+          title: 'No $selected expenses',
+          subtitle:
+              'No expenses are filed under "$selected". Clear the filter to '
+              'see everything.',
+          iconSize: 32,
+          actionLabel: 'Clear filter',
+          onAction: () => setState(() => _selectedCategory = null),
+        );
+      }
       return EmptyStateWidget(
         icon: Icons.receipt_long_rounded,
         title: 'No Expenses Yet',
@@ -671,23 +714,60 @@ class _ExpenseDashboardScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SbSectionHeader(title: 'Recent Expenses'),
+        Row(
+          children: [
+            Expanded(
+              child: SbSectionHeader(
+                title: selected == null
+                    ? 'Recent Expenses'
+                    : 'Recent Expenses · $selected',
+              ),
+            ),
+            if (selected != null)
+              TextButton(
+                key: const Key('clearExpenseCategoryFilter'),
+                onPressed: () => setState(() => _selectedCategory = null),
+                child: const Text('Clear'),
+              ),
+          ],
+        ),
         const SizedBox(height: SBSpacing.md),
         ...recent.map(
           (e) => Padding(
             padding: const EdgeInsets.only(bottom: SBSpacing.sm),
-            child: _ExpenseCard(expense: e),
+            child: _ExpenseCard(
+              key: ValueKey('expenseCard_${e.id}'),
+              expense: e,
+            ),
           ),
         ),
       ],
     );
+  }
+
+  /// All expenses in [category], newest first, capped at the recent-list
+  /// length. Uses the same trimmed 'Other' bucketing as the breakdown so the
+  /// filter can never select a bucket that matches no rows.
+  List<ExpenseItem> _expensesInCategory(
+    ExpenseSnapshot snapshot,
+    String category,
+  ) {
+    final wanted = category.trim().toLowerCase();
+    return snapshot.expenses
+        .where((expense) {
+          final stored = (expense.category ?? '').trim();
+          final bucket = stored.isEmpty ? 'Other' : stored;
+          return bucket.toLowerCase() == wanted;
+        })
+        .take(ExpenseSnapshot.recentLimit)
+        .toList(growable: false);
   }
 }
 
 class _ExpenseCard extends ConsumerWidget {
   final ExpenseItem expense;
 
-  const _ExpenseCard({required this.expense});
+  const _ExpenseCard({super.key, required this.expense});
 
   /// Confirms before removing an OCR-detected row. The screenshot itself is
   /// kept, so the only thing lost is the parsed amount/merchant — which is
