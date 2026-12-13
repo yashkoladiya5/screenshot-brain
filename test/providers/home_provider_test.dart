@@ -95,6 +95,8 @@ void main() {
         expect(stats.totalExpenses, 4800);
         expect(stats.expensesByCategory['Bills'], 3600);
         expect(stats.expensesByCategory['Food'], 1200);
+        expect(stats.expenseCountsByCategory['Bills'], 1);
+        expect(stats.expenseCountsByCategory['Food'], 1);
       },
     );
 

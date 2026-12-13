@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screenshot_brain/features/search/providers/search_provider.dart';
+import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 import 'package:screenshot_brain/shared/models/screenshot_model.dart';
 
 ScreenshotModel makeScreenshot({
@@ -399,6 +400,33 @@ void main() {
   });
 
   group('recentSearchesProvider', () {
+    test('survives a container restart with the same persistence', () async {
+      final persistence = InMemorySettingsPersistence();
+      final first = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: persistence),
+          ),
+        ],
+      );
+      first.read(recentSearchesProvider.notifier).record('gpay');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      first.dispose();
+
+      final second = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: persistence),
+          ),
+        ],
+      );
+      addTearDown(second.dispose);
+      await second.read(settingsProvider.notifier).load();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(second.read(recentSearchesProvider), ['gpay']);
+    });
+
     test('records newest first and collapses case-insensitive duplicates', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);

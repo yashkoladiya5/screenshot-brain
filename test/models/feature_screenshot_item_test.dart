@@ -167,6 +167,29 @@ void main() {
     );
   });
 
+  group('ScreenshotStatusFilter', () {
+    test('matches all, processed and pending rows', () {
+      expect(ScreenshotStatusFilter.all.matches(isProcessed: true), isTrue);
+      expect(ScreenshotStatusFilter.all.matches(isProcessed: false), isTrue);
+      expect(
+        ScreenshotStatusFilter.processed.matches(isProcessed: true),
+        isTrue,
+      );
+      expect(
+        ScreenshotStatusFilter.processed.matches(isProcessed: false),
+        isFalse,
+      );
+      expect(
+        ScreenshotStatusFilter.pending.matches(isProcessed: false),
+        isTrue,
+      );
+      expect(
+        ScreenshotStatusFilter.pending.matches(isProcessed: true),
+        isFalse,
+      );
+    });
+  });
+
   group('sortScreenshotItems', () {
     ScreenshotItem row(int id, DateTime createdAt, {int? fileSize}) =>
         ScreenshotItem(
