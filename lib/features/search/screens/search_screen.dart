@@ -40,6 +40,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     });
   }
 
+  /// Category selected from the result chips, or null for all results.
+  String? _resultCategory;
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -51,6 +54,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   /// caret at the end so the keyboard continues editing instead of inserting
   /// before the text.
   void _applyQuery(String query) {
+    if (_resultCategory != null) {
+      setState(() => _resultCategory = null);
+    }
     _searchController.text = query;
     _searchController.selection = TextSelection.collapsed(offset: query.length);
     ref.read(searchQueryProvider.notifier).state = query;
@@ -149,9 +155,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               .record(value);
                           _focusNode.unfocus();
                         },
-                        onChanged: (value) =>
-                            ref.read(searchQueryProvider.notifier).state =
-                                value,
+                        onChanged: (value) {
+                          // A new query invalidates the old result-category
+                          // filter; keeping it could hide every new hit.
+                          if (_resultCategory != null) {
+                            setState(() => _resultCategory = null);
+                          }
+                          ref.read(searchQueryProvider.notifier).state = value;
+                        },
                       ),
                     ),
                   ),
@@ -328,9 +339,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             },
           );
         }
+        final categories =
+            results
+                .map((result) => effectiveCategoryOf(result.category))
+                .toSet()
+                .toList()
+              ..sort();
+        // Ignore a stale selection that no longer exists after a live refresh.
+        final selected = categories.contains(_resultCategory)
+            ? _resultCategory
+            : null;
+        final visible = selected == null
+            ? results
+            : results
+                  .where(
+                    (result) =>
+                        effectiveCategoryOf(result.category) == selected,
+                  )
+                  .toList(growable: false);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (categories.length > 1)
+              _buildCategoryFilters(theme, sb, categories, selected),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 SBSpacing.lg,
@@ -339,8 +370,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 SBSpacing.sm,
               ),
               child: Text(
-                '${results.length} '
-                '${results.length == 1 ? 'result' : 'results'} for "$query"',
+                selected == null
+                    ? '${results.length} '
+                          '${results.length == 1 ? 'result' : 'results'} '
+                          'for "$query"'
+                    : '${visible.length} of ${results.length} '
+                          '${results.length == 1 ? 'result' : 'results'} '
+                          'in $selected',
                 key: const Key('searchResultCount'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -349,10 +385,47 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
               ),
             ),
-            Expanded(child: _buildResultList(theme, sb, results, query)),
+            Expanded(child: _buildResultList(theme, sb, visible, query)),
           ],
         );
       },
+    );
+  }
+
+  Widget _buildCategoryFilters(
+    ThemeData theme,
+    ScreenshotBrainThemeExtension sb,
+    List<String> categories,
+    String? selected,
+  ) {
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        key: const Key('searchCategoryFilters'),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: SBSpacing.lg),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: SBSpacing.sm),
+            child: ChoiceChip(
+              key: const Key('searchCategoryChip_All'),
+              label: const Text('All'),
+              selected: selected == null,
+              onSelected: (_) => setState(() => _resultCategory = null),
+            ),
+          ),
+          for (final category in categories)
+            Padding(
+              padding: const EdgeInsets.only(right: SBSpacing.sm),
+              child: ChoiceChip(
+                key: Key('searchCategoryChip_$category'),
+                label: Text(category),
+                selected: selected == category,
+                onSelected: (_) => setState(() => _resultCategory = category),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -379,6 +452,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         return Padding(
           padding: const EdgeInsets.only(bottom: SBSpacing.md),
           child: SbCard(
+            key: ValueKey('searchResult_${screenshot.id}'),
             padding: EdgeInsets.zero,
             semanticLabel: '$bucket screenshot, $dateStr',
             onTap: () => context.push(

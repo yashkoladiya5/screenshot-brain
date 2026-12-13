@@ -13,8 +13,9 @@ import 'package:screenshot_brain/shared/models/screenshot_model.dart';
 late final Directory _tmpDir;
 late final String _png;
 
-ScreenshotModel _make({required String text, String? category}) {
+ScreenshotModel _make({required String text, String? category, int id = 0}) {
   return ScreenshotModel()
+    ..id = id
     ..filePath = _png
     ..extractedText = text
     ..category = category
@@ -158,6 +159,32 @@ void main() {
 
       expect(_highlightsToken(tester, 'paid'), isTrue);
       expect(_highlightsToken(tester, 'gpay'), isTrue);
+    });
+
+    testWidgets('category chips filter the result list', (tester) async {
+      seed = [
+        _make(id: 1, text: 'station bill total', category: 'Bills'),
+        _make(id: 2, text: 'station ticket', category: 'Travel Tickets'),
+      ];
+      final container = makeContainer();
+      container.read(searchQueryProvider.notifier).state = 'station';
+
+      await tester.pumpWidget(wrap(container));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byKey(const ValueKey('searchResult_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('searchCategoryChip_Bills')));
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('searchResult_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('searchResult_2')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('searchCategoryChip_All')));
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
     });
 
     testWidgets('recent searches render and re-run on tap', (tester) async {
