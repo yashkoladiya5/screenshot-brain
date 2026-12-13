@@ -223,6 +223,18 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
     }
   }
 
+  Future<void> _shareText() async {
+    final text = (_item.extractedText ?? '').trim();
+    if (text.isEmpty) return;
+    try {
+      await Share.share(text, subject: 'Extracted text');
+    } catch (error, stack) {
+      debugPrint('[ScreenshotViewer] Share text failed: $error\n$stack');
+      if (!mounted) return;
+      context.showErrorSnack('Could not share the text.', onRetry: _shareText);
+    }
+  }
+
   Future<void> _share() async {
     try {
       await Share.shareXFiles([
@@ -319,6 +331,16 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
           tooltip: 'Details',
           onPressed: () =>
               context.push(AppRoutes.screenshotDetail(_item.id.toString())),
+        ),
+        IconButton(
+          key: const Key('viewerShareText'),
+          icon: Icon(
+            Icons.text_snippet_rounded,
+            color: hasText ? Colors.white : Colors.white38,
+            size: 26,
+          ),
+          tooltip: hasText ? 'Share text' : 'No text to share',
+          onPressed: hasText ? _shareText : null,
         ),
         IconButton(
           icon: const Icon(Icons.share_rounded, color: Colors.white, size: 26),

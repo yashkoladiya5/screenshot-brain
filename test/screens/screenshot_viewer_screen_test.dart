@@ -625,6 +625,40 @@ void main() {
       expect(find.text('Extracted text copied.'), findsOneWidget);
     });
 
+    testWidgets('share-text is enabled with OCR text', (tester) async {
+      final harness = _ViewerHarness();
+      await harness.pump(
+        tester,
+        location: '/viewer/7',
+        overrides: [
+          screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        ],
+      );
+
+      final button = tester.widget<IconButton>(
+        find.byKey(const Key('viewerShareText')),
+      );
+      expect(button.onPressed, isNotNull);
+    });
+
+    testWidgets('share-text is disabled without OCR text', (tester) async {
+      final harness = _ViewerHarness();
+      await harness.pump(
+        tester,
+        location: '/viewer/7',
+        overrides: [
+          screenshotDetailProvider.overrideWith(
+            (ref, id) async => _item(extractedText: null),
+          ),
+        ],
+      );
+
+      final button = tester.widget<IconButton>(
+        find.byKey(const Key('viewerShareText')),
+      );
+      expect(button.onPressed, isNull);
+    });
+
     testWidgets('copy is disabled when the screenshot has no OCR text', (
       tester,
     ) async {
