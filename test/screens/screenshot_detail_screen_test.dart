@@ -236,6 +236,26 @@ void main() {
       expect(find.byType(SelectableText), findsOneWidget);
     });
 
+    testWidgets('share-text action appears only when OCR text exists', (
+      tester,
+    ) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith(
+          (ref, id) async => _item(text: 'Invoice total Rs 900'),
+        ),
+      ]);
+
+      expect(find.byKey(const Key('shareTextButton')), findsOneWidget);
+    });
+
+    testWidgets('share-text action is hidden without OCR text', (tester) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+      ]);
+
+      expect(find.byKey(const Key('shareTextButton')), findsNothing);
+    });
+
     testWidgets('copy action puts the extracted text on the clipboard', (
       tester,
     ) async {

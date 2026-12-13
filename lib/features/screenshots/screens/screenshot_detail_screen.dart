@@ -55,6 +55,21 @@ class _ScreenshotDetailScreenState
     }
   }
 
+  Future<void> _shareText(ScreenshotItem screenshot) async {
+    final text = screenshot.trimmedText;
+    if (text == null) return;
+    try {
+      await Share.share(text, subject: 'Extracted text');
+    } catch (error, stack) {
+      debugPrint('[ScreenshotDetail] Share text failed: $error\n$stack');
+      if (!mounted) return;
+      context.showErrorSnack(
+        'Could not share the text.',
+        onRetry: () => _shareText(screenshot),
+      );
+    }
+  }
+
   Future<void> _copyText(ScreenshotItem screenshot) async {
     final text = screenshot.trimmedText;
     if (text == null) {
@@ -192,6 +207,7 @@ class _ScreenshotDetailScreenState
             onOpenViewer: () =>
                 context.push(AppRoutes.viewer(widget.screenshotId)),
             onShare: () => _share(screenshot),
+            onShareText: () => _shareText(screenshot),
           );
         },
       ),
@@ -210,6 +226,7 @@ class _DetailBody extends StatelessWidget {
   final VoidCallback onToggleText;
   final VoidCallback onOpenViewer;
   final Future<void> Function() onShare;
+  final Future<void> Function() onShareText;
 
   const _DetailBody({
     required this.screenshot,
@@ -217,6 +234,7 @@ class _DetailBody extends StatelessWidget {
     required this.onToggleText,
     required this.onOpenViewer,
     required this.onShare,
+    required this.onShareText,
   });
 
   @override
@@ -346,6 +364,17 @@ class _DetailBody extends StatelessWidget {
                   style: theme.textTheme.titleMedium,
                 ),
               ),
+              if (hasText)
+                IconButton(
+                  key: const Key('shareTextButton'),
+                  tooltip: 'Share text',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.ios_share_rounded,
+                    size: SBSizes.iconSm,
+                  ),
+                  onPressed: onShareText,
+                ),
               if (hasText)
                 Padding(
                   padding: const EdgeInsets.only(right: SBSpacing.sm),
