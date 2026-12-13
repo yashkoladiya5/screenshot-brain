@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/router/app_router.dart';
@@ -205,6 +206,22 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
     if (oldWidget.item.id != widget.item.id) _deleteRequested = false;
   }
 
+  Future<void> _copyText() async {
+    final text = (_item.extractedText ?? '').trim();
+    if (text.isEmpty) return;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!mounted) return;
+      context.showSnack('Extracted text copied.');
+    } catch (error, stack) {
+      // Clipboard access is unavailable on some embedded hosts; a failed copy
+      // must not escape as an unhandled async error.
+      debugPrint('[ScreenshotViewer] Copy failed: $error\n$stack');
+      if (!mounted) return;
+      context.showErrorSnack('Could not copy the text.');
+    }
+  }
+
   Future<void> _share() async {
     try {
       await Share.shareXFiles([
@@ -277,9 +294,20 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
 
   @override
   Widget build(BuildContext context) {
+    final hasText = (_item.extractedText ?? '').trim().isNotEmpty;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        IconButton(
+          key: const Key('viewerCopyText'),
+          icon: Icon(
+            Icons.copy_all_rounded,
+            color: hasText ? Colors.white : Colors.white38,
+            size: 26,
+          ),
+          tooltip: hasText ? 'Copy text' : 'No text to copy',
+          onPressed: hasText ? _copyText : null,
+        ),
         IconButton(
           icon: const Icon(Icons.share_rounded, color: Colors.white, size: 26),
           tooltip: 'Share',

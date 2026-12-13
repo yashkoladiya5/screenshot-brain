@@ -566,6 +566,64 @@ void main() {
     });
   });
 
+  group('copy flow', () {
+    testWidgets('copy places the extracted text on the clipboard', (
+      tester,
+    ) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final harness = _ViewerHarness();
+      await harness.pump(
+        tester,
+        location: '/viewer/7',
+        overrides: [
+          screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        ],
+      );
+
+      await tester.tap(find.byKey(const Key('viewerCopyText')));
+      await tester.pumpAndSettle();
+
+      expect(copied, r'invoice total $12.34');
+      expect(find.text('Extracted text copied.'), findsOneWidget);
+    });
+
+    testWidgets('copy is disabled when the screenshot has no OCR text', (
+      tester,
+    ) async {
+      final harness = _ViewerHarness();
+      await harness.pump(
+        tester,
+        location: '/viewer/7',
+        overrides: [
+          screenshotDetailProvider.overrideWith(
+            (ref, id) async => _item(extractedText: null),
+          ),
+        ],
+      );
+
+      final button = tester.widget<IconButton>(
+        find.byKey(const Key('viewerCopyText')),
+      );
+      expect(button.onPressed, isNull);
+    });
+  });
+
   group('category gallery mode', () {
     List<Override> galleryOverrides(List<ScreenshotModel> models) => [
       screenshotsByCategoryProvider(
