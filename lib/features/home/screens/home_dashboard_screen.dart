@@ -421,7 +421,7 @@ class _ProcessingProgress extends StatelessWidget {
     if (stats.screenshotCount == 0) return const SizedBox.shrink();
     final ratio = stats.processedRatio;
     final done = stats.isFullyProcessed;
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
@@ -448,6 +448,12 @@ class _ProcessingProgress extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            if (!done)
+              Icon(
+                Icons.chevron_right_rounded,
+                size: SBSizes.iconSm,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
           ],
         ),
         const SizedBox(height: SBSpacing.xs),
@@ -463,6 +469,15 @@ class _ProcessingProgress extends StatelessWidget {
           ),
         ),
       ],
+    );
+    if (done) return content;
+    // The bar doubles as the "finish the backlog" call to action; the
+    // Unprocessed stat already links to the same filtered library.
+    return InkWell(
+      key: const Key('homeProcessingProgress'),
+      borderRadius: BorderRadius.circular(SBRadius.sm),
+      onTap: () => context.push('${AppRoutes.screenshots}?status=pending'),
+      child: content,
     );
   }
 }

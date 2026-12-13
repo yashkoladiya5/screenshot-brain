@@ -116,6 +116,42 @@ void main() {
       expect(find.text('LIBRARY'), findsOneWidget);
     });
 
+    testWidgets('the processing bar deep-links to pending screenshots', (
+      tester,
+    ) async {
+      const stats = HomeStats(
+        screenshotCount: 5,
+        expenseCount: 0,
+        unprocessedCount: 2,
+        totalExpenses: 0,
+        recentExpenses: [],
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomeDashboardScreen()),
+          GoRoute(
+            path: '/screenshots',
+            builder: (_, state) =>
+                Scaffold(body: Center(child: Text(state.uri.toString()))),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [homeStatsProvider.overrideWith((ref) async => stats)],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final progress = find.byKey(const Key('homeProcessingProgress'));
+      await tester.ensureVisible(progress);
+      await tester.tap(progress);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('status=pending'), findsOneWidget);
+    });
+
     testWidgets('the This Month stat deep-links to the current month', (
       tester,
     ) async {
