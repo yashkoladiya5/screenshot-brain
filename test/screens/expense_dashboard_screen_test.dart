@@ -507,6 +507,60 @@ void main() {
       expect(top('Travel'), lessThan(top('Food')));
     });
 
+    testWidgets('the largest expense line searches for its merchant', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(id: 2, amount: 900, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseLargestLink')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Uber',
+      );
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
+    });
+
+    testWidgets('the month delta filters the previous month', (tester) async {
+      final now = DateTime.now();
+      final lastMonth = DateTime(now.year, now.month - 1, 15);
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(
+                id: 2,
+                amount: 400,
+                merchant: 'Uber',
+                expenseDate: lastMonth,
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseMonthlyDeltaLink')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Recent Expenses ·'), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {

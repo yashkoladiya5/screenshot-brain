@@ -513,14 +513,19 @@ class _ExpenseDashboardScreenState
                 ],
                 if (largest != null) ...[
                   const SizedBox(height: SBSpacing.xxs),
-                  Text(
-                    'Largest ${largest.merchantDisplay} · '
-                    '${largest.amountDisplay}',
-                    key: const Key('expenseLargest'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  InkWell(
+                    key: const Key('expenseLargestLink'),
+                    borderRadius: BorderRadius.circular(SBRadius.xs),
+                    onTap: () => _searchFor(largest.merchantDisplay),
+                    child: Text(
+                      'Largest ${largest.merchantDisplay} · '
+                      '${largest.amountDisplay}',
+                      key: const Key('expenseLargest'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -583,14 +588,21 @@ class _ExpenseDashboardScreenState
                       ),
                     ),
                     if (delta != null)
-                      Text(
-                        '${delta >= 0 ? '+' : ''}'
-                        '${delta.toStringAsFixed(0)}% vs last month',
-                        key: const Key('expenseMonthlyDelta'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: delta <= 0 ? success : theme.colorScheme.error,
+                      InkWell(
+                        key: const Key('expenseMonthlyDeltaLink'),
+                        borderRadius: BorderRadius.circular(SBRadius.xs),
+                        onTap: () => setState(() => _selectedMonth = lastMonth),
+                        child: Text(
+                          '${delta >= 0 ? '+' : ''}'
+                          '${delta.toStringAsFixed(0)}% vs last month',
+                          key: const Key('expenseMonthlyDelta'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: delta <= 0
+                                ? success
+                                : theme.colorScheme.error,
+                          ),
                         ),
                       ),
                   ],
