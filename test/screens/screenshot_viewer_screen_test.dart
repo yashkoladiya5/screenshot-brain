@@ -87,6 +87,10 @@ class _ViewerHarness {
             categoryName: state.uri.queryParameters['category'],
           ),
         ),
+        GoRoute(
+          path: '/screenshots/:id',
+          builder: (context, state) => const Scaffold(body: Text('DETAILS')),
+        ),
       ],
     );
     await tester.pumpWidget(
@@ -563,6 +567,24 @@ void main() {
           calls.firstWhere((c) => c.method == 'shareFiles').arguments
               as Map<Object?, Object?>;
       expect(args['text'], '');
+    });
+  });
+
+  group('details action', () {
+    testWidgets('opens the screenshot detail route', (tester) async {
+      final harness = _ViewerHarness();
+      await harness.pump(
+        tester,
+        location: '/viewer/7',
+        overrides: [
+          screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        ],
+      );
+
+      await tester.tap(find.byKey(const Key('viewerDetails')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('DETAILS'), findsOneWidget);
     });
   });
 

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/design/tokens.dart';
@@ -307,6 +308,17 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
           ),
           tooltip: hasText ? 'Copy text' : 'No text to copy',
           onPressed: hasText ? _copyText : null,
+        ),
+        IconButton(
+          key: const Key('viewerDetails'),
+          icon: const Icon(
+            Icons.info_outline_rounded,
+            color: Colors.white,
+            size: 26,
+          ),
+          tooltip: 'Details',
+          onPressed: () =>
+              context.push(AppRoutes.screenshotDetail(_item.id.toString())),
         ),
         IconButton(
           icon: const Icon(Icons.share_rounded, color: Colors.white, size: 26),
