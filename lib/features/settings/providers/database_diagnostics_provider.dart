@@ -41,22 +41,21 @@ class DatabaseDiagnostics {
 /// Uses [DatabaseService.maybeDb] so a settings visit before the first scan
 /// renders "not opened yet" rather than throwing the screen into an error
 /// state — the `db` getter is intentionally throwing for data paths.
-final databaseDiagnosticsProvider = FutureProvider<DatabaseDiagnostics>((
-  ref,
-) async {
-  final db = DatabaseService.maybeDb;
-  if (db == null) {
-    return const DatabaseDiagnostics(
-      initialized: false,
-      screenshotCount: 0,
-      expenseCount: 0,
-    );
-  }
-  final screenshotCount = await db.screenshotModels.count();
-  final expenseCount = await db.expenseModels.count();
-  return DatabaseDiagnostics(
-    initialized: true,
-    screenshotCount: screenshotCount,
-    expenseCount: expenseCount,
-  );
-});
+final databaseDiagnosticsProvider =
+    FutureProvider.autoDispose<DatabaseDiagnostics>((ref) async {
+      final db = DatabaseService.maybeDb;
+      if (db == null) {
+        return const DatabaseDiagnostics(
+          initialized: false,
+          screenshotCount: 0,
+          expenseCount: 0,
+        );
+      }
+      final screenshotCount = await db.screenshotModels.count();
+      final expenseCount = await db.expenseModels.count();
+      return DatabaseDiagnostics(
+        initialized: true,
+        screenshotCount: screenshotCount,
+        expenseCount: expenseCount,
+      );
+    });

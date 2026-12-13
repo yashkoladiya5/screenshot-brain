@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/theme/app_theme.dart';
 import 'package:screenshot_brain/features/permissions/screens/permission_screen.dart';
+import 'package:screenshot_brain/features/settings/providers/database_diagnostics_provider.dart';
 import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 import 'package:screenshot_brain/features/settings/screens/settings_screen.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
@@ -98,6 +99,38 @@ void main() {
 
       expect(clears, 1);
       expect(find.text('Library cleared.'), findsOneWidget);
+    });
+
+    testWidgets('database tile reports status and can be refreshed', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        _wrapSettings(const SettingsScreen(), [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: _FakeSettingsPersistence()),
+          ),
+          databaseDiagnosticsProvider.overrideWith(
+            (ref) async => const DatabaseDiagnostics(
+              initialized: false,
+              screenshotCount: 0,
+              expenseCount: 0,
+            ),
+          ),
+        ]),
+      );
+      await _settle(tester);
+
+      expect(find.text('Local database not opened yet'), findsOneWidget);
+      final refresh = find.byKey(const Key('refreshDatabaseDiagnostics'));
+      await tester.ensureVisible(refresh);
+      await tester.tap(refresh);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Local database not opened yet'), findsOneWidget);
     });
   });
 

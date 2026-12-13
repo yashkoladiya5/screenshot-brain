@@ -140,9 +140,17 @@ class SettingsScreen extends ConsumerWidget {
                   // Real row counts when the store is open; the static
                   // "Isar Local Database" copy never told the user whether
                   // the database had even initialized.
-                  subtitle: diagnostics.maybeWhen(
+                  subtitle: diagnostics.when(
                     data: (value) => value.label,
-                    orElse: () => 'Isar Local Database',
+                    loading: () => 'Reading database status...',
+                    error: (_, _) => 'Could not read database status',
+                  ),
+                  trailing: IconButton(
+                    key: const Key('refreshDatabaseDiagnostics'),
+                    tooltip: 'Refresh database status',
+                    icon: const Icon(Icons.refresh_rounded),
+                    onPressed: () =>
+                        ref.invalidate(databaseDiagnosticsProvider),
                   ),
                 ),
               ],
