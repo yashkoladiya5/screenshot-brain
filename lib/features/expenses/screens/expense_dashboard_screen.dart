@@ -804,6 +804,30 @@ class _ExpenseCard extends ConsumerWidget {
     await _delete(context, ref);
   }
 
+  /// Moves the row to [category] through the mutation provider, refreshing
+  /// the list/home caches on success and keeping the row tappable on failure.
+  Future<void> _updateCategory(
+    BuildContext context,
+    WidgetRef ref,
+    String category,
+  ) async {
+    if (category == expense.categoryDisplay) return;
+    final args = (id: expense.id, category: category);
+    try {
+      await ref.read(updateExpenseCategoryProvider(args).future);
+      if (!context.mounted) return;
+      context.showSnack('Moved to $category.');
+    } catch (error, stack) {
+      ref.invalidate(updateExpenseCategoryProvider(args));
+      debugPrint('[Expenses] Recategorize failed: $error\n$stack');
+      if (!context.mounted) return;
+      context.showErrorSnack(
+        'Could not change the category.',
+        onRetry: () => _updateCategory(context, ref, category),
+      );
+    }
+  }
+
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(deleteExpenseProvider(expense.id).future);
@@ -858,11 +882,74 @@ class _ExpenseCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: SBSpacing.xxs),
-                Text(
-                  '${expense.categoryDisplay} \u2022 ${expense.dateDisplay}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
+                Row(
+                  children: [
+                    Flexible(
+                      child: PopupMenuButton<String>(
+                        key: Key('expenseCategoryMenu_${expense.id}'),
+                        tooltip: 'Change category',
+                        padding: EdgeInsets.zero,
+                        onSelected: (category) =>
+                            _updateCategory(context, ref, category),
+                        itemBuilder: (context) {
+                          final current = expense.categoryDisplay;
+                          // Keep a legacy/custom label selectable even when it
+                          // is not part of the canonical taxonomy.
+                          final labels = expenseCategoryLabels;
+                          final options = [
+                            if (!labels.contains(current)) current,
+                            ...labels,
+                          ];
+                          return [
+                            for (final category in options)
+                              PopupMenuItem<String>(
+                                key: Key(
+                                  'expenseCategoryOption_${expense.id}_$category',
+                                ),
+                                value: category,
+                                child: Row(
+                                  children: [
+                                    if (category == current)
+                                      Icon(
+                                        Icons.check_rounded,
+                                        size: SBSizes.iconSm,
+                                        color: theme.colorScheme.primary,
+                                      )
+                                    else
+                                      const SizedBox(width: SBSizes.iconSm),
+                                    const SizedBox(width: SBSpacing.xs),
+                                    Text(category),
+                                  ],
+                                ),
+                              ),
+                          ];
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                expense.categoryDisplay,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_drop_down_rounded,
+                              size: SBSizes.iconSm,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Text(
+                      ' \u2022 ${expense.dateDisplay}',
+                      maxLines: 1,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ],
             ),

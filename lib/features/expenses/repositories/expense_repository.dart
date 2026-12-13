@@ -136,6 +136,20 @@ class ExpenseRepository {
     await db.writeTxn(() => db.expenseModels.delete(id));
   }
 
+  /// Moves the expense [id] into [category], trimmed. A missing row is a
+  /// no-op rather than an error: the card can outlive a concurrent delete by
+  /// one frame.
+  Future<void> updateCategory(int id, String category) async {
+    final trimmed = category.trim();
+    if (trimmed.isEmpty) return;
+    await db.writeTxn(() async {
+      final model = await db.expenseModels.get(id);
+      if (model == null) return;
+      model.category = trimmed;
+      await db.expenseModels.put(model);
+    });
+  }
+
   /// Total spent (sum of amounts) with effective expense date inside
   /// `[start, end]` (inclusive at day granularity, matching
   /// [AnalyticsService.totalAmount]). The Isar window is widened to whole

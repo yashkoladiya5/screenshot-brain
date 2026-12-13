@@ -28,3 +28,20 @@ final deleteExpenseProvider = FutureProvider.autoDispose.family<void, int>((
   ref.invalidate(homeStatsProvider);
   debugPrint('[Expenses] Deleted expense id=$id (caches invalidated)');
 });
+
+/// Recategorizes one expense. OCR can pick the wrong bucket (a pharmacy bill
+/// read as Shopping), and before this the only way out was deleting the row.
+///
+/// Same cache contract as [deleteExpenseProvider]: the list drives every
+/// derived snapshot, while the home dashboard is refreshed explicitly.
+final updateExpenseCategoryProvider = FutureProvider.autoDispose
+    .family<void, ({int id, String category})>((ref, args) async {
+      final repository = ref.read(expenseRepositoryProvider);
+      await repository.updateCategory(args.id, args.category);
+      ref.invalidate(expenseListProvider);
+      ref.invalidate(homeStatsProvider);
+      debugPrint(
+        '[Expenses] Expense ${args.id} moved to ${args.category} '
+        '(caches invalidated)',
+      );
+    });

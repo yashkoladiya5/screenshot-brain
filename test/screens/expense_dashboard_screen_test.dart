@@ -165,6 +165,34 @@ void main() {
       expect(scanner.scanCalls, 1);
     });
 
+    testWidgets('recategorizes an expense from its card', (tester) async {
+      final updates = <String, String>{};
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe', category: 'Food'),
+            ],
+          ),
+          updateExpenseCategoryProvider.overrideWith((ref, args) async {
+            updates[args.id.toString()] = args.category;
+          }),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final menu = find.byKey(const Key('expenseCategoryMenu_1'));
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseCategoryOption_1_Travel')));
+      await tester.pumpAndSettle();
+
+      expect(updates, {'1': 'Travel'});
+      expect(find.text('Moved to Travel.'), findsOneWidget);
+    });
+
     testWidgets('category breakdown filters recent expenses', (tester) async {
       await tester.pumpWidget(
         _wrap([

@@ -15,6 +15,7 @@ class _FakeExpenseRepo implements ExpenseRepository {
   final Object? failure;
   final Object? deleteFailure;
   final List<int> deletedIds = [];
+  final Map<int, String> updatedCategories = {};
   int getAllCalls = 0;
 
   @override
@@ -28,6 +29,11 @@ class _FakeExpenseRepo implements ExpenseRepository {
   Future<void> deleteExpense(int id) async {
     if (deleteFailure != null) throw deleteFailure!;
     deletedIds.add(id);
+  }
+
+  @override
+  Future<void> updateCategory(int id, String category) async {
+    updatedCategories[id] = category;
   }
 
   @override
@@ -530,6 +536,27 @@ void main() {
         throwsA(isA<StateError>()),
       );
       expect(repo.deletedIds, isEmpty);
+    });
+  });
+
+  group('updateExpenseCategoryProvider', () {
+    test('updates through the repository and refreshes the list', () async {
+      final repo = _FakeExpenseRepo(
+        items: [expense(id: 7, amount: 10, category: 'Food')],
+      );
+      final container = ProviderContainer(
+        overrides: [expenseRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(expenseListProvider.future);
+      await container.read(
+        updateExpenseCategoryProvider((id: 7, category: 'Travel')).future,
+      );
+
+      expect(repo.updatedCategories, {7: 'Travel'});
+      await container.read(expenseListProvider.future);
+      expect(repo.getAllCalls, greaterThan(1));
     });
   });
 }
