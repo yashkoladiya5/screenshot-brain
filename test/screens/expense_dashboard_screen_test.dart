@@ -377,6 +377,31 @@ void main() {
       expect(monday.height, greaterThan(tuesday.height));
     });
 
+    testWidgets('weekday bars announce their totals', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(
+                id: 1,
+                amount: 500,
+                merchant: 'Cafe',
+                expenseDate: DateTime(2026, 1, 5),
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.bySemanticsLabel(RegExp(r'Monday: ₹500\.00')),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
     testWidgets('active filters render as removable chips', (tester) async {
       final now = DateTime.now();
       await tester.pumpWidget(
@@ -860,6 +885,46 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Current search (1)'), findsOneWidget);
+    });
+
+    testWidgets('the export sheet copies a text summary', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expenseExportButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('copyExpenseSummary')));
+      await tester.pumpAndSettle();
+
+      expect(copied, contains('Expenses: 1'));
+      expect(copied, contains('Total: ₹500.00'));
+      expect(copied, contains('Top category: Food'));
+      expect(find.text('Expense summary copied.'), findsOneWidget);
     });
 
     testWidgets('the export sheet can copy the CSV to the clipboard', (

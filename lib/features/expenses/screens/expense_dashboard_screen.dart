@@ -192,6 +192,28 @@ class _ExpenseDashboardScreenState
     }
   }
 
+  Future<void> _copySummary(ExpenseSnapshot snapshot) async {
+    final categories = snapshot.byCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final top = categories.isEmpty ? null : categories.first;
+    final lines = [
+      'Expenses: ${snapshot.count}',
+      'Total: ${_rupeeFormat.format(snapshot.total)}',
+      'This month: ${_rupeeFormat.format(snapshot.monthlyTotal)}',
+      if (top != null)
+        'Top category: ${top.key} (${_rupeeFormat.format(top.value)})',
+    ];
+    try {
+      await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+      if (!mounted) return;
+      _showMessage('Expense summary copied.');
+    } catch (error, stack) {
+      debugPrint('[Expenses] Copy summary failed: $error\n$stack');
+      if (!mounted) return;
+      _showMessage('Could not copy the summary.', isError: true);
+    }
+  }
+
   Future<void> _copyCsv(List<ExpenseItem> expenses) async {
     if (expenses.isEmpty) return;
     try {
@@ -243,6 +265,13 @@ class _ExpenseDashboardScreenState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            SbBottomSheetAction(
+              key: const Key('copyExpenseSummary'),
+              icon: Icons.summarize_rounded,
+              label: 'Copy summary',
+              onTap: () => _copySummary(snapshot),
+            ),
+            const SizedBox(height: SBSpacing.sm),
             SbBottomSheetAction(
               key: const Key('copyExpenseCsv'),
               icon: Icons.copy_all_rounded,
@@ -791,6 +820,15 @@ class _ExpenseDashboardScreenState
       if (total > max) max = total;
     }
     const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const dayNames = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
     return SbCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -799,38 +837,44 @@ class _ExpenseDashboardScreenState
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: SBSpacing.xxs),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      totals[i] <= 0
-                          ? ''
-                          : _rupeeCompactFormat.format(totals[i]),
-                      maxLines: 1,
-                      style: theme.textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: SBSpacing.xs),
-                    Container(
-                      key: Key('weekdayBar_${i + 1}'),
-                      width: 18,
-                      height: max <= 0 ? 4 : 6 + (64 * (totals[i] / max)),
-                      decoration: BoxDecoration(
-                        color: max > 0 && totals[i] == max
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.primary.withValues(
-                                alpha: totals[i] <= 0 ? 0.15 : 0.6,
-                              ),
-                        borderRadius: BorderRadius.circular(SBRadius.xs),
+                child: Semantics(
+                  label:
+                      '${dayNames[i]}: '
+                      '${_rupeeFormat.format(totals[i])}',
+                  excludeSemantics: true,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        totals[i] <= 0
+                            ? ''
+                            : _rupeeCompactFormat.format(totals[i]),
+                        maxLines: 1,
+                        style: theme.textTheme.labelSmall,
                       ),
-                    ),
-                    const SizedBox(height: SBSpacing.xs),
-                    Text(
-                      labels[i],
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: sb.textTertiary,
+                      const SizedBox(height: SBSpacing.xs),
+                      Container(
+                        key: Key('weekdayBar_${i + 1}'),
+                        width: 18,
+                        height: max <= 0 ? 4 : 6 + (64 * (totals[i] / max)),
+                        decoration: BoxDecoration(
+                          color: max > 0 && totals[i] == max
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: totals[i] <= 0 ? 0.15 : 0.6,
+                                ),
+                          borderRadius: BorderRadius.circular(SBRadius.xs),
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: SBSpacing.xs),
+                      Text(
+                        labels[i],
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: sb.textTertiary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
