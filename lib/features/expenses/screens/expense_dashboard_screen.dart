@@ -994,7 +994,7 @@ class _ExpenseDashboardScreenState
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: 'Search expenses...',
+          hintText: 'Search merchant, category or amount...',
           border: InputBorder.none,
           filled: false,
           prefixIcon: Icon(
@@ -1205,7 +1205,13 @@ class _ExpenseDashboardScreenState
           ),
         Row(
           children: [
-            Expanded(child: SbSectionHeader(title: _filterLabel)),
+            Expanded(
+              child: SbSectionHeader(
+                title: _hasFilters
+                    ? _filterLabel
+                    : 'Recent Expenses · ${snapshot.count} total',
+              ),
+            ),
             if (_hasFilters)
               TextButton(
                 key: const Key('clearExpenseFilters'),

@@ -146,7 +146,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No Expenses Found'), findsNothing);
-      expect(find.text('Recent Expenses'), findsOneWidget);
+      expect(find.textContaining('Recent Expenses'), findsOneWidget);
     });
 
     testWidgets('empty library offers a scan action', (tester) async {
@@ -432,7 +432,9 @@ void main() {
 
       expect(top('Big'), lessThan(top('Frequent')));
 
-      final byCount = find.text('By count');
+      // The categories section also exposes a "By count" action; the
+      // merchants one is first in the scroll view.
+      final byCount = find.text('By count').first;
       await tester.ensureVisible(byCount);
       await tester.tap(byCount);
       await tester.pumpAndSettle();
