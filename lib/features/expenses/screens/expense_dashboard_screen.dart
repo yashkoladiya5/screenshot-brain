@@ -67,6 +67,9 @@ class _ExpenseDashboardScreenState
   /// Month selected from the spending trend, or null when unfiltered.
   DateTime? _selectedMonth;
 
+  /// Ordering for the recent-expenses list.
+  _RecentSort _recentSort = _RecentSort.newest;
+
   bool get _hasFilters => _selectedCategory != null || _selectedMonth != null;
 
   void _clearExpenseFilters() {
@@ -917,9 +920,33 @@ class _ExpenseDashboardScreenState
   Widget _buildRecentExpenses(ExpenseSnapshot snapshot) {
     final recent = snapshot.expenses
         .where(_matchesFilters)
-        .take(ExpenseSnapshot.recentLimit)
         .toList(growable: false);
-    if (recent.isEmpty) {
+    switch (_recentSort) {
+      case _RecentSort.newest:
+        recent.sort((a, b) {
+          final byDate = (b.expenseDate ?? b.createdAt).compareTo(
+            a.expenseDate ?? a.createdAt,
+          );
+          return byDate != 0 ? byDate : b.id.compareTo(a.id);
+        });
+      case _RecentSort.oldest:
+        recent.sort((a, b) {
+          final byDate = (a.expenseDate ?? a.createdAt).compareTo(
+            b.expenseDate ?? b.createdAt,
+          );
+          return byDate != 0 ? byDate : a.id.compareTo(b.id);
+        });
+      case _RecentSort.highest:
+        recent.sort((a, b) {
+          final byAmount = (b.amount ?? 0).compareTo(a.amount ?? 0);
+          if (byAmount != 0) return byAmount;
+          return (b.expenseDate ?? b.createdAt).compareTo(
+            a.expenseDate ?? a.createdAt,
+          );
+        });
+    }
+    final limited = recent.take(ExpenseSnapshot.recentLimit).toList();
+    if (limited.isEmpty) {
       if (_hasFilters && snapshot.expenses.isNotEmpty) {
         return EmptyStateWidget(
           icon: Icons.filter_alt_off_outlined,
@@ -953,10 +980,28 @@ class _ExpenseDashboardScreenState
                 onPressed: _clearExpenseFilters,
                 child: const Text('Clear'),
               ),
+            PopupMenuButton<_RecentSort>(
+              key: const Key('expenseRecentSort'),
+              tooltip: 'Sort recent expenses',
+              icon: const Icon(Icons.sort_rounded, size: SBSizes.iconMd),
+              onSelected: (sort) {
+                if (sort != _recentSort) {
+                  setState(() => _recentSort = sort);
+                }
+              },
+              itemBuilder: (context) => [
+                for (final sort in _RecentSort.values)
+                  CheckedPopupMenuItem<_RecentSort>(
+                    value: sort,
+                    checked: sort == _recentSort,
+                    child: Text(sort.label),
+                  ),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: SBSpacing.md),
-        ...recent.map(
+        ...limited.map(
           (e) => Padding(
             padding: const EdgeInsets.only(bottom: SBSpacing.sm),
             child: _ExpenseCard(
@@ -1287,4 +1332,15 @@ class _ExpenseCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Ordering options for the recent-expenses list.
+enum _RecentSort {
+  newest('Newest first'),
+  oldest('Oldest first'),
+  highest('Highest amount');
+
+  const _RecentSort(this.label);
+
+  final String label;
 }

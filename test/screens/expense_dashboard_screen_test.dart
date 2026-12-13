@@ -231,6 +231,35 @@ void main() {
       expect(find.text('Expense details copied.'), findsOneWidget);
     });
 
+    testWidgets('recent expenses can be sorted by amount', (tester) async {
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe'),
+              _expense(id: 2, amount: 900, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      final sort = find.byKey(const Key('expenseRecentSort'));
+      await tester.ensureVisible(sort);
+      await tester.tap(sort);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Highest amount'));
+      await tester.pumpAndSettle();
+
+      final uber = tester.getTopLeft(
+        find.byKey(const ValueKey('expenseCard_2')),
+      );
+      final cafe = tester.getTopLeft(
+        find.byKey(const ValueKey('expenseCard_1')),
+      );
+      expect(uber.dy, lessThan(cafe.dy));
+    });
+
     testWidgets('tapping a top merchant runs an in-memory search', (
       tester,
     ) async {
