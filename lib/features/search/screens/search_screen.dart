@@ -276,10 +276,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       color: sb.textTertiary,
                     ),
                     label: Text(query),
-                    deleteIcon: Icon(
-                      Icons.close_rounded,
-                      key: Key('removeRecentSearch_$query'),
-                      size: SBSizes.iconSm,
+                    deleteIcon: Tooltip(
+                      message: 'Remove recent search',
+                      child: Icon(
+                        Icons.close_rounded,
+                        key: Key('removeRecentSearch_$query'),
+                        size: SBSizes.iconSm,
+                      ),
                     ),
                     onDeleted: () =>
                         ref.read(recentSearchesProvider.notifier).remove(query),
