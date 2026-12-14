@@ -1137,7 +1137,7 @@ class _ExpenseDashboardScreenState
             ),
             PopupMenuButton<_RecentSort>(
               key: const Key('expenseSearchSort'),
-              tooltip: 'Sort search results',
+              tooltip: 'Sort: ${_searchSort.label}',
               icon: const Icon(Icons.sort_rounded, size: SBSizes.iconMd),
               onSelected: (sort) {
                 if (sort != _searchSort) {
@@ -1281,7 +1281,7 @@ class _ExpenseDashboardScreenState
               ),
             PopupMenuButton<_RecentSort>(
               key: const Key('expenseRecentSort'),
-              tooltip: 'Sort recent expenses',
+              tooltip: 'Sort: ${_recentSort.label}',
               icon: const Icon(Icons.sort_rounded, size: SBSizes.iconMd),
               onSelected: (sort) {
                 if (sort != _recentSort) {
