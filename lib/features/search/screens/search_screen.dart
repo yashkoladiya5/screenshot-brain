@@ -504,8 +504,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     onPressed: () {
                       _searchController.clear();
                       ref.read(searchQueryProvider.notifier).state = '';
-                      if (_resultCategory != null) {
-                        setState(() => _resultCategory = null);
+                      if (_resultCategory != null ||
+                          _resultStatus != ScreenshotStatusFilter.all) {
+                        setState(() {
+                          _resultCategory = null;
+                          _resultStatus = ScreenshotStatusFilter.all;
+                        });
                       }
                     },
                     child: const Text('Clear'),
