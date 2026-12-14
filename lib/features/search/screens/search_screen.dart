@@ -458,7 +458,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                   PopupMenuButton<ScreenshotStatusFilter>(
                     key: const Key('searchStatusFilter'),
-                    tooltip: 'Filter by status',
+                    tooltip: 'Status: ${_resultStatus.label}',
                     icon: Icon(
                       Icons.filter_list_rounded,
                       size: SBSizes.iconMd,
@@ -516,7 +516,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                   PopupMenuButton<ScreenshotSortOrder>(
                     key: const Key('searchSortMenu'),
-                    tooltip: 'Sort results',
+                    tooltip: 'Sort: ${_resultSort.label}',
                     iconSize: SBSizes.iconMd,
                     icon: const Icon(Icons.sort_rounded),
                     onSelected: (order) {
