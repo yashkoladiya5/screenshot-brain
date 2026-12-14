@@ -70,7 +70,7 @@ class _CategoryScreenshotsScreenState
           ),
           PopupMenuButton<ScreenshotStatusFilter>(
             key: const Key('categoryStatusFilter'),
-            tooltip: 'Filter by status',
+            tooltip: 'Status: ${_statusFilter.label}',
             icon: Icon(
               Icons.filter_list_rounded,
               color: _statusFilter == ScreenshotStatusFilter.all
@@ -93,7 +93,7 @@ class _CategoryScreenshotsScreenState
           ),
           PopupMenuButton<ScreenshotSortOrder>(
             key: const Key('categorySortMenu'),
-            tooltip: 'Sort screenshots',
+            tooltip: 'Sort: ${_sortOrder.label}',
             icon: const Icon(Icons.sort_rounded),
             onSelected: (order) {
               if (order != _sortOrder) setState(() => _sortOrder = order);
