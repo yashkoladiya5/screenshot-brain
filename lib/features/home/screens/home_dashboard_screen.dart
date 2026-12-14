@@ -492,11 +492,15 @@ class _ProcessingProgress extends StatelessWidget {
     if (done) return content;
     // The bar doubles as the "finish the backlog" call to action; the
     // Unprocessed stat already links to the same filtered library.
-    return InkWell(
-      key: const Key('homeProcessingProgress'),
-      borderRadius: BorderRadius.circular(SBRadius.sm),
-      onTap: () => context.push('${AppRoutes.screenshots}?status=pending'),
-      child: content,
+    return Semantics(
+      button: true,
+      label: 'Review pending screenshots',
+      child: InkWell(
+        key: const Key('homeProcessingProgress'),
+        borderRadius: BorderRadius.circular(SBRadius.sm),
+        onTap: () => context.push('${AppRoutes.screenshots}?status=pending'),
+        child: content,
+      ),
     );
   }
 }
