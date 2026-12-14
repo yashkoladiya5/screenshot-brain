@@ -331,7 +331,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                   ),
                   PopupMenuButton<ScreenshotStatusFilter>(
                     key: const Key('screenshotStatusFilter'),
-                    tooltip: 'Filter by status',
+                    tooltip: 'Status: ${_statusFilter.label}',
                     icon: Icon(
                       Icons.filter_list_rounded,
                       color: _statusFilter == ScreenshotStatusFilter.all
@@ -381,7 +381,7 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                   ),
                   PopupMenuButton<ScreenshotSortOrder>(
                     key: const Key('screenshotSortMenu'),
-                    tooltip: 'Sort screenshots',
+                    tooltip: 'Sort: ${_sortOrder.label}',
                     icon: const Icon(Icons.sort_rounded),
                     onSelected: (order) {
                       if (order != _sortOrder) {
