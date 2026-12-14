@@ -79,7 +79,7 @@ class _ScreenshotDetailScreenState
                 child: SbBottomSheetAction(
                   key: Key('screenshotCategory_$category'),
                   icon: screenshotCategoryStyle(category).icon,
-                  label: category,
+                  label: category == current ? '✓ $category' : category,
                   onTap: () => _setCategory(screenshot, category),
                 ),
               ),

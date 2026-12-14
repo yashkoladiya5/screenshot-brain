@@ -382,6 +382,7 @@ void main() {
       await tester.tap(find.byKey(const Key('editScreenshotCategory')));
       await tester.pumpAndSettle();
       expect(find.text('Change category'), findsOneWidget);
+      expect(find.text('✓ Bills'), findsOneWidget);
 
       await tester.tap(
         find.byKey(const Key('screenshotCategory_Travel Tickets')),
