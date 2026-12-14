@@ -1243,10 +1243,13 @@ class _ExpenseDashboardScreenState
                   InputChip(
                     key: const Key('expenseCategoryFilterChip'),
                     label: Text(_selectedCategory!),
-                    deleteIcon: const Icon(
-                      Icons.close_rounded,
-                      key: Key('removeExpenseCategoryFilter'),
-                      size: SBSizes.iconSm,
+                    deleteIcon: const Tooltip(
+                      message: 'Remove category filter',
+                      child: Icon(
+                        Icons.close_rounded,
+                        key: Key('removeExpenseCategoryFilter'),
+                        size: SBSizes.iconSm,
+                      ),
                     ),
                     onDeleted: () => setState(() => _selectedCategory = null),
                   ),
@@ -1254,10 +1257,13 @@ class _ExpenseDashboardScreenState
                   InputChip(
                     key: const Key('expenseMonthFilterChip'),
                     label: Text(DateFormat('MMM yyyy').format(_selectedMonth!)),
-                    deleteIcon: const Icon(
-                      Icons.close_rounded,
-                      key: Key('removeExpenseMonthFilter'),
-                      size: SBSizes.iconSm,
+                    deleteIcon: const Tooltip(
+                      message: 'Remove month filter',
+                      child: Icon(
+                        Icons.close_rounded,
+                        key: Key('removeExpenseMonthFilter'),
+                        size: SBSizes.iconSm,
+                      ),
                     ),
                     onDeleted: () => setState(() => _selectedMonth = null),
                   ),
