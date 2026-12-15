@@ -129,7 +129,10 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar>
           decoration: BoxDecoration(
             color: _isExpanded ? colorScheme.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(SBRadius.full),
-            border: _isExpanded
+            // The 1px border deflates the row by 2px; applying it while the
+            // bar is still at its collapsed 48px width squeezed the icon and
+            // overflowed the row. Only draw it once there is room.
+            border: _isExpanded && _widthAnimation.value > _collapsed + 2
                 ? Border.all(color: colorScheme.outlineVariant)
                 : null,
             boxShadow: _isExpanded
@@ -206,6 +209,14 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar>
                   icon: const Icon(Icons.close_rounded, size: 20),
                   color: colorScheme.onSurfaceVariant,
                   tooltip: 'Clear search',
+                  // The default 48px padded button plus the 1px border on
+                  // each side overflowed the row by 2px once text appeared;
+                  // a tight 40px hit area keeps the row inside its border.
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 40,
+                    height: 40,
+                  ),
                   onPressed: () {
                     widget.controller.clear();
                     widget.onClear?.call();
