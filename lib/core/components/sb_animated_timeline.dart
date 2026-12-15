@@ -162,29 +162,34 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                         // The Connecting Line (Only draw if not the last item)
                         if (!isLast)
                           Expanded(
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                // Determine how much of THIS specific line segment should be drawn based on global progress
-                                final double nextItemTimeSegment = (index + 1) / (items.length - 1);
-
+                            // A LayoutBuilder here used to crash the whole
+                            // timeline: IntrinsicHeight cannot compute the
+                            // intrinsics of a LayoutBuilder. The segment
+                            // progress only depends on the animation value,
+                            // so it is computed inline and painted with a
+                            // fractionally sized bar instead.
+                            child: Builder(
+                              builder: (context) {
+                                final double nextItemTimeSegment =
+                                    (index + 1) / (items.length - 1);
                                 double segmentProgress = 0.0;
-                                if (_reduceMotion || _lineProgress.value >= nextItemTimeSegment) {
+                                if (_reduceMotion ||
+                                    _lineProgress.value >= nextItemTimeSegment) {
                                   segmentProgress = 1.0; // Fully drawn
                                 } else if (_lineProgress.value > itemTimeSegment) {
-                                  // Partially drawn
-                                  final double range = nextItemTimeSegment - itemTimeSegment;
-                                  final double amountIntoRange = _lineProgress.value - itemTimeSegment;
-                                  segmentProgress = amountIntoRange / range;
+                                  final double range =
+                                      nextItemTimeSegment - itemTimeSegment;
+                                  segmentProgress =
+                                      (_lineProgress.value - itemTimeSegment) /
+                                      range;
                                 }
-
-                                return CustomPaint(
-                                  size: Size(2, constraints.maxHeight),
-                                  painter: _TimelineLinePainter(
-                                    progress: segmentProgress,
-                                    activeColor: widget.activeColor,
-                                    inactiveColor: widget.inactiveColor.withValues(alpha: 0.2),
-                                    isActive: isActive && items[index+1].isCompleted,
-                                  ),
+                                return _TimelineSegment(
+                                  progress: segmentProgress,
+                                  activeColor: widget.activeColor,
+                                  inactiveColor:
+                                      widget.inactiveColor.withValues(alpha: 0.2),
+                                  isActive:
+                                      isActive && items[index + 1].isCompleted,
                                 );
                               },
                             ),
@@ -240,54 +245,50 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
   }
 }
 
-class _TimelineLinePainter extends CustomPainter {
-  final double progress;
-  final Color activeColor;
-  final Color inactiveColor;
-  final bool isActive;
-
-  _TimelineLinePainter({
+class _TimelineSegment extends StatelessWidget {
+  const _TimelineSegment({
     required this.progress,
     required this.activeColor,
     required this.inactiveColor,
     required this.isActive,
   });
 
+  final double progress;
+  final Color activeColor;
+  final Color inactiveColor;
+  final bool isActive;
+
   @override
-  void paint(Canvas canvas, Size size) {
-    final double startX = size.width / 2;
-    
-    // Draw background (inactive) line
-    final Paint bgPaint = Paint()
-      ..color = inactiveColor
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-      
-    canvas.drawLine(
-      Offset(startX, 0), 
-      Offset(startX, size.height), 
-      bgPaint,
+  Widget build(BuildContext context) {
+    final clamped = progress.clamp(0.0, 1.0);
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Center(
+          child: SizedBox(
+            width: 2,
+            height: double.infinity,
+            child: ColoredBox(color: inactiveColor),
+          ),
+        ),
+        if (clamped > 0)
+          Align(
+            alignment: Alignment.topCenter,
+            child: FractionallySizedBox(
+              heightFactor: clamped,
+              widthFactor: 1,
+              child: Center(
+                child: SizedBox(
+                  width: 2,
+                  height: double.infinity,
+                  child: ColoredBox(
+                    color: isActive ? activeColor : inactiveColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
-
-    // Draw foreground (active/animating) line
-    if (progress > 0) {
-      final Paint fgPaint = Paint()
-        ..color = isActive ? activeColor : inactiveColor
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round;
-
-      // Draw the line down to the current progress percentage of the height
-      canvas.drawLine(
-        Offset(startX, 0), 
-        Offset(startX, size.height * progress), 
-        fgPaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TimelineLinePainter oldDelegate) {
-    return oldDelegate.progress != progress || 
-           oldDelegate.isActive != isActive;
   }
 }
