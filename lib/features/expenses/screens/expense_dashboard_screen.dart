@@ -603,8 +603,11 @@ class _ExpenseDashboardScreenState
                         child: InkWell(
                           key: const Key('expenseMonthlyDeltaLink'),
                           borderRadius: BorderRadius.circular(SBRadius.xs),
-                          onTap: () =>
-                              setState(() => _selectedMonth = lastMonth),
+                          onTap: () => setState(() {
+                            _selectedMonth = _isSelectedMonth(lastMonth)
+                                ? null
+                                : lastMonth;
+                          }),
                           child: Text(
                             '${delta >= 0 ? '+' : ''}'
                             '${delta.toStringAsFixed(0)}% vs last month',
