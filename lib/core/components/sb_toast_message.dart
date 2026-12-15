@@ -77,7 +77,9 @@ class SbToastMessage extends StatelessWidget {
           ],
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          // A min-size Row cannot host the Expanded message: under an
+          // unbounded parent it asserts during layout.
+          mainAxisSize: MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             customIcon ??

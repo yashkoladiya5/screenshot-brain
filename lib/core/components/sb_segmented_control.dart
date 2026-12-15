@@ -42,7 +42,9 @@ class SbSegmentedControl extends StatelessWidget {
             borderRadius: BorderRadius.circular(SBRadius.lg),
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            // Segments are Expanded; a min-size Row would assert whenever
+            // the control is placed under unbounded width.
+            mainAxisSize: MainAxisSize.max,
             children: List.generate(segments.length, (index) {
               final isSelected = boundedIndex == index;
 
