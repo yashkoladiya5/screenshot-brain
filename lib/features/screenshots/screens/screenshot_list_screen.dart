@@ -652,22 +652,25 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
                                 top: SBSpacing.sm,
                                 right: SBSpacing.sm,
                                 child: IgnorePointer(
-                                  child: Container(
-                                    padding: const EdgeInsets.all(
-                                      SBSpacing.xxs,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.check_rounded,
-                                      size: SBSizes.iconSm,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onPrimary,
+                                  child: Semantics(
+                                    label: 'Selected',
+                                    child: Container(
+                                      padding: const EdgeInsets.all(
+                                        SBSpacing.xxs,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.check_rounded,
+                                        size: SBSizes.iconSm,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onPrimary,
+                                      ),
                                     ),
                                   ),
                                 ),
