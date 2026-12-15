@@ -29,6 +29,8 @@ class SbSwipeableDeleteItem extends StatefulWidget {
 class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  Animation<double>? _activeAnimation;
+  bool _reduceMotion = false;
   double _dragOffset = 0.0;
   bool _willDelete = false;
 
@@ -42,9 +44,32 @@ class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // Each pan armed a fresh Animation + listener on the shared controller; the
+  // stale listener kept writing _dragOffset during the next gesture. One
+  // field, one listener, detached before re-arming.
+  void _arm(Tween<double> tween, Curve curve, VoidCallback? onDone) {
+    _activeAnimation?.removeListener(_onAnimated);
+    _activeAnimation = tween.animate(CurvedAnimation(parent: _controller, curve: curve));
+    _activeAnimation!.addListener(_onAnimated);
+    _controller.forward(from: 0.0).then((_) => onDone?.call());
+  }
+
+  void _onAnimated() {
+    if (!mounted) return;
+    setState(() {
+      _dragOffset = _activeAnimation!.value;
+    });
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
@@ -71,35 +96,31 @@ class _SbSwipeableDeleteItemState extends State<SbSwipeableDeleteItem>
 
     // Snap back or delete based on threshold and velocity
     if (_willDelete || details.velocity.pixelsPerSecond.dx < -800) {
-      // Animate off screen
-      final Animation<double> slideOff = Tween<double>(
-        begin: _dragOffset,
-        end: -screenWidth,
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-
-      slideOff.addListener(() {
+      // Animate off screen, then report the delete. Reduced motion reports
+      // immediately instead of sliding out first.
+      if (_reduceMotion) {
         setState(() {
-          _dragOffset = slideOff.value;
+          _dragOffset = 0.0;
+          _willDelete = false;
         });
-      });
-
-      _controller.forward(from: 0.0).then((_) {
         widget.onDelete();
-      });
+        return;
+      }
+      _arm(
+        Tween<double>(begin: _dragOffset, end: -screenWidth),
+        Curves.easeOut,
+        () => widget.onDelete(),
+      );
     } else {
       // Snap back to 0
-      final Animation<double> snapBack = Tween<double>(
-        begin: _dragOffset,
-        end: 0.0,
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
-
-      snapBack.addListener(() {
+      if (_reduceMotion) {
         setState(() {
-          _dragOffset = snapBack.value;
+          _dragOffset = 0.0;
+          _willDelete = false;
         });
-      });
-
-      _controller.forward(from: 0.0);
+        return;
+      }
+      _arm(Tween<double>(begin: _dragOffset, end: 0.0), Curves.elasticOut, null);
     }
   }
 

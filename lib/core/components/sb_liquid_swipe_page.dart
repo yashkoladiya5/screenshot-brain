@@ -19,6 +19,8 @@ class SbLiquidSwipePage extends StatefulWidget {
 class _SbLiquidSwipePageState extends State<SbLiquidSwipePage>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  Animation<double>? _activeAnimation;
+  bool _reduceMotion = false;
   double _dragOffset = 0.0;
   double _screenWidth = 0.0;
   double _screenHeight = 0.0;
@@ -31,6 +33,12 @@ class _SbLiquidSwipePageState extends State<SbLiquidSwipePage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -74,20 +82,33 @@ class _SbLiquidSwipePageState extends State<SbLiquidSwipePage>
   }
 
   void _animateTo(double targetOffset) {
-    final animation = Tween<double>(
+    if (_reduceMotion) {
+      // Reduced motion lands directly on the target offset without the
+      // liquid tween.
+      setState(() {
+        _dragOffset = targetOffset;
+      });
+      return;
+    }
+
+    // Each pan previously armed a fresh Animation with its own listener on
+    // the shared controller; the stale listener kept writing _dragOffset
+    // with old tween values during the next gesture. Detach before arming.
+    _activeAnimation?.removeListener(_onAnimated);
+    _activeAnimation = Tween<double>(
       begin: _dragOffset,
       end: targetOffset,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-
-    animation.addListener(() {
-      if (mounted) {
-        setState(() {
-          _dragOffset = animation.value;
-        });
-      }
-    });
+    _activeAnimation!.addListener(_onAnimated);
 
     _controller.forward(from: 0.0);
+  }
+
+  void _onAnimated() {
+    if (!mounted) return;
+    setState(() {
+      _dragOffset = _activeAnimation!.value;
+    });
   }
 
   @override

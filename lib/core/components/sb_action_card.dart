@@ -36,14 +36,7 @@ class SbActionCard extends StatelessWidget {
         : colorScheme.primaryContainer.withValues(alpha: 0.5);
 
     final trimmedDescription = description.trim();
-    return Semantics(
-      button: enabled,
-      enabled: enabled,
-      label: trimmedDescription.isEmpty
-          ? title.trim()
-          : '${title.trim()}. $trimmedDescription',
-      onTap: enabled ? onTap : null,
-      child: Card(
+    final card = Card(
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SBRadius.md),
@@ -126,7 +119,19 @@ class SbActionCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      );
+
+    // The doc promises "dims and disables"; actually dimming the whole card
+    // makes the disabled state legible instead of just unresponsive.
+    final dimmed = Opacity(opacity: enabled ? 1.0 : 0.5, child: card);
+    return Semantics(
+      button: enabled,
+      enabled: enabled,
+      label: trimmedDescription.isEmpty
+          ? title.trim()
+          : '${title.trim()}. $trimmedDescription',
+      onTap: enabled ? onTap : null,
+      child: dimmed,
     );
   }
 }

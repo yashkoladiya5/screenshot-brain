@@ -20,11 +20,18 @@ class SbSwipeableDeck extends StatefulWidget {
 
 class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
   late List<Widget> _currentCards;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
     _currentCards = List.from(widget.cards);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -46,7 +53,10 @@ class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
   Widget build(BuildContext context) {
     if (_currentCards.isEmpty) return const SizedBox();
 
-    return SizedBox(
+    return Semantics(
+      container: true,
+      label: 'Card deck, ${_currentCards.length} cards. Swipe to cycle.',
+      child: SizedBox(
       width: widget.cardWidth,
       height: widget.cardHeight + (widget.cards.length * widget.offsetFactor),
       child: Stack(
@@ -94,13 +104,18 @@ class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
             );
           } else {
             return AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
+              // Reduced motion repositions the deck instantly instead of
+              // gliding cards down a notch.
+              duration: _reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 300),
               curve: Curves.easeOutCubic,
               top: topOffset,
               child: cardContent,
             );
           }
         }),
+      ),
       ),
     );
   }

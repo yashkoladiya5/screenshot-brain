@@ -18,23 +18,31 @@ class Sb3DCubeSlider extends StatefulWidget {
 }
 
 class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
-  late PageController _pageController;
+  PageController? _pageController;
   double _currentPageValue = 0.0;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController()
       ..addListener(() {
+        if (!mounted) return;
         setState(() {
-          _currentPageValue = _pageController.page ?? 0.0;
+          _currentPageValue = _pageController!.page ?? 0.0;
         });
       });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
-    _pageController.dispose();
+    _pageController?.dispose();
     super.dispose();
   }
 
@@ -70,6 +78,15 @@ class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
 
           // Darken the page as it turns away from the user
           final double opacity = (1 - value.abs().clamp(0.0, 1.0));
+
+          // Reduced motion shows a flat, fully-opaque current page instead
+          // of a mid-rotation cube face.
+          if (_reduceMotion) {
+            return Opacity(
+              opacity: value.abs() < 0.5 ? 1.0 : 0.0,
+              child: widget.children[index],
+            );
+          }
 
           return Transform(
             alignment: value < 0 ? Alignment.centerRight : Alignment.centerLeft,
