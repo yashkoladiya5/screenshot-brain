@@ -33,6 +33,7 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
   late AnimationController _snapController;
   late Animation<Offset> _snapAnimation;
   late Animation<double> _angleAnimation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -44,6 +45,12 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -100,6 +107,21 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
       final double endY =
           _dragOffset.dy + (details.velocity.pixelsPerSecond.dy * 0.3);
 
+      if (_reduceMotion) {
+        // Reduced motion dismisses instantly: same callbacks, no flight.
+        final removedIndex = widget.cards.length - _currentCards.length;
+        setState(() {
+          _currentCards.removeLast();
+          _dragOffset = Offset.zero;
+          _dragAngle = 0.0;
+        });
+        widget.onSwipe?.call(removedIndex, isRightSwipe);
+        if (_currentCards.isEmpty) {
+          widget.onStackEmpty?.call();
+        }
+        return;
+      }
+
       _snapAnimation =
           Tween<Offset>(begin: _dragOffset, end: Offset(endX, endY)).animate(
             CurvedAnimation(parent: _snapController, curve: Curves.easeOut),
@@ -113,7 +135,13 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
             CurvedAnimation(parent: _snapController, curve: Curves.easeOut),
           );
 
+      // The swipe-away branch never armed the animation listener, so the
+      // card teleported instead of flying out. Attach it like the snap-back
+      // branch does.
+      _snapController.addListener(_updateSnapState);
       _snapController.forward(from: 0.0).then((_) {
+        _snapController.removeListener(_updateSnapState);
+        if (!mounted) return;
         // Remove the top card (which is the last in the list)
         final removedIndex = widget.cards.length - _currentCards.length;
         setState(() {
@@ -139,6 +167,13 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
         CurvedAnimation(parent: _snapController, curve: Curves.elasticOut),
       );
 
+      if (_reduceMotion) {
+        setState(() {
+          _dragOffset = Offset.zero;
+          _dragAngle = 0.0;
+        });
+        return;
+      }
       _snapController.addListener(_updateSnapState);
       _snapController.forward(from: 0.0).then((_) {
         _snapController.removeListener(_updateSnapState);
@@ -147,6 +182,7 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
   }
 
   void _updateSnapState() {
+    if (!mounted) return;
     setState(() {
       _dragOffset = _snapAnimation.value;
       _dragAngle = _angleAnimation.value;

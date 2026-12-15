@@ -22,6 +22,7 @@ class SbMorphingCardDeck extends StatefulWidget {
 class _SbMorphingCardDeckState extends State<SbMorphingCardDeck> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isSpread = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -33,13 +34,22 @@ class _SbMorphingCardDeckState extends State<SbMorphingCardDeck> with SingleTick
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
   void _toggleDeck() {
-    if (_isSpread) {
+    if (_reduceMotion) {
+      // Reduced motion jumps straight between stacked and fanned.
+      _controller.value = _isSpread ? 0.0 : 1.0;
+    } else if (_isSpread) {
       _controller.reverse();
     } else {
       _controller.forward();
@@ -54,13 +64,31 @@ class _SbMorphingCardDeckState extends State<SbMorphingCardDeck> with SingleTick
     // If there are no cards, return empty
     if (widget.cards.isEmpty) return const SizedBox();
 
-    return GestureDetector(
+    // Non-finite dimensions produced a NaN-sized box and blank deck.
+    final cardWidth = widget.cardWidth.isFinite && widget.cardWidth > 0
+        ? widget.cardWidth
+        : 0.0;
+    final cardHeight = widget.cardHeight.isFinite && widget.cardHeight > 0
+        ? widget.cardHeight
+        : 0.0;
+    final spreadRadius =
+        widget.spreadRadius.isFinite && widget.spreadRadius > 0
+        ? widget.spreadRadius
+        : 0.0;
+
+    return Semantics(
+      button: true,
+      expanded: _isSpread,
+      label: 'Card deck, ${widget.cards.length} cards',
+      excludeSemantics: true,
+      onTap: _toggleDeck,
+      child: GestureDetector(
       onTap: _toggleDeck,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
         // The container needs to be wide/tall enough to hold the spread cards
-        width: widget.cardWidth + (widget.spreadRadius * 2),
-        height: widget.cardHeight + (widget.spreadRadius * 2),
+        width: cardWidth + (spreadRadius * 2),
+        height: cardHeight + (spreadRadius * 2),
         child: Stack(
           alignment: Alignment.center,
           children: List.generate(widget.cards.length, (index) {
@@ -68,22 +96,22 @@ class _SbMorphingCardDeckState extends State<SbMorphingCardDeck> with SingleTick
             // We want them evenly fanned out in a semi-circle or full circle
             // For a deck of cards, a fan shape (e.g. -45 deg to +45 deg) looks best
             final double fanAngleSpan = math.pi / 2; // 90 degrees total spread
-            
+
             // Calculate the angle for this specific card
             // If length is 1, it just stays at 0. Otherwise, spread evenly.
-            final double normalizedIndex = widget.cards.length > 1 
-                ? (index / (widget.cards.length - 1)) - 0.5 
+            final double normalizedIndex = widget.cards.length > 1
+                ? (index / (widget.cards.length - 1)) - 0.5
                 : 0.0;
-            
+
             final double targetAngle = normalizedIndex * fanAngleSpan;
-            
+
             // We also want them to move out slightly along the Y and X axis to create the fan shape
-            final double targetX = math.sin(targetAngle) * widget.spreadRadius;
-            
+            final double targetX = math.sin(targetAngle) * spreadRadius;
+
             // Cards on the edges should drop down slightly lower than center cards
             // Cosine of 0 is 1 (center card). Cosine of +/- 45 deg is ~0.7.
             // So we invert it: center card stays high, edge cards drop down.
-            final double dropDistance = widget.spreadRadius * 0.5;
+            final double dropDistance = spreadRadius * 0.5;
             final double targetY = (1.0 - math.cos(targetAngle)) * dropDistance;
 
             return AnimatedBuilder(
@@ -91,7 +119,7 @@ class _SbMorphingCardDeckState extends State<SbMorphingCardDeck> with SingleTick
               builder: (context, child) {
                 // We use a spring curve for the spread animation
                 final double curvedValue = Curves.easeOutBack.transform(_controller.value);
-                
+
                 // Interpolate position and rotation
                 final double currentX = targetX * curvedValue;
                 final double currentY = targetY * curvedValue;
@@ -109,8 +137,8 @@ class _SbMorphingCardDeckState extends State<SbMorphingCardDeck> with SingleTick
                     child: Transform.scale(
                       scale: currentScale,
                       child: Container(
-                        width: widget.cardWidth,
-                        height: widget.cardHeight,
+                        width: cardWidth,
+                        height: cardHeight,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16.0),
                           boxShadow: [
@@ -132,6 +160,7 @@ class _SbMorphingCardDeckState extends State<SbMorphingCardDeck> with SingleTick
             );
           }),
         ),
+      ),
       ),
     );
   }

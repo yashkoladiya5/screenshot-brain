@@ -27,6 +27,7 @@ class _SbPhysicsConfettiButtonState extends State<SbPhysicsConfettiButton>
   late AnimationController _controller;
   List<_ConfettiPiece> _pieces = [];
   final math.Random _random = math.Random();
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -38,6 +39,12 @@ class _SbPhysicsConfettiButtonState extends State<SbPhysicsConfettiButton>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -46,7 +53,17 @@ class _SbPhysicsConfettiButtonState extends State<SbPhysicsConfettiButton>
   void _trigger() {
     widget.onPressed();
 
-    _pieces = List.generate(widget.pieceCount, (index) {
+    // A negative piece count made List.generate throw before the action was
+    // ever reported; clamp it and skip the burst entirely under reduced
+    // motion.
+    final count = widget.pieceCount.clamp(0, 400);
+    if (_reduceMotion || count == 0) {
+      _pieces = [];
+      _controller.value = 0.0;
+      return;
+    }
+
+    _pieces = List.generate(count, (index) {
       return _ConfettiPiece(
         xOffset: (_random.nextDouble() * 2 - 1) * 150,
         yOffset: -100 - (_random.nextDouble() * 150),

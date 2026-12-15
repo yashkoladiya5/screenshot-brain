@@ -17,7 +17,8 @@ class Sb3dFoldingCube extends StatefulWidget {
 
 class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  
+  bool _reduceMotion = false;
+
   // Interactive rotation variables
   double _rx = math.pi / 4; // Initial tilt
   double _ry = math.pi / 4; // Initial spin
@@ -30,11 +31,24 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
       vsync: this,
       duration: const Duration(seconds: 2),
     );
-    
+
     // Auto-fold on start
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) _controller.forward();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion shows the folded cube immediately; dragging still
+      // spins it because that gesture is user-driven, not autoplay.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
   }
 
   @override
@@ -49,8 +63,12 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
       _rx += details.delta.dy * 0.01;
     });
   }
-  
+
   void _toggleFold() {
+    if (_reduceMotion) {
+      _controller.value = _controller.value >= 1.0 ? 0.0 : 1.0;
+      return;
+    }
     if (_controller.isCompleted) {
       _controller.reverse();
     } else {
@@ -60,7 +78,11 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    // A negative/NaN size produced a NaN layout box.
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    return Semantics(
+      label: 'Folding cube, double tap to fold or unfold',
+      child: GestureDetector(
       onPanUpdate: _onPanUpdate,
       onDoubleTap: _toggleFold,
       behavior: HitTestBehavior.opaque,
@@ -84,8 +106,8 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
               transform: baseTransform,
               alignment: FractionalOffset.center,
               child: SizedBox(
-                width: widget.size,
-                height: widget.size,
+                width: size,
+                height: size,
                 child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
@@ -99,7 +121,7 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
                     _buildFace(
                       index: 0,
                       transform: Matrix4.identity()
-                        ..translateByDouble(0.0, 0.0, widget.size / 2 * foldProgress, 1.0), 
+                        ..translateByDouble(0.0, 0.0, size / 2 * foldProgress, 1.0), 
                         // It pushes out along Z as it folds to keep the cube centered
                     ),
                     
@@ -107,36 +129,36 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
                     _buildFace(
                       index: 1,
                       transform: Matrix4.identity()
-                        ..translateByDouble(0.0, -widget.size / 2, widget.size / 2 * foldProgress, 1.0) // Move to top edge
+                        ..translateByDouble(0.0, -size / 2, size / 2 * foldProgress, 1.0) // Move to top edge
                         ..rotateX(foldAngle) // Fold it
-                        ..translateByDouble(0.0, widget.size / 2, 0.0, 1.0), // Move pivot back
+                        ..translateByDouble(0.0, size / 2, 0.0, 1.0), // Move pivot back
                     ),
                     
                     // FACE 2: BACK (Folds up from Bottom's bottom edge)
                     _buildFace(
                       index: 2,
                       transform: Matrix4.identity()
-                        ..translateByDouble(0.0, widget.size / 2, widget.size / 2 * foldProgress, 1.0)
+                        ..translateByDouble(0.0, size / 2, size / 2 * foldProgress, 1.0)
                         ..rotateX(-foldAngle)
-                        ..translateByDouble(0.0, -widget.size / 2, 0.0, 1.0),
+                        ..translateByDouble(0.0, -size / 2, 0.0, 1.0),
                     ),
                     
                     // FACE 3: LEFT (Folds up from Bottom's left edge)
                     _buildFace(
                       index: 3,
                       transform: Matrix4.identity()
-                        ..translateByDouble(-widget.size / 2, 0.0, widget.size / 2 * foldProgress, 1.0)
+                        ..translateByDouble(-size / 2, 0.0, size / 2 * foldProgress, 1.0)
                         ..rotateY(-foldAngle)
-                        ..translateByDouble(widget.size / 2, 0.0, 0.0, 1.0),
+                        ..translateByDouble(size / 2, 0.0, 0.0, 1.0),
                     ),
                     
                     // FACE 4: RIGHT (Folds up from Bottom's right edge)
                     _buildFace(
                       index: 4,
                       transform: Matrix4.identity()
-                        ..translateByDouble(widget.size / 2, 0.0, widget.size / 2 * foldProgress, 1.0)
+                        ..translateByDouble(size / 2, 0.0, size / 2 * foldProgress, 1.0)
                         ..rotateY(foldAngle)
-                        ..translateByDouble(-widget.size / 2, 0.0, 0.0, 1.0),
+                        ..translateByDouble(-size / 2, 0.0, 0.0, 1.0),
                     ),
                     
                     // FACE 5: TOP (Chained off the FRONT face)
@@ -144,11 +166,11 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
                     _buildFace(
                       index: 5,
                       transform: Matrix4.identity()
-                        ..translateByDouble(0.0, -widget.size / 2, widget.size / 2 * foldProgress, 1.0) // Anchor to Front's top
+                        ..translateByDouble(0.0, -size / 2, size / 2 * foldProgress, 1.0) // Anchor to Front's top
                         ..rotateX(foldAngle) // First fold (Front)
-                        ..translateByDouble(0.0, -widget.size, 0.0, 1.0) // Move to top edge of Front
+                        ..translateByDouble(0.0, -size, 0.0, 1.0) // Move to top edge of Front
                         ..rotateX(foldAngle) // Second fold (Top)
-                        ..translateByDouble(0.0, widget.size / 2, 0.0, 1.0), // Move pivot
+                        ..translateByDouble(0.0, size / 2, 0.0, 1.0), // Move pivot
                     ),
                   ],
                 ),
@@ -157,6 +179,7 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
           },
         ),
       ),
+      ),
     );
   }
 
@@ -164,7 +187,7 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
     // To make it look like a physical box with shading, we calculate a dynamic lighting shadow
     // based on the face's absolute normal vector relative to a static light source.
     // For simplicity, we just use a hardcoded color shading trick.
-    
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
     final List<Color> shadingColors = [
       Colors.black.withValues(alpha: 0.1), // Bottom
       Colors.black.withValues(alpha: 0.0), // Front
@@ -178,8 +201,8 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
       transform: transform,
       alignment: Alignment.center,
       child: Container(
-        width: widget.size,
-        height: widget.size,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           border: Border.all(color: Colors.black.withValues(alpha: 0.5), width: 1.0),
         ),

@@ -109,6 +109,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
   late AnimationController _controller;
   String _currentChar = ' ';
   String _nextChar = ' ';
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -127,13 +128,34 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion && _controller.isAnimating) {
+      // Reduced motion swaps the glyph without the flap flip.
+      _controller.stop();
+      _controller.value = 0.0;
+      setState(() {
+        _currentChar = _nextChar;
+      });
+    }
+  }
+
+  @override
   void didUpdateWidget(_SplitFlapCharacter oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.character != _nextChar) {
       _currentChar = _nextChar;
       _nextChar = widget.character;
-      _controller.reset();
-      _controller.forward();
+      if (_reduceMotion) {
+        // Land on the final glyph directly; the static top/bottom panels
+        // already render it.
+        _currentChar = _nextChar;
+        _controller.value = 0.0;
+      } else {
+        _controller.reset();
+        _controller.forward();
+      }
     }
   }
 
