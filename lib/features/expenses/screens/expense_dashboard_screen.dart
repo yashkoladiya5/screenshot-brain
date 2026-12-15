@@ -88,6 +88,7 @@ class _ExpenseDashboardScreenState
     setState(() {
       _selectedCategory = null;
       _selectedMonth = null;
+      _showAllRecent = false;
     });
   }
 
@@ -516,18 +517,21 @@ class _ExpenseDashboardScreenState
                 ],
                 if (largest != null) ...[
                   const SizedBox(height: SBSpacing.xxs),
-                  InkWell(
-                    key: const Key('expenseLargestLink'),
-                    borderRadius: BorderRadius.circular(SBRadius.xs),
-                    onTap: () => _searchFor(largest.merchantDisplay),
-                    child: Text(
-                      'Largest ${largest.merchantDisplay} · '
-                      '${largest.amountDisplay}',
-                      key: const Key('expenseLargest'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                  Tooltip(
+                    message: 'Search ${largest.merchantDisplay}',
+                    child: InkWell(
+                      key: const Key('expenseLargestLink'),
+                      borderRadius: BorderRadius.circular(SBRadius.xs),
+                      onTap: () => _searchFor(largest.merchantDisplay),
+                      child: Text(
+                        'Largest ${largest.merchantDisplay} · '
+                        '${largest.amountDisplay}',
+                        key: const Key('expenseLargest'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
@@ -591,20 +595,24 @@ class _ExpenseDashboardScreenState
                       ),
                     ),
                     if (delta != null)
-                      InkWell(
-                        key: const Key('expenseMonthlyDeltaLink'),
-                        borderRadius: BorderRadius.circular(SBRadius.xs),
-                        onTap: () => setState(() => _selectedMonth = lastMonth),
-                        child: Text(
-                          '${delta >= 0 ? '+' : ''}'
-                          '${delta.toStringAsFixed(0)}% vs last month',
-                          key: const Key('expenseMonthlyDelta'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: delta <= 0
-                                ? success
-                                : theme.colorScheme.error,
+                      Tooltip(
+                        message: 'Filter by last month',
+                        child: InkWell(
+                          key: const Key('expenseMonthlyDeltaLink'),
+                          borderRadius: BorderRadius.circular(SBRadius.xs),
+                          onTap: () =>
+                              setState(() => _selectedMonth = lastMonth),
+                          child: Text(
+                            '${delta >= 0 ? '+' : ''}'
+                            '${delta.toStringAsFixed(0)}% vs last month',
+                            key: const Key('expenseMonthlyDelta'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: delta <= 0
+                                  ? success
+                                  : theme.colorScheme.error,
+                            ),
                           ),
                         ),
                       ),
@@ -736,6 +744,7 @@ class _ExpenseDashboardScreenState
   /// Fills the in-memory search with [query], moving the caret to the end so
   /// the keyboard keeps editing instead of inserting before the text.
   void _searchFor(String query) {
+    _showAllRecent = false;
     _searchController.text = query;
     _searchController.selection = TextSelection.collapsed(offset: query.length);
     ref.read(expenseSearchQueryProvider.notifier).state = query;
@@ -1318,10 +1327,13 @@ class _ExpenseDashboardScreenState
         if (hasMore)
           Align(
             alignment: Alignment.center,
-            child: TextButton(
-              key: const Key('showAllRecentExpenses'),
-              onPressed: () => setState(() => _showAllRecent = true),
-              child: Text('Show all (${recent.length})'),
+            child: Tooltip(
+              message: 'Show every matching expense',
+              child: TextButton(
+                key: const Key('showAllRecentExpenses'),
+                onPressed: () => setState(() => _showAllRecent = true),
+                child: Text('Show all (${recent.length})'),
+              ),
             ),
           ),
       ],
