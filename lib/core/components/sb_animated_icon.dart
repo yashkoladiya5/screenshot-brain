@@ -24,10 +24,18 @@ class SbAnimatedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Motion-reduced settings get an instant swap instead of a pop.
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final effectiveDuration = reduceMotion
+        ? Duration.zero
+        : (duration.isNegative ? Duration.zero : duration);
+
     return Semantics(
-      label: semanticLabel ?? (isSelected ? 'Selected' : 'Not selected'),
+      label: semanticLabel ?? 'Icon',
+      selected: isSelected,
+      button: true,
       child: AnimatedSwitcher(
-        duration: duration,
+        duration: effectiveDuration,
         switchInCurve: curve,
         switchOutCurve: curve,
         transitionBuilder: (Widget child, Animation<double> animation) {

@@ -30,6 +30,7 @@ class _SbAnimatedBookFlipState extends State<SbAnimatedBookFlip>
   late Animation<double> _flipAnimation;
 
   bool _isFlippingForward = true;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -59,34 +60,69 @@ class _SbAnimatedBookFlipState extends State<SbAnimatedBookFlip>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion && _flipController.isAnimating) {
+      // Complete the in-flight flip without animation; the status listener
+      // applies the pending page change.
+      _flipController.value = 1.0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(SbAnimatedBookFlip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_currentPageIndex >= widget.pages.length) {
+      // The caller shrank the page list; keep the index valid or the next
+      // build throws a RangeError.
+      setState(() {
+        _currentPageIndex = widget.pages.length - 1;
+        _isFlippingForward = true;
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _flipController.dispose();
     super.dispose();
   }
 
   void _nextPage() {
-    if (_currentPageIndex < widget.pages.length - 1 &&
-        !_flipController.isAnimating) {
-      setState(() {
-        _isFlippingForward = true;
-      });
-      _flipController.forward(from: 0.0);
+    if (_currentPageIndex >= widget.pages.length - 1 ||
+        _flipController.isAnimating) {
+      return;
     }
+    if (_reduceMotion) {
+      setState(() => _currentPageIndex++);
+      return;
+    }
+    setState(() {
+      _isFlippingForward = true;
+    });
+    _flipController.forward(from: 0.0);
   }
 
   void _previousPage() {
-    if (_currentPageIndex > 0 && !_flipController.isAnimating) {
-      setState(() {
-        _isFlippingForward = false;
-      });
-      _flipController.forward(from: 0.0);
+    if (_currentPageIndex <= 0 || _flipController.isAnimating) {
+      return;
     }
+    if (_reduceMotion) {
+      setState(() => _currentPageIndex--);
+      return;
+    }
+    setState(() {
+      _isFlippingForward = false;
+    });
+    _flipController.forward(from: 0.0);
   }
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'Book, swipe left or right to flip pages',
+      value: 'Page ${_currentPageIndex + 1} of ${widget.pages.length}',
       child: GestureDetector(
         onHorizontalDragEnd: (details) {
           // primaryVelocity is nullable for synthetic drags (tests, some

@@ -35,6 +35,7 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   int? _hoveredIndex;
+  bool _reduceMotion = false;
 
   static Duration _safeDuration(Duration value) =>
       value <= Duration.zero ? const Duration(milliseconds: 1) : value;
@@ -57,6 +58,18 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
       duration: _safeDuration(widget.animationDuration),
     );
     _controller.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion renders the completed chart immediately.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
   }
 
   @override

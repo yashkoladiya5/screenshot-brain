@@ -25,13 +25,20 @@ class SbAnimatedRatingFace extends StatefulWidget {
 
 class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
   double _currentRating = 0.5;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
     _currentRating = widget.rating.isFinite
-        ? widget.rating.clamp(0.0, 1.0)
+        ? widget.rating.clamp(0.0, 1.0).toDouble()
         : 0.5;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -39,7 +46,7 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.rating != widget.rating && widget.onRatingChanged == null) {
       _currentRating = widget.rating.isFinite
-          ? widget.rating.clamp(0.0, 1.0)
+          ? widget.rating.clamp(0.0, 1.0).toDouble()
           : 0.5;
     }
   }
@@ -47,19 +54,21 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
   void _handlePanUpdate(DragUpdateDetails details) {
     if (widget.onRatingChanged == null) return;
 
-    // Convert horizontal drag to rating (0.0 to 1.0)
+    // Convert horizontal drag to rating (0.0 to 1.0). Scale sensitivity by
+    // the face width so a full-width drag always covers the whole scale,
+    // instead of a fixed step that felt slow on large faces.
     final double dx = details.delta.dx;
-    final double sensitivity = 0.005;
+    final double faceWidth = widget.size.isFinite && widget.size > 0
+        ? widget.size
+        : 200.0;
+    final double sensitivity = 1.0 / faceWidth;
 
-    setState(() {
-      _currentRating = (_currentRating + (dx * sensitivity)).clamp(0.0, 1.0);
-    });
-
-    widget.onRatingChanged!(_currentRating);
+    _setRating(_currentRating + (dx * sensitivity));
   }
 
   void _setRating(double next) {
-    final clamped = next.clamp(0.0, 1.0);
+    final clamped = next.isFinite ? next.clamp(0.0, 1.0).toDouble() : _currentRating;
+    if (clamped == _currentRating) return;
     setState(() {
       _currentRating = clamped;
     });
@@ -89,8 +98,8 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
           height: size,
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: _currentRating, end: _currentRating),
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutBack,
+            duration: _reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+            curve: _reduceMotion ? Curves.linear : Curves.easeOutBack,
             builder: (context, ratingVal, child) {
               // Interpolate color from Red (0) -> Yellow (0.5) -> Green (1)
               Color faceColor = widget.baseColor;

@@ -34,9 +34,11 @@ class TimelineItem {
 
 class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  
+
   // We will animate the progress line drawing itself downwards
   late Animation<double> _lineProgress;
+
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -55,6 +57,33 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion shows the finished timeline immediately.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(SbAnimatedTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(widget.items, oldWidget.items) &&
+        widget.items.length != oldWidget.items.length) {
+      // The milestone list changed: replay the drawing animation so nodes
+      // re-enter, or snap to completion under reduced motion.
+      if (_reduceMotion) {
+        _controller.value = 1.0;
+      } else {
+        _controller.forward(from: 0.0);
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -62,28 +91,39 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+    final iconDuration = _reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
+    final contentDuration = _reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 400);
+    final items = widget.items;
+
     return AnimatedBuilder(
       animation: _lineProgress,
       builder: (context, child) {
         return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: widget.items.length,
+          itemCount: items.length,
           itemBuilder: (context, index) {
-            final item = widget.items[index];
-            final isLast = index == widget.items.length - 1;
+            final item = items[index];
+            final isLast = index == items.length - 1;
 
             // Calculate when this specific item's node should appear in the overall timeline animation
             // E.g., if there are 4 items, item 0 appears at 0%, item 1 at 33%, item 2 at 66%, item 3 at 100%
-            final double itemTimeSegment = widget.items.length > 1 ? index / (widget.items.length - 1) : 1.0;
-            
+            final double itemTimeSegment = items.length > 1 ? index / (items.length - 1) : 1.0;
+
             // Has the drawing line reached this node yet?
-            final bool hasLineReached = _lineProgress.value >= itemTimeSegment;
+            final bool hasLineReached = _reduceMotion || _lineProgress.value >= itemTimeSegment;
 
             // If the item is marked completed data-wise, AND the animation has reached it
             final bool isActive = item.isCompleted && hasLineReached;
 
-            return IntrinsicHeight(
+            return Semantics(
+              label: '${item.title}. ${item.subtitle}',
+              value: isActive ? 'Completed' : 'Pending',
+              child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -95,7 +135,7 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                         // The Node Icon
                         AnimatedScale(
                           scale: hasLineReached ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 300),
+                          duration: iconDuration,
                           curve: Curves.elasticOut,
                           child: Container(
                             width: widget.iconSize,
@@ -125,10 +165,10 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                             child: LayoutBuilder(
                               builder: (context, constraints) {
                                 // Determine how much of THIS specific line segment should be drawn based on global progress
-                                final double nextItemTimeSegment = (index + 1) / (widget.items.length - 1);
-                                
+                                final double nextItemTimeSegment = (index + 1) / (items.length - 1);
+
                                 double segmentProgress = 0.0;
-                                if (_lineProgress.value >= nextItemTimeSegment) {
+                                if (_reduceMotion || _lineProgress.value >= nextItemTimeSegment) {
                                   segmentProgress = 1.0; // Fully drawn
                                 } else if (_lineProgress.value > itemTimeSegment) {
                                   // Partially drawn
@@ -143,7 +183,7 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                                     progress: segmentProgress,
                                     activeColor: widget.activeColor,
                                     inactiveColor: widget.inactiveColor.withValues(alpha: 0.2),
-                                    isActive: isActive && widget.items[index+1].isCompleted,
+                                    isActive: isActive && items[index+1].isCompleted,
                                   ),
                                 );
                               },
@@ -159,10 +199,10 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                       padding: const EdgeInsets.only(bottom: 24.0, right: 16.0),
                       child: AnimatedOpacity(
                         opacity: hasLineReached ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 400),
+                        duration: contentDuration,
                         child: AnimatedSlide(
                           offset: hasLineReached ? Offset.zero : const Offset(0.1, 0),
-                          duration: const Duration(milliseconds: 400),
+                          duration: contentDuration,
                           curve: Curves.easeOutCubic,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,6 +230,7 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                     ),
                   ),
                 ],
+              ),
               ),
             );
           },
