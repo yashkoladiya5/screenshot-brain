@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class SbAnimatedToastMessage extends StatefulWidget {
@@ -111,20 +113,36 @@ class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage>
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
+  bool _dismissed = false;
+  Timer? _holdTimer;
+
+  /// Fires the single dismissal callback; taps and the timed sequence can
+  /// race, and the overlay must only be removed once.
+  void _finish() {
+    if (_dismissed || !mounted) return;
+    _dismissed = true;
+    widget.onDismissed();
+  }
+
   Future<void> _playSequence() async {
     // 1. Animate in (reduced motion lands straight on the visible frame)
     await _controller.animateTo(0.6);
+    if (!mounted || _dismissed) return;
 
-    // 2. Wait for display duration; a negative duration waited forever-ish,
-    // so clamp it to something sane.
+    // 2. Hold for the display duration. A cancellable timer is used instead
+    // of Future.delayed so a tap-dismiss does not leave the hold pending
+    // (the overlay entry used to keep its state and timer alive for the
+    // full hold even after being dismissed).
     final hold = widget.displayDuration.isNegative
         ? const Duration(seconds: 1)
         : widget.displayDuration;
-    await Future.delayed(hold);
+    _holdTimer = Timer(hold, () {
+      if (!mounted || _dismissed) return;
+      _animateOut();
+    });
+  }
 
-    // 3. Ensure we are still mounted before animating out
-    if (!mounted) return;
-    // Animate out (fade and slide up slightly)
+  Future<void> _animateOut() async {
     if (_reduceMotion) {
       _controller.value = 1.0;
     } else {
@@ -132,24 +150,29 @@ class _SbAnimatedToastMessageState extends State<SbAnimatedToastMessage>
     }
     // The route can be popped while the exit animation runs; calling
     // onDismissed then would mutate a dead element tree.
-    if (!mounted) return;
-    widget.onDismissed();
+    _finish();
   }
 
   /// A tap anywhere on the toast finishes the sequence early so users are
-  /// never stuck waiting out the full hold time.
+  /// never stuck waiting out the full hold time. The old implementation
+  /// animated out but never reported the dismissal, leaving the overlay
+  /// entry alive until the original hold expired.
   void _dismissNow() {
-    if (!mounted) return;
-    _controller.animateTo(
-      1.0,
-      duration: _reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 240),
-    );
+    if (!mounted || _dismissed) return;
+    _holdTimer?.cancel();
+    _controller
+        .animateTo(
+          1.0,
+          duration: _reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 240),
+        )
+        .then((_) => _finish());
   }
 
   @override
   void dispose() {
+    _holdTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
