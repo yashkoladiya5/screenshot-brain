@@ -1263,7 +1263,10 @@ class _ExpenseDashboardScreenState
                         size: SBSizes.iconSm,
                       ),
                     ),
-                    onDeleted: () => setState(() => _selectedCategory = null),
+                    onDeleted: () => setState(() {
+                      _selectedCategory = null;
+                      _showAllRecent = false;
+                    }),
                   ),
                 if (_selectedMonth != null)
                   InputChip(
@@ -1277,7 +1280,10 @@ class _ExpenseDashboardScreenState
                         size: SBSizes.iconSm,
                       ),
                     ),
-                    onDeleted: () => setState(() => _selectedMonth = null),
+                    onDeleted: () => setState(() {
+                      _selectedMonth = null;
+                      _showAllRecent = false;
+                    }),
                   ),
               ],
             ),
