@@ -36,11 +36,25 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
       duration: const Duration(milliseconds: 600),
     );
 
+    // Armed up front: the listener below reads it on every tick and a
+    // stray controller tick before the first pan end used to hit a
+    // LateInitializationError.
+    _springAnimation = Tween<double>(begin: 0.0, end: 0.0).animate(
+      CurvedAnimation(parent: _springController, curve: Curves.easeOutCubic),
+    );
+
     _springController.addListener(() {
+      if (!mounted) return;
       setState(() {
         _currentAngle = _springAnimation.value;
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -65,6 +79,7 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
 
   void _onPanEnd(DragEndDetails details) {
     // When released, we want to snap to the nearest item perfectly
+    if (widget.items.isEmpty) return;
 
     // The angle difference between each item
     final double anglePerItem = (math.pi * 2) / widget.items.length;
@@ -94,16 +109,12 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
     _springController.forward(from: 0.0);
   }
 
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-  }
-
   @override
   Widget build(BuildContext context) {
     final int itemCount = widget.items.length;
+    if (itemCount == 0) {
+      return const SizedBox.shrink();
+    }
     final double anglePerItem = (math.pi * 2) / itemCount;
 
     // We apply a Z-index approximation. Flutter Stack renders back-to-front,
@@ -155,7 +166,10 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
       );
     })..sort((a, b) => a.depth.compareTo(b.depth));
 
-    return GestureDetector(
+    return Semantics(
+      container: true,
+      label: 'Rotating carousel, ${widget.items.length} items. Swipe to spin.',
+      child: GestureDetector(
       onPanStart: _onPanStart,
       onPanUpdate: _onPanUpdate,
       onPanEnd: _onPanEnd,
@@ -196,6 +210,7 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
             }).toList(),
           ),
         ),
+      ),
       ),
     );
   }

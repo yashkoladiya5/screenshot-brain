@@ -49,8 +49,8 @@ void main() {
     await tester.pumpWidget(
       _host(
         const SbLiquidSwipePage(
-          child: ColoredBox(color: Colors.red, child: Text('TOP PAGE')),
           nextChild: ColoredBox(color: Colors.blue, child: Text('BOTTOM')),
+          child: ColoredBox(color: Colors.red, child: Text('TOP PAGE')),
         ),
       ),
     );
@@ -64,8 +64,8 @@ void main() {
     await tester.pumpWidget(
       _host(
         const SbLiquidSwipePage(
-          child: ColoredBox(color: Colors.red, child: Text('TOP PAGE')),
           nextChild: ColoredBox(color: Colors.blue, child: Text('BOTTOM')),
+          child: ColoredBox(color: Colors.red, child: Text('TOP PAGE')),
         ),
       ),
     );
