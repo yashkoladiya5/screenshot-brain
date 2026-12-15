@@ -49,27 +49,42 @@ class _SbNeomorphismButtonState extends State<SbNeomorphismButton> {
   Widget build(BuildContext context) {
     // Generate light and dark shadow colors based on the background color
     // A true neomorphic design requires a very specific color math to look physical
-    
+
     // Convert to HSL for safer lightness manipulation
     final HSLColor hsl = HSLColor.fromColor(widget.backgroundColor);
-    
+
+    // Non-finite geometry produced NaN shadows and a blank button.
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final depth = widget.depth.isFinite ? widget.depth.clamp(0.0, 40.0) : 0.0;
+    final radius = widget.borderRadius.isFinite
+        ? widget.borderRadius.clamp(0.0, size / 2)
+        : 0.0;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
     // Light shadow (highlight) is lighter than base
     final Color lightShadow = hsl.withLightness((hsl.lightness + 0.15).clamp(0.0, 1.0)).toColor();
     // Dark shadow is darker than base
     final Color darkShadow = hsl.withLightness((hsl.lightness - 0.15).clamp(0.0, 1.0)).toColor();
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: 'Button',
+      excludeSemantics: true,
+      onTap: widget.onPressed,
+      child: GestureDetector(
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
       onTapCancel: _onTapCancel,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 150),
         curve: Curves.easeOutCubic,
-        width: widget.size,
-        height: widget.size,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: widget.backgroundColor,
-          borderRadius: BorderRadius.circular(widget.borderRadius),
+          borderRadius: BorderRadius.circular(radius),
           // The magic of neomorphism happens here in the shadows
           boxShadow: _isPressed
               ? [
@@ -77,33 +92,33 @@ class _SbNeomorphismButtonState extends State<SbNeomorphismButton> {
                   // but we can approximate a "flat" pressed state by dropping the outer shadows and adding a slight dark border/inner glow)
                   BoxShadow(
                     color: darkShadow.withValues(alpha: 0.5),
-                    offset: Offset(widget.depth / 2, widget.depth / 2),
-                    blurRadius: widget.depth,
+                    offset: Offset(depth / 2, depth / 2),
+                    blurRadius: depth,
                   ),
                   BoxShadow(
                     color: Colors.transparent, // Flutter doesn't natively support inset shadows easily
-                    offset: Offset(-widget.depth / 2, -widget.depth / 2),
-                    blurRadius: widget.depth,
+                    offset: Offset(-depth / 2, -depth / 2),
+                    blurRadius: depth,
                   ),
                 ]
               : [
                   // Extruded effect when not pressed
                   BoxShadow(
                     color: darkShadow,
-                    offset: Offset(widget.depth, widget.depth),
-                    blurRadius: widget.depth * 2,
+                    offset: Offset(depth, depth),
+                    blurRadius: depth * 2,
                   ),
                   BoxShadow(
                     color: lightShadow,
-                    offset: Offset(-widget.depth, -widget.depth),
-                    blurRadius: widget.depth * 2,
+                    offset: Offset(-depth, -depth),
+                    blurRadius: depth * 2,
                   ),
                 ],
           // Apply a subtle gradient to enhance the 3D bulge
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: _isPressed 
+            colors: _isPressed
               ? [
                   darkShadow.withValues(alpha: 0.1),
                   lightShadow.withValues(alpha: 0.1),
@@ -116,13 +131,14 @@ class _SbNeomorphismButtonState extends State<SbNeomorphismButton> {
         ),
         // Translate slightly when pressed to sell the physical push
         transform: Matrix4.translationValues(
-          _isPressed ? widget.depth / 4 : 0.0, 
-          _isPressed ? widget.depth / 4 : 0.0, 
+          _isPressed ? depth / 4 : 0.0,
+          _isPressed ? depth / 4 : 0.0,
           0.0
         ),
         child: Center(
           child: widget.child,
         ),
+      ),
       ),
     );
   }

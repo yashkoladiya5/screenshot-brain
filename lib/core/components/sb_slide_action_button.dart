@@ -27,6 +27,7 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
   late AnimationController _resetController;
   double _dragPosition = 0.0;
   bool _isCompleted = false;
+  bool _reduceMotion = false;
   double _resetStart = 0.0;
   final double _thumbSize = 56.0;
 
@@ -38,12 +39,19 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
       duration: const Duration(milliseconds: 300),
     );
     _resetController.addListener(() {
+      if (!mounted) return;
       setState(() {
         // Lerp from a captured start: multiplying the live value each tick
         // compounded the easing and made an interrupted reset jump.
         _dragPosition = _resetStart * (1 - _resetController.value);
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -73,9 +81,15 @@ class _SbSlideActionButtonState extends State<SbSlideActionButton>
     if (maxDrag > 0 && _dragPosition >= maxDrag - 10) {
       _complete(maxDrag);
     } else {
-      // Reset
+      // Reset (reduced motion snaps back instantly)
       _resetStart = _dragPosition;
-      _resetController.forward(from: 0.0);
+      if (_reduceMotion) {
+        setState(() {
+          _dragPosition = 0.0;
+        });
+      } else {
+        _resetController.forward(from: 0.0);
+      }
     }
   }
 

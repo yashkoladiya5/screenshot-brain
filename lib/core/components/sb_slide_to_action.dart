@@ -33,6 +33,7 @@ class _SbSlideToActionState extends State<SbSlideToAction>
     with SingleTickerProviderStateMixin {
   double _dragPosition = 0.0;
   bool _isCompleted = false;
+  bool _reduceMotion = false;
   late AnimationController _springController;
   late Animation<double> _springAnimation;
 
@@ -44,11 +45,24 @@ class _SbSlideToActionState extends State<SbSlideToAction>
       duration: const Duration(milliseconds: 300),
     );
 
+    // Armed before first use so the controller listener can never read an
+    // uninitialized animation.
+    _springAnimation = Tween<double>(begin: 0.0, end: 0.0).animate(
+      CurvedAnimation(parent: _springController, curve: Curves.easeOutCubic),
+    );
+
     _springController.addListener(() {
+      if (!mounted) return;
       setState(() {
         _dragPosition = _springAnimation.value;
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -90,6 +104,16 @@ class _SbSlideToActionState extends State<SbSlideToAction>
 
     // If dragged past 80%, complete it
     if (_dragPosition > maxDrag * 0.8) {
+      if (_reduceMotion) {
+        // Land the thumb at the end and report completion immediately.
+        setState(() {
+          _dragPosition = maxDrag;
+          _isCompleted = true;
+        });
+        widget.onActionCompleted();
+        return;
+      }
+
       _springAnimation = Tween<double>(begin: _dragPosition, end: maxDrag)
           .animate(
             CurvedAnimation(
@@ -99,12 +123,21 @@ class _SbSlideToActionState extends State<SbSlideToAction>
           );
 
       _springController.forward(from: 0.0).then((_) {
+        // The screen can be popped while the thumb slides; completing then
+        // would call a callback on a dead element tree.
+        if (!mounted) return;
         setState(() {
           _isCompleted = true;
         });
         widget.onActionCompleted();
       });
     } else {
+      if (_reduceMotion) {
+        setState(() {
+          _dragPosition = 0.0;
+        });
+        return;
+      }
       // Snap back to zero
       _springAnimation = Tween<double>(begin: _dragPosition, end: 0.0).animate(
         CurvedAnimation(parent: _springController, curve: Curves.elasticOut),

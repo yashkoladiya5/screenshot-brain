@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
+import '../theme/theme_extensions.dart';
 
 enum SbPasswordStrength { none, weak, fair, good, strong }
 
@@ -31,22 +32,24 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
   @override
   void initState() {
     super.initState();
-    _calculateStrength(widget.password);
+    // No setState during init: the field is computed directly before the
+    // first build instead.
+    _strength = _evaluate(widget.password);
   }
 
   @override
   void didUpdateWidget(SbPasswordStrengthMeter oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.password != oldWidget.password) {
-      _calculateStrength(widget.password);
+      final next = _evaluate(widget.password);
+      if (next != _strength) {
+        setState(() => _strength = next);
+      }
     }
   }
 
-  void _calculateStrength(String password) {
-    if (password.isEmpty) {
-      setState(() => _strength = SbPasswordStrength.none);
-      return;
-    }
+  SbPasswordStrength _evaluate(String password) {
+    if (password.isEmpty) return SbPasswordStrength.none;
 
     int score = 0;
 
@@ -59,36 +62,26 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
     if (widget.requireNumbers && RegExp(r'[0-9]').hasMatch(password)) score++;
     if (widget.requireSpecialChars && RegExp(r'[!@#\$&*~%]').hasMatch(password)) score++;
 
-    SbPasswordStrength newStrength;
-    if (score <= 1) {
-      newStrength = SbPasswordStrength.weak;
-    } else if (score == 2 || score == 3) {
-      newStrength = SbPasswordStrength.fair;
-    } else if (score == 4) {
-      newStrength = SbPasswordStrength.good;
-    } else {
-      newStrength = SbPasswordStrength.strong;
-    }
-
-    if (newStrength != _strength) {
-      setState(() {
-        _strength = newStrength;
-      });
-    }
+    if (score <= 1) return SbPasswordStrength.weak;
+    if (score <= 3) return SbPasswordStrength.fair;
+    if (score == 4) return SbPasswordStrength.good;
+    return SbPasswordStrength.strong;
   }
 
-  Color _getStrengthColor() {
+  Color _getStrengthColor(BuildContext context) {
     switch (_strength) {
       case SbPasswordStrength.none:
         return Colors.transparent;
+      // Fixed shade-400 palette ignored dark mode entirely; the semantic
+      // warning/error/success tones read correctly in both themes.
       case SbPasswordStrength.weak:
-        return Colors.red.shade400;
+        return Theme.of(context).colorScheme.error;
       case SbPasswordStrength.fair:
-        return Colors.orange.shade400;
+        return context.sb.warning;
       case SbPasswordStrength.good:
-        return Colors.blue.shade400;
+        return Theme.of(context).colorScheme.primary;
       case SbPasswordStrength.strong:
-        return Colors.green.shade400;
+        return context.sb.success;
     }
   }
 
@@ -121,9 +114,21 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final inactive = theme.colorScheme.surfaceContainerHighest;
-    final activeColor = _getStrengthColor();
+    final activeColor = _getStrengthColor(context);
+    final label = _getStrengthLabel();
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final animationDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
 
-    return SizedBox(
+    // The bars are purely visual; without a live region the strength state
+    // is silent for screen-reader users typing a password.
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: label.isEmpty ? 'Password strength: empty' : 'Password strength: $label',
+      excludeSemantics: true,
+      child: SizedBox(
       width: widget.width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,9 +145,9 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
                 ),
               ),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
+                duration: animationDuration,
                 child: Text(
-                  _getStrengthLabel(),
+                  label,
                   key: ValueKey<SbPasswordStrength>(_strength),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: activeColor,
@@ -157,14 +162,14 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
             children: List.generate(4, (index) {
               final threshold = (index + 1) * 0.25;
               final currentPct = _getStrengthPercentage();
-              
+
               return Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
                     right: index < 3 ? SBSpacing.xs : 0,
                   ),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                    duration: animationDuration,
                     curve: Curves.easeOutCubic,
                     height: 4.0,
                     decoration: BoxDecoration(
@@ -177,6 +182,7 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
             }),
           ),
         ],
+      ),
       ),
     );
   }

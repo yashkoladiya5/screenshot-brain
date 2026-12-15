@@ -29,6 +29,7 @@ class SbMagneticSlider extends StatefulWidget {
 class _SbMagneticSliderState extends State<SbMagneticSlider>
     with TickerProviderStateMixin {
   late AnimationController _springController;
+  bool _reduceMotion = false;
 
   double _dragVelocity = 0.0;
   double _lastDragPosition = 0.0;
@@ -44,10 +45,17 @@ class _SbMagneticSliderState extends State<SbMagneticSlider>
       duration: const Duration(milliseconds: 500),
     );
     _springController.addListener(() {
+      if (!mounted) return;
       setState(() {
         _magneticPull = _springController.value * _dragVelocity * 10.0;
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -60,8 +68,9 @@ class _SbMagneticSliderState extends State<SbMagneticSlider>
     if (!maxWidth.isFinite || maxWidth <= 0 || !dx.isFinite) return;
     double newValue = (dx / maxWidth).clamp(0.0, 1.0);
 
+    // Reduced motion keeps the track rigid: no velocity-based stretch.
     final int currentTime = DateTime.now().millisecondsSinceEpoch;
-    if (_lastDragTime > 0) {
+    if (!_reduceMotion && _lastDragTime > 0) {
       final double deltaDistance = dx - _lastDragPosition;
       final int deltaTime = currentTime - _lastDragTime;
 
@@ -97,6 +106,15 @@ class _SbMagneticSliderState extends State<SbMagneticSlider>
       _isDragging = false;
       _lastDragTime = 0;
     });
+
+    if (_reduceMotion) {
+      // Settle the rubber band instantly instead of springing.
+      _springController.stop();
+      setState(() {
+        _magneticPull = 0.0;
+      });
+      return;
+    }
 
     // Spring back to normal shape
     _springController.value = 1.0;

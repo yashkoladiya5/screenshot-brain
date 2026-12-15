@@ -34,7 +34,7 @@ class SbBottomNavBarItem {
       );
 
       activeIconWidget = Badge(
-        label: Text(badgeText!),
+        label: Text(badgeText),
         backgroundColor: colorScheme.error,
         textColor: colorScheme.onError,
         child: activeIconWidget,
