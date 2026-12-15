@@ -76,11 +76,13 @@ class SbRadio<T> extends StatelessWidget {
             horizontal: SBSpacing.sm,
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            // A flex child inside a min-size Row asserts under unbounded
+            // width; the labelled row fills its parent and the text expands.
+            mainAxisSize: MainAxisSize.max,
             children: [
               radio,
               const SizedBox(width: SBSpacing.sm),
-              Flexible(
+              Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
