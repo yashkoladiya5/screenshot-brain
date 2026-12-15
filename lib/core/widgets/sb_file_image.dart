@@ -29,6 +29,7 @@ class SbFileImage extends StatelessWidget {
     this.semanticLabel,
     this.errorBuilder,
     this.placeholderIcon = Icons.image_outlined,
+    this.filterQuality = FilterQuality.low,
   });
 
   /// Absolute path of the image on disk.
@@ -51,18 +52,29 @@ class SbFileImage extends StatelessWidget {
 
   /// Custom failure treatment; defaults to the shared broken-image block.
   final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
-
   /// Glyph shown inside the skeleton while the file decodes.
   final IconData placeholderIcon;
+
+  /// Decode/paint quality; defaults to low because these are usually
+  /// downscaled thumbnails where bilinear filtering is wasted work.
+  final FilterQuality filterQuality;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     Widget image = Image(
-      image: ResizeImage(FileImage(File(path)), width: decodeWidth),
+      image: ResizeImage(
+        FileImage(File(path)),
+        width: decodeWidth,
+        // Ask the codec for a cheap downscale instead of filtering a
+        // full-resolution bitmap on every paint.
+        allowUpscaling: false,
+      ),
       fit: fit,
       width: width,
       height: height,
+      filterQuality: filterQuality,
       // A missing file, a revoked sandbox or a zero-byte capture all land in
       // errorBuilder; the shared treatment keeps them recognisable.
       errorBuilder:
@@ -86,7 +98,10 @@ class SbFileImage extends StatelessWidget {
             ),
             AnimatedOpacity(
               opacity: frame == null ? 0 : 1,
-              duration: const Duration(milliseconds: 180),
+              // Reduced motion shows the decoded frame without the fade.
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
               curve: Curves.easeOut,
               child: child,
             ),

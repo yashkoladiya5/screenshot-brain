@@ -152,6 +152,31 @@ void main() {
       );
       expect(invalidTheme!.themeMode, ThemeMode.system);
     });
+
+    test('scan interval is clamped to a sane 1..168 hour window', () {
+      // A negative interval used to schedule a scan in the past on every
+      // resume; an absurd one built a multi-year Duration.
+      expect(
+        decodeAppSettings(jsonEncode({'scanIntervalHours': -5}))!
+            .scanIntervalHours,
+        1,
+      );
+      expect(
+        decodeAppSettings(jsonEncode({'scanIntervalHours': 0}))!
+            .scanIntervalHours,
+        1,
+      );
+      expect(
+        decodeAppSettings(jsonEncode({'scanIntervalHours': 100000}))!
+            .scanIntervalHours,
+        168,
+      );
+      expect(
+        decodeAppSettings(jsonEncode({'scanIntervalHours': 12}))!
+            .scanIntervalHours,
+        12,
+      );
+    });
   });
 
   group('startup settings store', () {

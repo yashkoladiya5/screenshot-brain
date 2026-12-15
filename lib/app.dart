@@ -101,9 +101,11 @@ AppSettings? decodeAppSettings(String raw) {
           : false,
       // `num.toInt()` throws on Infinity (a JSON file can carry `1e400`)
       // and a huge value would build an absurd scheduler Duration; fall back
-      // to the shipped default for anything non-finite.
+      // to the shipped default for anything non-finite. Values outside a
+      // sane 1..168h window (a negative interval scheduled a scan in the
+      // past every resume) are clamped instead of trusted.
       scanIntervalHours: switch (decoded['scanIntervalHours']) {
-        final num hours when hours.isFinite => hours.toInt(),
+        final num hours when hours.isFinite => hours.toInt().clamp(1, 168),
         _ => 24,
       },
       themeMode: _themeModeFromName(decoded['themeMode']) ?? ThemeMode.system,
@@ -211,12 +213,20 @@ class _ScreenshotBrainAppState extends ConsumerState<ScreenshotBrainApp> {
   }
 
   Future<void> _runAutoScan() async {
-    // Hydrate the settings first. The restore runs asynchronously behind the
-    // persistence seam, and the cadence gate must see the user's stored
-    // enabled flag — not the in-memory defaults — before deciding to scan.
-    await ref.read(settingsProvider.notifier).load();
-    if (!mounted) return;
-    await ref.read(scanScreenshotsProvider.notifier).scanIfDue();
+    try {
+      // Hydrate the settings first. The restore runs asynchronously behind
+      // the persistence seam, and the cadence gate must see the user's
+      // stored enabled flag — not the in-memory defaults — before deciding
+      // to scan.
+      await ref.read(settingsProvider.notifier).load();
+      if (!mounted) return;
+      await ref.read(scanScreenshotsProvider.notifier).scanIfDue();
+    } catch (error, stack) {
+      // Auto-scan runs unattended: a settings read or scan failure must be
+      // logged, never escape as an uncaught async error on resume.
+      debugPrint('[app] auto-scan skipped: $error');
+      debugPrintStack(stackTrace: stack);
+    }
   }
 
   @override

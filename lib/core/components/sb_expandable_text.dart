@@ -28,6 +28,16 @@ class SbExpandableText extends StatefulWidget {
 class _SbExpandableTextState extends State<SbExpandableText> {
   bool _isExpanded = false;
 
+  @override
+  void didUpdateWidget(SbExpandableText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new body of text is a new reading context; inheriting the previous
+    // "expanded" flag left unrelated copy fully open and off-screen.
+    if (widget.text != oldWidget.text && _isExpanded) {
+      setState(() => _isExpanded = false);
+    }
+  }
+
   void _toggleExpanded() {
     setState(() {
       _isExpanded = !_isExpanded;
@@ -92,9 +102,21 @@ class _SbExpandableTextState extends State<SbExpandableText> {
               child: InkWell(
                 onTap: _toggleExpanded,
                 borderRadius: BorderRadius.circular(4),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(actionLabel, style: linkStyle),
+                // A bare 16px text link was below the 44px touch target
+                // minimum; give the row a full-height tappable area.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: 44,
+                    minWidth: 44,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(actionLabel, style: linkStyle),
+                    ),
+                  ),
                 ),
               ),
             ),
