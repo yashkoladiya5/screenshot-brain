@@ -215,6 +215,24 @@ class ScreenshotBrainThemeExtension
 extension SbTheme on BuildContext {
   ScreenshotBrainThemeExtension get sb =>
       Theme.of(this).extension<ScreenshotBrainThemeExtension>()!;
+
+  /// Success container tone that also works when the widget is hosted under
+  /// a plain MaterialApp theme (widget tests, previews, embeds) where the
+  /// app extension is absent. Falls back to brightness-aware semantic tones
+  /// instead of throwing on a null-check.
+  Color get sbSuccessContainer =>
+      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.successContainer ??
+      (Theme.of(this).colorScheme.brightness == Brightness.dark
+          ? const Color(0xFF064E3B)
+          : const Color(0xFFD1FAE5));
+
+  /// Warning container tone with the same fallback contract as
+  /// [sbSuccessContainer].
+  Color get sbWarningContainer =>
+      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.warningContainer ??
+      (Theme.of(this).colorScheme.brightness == Brightness.dark
+          ? const Color(0xFF78350F)
+          : const Color(0xFFFEF3C7));
 }
 
 /// Convenience accessors on the app's palette for common composite colours.

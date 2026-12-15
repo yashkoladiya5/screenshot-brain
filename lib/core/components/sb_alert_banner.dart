@@ -44,9 +44,9 @@ class SbAlertBanner extends StatelessWidget {
       case SbAlertBannerType.success:
         // Hard-coded Material 100 shades ignored dark mode entirely; the app's
         // semantic tones have matching dark containers.
-        return context.sb.successContainer;
+        return context.sbSuccessContainer;
       case SbAlertBannerType.warning:
-        return context.sb.warningContainer;
+        return context.sbWarningContainer;
       case SbAlertBannerType.error:
         return colorScheme.errorContainer;
     }

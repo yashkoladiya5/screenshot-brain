@@ -31,9 +31,9 @@ class SbNotificationBanner extends StatelessWidget {
       case SbNotificationType.info:
         return colorScheme.primaryContainer;
       case SbNotificationType.success:
-        return context.sb.successContainer;
+        return context.sbSuccessContainer;
       case SbNotificationType.warning:
-        return context.sb.warningContainer;
+        return context.sbWarningContainer;
       case SbNotificationType.error:
         return colorScheme.errorContainer;
     }
