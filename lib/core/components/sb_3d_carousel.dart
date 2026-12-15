@@ -20,20 +20,27 @@ class Sb3DCarousel extends StatefulWidget {
 }
 
 class _Sb3DCarouselState extends State<Sb3DCarousel> {
-  late PageController _pageController;
+  PageController? _pageController;
   double _currentPage = 0.0;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
     // Use a viewport fraction to show adjacent items
     _pageController = PageController(viewportFraction: 0.6);
-    _pageController.addListener(() {
+    _pageController!.addListener(() {
       if (!mounted) return;
       setState(() {
-        _currentPage = _pageController.page ?? 0.0;
+        _currentPage = _pageController!.page ?? 0.0;
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -45,8 +52,8 @@ class _Sb3DCarouselState extends State<Sb3DCarousel> {
         widget.items.isEmpty ? 0.0 : (widget.items.length - 1).toDouble(),
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _pageController.hasClients) {
-          _pageController.jumpToPage(_currentPage.round());
+        if (mounted && _pageController?.hasClients == true) {
+          _pageController!.jumpToPage(_currentPage.round());
         }
       });
     }
@@ -54,7 +61,7 @@ class _Sb3DCarouselState extends State<Sb3DCarousel> {
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _pageController?.dispose();
     super.dispose();
   }
 
@@ -98,14 +105,25 @@ class _Sb3DCarouselState extends State<Sb3DCarousel> {
             final matrix = Matrix4.identity()
               ..setEntry(3, 2, perspective) // Apply perspective
               ..translateByDouble(0.0, 0.0, translateZ, 1.0) // Push back
-              ..rotateY(rotateY) // Rotate towards center
-              ..scaleByDouble(scale, scale, scale, 1.0); // Scale down
+              // Reduced motion keeps the current item flat and opaque
+              // instead of rendering it mid-rotation.
+              ..rotateY(_reduceMotion ? 0.0 : rotateY) // Rotate towards center
+              ..scaleByDouble(
+                _reduceMotion ? 1.0 : scale,
+                _reduceMotion ? 1.0 : scale,
+                _reduceMotion ? 1.0 : scale,
+                1.0,
+              ); // Scale down
 
             return Transform(
               transform: matrix,
               alignment: Alignment.center,
               child: Opacity(
-                opacity: opacity,
+                // Off-page items still fade so the flat reduced-motion view
+                // communicates which page is active.
+                opacity: _reduceMotion
+                    ? (index == _currentPage.round() ? 1.0 : 0.35)
+                    : opacity,
                 child: Center(
                   child: SizedBox(
                     width: itemWidth,

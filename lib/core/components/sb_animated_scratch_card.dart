@@ -22,6 +22,9 @@ class SbAnimatedScratchCard extends StatefulWidget {
 
 class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
   final List<Offset> _points = [];
+  double _brushSize = 30.0;
+
+  static const int _maxPoints = 2000;
 
   @override
   void didUpdateWidget(covariant SbAnimatedScratchCard oldWidget) {
@@ -35,46 +38,64 @@ class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
+    final pos = details.localPosition;
+    // A NaN position (synthetic drag events) would poison the whole stroke
+    // list and blank the cover in one frame.
+    if (!pos.dx.isFinite || !pos.dy.isFinite) return;
+    if (_points.length >= _maxPoints) return;
     setState(() {
-      _points.add(details.localPosition);
+      _points.add(pos);
     });
   }
 
   void _onPanStart(DragStartDetails details) {
+    final pos = details.localPosition;
+    if (!pos.dx.isFinite || !pos.dy.isFinite) return;
     setState(() {
-      _points.add(details.localPosition);
+      _points.add(pos);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    // A zero/negative brush would paint hairlines; a huge one erases the
+    // entire card on the first touch.
+    _brushSize = widget.brushSize.isFinite
+        ? widget.brushSize.clamp(5.0, 120.0)
+        : 30.0;
     return Semantics(
       label: 'Scratch card',
       hint: 'Drag across the surface to reveal the content',
       child: SizedBox(
-        width: widget.width,
-        height: widget.height,
+        width: width,
+        height: height,
         child: GestureDetector(
           onPanStart: _onPanStart,
           onPanUpdate: _onPanUpdate,
           child: Stack(
             children: [
               SizedBox(
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 child: widget.child,
               ),
 
               ClipRect(
                 child: CustomPaint(
-                  size: Size(widget.width, widget.height),
+                  size: Size(width, height),
                   foregroundPainter: _ScratchPainter(
                     points: _points,
-                    brushSize: widget.brushSize,
+                    brushSize: _brushSize,
                   ),
                   child: SizedBox(
-                    width: widget.width,
-                    height: widget.height,
+                    width: width,
+                    height: height,
                     child: widget.overlay,
                   ),
                 ),

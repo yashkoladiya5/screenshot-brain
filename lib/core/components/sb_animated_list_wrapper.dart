@@ -31,31 +31,48 @@ class SbAnimatedListWrapper extends StatefulWidget {
 class _SbAnimatedListWrapperState extends State<SbAnimatedListWrapper>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
+
+  Duration _totalDuration() {
+    // Negative knob values would make the total negative, and an
+    // AnimationController asserts on a negative duration.
+    final stagger = widget.staggerDuration.isNegative
+        ? Duration.zero
+        : widget.staggerDuration;
+    final item = widget.itemDuration.isNegative
+        ? Duration.zero
+        : widget.itemDuration;
+    return Duration(
+      milliseconds: stagger.inMilliseconds * widget.children.length +
+          item.inMilliseconds,
+    );
+  }
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: Duration(
-        milliseconds:
-            widget.staggerDuration.inMilliseconds * widget.children.length +
-            widget.itemDuration.inMilliseconds,
-      ),
-    );
+    _controller = AnimationController(vsync: this, duration: _totalDuration());
     _controller.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion renders every item in place with no stagger.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
   }
 
   @override
   void didUpdateWidget(SbAnimatedListWrapper oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.children.length != oldWidget.children.length) {
-      _controller.duration = Duration(
-        milliseconds:
-            widget.staggerDuration.inMilliseconds * widget.children.length +
-            widget.itemDuration.inMilliseconds,
-      );
-      _controller.forward(from: 0.0);
+      _controller.duration = _totalDuration();
+      _reduceMotion ? _controller.value = 1.0 : _controller.forward(from: 0.0);
     }
   }
 

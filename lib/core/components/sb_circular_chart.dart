@@ -39,6 +39,7 @@ class _SbCircularChartState extends State<SbCircularChart>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  bool _reduceMotion = false;
 
   static Duration _safeDuration(Duration value) =>
       value <= Duration.zero ? const Duration(milliseconds: 1) : value;
@@ -58,6 +59,18 @@ class _SbCircularChartState extends State<SbCircularChart>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion shows the finished chart immediately.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
+  }
+
+  @override
   void didUpdateWidget(SbCircularChart oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Simple re-trigger if data changes
@@ -65,8 +78,10 @@ class _SbCircularChartState extends State<SbCircularChart>
       _controller.duration = _safeDuration(widget.animationDuration);
     }
     if (widget.data != oldWidget.data) {
+      // Reduced motion also skips the replay: data swaps land on the full
+      // chart instead of animating in again.
       _controller.value = 0.0;
-      _controller.forward();
+      _reduceMotion ? _controller.value = 1.0 : _controller.forward();
     }
   }
 

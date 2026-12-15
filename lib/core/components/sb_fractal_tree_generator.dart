@@ -27,10 +27,11 @@ class SbFractalTreeGenerator extends StatefulWidget {
 
 class _SbFractalTreeGeneratorState extends State<SbFractalTreeGenerator> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  AnimationController? _windController;
 
   // We allow the user to dynamically bend the tree using drag gestures
   double _windAngle = 0.0;
-  
+
   @override
   void initState() {
     super.initState();
@@ -42,7 +43,19 @@ class _SbFractalTreeGeneratorState extends State<SbFractalTreeGenerator> with Si
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      // Reduced motion skips the grow-in and shows the finished tree.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
+  }
+
+  @override
   void dispose() {
+    _windController?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -52,34 +65,54 @@ class _SbFractalTreeGeneratorState extends State<SbFractalTreeGenerator> with Si
       // Horizontal drag bends the tree like wind
       // Details.delta.dx is mapped to radians
       _windAngle += details.delta.dx * 0.01;
-      
+
       // Clamp the wind so the tree doesn't break
       _windAngle = _windAngle.clamp(-math.pi / 3, math.pi / 3);
     });
   }
 
   void _onPanEnd(DragEndDetails details) {
-    // When released, the wind slowly dies down to 0
-    // We could use an animation controller for this, but for simplicity we'll just snap it back
-    // or leave it bent. Let's animate it back to 0.
+    // Reduced motion (or no bend at all) settles the wind instantly.
+    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        _windAngle == 0.0) {
+      if (_windAngle != 0.0) {
+        setState(() => _windAngle = 0.0);
+      }
+      return;
+    }
+
+    // A rapid flick–release–flick previously ran two spring controllers at
+    // once, both calling setState with conflicting angles; retire the old
+    // spring before arming a new one.
+    _windController?.stop();
+    _windController?.dispose();
     final double startAngle = _windAngle;
-    
-    AnimationController springController = AnimationController(
+
+    final springController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-    
+    _windController = springController;
+
     Animation<double> springAnim = Tween<double>(begin: startAngle, end: 0.0).animate(
       CurvedAnimation(parent: springController, curve: Curves.elasticOut)
     );
-    
+
     springAnim.addListener(() {
+      if (!mounted) return;
       setState(() {
         _windAngle = springAnim.value;
       });
     });
-    
-    springController.forward().then((_) => springController.dispose());
+
+    springController.forward().then((_) {
+      if (!mounted) return;
+      springController.dispose();
+      // Only clear if nothing newer replaced it mid-flight.
+      if (identical(_windController, springController)) {
+        _windController = null;
+      }
+    });
   }
 
   @override
