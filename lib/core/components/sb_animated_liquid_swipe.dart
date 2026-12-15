@@ -21,6 +21,7 @@ class _SbAnimatedLiquidSwipeState extends State<SbAnimatedLiquidSwipe> with Sing
   double _touchY = 0.0;
   bool _isDragging = false;
   bool _isRevealed = false;
+  bool _reduceMotion = false;
   late AnimationController _springController;
   late Animation<double> _springAnimation;
 
@@ -32,11 +33,23 @@ class _SbAnimatedLiquidSwipeState extends State<SbAnimatedLiquidSwipe> with Sing
       duration: const Duration(milliseconds: 600),
     );
 
+    // Initialized up front so the controller listener below can never hit a
+    // LateInitializationError before the first pan completes.
+    _springAnimation = Tween<double>(begin: 0.0, end: 0.0).animate(
+      CurvedAnimation(parent: _springController, curve: Curves.easeOutCubic),
+    );
+
     _springController.addListener(() {
       setState(() {
         _dragPosition = _springAnimation.value;
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -67,13 +80,29 @@ class _SbAnimatedLiquidSwipeState extends State<SbAnimatedLiquidSwipe> with Sing
 
   void _onPanEnd(DragEndDetails details) {
     if (_isRevealed || !_isDragging) return;
-    
+
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final screenWidth = renderBox.size.width;
 
     setState(() {
       _isDragging = false;
     });
+
+    if (_reduceMotion) {
+      // Skip the spring: the drag distance alone decides the outcome, and
+      // the reveal lands on the same settled state as the animated path.
+      if (_dragPosition > screenWidth * widget.revealThreshold) {
+        setState(() {
+          _isRevealed = true;
+          _dragPosition = 0.0;
+        });
+      } else {
+        setState(() {
+          _dragPosition = 0.0;
+        });
+      }
+      return;
+    }
 
     if (_dragPosition > screenWidth * widget.revealThreshold) {
       _springAnimation = Tween<double>(begin: _dragPosition, end: screenWidth * 1.5).animate(

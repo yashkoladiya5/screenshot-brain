@@ -30,6 +30,7 @@ class _SbElasticSliderState extends State<SbElasticSlider>
     with SingleTickerProviderStateMixin {
   late AnimationController _springController;
   late Animation<double> _springAnimation;
+  bool _reduceMotion = false;
 
   double _dragYOffset = 0.0;
   bool _isDragging = false;
@@ -42,11 +43,23 @@ class _SbElasticSliderState extends State<SbElasticSlider>
       duration: const Duration(milliseconds: 500),
     );
 
+    // Arm the spring before the first pan ends so the controller listener
+    // can never read an uninitialized animation.
+    _springAnimation = Tween<double>(begin: 0.0, end: 0.0).animate(
+      CurvedAnimation(parent: _springController, curve: Curves.elasticOut),
+    );
+
     _springController.addListener(() {
       setState(() {
         _dragYOffset = _springAnimation.value;
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -93,6 +106,14 @@ class _SbElasticSliderState extends State<SbElasticSlider>
     setState(() {
       _isDragging = false;
     });
+
+    // Reduced motion settles the rubber band instantly instead of bouncing.
+    if (_reduceMotion) {
+      setState(() {
+        _dragYOffset = 0.0;
+      });
+      return;
+    }
 
     // Snap back to zero Y offset with an elastic bounce
     _springAnimation = Tween<double>(begin: _dragYOffset, end: 0.0).animate(

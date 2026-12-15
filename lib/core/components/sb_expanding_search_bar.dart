@@ -28,6 +28,7 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar>
   late AnimationController _animationController;
   late Animation<double> _widthAnimation;
   bool _isExpanded = false;
+  bool _reduceMotion = false;
   final FocusNode _focusNode = FocusNode();
 
   static double _safeWidth(double value, double fallback) =>
@@ -74,11 +75,22 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar>
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
   void _expand() {
     setState(() {
       _isExpanded = true;
     });
-    _animationController.forward();
+    // Reduced motion pops the bar open without the width tween.
+    if (_reduceMotion) {
+      _animationController.value = 1.0;
+    } else {
+      _animationController.forward();
+    }
     _focusNode.requestFocus();
   }
 
@@ -86,7 +98,11 @@ class _SbExpandingSearchBarState extends State<SbExpandingSearchBar>
     setState(() {
       _isExpanded = false;
     });
-    _animationController.reverse();
+    if (_reduceMotion) {
+      _animationController.value = 0.0;
+    } else {
+      _animationController.reverse();
+    }
     _focusNode.unfocus();
   }
 

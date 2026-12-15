@@ -43,6 +43,7 @@ class _SbGlassDropdownState<T> extends State<SbGlassDropdown<T>>
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
   bool _isOpen = false;
+  bool _reduceMotion = false;
   late AnimationController _animationController;
   late Animation<double> _expandAnimation;
 
@@ -57,6 +58,12 @@ class _SbGlassDropdownState<T> extends State<SbGlassDropdown<T>>
       parent: _animationController,
       curve: Curves.easeOutCubic,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -75,6 +82,10 @@ class _SbGlassDropdownState<T> extends State<SbGlassDropdown<T>>
   }
 
   void _openDropdown() {
+    // A rapid double-tap previously inserted a second overlay on top of the
+    // first (both alive, both animating); ignore opens while already open.
+    if (_isOpen || _overlayEntry != null) return;
+
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
     final offset = renderBox.localToGlobal(Offset.zero);
@@ -93,14 +104,27 @@ class _SbGlassDropdownState<T> extends State<SbGlassDropdown<T>>
     Overlay.of(context).insert(_overlayEntry!);
 
     setState(() => _isOpen = true);
-    _animationController.forward();
+    if (_reduceMotion) {
+      _animationController.value = 1.0;
+    } else {
+      _animationController.forward();
+    }
   }
 
   void _closeDropdown() {
+    if (_reduceMotion) {
+      _overlayEntry?.remove();
+      _overlayEntry = null;
+      if (mounted) setState(() => _isOpen = false);
+      _animationController.value = 0.0;
+      return;
+    }
     _animationController.reverse().then((_) {
       _overlayEntry?.remove();
       _overlayEntry = null;
-      setState(() => _isOpen = false);
+      // The dropdown can be disposed while the close animation runs (route
+      // pop); guard the follow-up rebuild.
+      if (mounted) setState(() => _isOpen = false);
     });
   }
 

@@ -20,6 +20,7 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
   late AnimationController _animationController;
   int _currentIndex = 0;
   double _dragOffset = 0.0;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -28,6 +29,15 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion && _animationController.isAnimating) {
+      _animationController.stop();
+    }
   }
 
   @override
@@ -80,18 +90,23 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
         return;
       }
     }
-    
+
+    if (_reduceMotion) {
+      // Reduced motion swaps pages without the fling; the settled state is
+      // identical so nothing downstream can tell the difference.
+      setState(() {
+        _currentIndex = newIndex;
+        _dragOffset = 0.0;
+      });
+      return;
+    }
+
     // Animate the rest of the way
     final tween = Tween<double>(begin: _dragOffset, end: _dragOffset > 0 ? MediaQuery.of(context).size.width : -MediaQuery.of(context).size.width);
-    final animation = tween.animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOut));
-    
-    animation.addListener(() {
-      setState(() {
-        _dragOffset = animation.value;
-      });
-    });
-    
+    _armAnimation(tween, Curves.easeOut);
+
     _animationController.forward(from: 0.0).then((_) {
+      if (!mounted) return;
       setState(() {
         _currentIndex = newIndex;
         _dragOffset = 0.0;
@@ -101,15 +116,30 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
 
   void _resetDrag() {
     final tween = Tween<double>(begin: _dragOffset, end: 0.0);
-    final animation = tween.animate(CurvedAnimation(parent: _animationController, curve: Curves.elasticOut));
-    
-    animation.addListener(() {
-      setState(() {
-        _dragOffset = animation.value;
-      });
-    });
-    
+    _armAnimation(tween, Curves.elasticOut);
+
     _animationController.forward(from: 0.0);
+  }
+
+  // Every swipe armed a brand-new Animation with its own listener on the
+  // shared controller; the previous listener kept firing during the next
+  // gesture and drove _dragOffset with a stale tween. Detach the old one
+  // before arming a fresh animation.
+  void _armAnimation(Tween<double> tween, Curve curve) {
+    _activeAnimation?.removeListener(_onAnimated);
+    _activeAnimation = tween.animate(
+      CurvedAnimation(parent: _animationController, curve: curve),
+    );
+    _activeAnimation!.addListener(_onAnimated);
+  }
+
+  Animation<double>? _activeAnimation;
+
+  void _onAnimated() {
+    if (!mounted) return;
+    setState(() {
+      _dragOffset = _activeAnimation!.value;
+    });
   }
 
   @override
