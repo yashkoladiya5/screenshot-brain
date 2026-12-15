@@ -18,8 +18,10 @@ class SbDynamicIsland extends StatefulWidget {
   State<SbDynamicIsland> createState() => _SbDynamicIslandState();
 }
 
-class _SbDynamicIslandState extends State<SbDynamicIsland> with SingleTickerProviderStateMixin {
+class _SbDynamicIslandState extends State<SbDynamicIsland>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -32,10 +34,24 @@ class _SbDynamicIslandState extends State<SbDynamicIsland> with SingleTickerProv
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
+  @override
   void didUpdateWidget(SbDynamicIsland oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isExpanded != oldWidget.isExpanded) {
-      if (widget.isExpanded) {
+      if (_reduceMotion) {
+        // Jump straight between states without the elastic bounce.
+        _controller
+          ..stop()
+          ..value = widget.isExpanded ? 1.0 : 0.0;
+      } else if (widget.isExpanded) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -51,51 +67,57 @@ class _SbDynamicIslandState extends State<SbDynamicIsland> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final double progress = Curves.elasticOut.transform(_controller.value);
-          
-          // Width goes from small pill (120) to wide card (340)
-          final double width = 120.0 + (220.0 * progress);
-          // Height goes from small pill (35) to tall card (160)
-          final double height = 35.0 + (125.0 * progress);
-          // Border radius goes from full pill (20) to rounded rect (40)
-          final double borderRadius = 20.0 + (20.0 * progress);
+    return Semantics(
+      button: widget.onTap != null,
+      expanded: widget.isExpanded,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final double progress = Curves.elasticOut.transform(
+              _controller.value,
+            );
 
-          return Container(
-            width: width,
-            height: height,
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(borderRadius),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Collapsed State (Fades out quickly)
-                Opacity(
-                  opacity: (1.0 - (_controller.value * 3)).clamp(0.0, 1.0),
-                  child: IgnorePointer(
-                    ignoring: widget.isExpanded,
-                    child: widget.collapsedChild,
+            // Width goes from small pill (120) to wide card (340)
+            final double width = 120.0 + (220.0 * progress);
+            // Height goes from small pill (35) to tall card (160)
+            final double height = 35.0 + (125.0 * progress);
+            // Border radius goes from full pill (20) to rounded rect (40)
+            final double borderRadius = 20.0 + (20.0 * progress);
+
+            return Container(
+              width: width,
+              height: height,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(borderRadius),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Collapsed State (Fades out quickly)
+                  Opacity(
+                    opacity: (1.0 - (_controller.value * 3)).clamp(0.0, 1.0),
+                    child: IgnorePointer(
+                      ignoring: widget.isExpanded,
+                      child: widget.collapsedChild,
+                    ),
                   ),
-                ),
-                
-                // Expanded State (Fades in later)
-                Opacity(
-                  opacity: ((_controller.value - 0.3) * 1.5).clamp(0.0, 1.0),
-                  child: IgnorePointer(
-                    ignoring: !widget.isExpanded,
-                    child: widget.expandedChild,
+
+                  // Expanded State (Fades in later)
+                  Opacity(
+                    opacity: ((_controller.value - 0.3) * 1.5).clamp(0.0, 1.0),
+                    child: IgnorePointer(
+                      ignoring: !widget.isExpanded,
+                      child: widget.expandedChild,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

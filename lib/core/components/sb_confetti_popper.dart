@@ -21,6 +21,7 @@ class _SbConfettiPopperState extends State<SbConfettiPopper> with SingleTickerPr
   late AnimationController _controller;
   List<_ParticleData> _particles = [];
   final math.Random _random = math.Random();
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -32,13 +33,29 @@ class _SbConfettiPopperState extends State<SbConfettiPopper> with SingleTickerPr
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
   void _pop() {
-    _particles = List.generate(widget.particleCount, (index) {
+    widget.onPressed();
+    if (_reduceMotion) {
+      // Reduced motion skips the burst entirely; the button action still
+      // fires so callers never lose the event.
+      _particles = [];
+      _controller.value = 0.0;
+      return;
+    }
+
+    final count = widget.particleCount.clamp(0, 400);
+    _particles = List.generate(count, (index) {
       final angle = -math.pi * (_random.nextDouble() * 0.8 + 0.1); // mostly up
       final velocity = _random.nextDouble() * 300 + 150;
       return _ParticleData(
@@ -48,9 +65,8 @@ class _SbConfettiPopperState extends State<SbConfettiPopper> with SingleTickerPr
         size: _random.nextDouble() * 8 + 4,
       );
     });
-    
+
     _controller.forward(from: 0.0);
-    widget.onPressed();
   }
 
   @override
@@ -76,7 +92,11 @@ class _SbConfettiPopperState extends State<SbConfettiPopper> with SingleTickerPr
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, child) {
-              final bump = math.sin(_controller.value * math.pi * 3) * (1.0 - _controller.value) * 0.1;
+              final bump = _reduceMotion
+                  ? 0.0
+                  : math.sin(_controller.value * math.pi * 3) *
+                        (1.0 - _controller.value) *
+                        0.1;
               return Transform.scale(
                 scale: 1.0 - bump,
                 child: child,

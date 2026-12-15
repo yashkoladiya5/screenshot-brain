@@ -39,6 +39,7 @@ class _SbBubbleChartState extends State<SbBubbleChart>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late CurvedAnimation _animation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -58,10 +59,28 @@ class _SbBubbleChartState extends State<SbBubbleChart>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion renders the finished bubbles immediately.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
+  }
+
+  @override
   void didUpdateWidget(SbBubbleChart oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.data != oldWidget.data && widget.animated) {
+    if (widget.data != oldWidget.data &&
+        widget.animated &&
+        !_reduceMotion) {
       _controller.forward(from: 0.0);
+    } else if (widget.animated != oldWidget.animated) {
+      // Toggling animated off must land on the finished state instead of
+      // freezing mid-spring.
+      _controller.value = widget.animated && !_reduceMotion ? 0.0 : 1.0;
     }
   }
 

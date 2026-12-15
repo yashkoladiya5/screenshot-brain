@@ -31,6 +31,8 @@ class SbAnimatedRotarySlider extends StatefulWidget {
 class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
   static const double _startAngle = -math.pi / 2;
 
+  static const int _semanticSteps = 40;
+
   double get _radius =>
       widget.radius.isFinite && widget.radius > 0 ? widget.radius : 0.0;
 
@@ -50,9 +52,21 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
     return value.clamp(_lower, _upper);
   }
 
-  void _onPanUpdate(DragUpdateDetails details, Offset center) {
-    final Offset position = details.localPosition;
+  // Fractional ranges (0..1) previously rendered as '0' everywhere because
+  // the display and semantics used toInt()/toStringAsFixed(0); keep one
+  // decimal for non-integer values instead.
+  static String _format(double value) {
+    if (!value.isFinite) return '0';
+    return value == value.roundToDouble()
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(1);
+  }
 
+  void _onPanUpdate(DragUpdateDetails details, Offset center) {
+    _onPositionUpdate(details.localPosition, center);
+  }
+
+  void _onPositionUpdate(Offset position, Offset center) {
     double angle = math.atan2(position.dy - center.dy, position.dx - center.dx);
 
     angle = angle - _startAngle;
@@ -86,18 +100,14 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
         stroke + radius + (radius * math.cos(currentAngle)) - stroke;
     final double thumbY =
         stroke + radius + (radius * math.sin(currentAngle)) - stroke;
-    final double step = range <= 0 ? 0.0 : range / 20;
+    final double step = range <= 0 ? 0.0 : range / _semanticSteps;
 
     return Semantics(
       slider: true,
       label: 'Rotary slider',
-      value: _safeValue.toStringAsFixed(0),
-      increasedValue: (_safeValue + step)
-          .clamp(_lower, _upper)
-          .toStringAsFixed(0),
-      decreasedValue: (_safeValue - step)
-          .clamp(_lower, _upper)
-          .toStringAsFixed(0),
+      value: _format(_safeValue),
+      increasedValue: _format((_safeValue + step).clamp(_lower, _upper)),
+      decreasedValue: _format((_safeValue - step).clamp(_lower, _upper)),
       onIncrease: step == 0 || _safeValue >= _upper
           ? null
           : () => widget.onChanged((_safeValue + step).clamp(_lower, _upper)),
@@ -105,6 +115,10 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
           ? null
           : () => widget.onChanged((_safeValue - step).clamp(_lower, _upper)),
       child: GestureDetector(
+        // A tap on the ring previously did nothing; jump straight to the
+        // touched angle so the slider also works with taps and styluses.
+        onPanDown: (details) =>
+            _onPositionUpdate(details.localPosition, Offset(radius, radius)),
         onPanUpdate: (details) => _onPanUpdate(details, Offset(radius, radius)),
         child: SizedBox(
           width: diameter + stroke * 2,
@@ -145,7 +159,7 @@ class _SbAnimatedRotarySliderState extends State<SbAnimatedRotarySlider> {
 
               Center(
                 child: Text(
-                  '${_safeValue.toInt()}',
+                  _format(_safeValue),
                   style: TextStyle(
                     fontSize: radius * 0.4,
                     fontWeight: FontWeight.bold,

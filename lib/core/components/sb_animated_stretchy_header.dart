@@ -21,22 +21,25 @@ class SbAnimatedStretchyHeader extends StatefulWidget {
 
 class _SbAnimatedStretchyHeaderState extends State<SbAnimatedStretchyHeader> {
   late ScrollController _scrollController;
-  double _offset = 0.0;
+
+  // The scroll offset lives in a ValueNotifier so scrolling only rebuilds
+  // the header, not the entire body subtree on every frame.
+  final ValueNotifier<double> _offset = ValueNotifier<double>(0.0);
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
     _scrollController.addListener(() {
-      setState(() {
-        _offset = _scrollController.offset;
-      });
+      if (!_scrollController.hasClients) return;
+      _offset.value = _scrollController.offset;
     });
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _offset.dispose();
     super.dispose();
   }
 
@@ -50,57 +53,63 @@ class _SbAnimatedStretchyHeaderState extends State<SbAnimatedStretchyHeader> {
     final collapsedHeight = widget.collapsedHeight.isFinite
         ? widget.collapsedHeight.clamp(0.0, expandedHeight)
         : 0.0;
-    double currentHeight = expandedHeight;
-    double scale = 1.0;
 
-    if (_offset < 0) {
-      currentHeight = expandedHeight + _offset.abs();
-      // A zero expandedHeight (collapsing the header away entirely) divided
-      // to Infinity, which scaled the image by Infinity and asserted in
-      // layout instead of just showing it at its natural size.
-      final stretchBase = expandedHeight <= 0 ? 1.0 : expandedHeight;
-      scale = 1.0 + (_offset.abs() / stretchBase);
-    } else {
-      currentHeight = (expandedHeight - _offset).clamp(
-        collapsedHeight,
-        expandedHeight,
-      );
-    }
+    return ValueListenableBuilder<double>(
+      valueListenable: _offset,
+      builder: (context, offset, _) {
+        double currentHeight = expandedHeight;
+        double scale = 1.0;
 
-    return Stack(
-      children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: currentHeight,
-          child: ClipRect(
-            child: Transform.scale(
-              scale: scale,
-              alignment: Alignment.bottomCenter,
-              child: widget.header,
-            ),
-          ),
-        ),
+        if (offset < 0) {
+          currentHeight = expandedHeight + offset.abs();
+          // A zero expandedHeight (collapsing the header away entirely)
+          // divided to Infinity, which scaled the image by Infinity and
+          // asserted in layout instead of just showing it at its natural size.
+          final stretchBase = expandedHeight <= 0 ? 1.0 : expandedHeight;
+          scale = 1.0 + (offset.abs() / stretchBase);
+        } else {
+          currentHeight = (expandedHeight - offset).clamp(
+            collapsedHeight,
+            expandedHeight,
+          );
+        }
 
-        Positioned.fill(
-          child: CustomScrollView(
-            controller: _scrollController,
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverToBoxAdapter(child: SizedBox(height: expandedHeight)),
-              SliverToBoxAdapter(
-                child: Container(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                  child: widget.body,
+        return Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: currentHeight,
+              child: ClipRect(
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.bottomCenter,
+                  child: widget.header,
                 ),
               ),
-            ],
-          ),
-        ),
-      ],
+            ),
+
+            Positioned.fill(
+              child: CustomScrollView(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                slivers: [
+                  SliverToBoxAdapter(child: SizedBox(height: expandedHeight)),
+                  SliverToBoxAdapter(
+                    child: Container(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      child: widget.body,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
