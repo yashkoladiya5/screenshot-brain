@@ -577,10 +577,13 @@ class _ExpenseDashboardScreenState
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text('This Month', style: theme.textTheme.bodySmall),
-                        Icon(
-                          Icons.filter_alt_rounded,
-                          size: SBSizes.iconSm,
-                          color: theme.colorScheme.primary,
+                        Tooltip(
+                          message: 'Filter this month',
+                          child: Icon(
+                            Icons.filter_alt_rounded,
+                            size: SBSizes.iconSm,
+                            color: theme.colorScheme.primary,
+                          ),
                         ),
                       ],
                     ),
@@ -1289,10 +1292,13 @@ class _ExpenseDashboardScreenState
               ),
             ),
             if (_hasFilters)
-              TextButton(
-                key: const Key('clearExpenseFilters'),
-                onPressed: _clearExpenseFilters,
-                child: const Text('Clear'),
+              Tooltip(
+                message: 'Clear all filters',
+                child: TextButton(
+                  key: const Key('clearExpenseFilters'),
+                  onPressed: _clearExpenseFilters,
+                  child: const Text('Clear'),
+                ),
               ),
             PopupMenuButton<_RecentSort>(
               key: const Key('expenseRecentSort'),
