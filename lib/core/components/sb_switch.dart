@@ -85,11 +85,14 @@ class SbSwitch extends StatelessWidget {
             horizontal: SBSpacing.xxs,
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
+            // Flexible in a min-size Row asserts under unbounded width; the
+            // settings row fills the available width and the label expands
+            // into the remaining space.
+            mainAxisSize: MainAxisSize.max,
             children: [
               switchWidget,
               const SizedBox(width: SBSpacing.sm),
-              Flexible(
+              Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
