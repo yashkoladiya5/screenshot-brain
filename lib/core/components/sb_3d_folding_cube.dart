@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
 
 class Sb3dFoldingCube extends StatefulWidget {
   final double size;
@@ -18,6 +20,7 @@ class Sb3dFoldingCube extends StatefulWidget {
 class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _reduceMotion = false;
+  Timer? _autoFoldTimer;
 
   // Interactive rotation variables
   double _rx = math.pi / 4; // Initial tilt
@@ -32,8 +35,9 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
       duration: const Duration(seconds: 2),
     );
 
-    // Auto-fold on start
-    Future.delayed(const Duration(milliseconds: 500), () {
+    // Auto-fold on start. A cancellable timer (rather than Future.delayed)
+    // means a widget disposed within the delay leaves nothing pending.
+    _autoFoldTimer = Timer(const Duration(milliseconds: 500), () {
       if (mounted) _controller.forward();
     });
   }
@@ -53,6 +57,7 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
 
   @override
   void dispose() {
+    _autoFoldTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
