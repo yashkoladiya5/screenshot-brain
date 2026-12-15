@@ -278,13 +278,16 @@ class _StatsGrid extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: SbStatCard(
-                key: const Key('homeUnprocessedStat'),
-                icon: Icons.hourglass_empty_rounded,
-                label: 'Unprocessed',
-                value: '${stats.unprocessedCount}',
-                onTap: () =>
-                    context.push('${AppRoutes.screenshots}?status=pending'),
+              child: Tooltip(
+                message: 'Open pending screenshots',
+                child: SbStatCard(
+                  key: const Key('homeUnprocessedStat'),
+                  icon: Icons.hourglass_empty_rounded,
+                  label: 'Unprocessed',
+                  value: '${stats.unprocessedCount}',
+                  onTap: () =>
+                      context.push('${AppRoutes.screenshots}?status=pending'),
+                ),
               ),
             ),
             const SizedBox(width: SBSpacing.md),
