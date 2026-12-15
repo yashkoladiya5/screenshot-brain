@@ -565,6 +565,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             padding: const EdgeInsets.only(right: SBSpacing.sm),
             child: ChoiceChip(
               key: const Key('searchCategoryChip_All'),
+              tooltip: 'Show every category',
               label: Text('All ($total)'),
               selected: selected == null,
               onSelected: (_) => setState(() => _resultCategory = null),
