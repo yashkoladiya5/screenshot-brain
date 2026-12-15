@@ -56,7 +56,12 @@ class _SbCyberButtonState extends State<SbCyberButton> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final double pressScale = _isPressed ? 0.95 : 1.0;
-    return MouseRegion(
+    return Semantics(
+      button: true,
+      label: widget.text,
+      excludeSemantics: true,
+      onTap: widget.onPressed,
+      child: MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
@@ -67,7 +72,10 @@ class _SbCyberButtonState extends State<SbCyberButton> with SingleTickerProvider
         },
         onTapCancel: () => setState(() => _isPressed = false),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          // Reduced motion keeps the press scale change instant.
+          duration: _reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
           transform: Matrix4.identity()..scaleByDouble(pressScale, pressScale, pressScale, 1.0),
           child: CustomPaint(
             painter: _CyberPainter(
@@ -96,6 +104,7 @@ class _SbCyberButtonState extends State<SbCyberButton> with SingleTickerProvider
             ),
           ),
         ),
+      ),
       ),
     );
   }

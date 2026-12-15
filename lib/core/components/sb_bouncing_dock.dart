@@ -108,7 +108,12 @@ class _SbBouncingDockState extends State<SbBouncingDock> {
                   setState(() => _hoveredIndex = index);
                 }
               },
-              child: GestureDetector(
+              child: Semantics(
+                button: true,
+                label: item.label,
+                onTap: item.onTap,
+                excludeSemantics: true,
+                child: GestureDetector(
                 onTap: item.onTap,
                 child: TweenAnimationBuilder<double>(
                   tween: Tween<double>(begin: widget.baseSize, end: targetSize),
@@ -170,6 +175,7 @@ class _SbBouncingDockState extends State<SbBouncingDock> {
                     );
                   },
                 ),
+              ),
               ),
             );
           }),

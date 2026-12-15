@@ -48,7 +48,11 @@ class _SbInteractiveGridState extends State<SbInteractiveGrid> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
+    // The pointer highlight is purely decorative; keep screen readers on the
+    // real child content instead of announcing an unlabeled surface.
+    return ExcludeSemantics(
+      excluding: widget.child == null,
+      child: MouseRegion(
       onHover: (event) => _onPointerMove(event.localPosition),
       onExit: (_) => _onPointerExit(),
       child: GestureDetector(
@@ -75,6 +79,7 @@ class _SbInteractiveGridState extends State<SbInteractiveGrid> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

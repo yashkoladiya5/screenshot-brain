@@ -262,7 +262,10 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
         _halfWidth = constraints.maxWidth / 2;
         final Size size = constraints.biggest;
         final double m = math.max(size.width, size.height);
-        return GestureDetector(
+        return Semantics(
+          container: true,
+          hint: 'Drag to tilt',
+          child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onPanStart: _handleDragStart,
           onPanUpdate: (d) => _handleDragUpdate(d, size),
@@ -272,6 +275,7 @@ class _SbDoubleSpringTiltState extends State<SbDoubleSpringTilt>
             alignment: Alignment.center,
             transform: _tiltMatrix(m),
             child: widget.child,
+          ),
           ),
         );
       },
