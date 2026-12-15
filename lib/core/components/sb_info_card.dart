@@ -35,9 +35,9 @@ class SbInfoCard extends StatelessWidget {
       case SbInfoCardType.info:
         return colorScheme.primary;
       case SbInfoCardType.warning:
-        return context.sb.warning;
+        return context.sbWarning;
       case SbInfoCardType.success:
-        return context.sb.success;
+        return context.sbSuccess;
     }
   }
 
@@ -46,9 +46,9 @@ class SbInfoCard extends StatelessWidget {
       case SbInfoCardType.info:
         return colorScheme.primaryContainer.withValues(alpha: 0.3);
       case SbInfoCardType.warning:
-        return context.sb.warningContainer;
+        return context.sbWarningContainer;
       case SbInfoCardType.success:
-        return context.sb.successContainer;
+        return context.sbSuccessContainer;
     }
   }
 

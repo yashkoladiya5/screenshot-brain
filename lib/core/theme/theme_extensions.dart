@@ -233,6 +233,20 @@ extension SbTheme on BuildContext {
       (Theme.of(this).colorScheme.brightness == Brightness.dark
           ? const Color(0xFF78350F)
           : const Color(0xFFFEF3C7));
+
+  /// Success tone with the same fallback contract as [sbSuccessContainer].
+  Color get sbSuccess =>
+      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.success ??
+      (Theme.of(this).colorScheme.brightness == Brightness.dark
+          ? const Color(0xFF10B981)
+          : const Color(0xFF059669));
+
+  /// Warning tone with the same fallback contract as [sbSuccessContainer].
+  Color get sbWarning =>
+      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.warning ??
+      (Theme.of(this).colorScheme.brightness == Brightness.dark
+          ? const Color(0xFFF59E0B)
+          : const Color(0xFFD97706));
 }
 
 /// Convenience accessors on the app's palette for common composite colours.

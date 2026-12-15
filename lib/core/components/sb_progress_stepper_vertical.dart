@@ -38,7 +38,7 @@ class SbProgressStepperVertical extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final active = activeColor ?? colorScheme.primary;
-    final completed = completedColor ?? context.sb.success;
+    final completed = completedColor ?? context.sbSuccess;
     final inactive = inactiveColor ?? colorScheme.surfaceContainerHighest;
 
     return ListView.builder(

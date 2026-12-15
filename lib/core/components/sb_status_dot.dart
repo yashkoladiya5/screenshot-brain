@@ -18,11 +18,11 @@ class SbStatusDot extends StatelessWidget {
   Color _getColor(BuildContext context, ColorScheme colorScheme) {
     switch (state) {
       case SbStatusDotState.online:
-        return context.sb.success;
+        return context.sbSuccess;
       case SbStatusDotState.offline:
         return colorScheme.outlineVariant;
       case SbStatusDotState.away:
-        return context.sb.warning;
+        return context.sbWarning;
       case SbStatusDotState.busy:
         return colorScheme.error;
     }

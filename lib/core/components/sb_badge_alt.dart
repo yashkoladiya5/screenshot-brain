@@ -25,9 +25,9 @@ class SbBadgeAlt extends StatelessWidget {
       case SbBadgeAltType.standard:
         return colorScheme.onSurface;
       case SbBadgeAltType.success:
-        return context.sb.success;
+        return context.sbSuccess;
       case SbBadgeAltType.warning:
-        return context.sb.warning;
+        return context.sbWarning;
       case SbBadgeAltType.error:
         return colorScheme.error;
     }
@@ -38,9 +38,9 @@ class SbBadgeAlt extends StatelessWidget {
       case SbBadgeAltType.standard:
         return colorScheme.outlineVariant;
       case SbBadgeAltType.success:
-        return context.sb.success.withValues(alpha: 0.5);
+        return context.sbSuccess.withValues(alpha: 0.5);
       case SbBadgeAltType.warning:
-        return context.sb.warning.withValues(alpha: 0.5);
+        return context.sbWarning.withValues(alpha: 0.5);
       case SbBadgeAltType.error:
         return colorScheme.error.withValues(alpha: 0.5);
     }
