@@ -719,55 +719,59 @@ class _LinkedExpenseRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return InkWell(
-      key: Key('linkedExpense_${expense.id}'),
-      borderRadius: BorderRadius.circular(SBRadius.sm),
-      onTap: () => _showDetails(context, ref),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(SBSpacing.sm),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(SBRadius.sm),
+    return Semantics(
+      button: true,
+      label: 'Open expense details',
+      child: InkWell(
+        key: Key('linkedExpense_${expense.id}'),
+        borderRadius: BorderRadius.circular(SBRadius.sm),
+        onTap: () => _showDetails(context, ref),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(SBSpacing.sm),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(SBRadius.sm),
+              ),
+              child: Icon(
+                Icons.receipt_rounded,
+                size: SBSizes.iconMd,
+                color: theme.colorScheme.primary,
+              ),
             ),
-            child: Icon(
-              Icons.receipt_rounded,
-              size: SBSizes.iconMd,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: SBSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  expense.merchantDisplay,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
+            const SizedBox(width: SBSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    expense.merchantDisplay,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                const SizedBox(height: SBSpacing.xxs),
-                Text(
-                  '${expense.categoryDisplay} · ${expense.dateDisplay}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
+                  const SizedBox(height: SBSpacing.xxs),
+                  Text(
+                    '${expense.categoryDisplay} · ${expense.dateDisplay}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: SBSpacing.md),
-          Text(
-            expense.amountDisplay,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: AppColors.successFor(theme.brightness),
+            const SizedBox(width: SBSpacing.md),
+            Text(
+              expense.amountDisplay,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: AppColors.successFor(theme.brightness),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
