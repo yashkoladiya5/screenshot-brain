@@ -21,28 +21,35 @@ class SbBottomNavBarItem {
     Widget iconWidget = Icon(icon, color: colorScheme.onSurfaceVariant);
     Widget activeIconWidget = Icon(activeIcon ?? icon, color: colorScheme.onSecondaryContainer);
 
-    if (badgeCount != null && badgeCount! > 0) {
-      final badgeText = badgeCount! > 99 ? '99+' : badgeCount.toString();
-      
+    final count = badgeCount;
+    final hasBadge = count != null && count > 0;
+    final badgeText = count != null && count > 99 ? '99+' : count?.toString();
+
+    if (hasBadge) {
       iconWidget = Badge(
-        label: Text(badgeText),
+        label: Text(badgeText!),
         backgroundColor: colorScheme.error,
         textColor: colorScheme.onError,
         child: iconWidget,
       );
-      
+
       activeIconWidget = Badge(
-        label: Text(badgeText),
+        label: Text(badgeText!),
         backgroundColor: colorScheme.error,
         textColor: colorScheme.onError,
         child: activeIconWidget,
       );
     }
 
+    // A visible badge is purely visual: screen readers only learn the count
+    // through the destination's spoken label/tooltip.
+    final tooltip = hasBadge ? '$label, $count unread' : label;
+
     return NavigationDestination(
       icon: iconWidget,
       selectedIcon: activeIconWidget,
       label: label,
+      tooltip: tooltip,
     );
   }
 }
