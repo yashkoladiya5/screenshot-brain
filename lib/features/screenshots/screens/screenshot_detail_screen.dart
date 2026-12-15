@@ -339,17 +339,21 @@ class _DetailBody extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(SBRadius.xl),
-                  child: SbFileImage(
-                    path: screenshot.filePath,
-                    decodeWidth: _previewDecodeWidth,
-                    width: double.infinity,
-                    height: 300,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Container(
-                      height: 200,
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      child: const Center(
-                        child: Icon(Icons.broken_image_rounded, size: 64),
+                  child: Semantics(
+                    button: true,
+                    label: 'View fullscreen',
+                    child: SbFileImage(
+                      path: screenshot.filePath,
+                      decodeWidth: _previewDecodeWidth,
+                      width: double.infinity,
+                      height: 300,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => Container(
+                        height: 200,
+                        color: theme.colorScheme.surfaceContainerHighest,
+                        child: const Center(
+                          child: Icon(Icons.broken_image_rounded, size: 64),
+                        ),
                       ),
                     ),
                   ),
