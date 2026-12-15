@@ -502,12 +502,17 @@ class _GalleryPagerState extends ConsumerState<_GalleryPager> {
                         color: Colors.black54,
                         borderRadius: BorderRadius.circular(SBRadius.lg),
                       ),
-                      child: Text(
-                        '${_currentIndex + 1} / ${_items.length}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                      child: Semantics(
+                        label:
+                            'Screenshot ${_currentIndex + 1} of ${_items.length}',
+                        excludeSemantics: true,
+                        child: Text(
+                          '${_currentIndex + 1} / ${_items.length}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
