@@ -53,14 +53,18 @@ class _SbInteractiveFluidBlobState extends State<SbInteractiveFluidBlob> with Si
 
   @override
   Widget build(BuildContext context) {
+    // Non-finite sizes produced NaN geometry; a blob also needs at least a
+    // triangle worth of vertices.
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
+    final vertexCount = widget.vertexCount.clamp(3, 64);
     return GestureDetector(
       onPanDown: (details) => setState(() => _touchPosition = details.localPosition),
       onPanUpdate: (details) => setState(() => _touchPosition = details.localPosition),
       onPanEnd: (_) => setState(() => _touchPosition = null),
       onPanCancel: () => setState(() => _touchPosition = null),
       child: SizedBox(
-        width: widget.size,
-        height: widget.size,
+        width: size,
+        height: size,
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, child) {
@@ -68,7 +72,7 @@ class _SbInteractiveFluidBlobState extends State<SbInteractiveFluidBlob> with Si
               painter: _BlobPainter(
                 time: _controller.value,
                 color: widget.color,
-                vertexCount: widget.vertexCount,
+                vertexCount: vertexCount,
                 touchPosition: _touchPosition,
               ),
             );
@@ -94,6 +98,10 @@ class _BlobPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // A zero-vertex blob crashed with a RangeError on points[0]; bail out
+    // for degenerate sizes instead of painting garbage.
+    if (vertexCount < 3 || size.width <= 0 || size.height <= 0) return;
+
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
@@ -184,6 +192,9 @@ class _BlobPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BlobPainter oldDelegate) {
-    return oldDelegate.time != time || oldDelegate.touchPosition != touchPosition;
+    return oldDelegate.time != time ||
+        oldDelegate.touchPosition != touchPosition ||
+        oldDelegate.vertexCount != vertexCount ||
+        oldDelegate.color != color;
   }
 }
