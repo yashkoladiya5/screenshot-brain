@@ -20,6 +20,11 @@ class SbPageTransition<T> extends PageRouteBuilder<T> {
           transitionDuration: duration,
           reverseTransitionDuration: duration,
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            // Route animations are decorative: motion-reduced settings get
+            // the destination immediately instead of a slide/scale.
+            if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+              return child;
+            }
             switch (type) {
               case SbTransitionType.fade:
                 return FadeTransition(

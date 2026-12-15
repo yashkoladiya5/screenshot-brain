@@ -21,6 +21,7 @@ class _SbPageCurlState extends State<SbPageCurl> with SingleTickerProviderStateM
   late AnimationController _controller;
   Offset _dragOffset = Offset.zero;
   bool _isDragging = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -29,6 +30,12 @@ class _SbPageCurlState extends State<SbPageCurl> with SingleTickerProviderStateM
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -61,33 +68,38 @@ class _SbPageCurlState extends State<SbPageCurl> with SingleTickerProviderStateM
 
     // Decide whether to turn the page completely or snap back
     // If dragged past halfway, complete the turn
-    if (_dragOffset.dx < size.width / 2) {
-      // Animate to full open (left edge)
-      final anim = Tween<Offset>(
-        begin: _dragOffset, 
-        end: Offset(-size.width, _dragOffset.dy)
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-      
-      anim.addListener(() {
-        setState(() {
-          _dragOffset = anim.value;
-        });
+    final bool turnPage = _dragOffset.dx < size.width / 2;
+    final Offset target = turnPage
+        ? Offset(-size.width, _dragOffset.dy)
+        : Offset(size.width, size.height);
+
+    if (_reduceMotion) {
+      // Reduced motion settles the page instantly at its destination.
+      setState(() {
+        _dragOffset = target;
       });
-      _controller.forward(from: 0.0);
-    } else {
-      // Snap back to closed (bottom right)
-      final anim = Tween<Offset>(
-        begin: _dragOffset, 
-        end: Offset(size.width, size.height)
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-      
-      anim.addListener(() {
-        setState(() {
-          _dragOffset = anim.value;
-        });
-      });
-      _controller.forward(from: 0.0);
+      return;
     }
+
+    // A fresh Animation was armed per gesture with its own listener on the
+    // shared controller; the stale listener kept writing _dragOffset during
+    // the next drag. Detach before re-arming.
+    _activeAnimation?.removeListener(_onAnimated);
+    _activeAnimation = Tween<Offset>(
+      begin: _dragOffset,
+      end: target,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _activeAnimation!.addListener(_onAnimated);
+    _controller.forward(from: 0.0);
+  }
+
+  Animation<Offset>? _activeAnimation;
+
+  void _onAnimated() {
+    if (!mounted) return;
+    setState(() {
+      _dragOffset = _activeAnimation!.value;
+    });
   }
 
   @override

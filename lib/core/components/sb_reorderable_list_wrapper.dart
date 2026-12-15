@@ -31,6 +31,8 @@ class _SbReorderableListWrapperState extends State<SbReorderableListWrapper> {
       buildDefaultDragHandles: widget.buildDefaultDragHandles,
       physics: const BouncingScrollPhysics(),
       proxyDecorator: (Widget child, int index, Animation<double> animation) {
+        final reduceMotion =
+            MediaQuery.maybeDisableAnimationsOf(context) ?? false;
         return AnimatedBuilder(
           animation: animation,
           builder: (BuildContext context, Widget? child) {
@@ -54,7 +56,9 @@ class _SbReorderableListWrapperState extends State<SbReorderableListWrapper> {
                   ],
                 ),
                 child: Transform.scale(
-                  scale: 1.0 + (0.02 * animValue),
+                  // The lift/bounce is decorative; reduced motion keeps the
+                  // dragged row at its natural size.
+                  scale: reduceMotion ? 1.0 : 1.0 + (0.02 * animValue),
                   child: child,
                 ),
               ),

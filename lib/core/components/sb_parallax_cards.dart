@@ -82,10 +82,14 @@ class _SbParallaxCardsState extends State<SbParallaxCards> {
                 pageOffset = (_pageController.page ?? index.toDouble()) - index;
               }
 
-              // Parallax calculation
-              final double alignmentOffset =
-                  pageOffset *
-                  0.5; // Controls the strength of the parallax effect
+              // Parallax calculation. Motion-reduced users keep the image
+              // pinned; the page swipe itself is user-driven and stays.
+              final bool reduceMotion =
+                  MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+              final double alignmentOffset = reduceMotion
+                  ? 0.0
+                  : pageOffset *
+                        0.5; // Controls the strength of the parallax effect
 
               return Container(
                 margin: const EdgeInsets.symmetric(

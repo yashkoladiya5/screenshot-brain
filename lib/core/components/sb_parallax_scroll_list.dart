@@ -140,6 +140,20 @@ class _ParallaxImage extends StatefulWidget {
 class _ParallaxImageState extends State<_ParallaxImage> {
   @override
   Widget build(BuildContext context) {
+    // Parallax movement is decorative; motion-sensitive users get a plain,
+    // static cover image instead.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return Image.network(
+        widget.imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Container(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: const Center(
+            child: Icon(Icons.broken_image_rounded, size: 48),
+          ),
+        ),
+      );
+    }
     return Flow(
       delegate: _ParallaxFlowDelegate(
         scrollable: Scrollable.maybeOf(context),

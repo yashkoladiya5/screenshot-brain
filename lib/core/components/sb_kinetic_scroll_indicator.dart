@@ -23,6 +23,7 @@ class SbKineticScrollIndicator extends StatefulWidget {
 
 class _SbKineticScrollIndicatorState extends State<SbKineticScrollIndicator>
     with SingleTickerProviderStateMixin {
+  bool _reduceMotion = false;
   double _scrollProgress = 0.0;
   double _velocity = 0.0;
 
@@ -92,6 +93,12 @@ class _SbKineticScrollIndicatorState extends State<SbKineticScrollIndicator>
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _ensureScrollingNotifier(),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -172,8 +179,11 @@ class _SbKineticScrollIndicatorState extends State<SbKineticScrollIndicator>
         // Absolute velocity determines how much it stretches
         final double absVelocity = _velocity.abs();
 
-        // Stretch factor: 0.0 (no stretch) to 1.0 (max stretch)
-        final double stretch = (absVelocity / 5.0).clamp(0.0, 1.0);
+        // Stretch factor: 0.0 (no stretch) to 1.0 (max stretch). Reduced
+        // motion keeps the indicator a calm fixed-size bar.
+        final double stretch = _reduceMotion
+            ? 0.0
+            : (absVelocity / 5.0).clamp(0.0, 1.0);
 
         // Dynamic height: grows as you scroll faster
         final double currentHeight =
