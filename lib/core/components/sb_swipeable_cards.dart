@@ -25,6 +25,7 @@ class _SbSwipeableCardsState extends State<SbSwipeableCards>
   Offset _dragOffset = Offset.zero;
   double _dragAngle = 0.0;
   bool _isDragging = false;
+  bool _reduceMotion = false;
 
   // Track the index of the top card
   int _currentIndex = 0;
@@ -60,6 +61,12 @@ class _SbSwipeableCardsState extends State<SbSwipeableCards>
         }
       });
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -123,6 +130,24 @@ class _SbSwipeableCardsState extends State<SbSwipeableCards>
   }
 
   void _swipeAway(SwipeDirection direction, double screenWidth) {
+    if (_reduceMotion) {
+      // Reduced motion dismisses immediately: the callback and bookkeeping
+      // run exactly like the animated path, just without the flight.
+      if (widget.onSwiped != null) {
+        widget.onSwiped!(_currentIndex, direction);
+      }
+      setState(() {
+        _currentIndex++;
+        _dragOffset = Offset.zero;
+        _dragAngle = 0.0;
+        _isDragging = false;
+      });
+      if (_currentIndex >= widget.cards.length && widget.onStackEmpty != null) {
+        widget.onStackEmpty!();
+      }
+      return;
+    }
+
     // Calculate final offset well off screen
     final endX = direction == SwipeDirection.right
         ? screenWidth * 1.5
@@ -171,6 +196,14 @@ class _SbSwipeableCardsState extends State<SbSwipeableCards>
   }
 
   void _snapBack() {
+    if (_reduceMotion) {
+      // Settle instantly under reduced motion; no elastic wobble.
+      setState(() {
+        _dragOffset = Offset.zero;
+        _dragAngle = 0.0;
+      });
+      return;
+    }
     final animOffset = Tween<Offset>(
       begin: _dragOffset,
       end: Offset.zero,

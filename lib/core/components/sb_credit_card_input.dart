@@ -30,6 +30,24 @@ class SbCreditCardInput extends StatelessWidget {
     this.onChanged,
   });
 
+  /// Best-effort card brand from the first digits (IIN ranges). Returns null
+  /// while the number is too short to tell; useful for badges next to the
+  /// field and for Luhn-aware validators.
+  static String? detectBrand(String input) {
+    final digits = input.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 2) return null;
+    final two = int.tryParse(digits.substring(0, 2)) ?? -1;
+    if (digits.startsWith('4')) return 'Visa';
+    if ((two >= 51 && two <= 55) || digits.startsWith('22')) {
+      return 'Mastercard';
+    }
+    if (digits.startsWith('34') || digits.startsWith('37')) return 'Amex';
+    if (digits.startsWith('6011') || digits.startsWith('65')) {
+      return 'Discover';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -44,6 +62,9 @@ class SbCreditCardInput extends StatelessWidget {
         onChanged: onChanged,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
+        // Password managers and OTP flows fill card numbers only when the
+        // field advertises the right autofill semantics.
+        autofillHints: const [AutofillHints.creditCardNumber],
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(maxDigits < 1 ? 16 : maxDigits),

@@ -28,6 +28,7 @@ class _SbLiquidSwipeCardsState extends State<SbLiquidSwipeCards>
   // Animation for when user releases the drag
   late AnimationController _springController;
   late Animation<double> _springAnimation;
+  bool _reduceMotion = false;
 
   bool _isSwipingNext = true;
 
@@ -37,6 +38,13 @@ class _SbLiquidSwipeCardsState extends State<SbLiquidSwipeCards>
     _springController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
+    );
+
+    // Arm the animation up front: the controller listener reads it on every
+    // frame, and a stray tap-triggered controller tick before the first pan
+    // end would otherwise hit a LateInitializationError.
+    _springAnimation = Tween<double>(begin: 0.0, end: 0.0).animate(
+      CurvedAnimation(parent: _springController, curve: Curves.easeOutCubic),
     );
 
     _springController.addListener(() {
@@ -62,6 +70,12 @@ class _SbLiquidSwipeCardsState extends State<SbLiquidSwipeCards>
         });
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
   @override
@@ -128,6 +142,18 @@ class _SbLiquidSwipeCardsState extends State<SbLiquidSwipeCards>
       shouldComplete = _dragValue > 0.4 || velocity < -500;
     } else {
       shouldComplete = _dragValue > 0.4 || velocity > 500;
+    }
+
+    if (_reduceMotion) {
+      // Reduced motion swaps the card and drops the reveal directly; the
+      // status listener path is skipped so no spring runs at all.
+      setState(() {
+        _currentIndex = _isSwipingNext
+            ? (_currentIndex + 1) % widget.cards.length
+            : (_currentIndex - 1 + widget.cards.length) % widget.cards.length;
+        _dragValue = 0.0;
+      });
+      return;
     }
 
     _springAnimation =

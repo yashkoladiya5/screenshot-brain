@@ -29,6 +29,7 @@ class SbProgressButton extends StatefulWidget {
 class _SbProgressButtonState extends State<SbProgressButton>
     with TickerProviderStateMixin {
   ButtonState _state = ButtonState.idle;
+  bool _reduceMotion = false;
 
   late AnimationController _widthController;
   late Animation<double> _widthAnimation;
@@ -67,6 +68,12 @@ class _SbProgressButtonState extends State<SbProgressButton>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
   void didUpdateWidget(covariant SbProgressButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.width != oldWidget.width || widget.height != oldWidget.height) {
@@ -94,17 +101,27 @@ class _SbProgressButtonState extends State<SbProgressButton>
       _state = ButtonState.loading;
     });
 
-    // Shrink button to circle
-    await _widthController.forward();
+    if (_reduceMotion) {
+      // Skip the shrink/unfold choreography and land straight on the
+      // loading spinner frame.
+      _widthController.value = 1.0;
+    } else {
+      // Shrink button to circle
+      await _widthController.forward();
+    }
     if (!mounted) return;
 
+    final colorScheme = Theme.of(context).colorScheme;
     try {
       await widget.onPressed();
       if (!mounted) return;
-      // Success!
+      // Success! Use the theme's success tone instead of raw Colors.green so
+      // the button matches the rest of the semantic palette in both themes.
       _colorAnimation = ColorTween(
         begin: widget.baseColor,
-        end: Colors.green,
+        end: colorScheme.brightness == Brightness.dark
+            ? const Color(0xFF10B981)
+            : const Color(0xFF059669),
       ).animate(_colorController);
       _colorController.forward();
       setState(() {
@@ -112,10 +129,10 @@ class _SbProgressButtonState extends State<SbProgressButton>
       });
     } catch (e) {
       if (!mounted) return;
-      // Error!
+      // Error! Same reasoning: a fixed red ignores the dark palette.
       _colorAnimation = ColorTween(
         begin: widget.baseColor,
-        end: Colors.red,
+        end: colorScheme.error,
       ).animate(_colorController);
       _colorController.forward();
       setState(() {
@@ -123,9 +140,13 @@ class _SbProgressButtonState extends State<SbProgressButton>
       });
     }
 
-    // Expand back to full width
-    await _widthController.reverse();
-    if (!mounted) return;
+    if (!_reduceMotion) {
+      // Expand back to full width
+      await _widthController.reverse();
+      if (!mounted) return;
+    } else {
+      _widthController.value = 0.0;
+    }
 
     // Wait for user to read the message, then reset
     await Future.delayed(const Duration(seconds: 2));

@@ -32,6 +32,7 @@ class _SbCircularProgressState extends State<SbCircularProgress>
   late AnimationController _controller;
   late Animation<double> _animation;
   double _previousValue = 0.0;
+  bool _reduceMotion = false;
 
   static double _sanitize(double value) =>
       value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
@@ -56,6 +57,18 @@ class _SbCircularProgressState extends State<SbCircularProgress>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      // Reduced motion renders the completed ring immediately.
+      _controller
+        ..stop()
+        ..value = 1.0;
+    }
+  }
+
+  @override
   void didUpdateWidget(SbCircularProgress oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animationDuration != oldWidget.animationDuration) {
@@ -70,7 +83,8 @@ class _SbCircularProgressState extends State<SbCircularProgress>
           ).animate(
             CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
           );
-      _controller.forward(from: 0.0);
+      // Reduced motion also skips replay animations on value changes.
+      _reduceMotion ? _controller.value = 1.0 : _controller.forward(from: 0.0);
     }
   }
 
