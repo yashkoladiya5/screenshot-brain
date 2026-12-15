@@ -68,9 +68,14 @@ class ConnectivityBanner extends ConsumerWidget {
           ),
           const SizedBox(width: SBSpacing.sm),
           Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+            // The warning appears/disappears with connectivity; without a
+            // live region a screen reader never hears the state change.
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                message,
+                style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+              ),
             ),
           ),
           IconButton(

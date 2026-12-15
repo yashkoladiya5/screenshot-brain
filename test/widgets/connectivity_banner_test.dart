@@ -63,4 +63,17 @@ void main() {
 
     expect(find.byKey(const Key('connectivityBanner')), findsNothing);
   });
+
+  testWidgets('banner message is announced as a live region', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final container = _container(online: false, onWifi: false);
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(_wrap(container));
+    await tester.pumpAndSettle();
+
+    final node = tester.getSemantics(find.textContaining('You are offline'));
+    expect(node.flagsCollection.isLiveRegion, isTrue);
+    semantics.dispose();
+  });
 }
