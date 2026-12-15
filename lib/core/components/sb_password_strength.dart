@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
-import '../theme/theme_extensions.dart';
 
 enum SbPasswordStrength { none, weak, fair, good, strong }
 
@@ -69,19 +68,24 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
   }
 
   Color _getStrengthColor(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final dark = colorScheme.brightness == Brightness.dark;
     switch (_strength) {
       case SbPasswordStrength.none:
         return Colors.transparent;
-      // Fixed shade-400 palette ignored dark mode entirely; the semantic
-      // warning/error/success tones read correctly in both themes.
+      // Fixed shade-400 palette ignored dark mode entirely. These tones stay
+      // readable in both themes and, unlike the app's theme extension, do not
+      // require the full ScreenshotBrain theme to be installed (the meter
+      // used to crash with a null-check when hosted under a plain
+      // MaterialApp theme).
       case SbPasswordStrength.weak:
-        return Theme.of(context).colorScheme.error;
+        return colorScheme.error;
       case SbPasswordStrength.fair:
-        return context.sb.warning;
+        return dark ? const Color(0xFFF59E0B) : const Color(0xFFD97706);
       case SbPasswordStrength.good:
-        return Theme.of(context).colorScheme.primary;
+        return colorScheme.primary;
       case SbPasswordStrength.strong:
-        return context.sb.success;
+        return dark ? const Color(0xFF10B981) : const Color(0xFF059669);
     }
   }
 
