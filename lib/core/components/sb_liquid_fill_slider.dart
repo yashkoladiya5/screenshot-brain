@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
@@ -31,6 +32,7 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
   double _value = 0.5; // 0.0 to 1.0
   double _dragVelocity = 0.0;
   Offset? _lastDragPos;
+  Timer? _sloshTimer;
 
   @override
   void initState() {
@@ -62,6 +64,7 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
 
   @override
   void dispose() {
+    _sloshTimer?.cancel();
     _waveController.dispose();
     super.dispose();
   }
@@ -239,21 +242,27 @@ class _SbLiquidFillSliderState extends State<SbLiquidFillSlider>
     widget.onChanged?.call(next);
   }
 
-  void _settleSlosh() async {
-    // A simple loop to bleed off the drag velocity after release. Stop as
-    // soon as a new drag starts so a stale loop cannot zero the live slosh.
-    while (_dragVelocity.abs() > 0.1 && mounted) {
-      await Future.delayed(const Duration(milliseconds: 16));
-      if (!mounted || _lastDragPos != null) return;
+  void _settleSlosh() {
+    // Bleed off the drag velocity after release. A cancellable periodic
+    // timer replaces the old delay loop so disposal (or a new drag) stops
+    // it immediately instead of leaving a 16ms timer pending.
+    _sloshTimer?.cancel();
+    _sloshTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      if (!mounted || _lastDragPos != null) {
+        timer.cancel();
+        return;
+      }
+      if (_dragVelocity.abs() <= 0.1) {
+        timer.cancel();
+        setState(() {
+          _dragVelocity = 0.0;
+        });
+        return;
+      }
       setState(() {
         _dragVelocity *= 0.9;
       });
-    }
-    if (mounted && _lastDragPos == null) {
-      setState(() {
-        _dragVelocity = 0.0;
-      });
-    }
+    });
   }
 }
 

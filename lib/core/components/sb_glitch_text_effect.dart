@@ -127,8 +127,10 @@ class _SbGlitchTextEffectState extends State<SbGlitchTextEffect> {
               (_random.nextDouble() - 0.5) * 20; // Shift left or right
         });
 
-        // Reset the slice quickly after it happens
-        Future.delayed(const Duration(milliseconds: 50), () {
+        // Reset the slice quickly after it happens. Tracked so disposal
+        // during the 50ms window cancels it instead of leaving a timer.
+        _sliceTimer?.cancel();
+        _sliceTimer = Timer(const Duration(milliseconds: 50), () {
           if (mounted) {
             setState(() {
               _sliceHeight = 0; // Hide slice
