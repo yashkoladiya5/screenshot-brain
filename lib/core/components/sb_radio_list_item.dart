@@ -59,9 +59,14 @@ class SbRadioListItem<T> extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ExcludeSemantics(
+              // The radio + label group used to be a shrink-wrapped Row
+              // holding an Expanded label. A min-size Row gives its
+              // non-flex children unbounded width, so that Expanded always
+              // asserted during layout. Expanding the group gives the label
+              // a bounded width while trailing widgets keep their space.
+              Expanded(
+                child: ExcludeSemantics(
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
                       height: 24,
@@ -122,6 +127,7 @@ class SbRadioListItem<T> extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
               ),
               if (trailing != null) ...[
                 const SizedBox(width: SBSpacing.sm),
