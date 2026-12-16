@@ -127,7 +127,7 @@ void main() {
     );
     final applied = physics.applyTo(const BouncingScrollPhysics());
     expect(applied, isA<SbBouncingScrollPhysics>());
-    final typed = applied as SbBouncingScrollPhysics;
+    final typed = applied;
     expect(typed.springStiffness, 300);
     expect(typed.springDamping, 20);
     expect(typed.mass, 0.8);

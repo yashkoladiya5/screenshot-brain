@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 class SbAnimatedMarquee extends StatefulWidget {
@@ -93,11 +94,24 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
     }
   }
 
+  Timer? _pauseTimer;
+  Completer<void>? _pauseCompleter;
+
   Future<void> _startScrolling() async {
     if (!mounted || _scrolling || _reduceMotion) return;
     _scrolling = true;
 
-    await Future.delayed(widget.pauseDuration);
+    // Cancellable pause: a Future.delayed left a 1s timer pending after the
+    // marquee was disposed, and the test binding (and hot reload) noticed.
+    final pause = Completer<void>();
+    _pauseCompleter = pause;
+    _pauseTimer?.cancel();
+    _pauseTimer = Timer(widget.pauseDuration, () {
+      if (!pause.isCompleted) pause.complete();
+    });
+    await pause.future;
+    _pauseTimer = null;
+    _pauseCompleter = null;
 
     // The scroll view can disappear while the pause is pending (a rebuild
     // swaps the marquee for a plain label, reduce-motion turns on, etc.).
@@ -143,6 +157,11 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
   @override
   void dispose() {
     _scrolling = false;
+    _pauseTimer?.cancel();
+    _pauseTimer = null;
+    final pause = _pauseCompleter;
+    if (pause != null && !pause.isCompleted) pause.complete();
+    _pauseCompleter = null;
     _scrollController.dispose();
     super.dispose();
   }
