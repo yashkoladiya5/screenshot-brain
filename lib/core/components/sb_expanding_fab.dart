@@ -163,18 +163,22 @@ class _SbExpandingFabState extends State<SbExpandingFab>
       final angleInDegrees = step * i;
       final item = widget.items[i];
 
+      // The Positioned computed by _ExpandingActionButton must be a direct
+      // child of the Stack; wrapping it in Semantics/IgnorePointer put a
+      // ParentDataWidget under a non-Stack ancestor and crashed layout. The
+      // wrappers now live inside the button's child slot instead.
       children.add(
-        IgnorePointer(
-          ignoring: !_isOpen,
-          child: ExcludeSemantics(
-            excluding: !_isOpen,
-            child: Semantics(
-              button: true,
-              label: item.label,
-              child: _ExpandingActionButton(
-                directionInDegrees: angleInDegrees,
-                maxDistance: distance,
-                progress: _expandAnimation,
+        _ExpandingActionButton(
+          directionInDegrees: angleInDegrees,
+          maxDistance: distance,
+          progress: _expandAnimation,
+          child: IgnorePointer(
+            ignoring: !_isOpen,
+            child: ExcludeSemantics(
+              excluding: !_isOpen,
+              child: Semantics(
+                button: true,
+                label: item.label,
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
