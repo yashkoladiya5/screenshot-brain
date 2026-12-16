@@ -98,24 +98,28 @@ class SbWeatherWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        locationName,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: ink,
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          locationName,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: ink,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: mutedInk,
+                        const SizedBox(height: 4),
+                        Text(
+                          description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: mutedInk,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   Icon(_getIcon(), color: ink, size: 40),
                 ],
@@ -125,35 +129,45 @@ class SbWeatherWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '$currentTemp°',
-                    style: theme.textTheme.displayLarge?.copyWith(
-                      color: ink,
-                      fontWeight: FontWeight.w900,
-                      height: 1.0,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$currentTemp°',
+                        style: theme.textTheme.displayLarge?.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w900,
+                          height: 1.0,
+                        ),
+                      ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'H:$highTemp°',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'H:$highTemp°',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: ink,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(width: SBSpacing.md),
+                            Text(
+                              'L:$lowTemp°',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: mutedInk,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: SBSpacing.md),
-                        Text(
-                          'L:$lowTemp°',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: mutedInk,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
