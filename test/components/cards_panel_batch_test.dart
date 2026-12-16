@@ -50,8 +50,8 @@ void main() {
           height: 400,
           child: SbSlidingPanel(
             panelHeight: 160,
-            child: const Text('BODY CONTENT'),
             panelContent: const Text('PANEL CONTENT'),
+            child: const Text('BODY CONTENT'),
           ),
         ),
       ),
@@ -68,13 +68,13 @@ void main() {
           width: 320,
           height: 320,
           child: SbStackedCardsCarousel(
-            cardWidth: 240,
-            cardHeight: 280,
             cards: const [
               Center(child: Text('STACK 1')),
               Center(child: Text('STACK 2')),
               Center(child: Text('STACK 3')),
             ],
+            cardWidth: 240,
+            cardHeight: 280,
           ),
         ),
         disableAnimations: true,

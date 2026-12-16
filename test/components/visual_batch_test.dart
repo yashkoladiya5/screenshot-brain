@@ -97,6 +97,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.text('ITEM 0'), const Offset(0, 90));
     await tester.pumpAndSettle();
+    expect(order, isNotNull);
     expect(tester.takeException(), isNull);
   });
 }

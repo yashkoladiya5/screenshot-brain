@@ -30,8 +30,8 @@ void main() {
           height: 160,
           child: SbScratchLottery(
             onScratchCompleted: () => completed++,
-            child: const Center(child: Text('YOU WON')),
             overlay: const ColoredBox(color: Colors.grey),
+            child: const Center(child: Text('YOU WON')),
           ),
         ),
       ),

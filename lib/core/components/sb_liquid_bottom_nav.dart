@@ -94,7 +94,7 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
               (constraints.maxWidth.isFinite && constraints.maxWidth > 0
                   ? constraints.maxWidth
                   : MediaQuery.sizeOf(context).width) /
-              (widget.icons.length <= 0 ? 1 : widget.icons.length);
+              (widget.icons.isEmpty ? 1 : widget.icons.length);
           return Stack(
             clipBehavior: Clip.none,
             children: [

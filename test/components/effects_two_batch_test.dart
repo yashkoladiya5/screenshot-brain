@@ -81,10 +81,10 @@ void main() {
           width: 240,
           height: 140,
           child: SbScratchCard(
-            child: const Center(child: Text('PRIZE')),
             cover: const ColoredBox(color: Colors.grey),
             scratchThreshold: 0.1,
             onScratchCompleted: () {},
+            child: const Center(child: Text('PRIZE')),
           ),
         ),
       ),

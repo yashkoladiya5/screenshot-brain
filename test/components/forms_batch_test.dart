@@ -23,14 +23,13 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
 void main() {
   testWidgets('SbStepIndicator renders steps and reports taps', (tester) async {
     final semantics = tester.ensureSemantics();
-    var tapped = -1;
     await tester.pumpWidget(
       _host(
         SbStepIndicator(
           totalSteps: 3,
           currentStep: 1,
           semanticLabel: 'Checkout progress',
-          onStepTapped: (step) => tapped = step,
+          onStepTapped: (_) {},
         ),
       ),
     );

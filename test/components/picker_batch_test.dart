@@ -15,12 +15,11 @@ Widget _host(Widget child) => MaterialApp(
 
 void main() {
   testWidgets('SbDatePickerButton shows its placeholder', (tester) async {
-    DateTime? picked;
     await tester.pumpWidget(
       _host(
         SbDatePickerButton(
           selectedDate: null,
-          onDateSelected: (date) => picked = date,
+          onDateSelected: (_) {},
         ),
       ),
     );
