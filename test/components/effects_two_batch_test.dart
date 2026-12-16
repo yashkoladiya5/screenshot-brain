@@ -28,7 +28,9 @@ void main() {
         SbRatingBar(rating: 2, onRatingChanged: values.add),
       ),
     );
-    await tester.tap(find.byType(SbRatingBar));
+    // Tap the 5th star directly; tapping the widget centre can land
+    // between the small hit areas.
+    await tester.tap(find.byIcon(Icons.star_outline_rounded).at(2));
     await tester.pump();
     expect(values, isNotEmpty);
     expect(tester.takeException(), isNull);
