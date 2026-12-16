@@ -80,6 +80,20 @@ class _SbGlitchImageState extends State<SbGlitchImage>
     super.dispose();
   }
 
+  /// A failed image load used to throw straight into the console (or crash
+  /// tests); every Image site now shares this graceful fallback.
+  Widget _imageFallback(BuildContext context, Object error, StackTrace? stack) {
+    return Container(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.broken_image_rounded,
+        size: 40,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = widget.width.isFinite && widget.width > 0
@@ -107,6 +121,7 @@ class _SbGlitchImageState extends State<SbGlitchImage>
                 width: width,
                 height: height,
                 fit: BoxFit.cover,
+                errorBuilder: _imageFallback,
               );
             }
 
@@ -134,6 +149,7 @@ class _SbGlitchImageState extends State<SbGlitchImage>
                     child: Image(
                       image: widget.imageProvider,
                       fit: BoxFit.cover,
+                      errorBuilder: _imageFallback,
                     ),
                   ),
                 ),
@@ -162,7 +178,11 @@ class _SbGlitchImageState extends State<SbGlitchImage>
                     sliceHeight: sliceHeight,
                     invert: true,
                   ),
-                  child: Image(image: widget.imageProvider, fit: BoxFit.cover),
+                  child: Image(
+                    image: widget.imageProvider,
+                    fit: BoxFit.cover,
+                    errorBuilder: _imageFallback,
+                  ),
                 ),
 
                 // 4. The shifted slice
@@ -177,6 +197,7 @@ class _SbGlitchImageState extends State<SbGlitchImage>
                     child: Image(
                       image: widget.imageProvider,
                       fit: BoxFit.cover,
+                      errorBuilder: _imageFallback,
                     ),
                   ),
                 ),
