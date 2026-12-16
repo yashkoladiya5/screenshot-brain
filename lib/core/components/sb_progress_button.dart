@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 enum ButtonState { idle, loading, success, error }
@@ -30,6 +31,7 @@ class _SbProgressButtonState extends State<SbProgressButton>
     with TickerProviderStateMixin {
   ButtonState _state = ButtonState.idle;
   bool _reduceMotion = false;
+  Timer? _resetTimer;
 
   late AnimationController _widthController;
   late Animation<double> _widthAnimation;
@@ -89,6 +91,7 @@ class _SbProgressButtonState extends State<SbProgressButton>
 
   @override
   void dispose() {
+    _resetTimer?.cancel();
     _widthController.dispose();
     _colorController.dispose();
     super.dispose();
@@ -148,14 +151,17 @@ class _SbProgressButtonState extends State<SbProgressButton>
       _widthController.value = 0.0;
     }
 
-    // Wait for user to read the message, then reset
-    await Future.delayed(const Duration(seconds: 2));
-    if (mounted) {
+    // Wait for user to read the message, then reset. A cancellable timer
+    // (rather than Future.delayed) keeps the read-delay from outliving the
+    // button when it is disposed mid-flow.
+    _resetTimer?.cancel();
+    _resetTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
       _colorController.reverse();
       setState(() {
         _state = ButtonState.idle;
       });
-    }
+    });
   }
 
   @override
