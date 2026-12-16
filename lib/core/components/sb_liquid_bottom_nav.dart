@@ -83,123 +83,132 @@ class _SbLiquidBottomNavState extends State<SbLiquidBottomNav>
     final activeColor = widget.activeColor ?? colorScheme.primary;
     final inactiveColor = widget.inactiveColor ?? colorScheme.onSurfaceVariant;
     final selectedIndex = _selectedIndex;
-    final itemWidth = MediaQuery.sizeOf(context).width / widget.icons.length;
-
+    // Item width must come from the nav's OWN width: sizing off the screen
+    // overflowed whenever the bar was placed narrower than the window.
     return Container(
       height: 80,
       color: Colors.transparent, // Important so shadow works behind curve
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // The background with the liquid dip
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              // Interpolate between previous and current selected index
-              final double currentIndex =
-                  _previousIndex +
-                  (selectedIndex - _previousIndex) *
-                      Curves.easeInOutBack.transform(_controller.value);
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final itemWidth =
+              (constraints.maxWidth.isFinite && constraints.maxWidth > 0
+                  ? constraints.maxWidth
+                  : MediaQuery.sizeOf(context).width) /
+              (widget.icons.length <= 0 ? 1 : widget.icons.length);
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // The background with the liquid dip
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  // Interpolate between previous and current selected index
+                  final double currentIndex =
+                      _previousIndex +
+                      (selectedIndex - _previousIndex) *
+                          Curves.easeInOutBack.transform(_controller.value);
 
-              return CustomPaint(
-                size: Size(MediaQuery.of(context).size.width, 80),
-                painter: _LiquidNavPainter(
-                  backgroundColor: backgroundColor,
-                  currentIndex: currentIndex,
-                  itemCount: widget.icons.length,
-                ),
-              );
-            },
-          ),
-
-          // The Icons and the floating active circle
-          SizedBox(
-            height: 80,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(widget.icons.length, (index) {
-                final bool isSelected = index == selectedIndex;
-
-                final label = index < widget.semanticLabels.length
-                    ? widget.semanticLabels[index]
-                    : 'Tab ${index + 1}';
-                return Semantics(
-                  button: true,
-                  selected: isSelected,
-                  label: label,
-                  excludeSemantics: true,
-                  onTap: () {
-                    if (!isSelected) widget.onItemSelected(index);
-                  },
-                  child: GestureDetector(
-                    onTap: () {
-                      if (!isSelected) {
-                        widget.onItemSelected(index);
-                      }
-                    },
-                    behavior: HitTestBehavior.opaque,
-                    child: SizedBox(
-                      width: itemWidth,
-                      height: 80,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // The floating active circle that goes into the dip
-                          if (isSelected)
-                            AnimatedBuilder(
-                              animation: _controller,
-                              builder: (context, child) {
-                                // We bounce the circle slightly when it arrives
-                                final double scale = _controller.isAnimating
-                                    ? 1.0 -
-                                          (math.sin(
-                                                _controller.value * math.pi,
-                                              ) *
-                                              0.2)
-                                    : 1.0;
-                                return Transform.translate(
-                                  // Push it up slightly above the bar
-                                  offset: const Offset(0, -20),
-                                  child: Transform.scale(
-                                    scale: scale,
-                                    child: Container(
-                                      width: 50,
-                                      height: 50,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: activeColor,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: activeColor.withValues(
-                                              alpha: 0.4,
-                                            ),
-                                            blurRadius: 10,
-                                            offset: const Offset(0, 5),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Icon(
-                                        widget.icons[index],
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-
-                          // The inactive icon that disappears when selected
-                          if (!isSelected)
-                            Icon(widget.icons[index], color: inactiveColor),
-                        ],
-                      ),
+                  return CustomPaint(
+                    size: Size(itemWidth * widget.icons.length, 80),
+                    painter: _LiquidNavPainter(
+                      backgroundColor: backgroundColor,
+                      currentIndex: currentIndex,
+                      itemCount: widget.icons.length,
                     ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ],
+                  );
+                },
+              ),
+
+              // The Icons and the floating active circle
+              SizedBox(
+                height: 80,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: List.generate(widget.icons.length, (index) {
+                    final bool isSelected = index == selectedIndex;
+
+                    final label = index < widget.semanticLabels.length
+                        ? widget.semanticLabels[index]
+                        : 'Tab ${index + 1}';
+                    return Semantics(
+                      button: true,
+                      selected: isSelected,
+                      label: label,
+                      excludeSemantics: true,
+                      onTap: () {
+                        if (!isSelected) widget.onItemSelected(index);
+                      },
+                      child: GestureDetector(
+                        onTap: () {
+                          if (!isSelected) {
+                            widget.onItemSelected(index);
+                          }
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: SizedBox(
+                          width: itemWidth,
+                          height: 80,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // The floating active circle that goes into the dip
+                              if (isSelected)
+                                AnimatedBuilder(
+                                  animation: _controller,
+                                  builder: (context, child) {
+                                    // We bounce the circle slightly when it arrives
+                                    final double scale = _controller.isAnimating
+                                        ? 1.0 -
+                                              (math.sin(
+                                                    _controller.value * math.pi,
+                                                  ) *
+                                                  0.2)
+                                        : 1.0;
+                                    return Transform.translate(
+                                      // Push it up slightly above the bar
+                                      offset: const Offset(0, -20),
+                                      child: Transform.scale(
+                                        scale: scale,
+                                        child: Container(
+                                          width: 50,
+                                          height: 50,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: activeColor,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: activeColor.withValues(
+                                                  alpha: 0.4,
+                                                ),
+                                                blurRadius: 10,
+                                                offset: const Offset(0, 5),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Icon(
+                                            widget.icons[index],
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+
+                              // The inactive icon that disappears when selected
+                              if (!isSelected)
+                                Icon(widget.icons[index], color: inactiveColor),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
