@@ -49,47 +49,49 @@ class SbMenuItem extends StatelessWidget {
             horizontal: SBSpacing.md,
             vertical: SBSpacing.sm,
           ),
+          // The label Column must expand in the OUTER row: an Expanded
+          // inside a non-flex child Row received unbounded width and
+          // asserted during layout.
           child: Row(
             children: [
               ExcludeSemantics(
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icon != null) ...[
                       Icon(icon, size: SBSizes.iconSm, color: color),
                       const SizedBox(width: SBSpacing.sm),
                     ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            this.label,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: enabled
-                                  ? color
-                                  : color.withValues(alpha: 0.45),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          if (subtitle case final subtitle?)
-                            Text(
-                              subtitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: enabled
-                                    ? colorScheme.onSurfaceVariant
-                                    : colorScheme.onSurfaceVariant.withValues(
-                                        alpha: 0.45,
-                                      ),
-                              ),
-                            ),
-                        ],
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      this.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: enabled ? color : color.withValues(alpha: 0.45),
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
+                    if (subtitle case final subtitle?)
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: enabled
+                              ? colorScheme.onSurfaceVariant
+                              : colorScheme.onSurfaceVariant.withValues(
+                                  alpha: 0.45,
+                                ),
+                        ),
+                      ),
                   ],
                 ),
               ),
