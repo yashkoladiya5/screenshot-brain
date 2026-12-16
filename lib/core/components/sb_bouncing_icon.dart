@@ -32,10 +32,18 @@ class _SbBouncingIconState extends State<SbBouncingIcon>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration)
+    // Non-finite or negative inputs asserted inside the ticker / Icon; clamp
+    // them so the widget degrades instead of crashing.
+    final duration = widget.duration.isNegative
+        ? const Duration(milliseconds: 1000)
+        : widget.duration;
+    _controller = AnimationController(vsync: this, duration: duration)
       ..repeat(reverse: true);
 
-    _animation = Tween<double>(begin: 0, end: widget.bounceHeight).animate(
+    final bounceHeight = widget.bounceHeight.isFinite && widget.bounceHeight > 0
+        ? widget.bounceHeight
+        : 0.0;
+    _animation = Tween<double>(begin: 0, end: bounceHeight).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
     );
   }
@@ -49,9 +57,10 @@ class _SbBouncingIconState extends State<SbBouncingIcon>
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 24.0;
     final icon = Icon(
       widget.icon,
-      size: widget.size,
+      size: size,
       color: widget.color ?? Theme.of(context).colorScheme.primary,
     );
     return Semantics(
