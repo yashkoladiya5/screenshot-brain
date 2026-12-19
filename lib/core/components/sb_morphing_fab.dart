@@ -61,7 +61,6 @@ class _SbMorphingFabState extends State<SbMorphingFab>
     final fabSize = widget.fabSize.isFinite && widget.fabSize > 0
         ? widget.fabSize
         : 56.0;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     // Determine the total size needed when expanded
     // We assume vertical expansion upwards for a standard FAB layout
     final double expandedHeight =
