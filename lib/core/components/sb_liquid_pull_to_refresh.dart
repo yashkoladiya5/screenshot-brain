@@ -81,17 +81,21 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh>
       curve: Curves.easeOutBack,
     );
 
-    // Wait for the actual refresh task
-    await widget.onRefresh();
-
-    if (mounted) {
-      // Animate away
-      await _controller.animateTo(0.0, curve: Curves.easeIn);
-      if (!mounted) return;
-      setState(() {
-        _pullDistance = 0.0;
-        _isRefreshing = false;
-      });
+    // Wait for the actual refresh task. A throwing future used to leave the
+    // spinner and shifted content stuck until the widget was rebuilt.
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) {
+        // Animate away
+        await _controller.animateTo(0.0, curve: Curves.easeIn);
+        if (mounted) {
+          setState(() {
+            _pullDistance = 0.0;
+            _isRefreshing = false;
+          });
+        }
+      }
     }
   }
 
@@ -123,34 +127,39 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh>
       children: [
         // Liquid Background
         if (displayPull > 0)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: displayPull,
-            child: ClipPath(
-              clipper: _LiquidClipper(curveIntensity: curveIntensity),
-              child: Container(
-                color: bg,
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: 20 * curveIntensity),
-                  child: Transform.rotate(
-                    angle: curveIntensity * math.pi * 2,
-                    child: _isRefreshing
-                        ? SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
+          Semantics(
+            container: true,
+            liveRegion: true,
+            label: _isRefreshing ? 'Refreshing' : 'Pull down to refresh',
+            child: Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: displayPull,
+              child: ClipPath(
+                clipper: _LiquidClipper(curveIntensity: curveIntensity),
+                child: Container(
+                  color: bg,
+                  alignment: Alignment.center,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: 20 * curveIntensity),
+                    child: Transform.rotate(
+                      angle: curveIntensity * math.pi * 2,
+                      child: _isRefreshing
+                          ? SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                color: fg,
+                                strokeWidth: 3,
+                              ),
+                            )
+                          : Icon(
+                              Icons.refresh_rounded,
                               color: fg,
-                              strokeWidth: 3,
+                              size: 28 * curveIntensity,
                             ),
-                          )
-                        : Icon(
-                            Icons.refresh_rounded,
-                            color: fg,
-                            size: 28 * curveIntensity,
-                          ),
+                    ),
                   ),
                 ),
               ),
