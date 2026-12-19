@@ -53,7 +53,9 @@ class _SbMagneticDockState extends State<SbMagneticDock> {
       onTapCancel: _clearTouchPosition,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        height: widget.magnifiedSize + 20, // Need enough height to allow the icons to grow
+        height:
+            widget.magnifiedSize +
+            20, // Need enough height to allow the icons to grow
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.bottomCenter,
         child: Container(
@@ -61,14 +63,17 @@ class _SbMagneticDockState extends State<SbMagneticDock> {
           decoration: BoxDecoration(
             color: widget.backgroundColor,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1.5),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.1),
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.3),
                 blurRadius: 15,
                 offset: const Offset(0, 5),
-              )
-            ]
+              ),
+            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -125,72 +130,96 @@ class _DockIcon extends StatelessWidget {
         // relative to the entire Row's width.
         // A more complex implementation would use GlobalKeys to get exact render box positions,
         // but for a smooth continuous gesture inside a constrained box, estimating is extremely fast and effective.
-        
+
         // If we know the touchX (from the parent), we need to figure out how close the finger is to THIS icon
         double currentSize = baseSize;
         double translateY = 0.0;
-        
+
         if (touchX != null) {
           // We have to map the touchX (which is relative to the entire screen width because of the parent GestureDetector)
           // to find its distance from our estimated center
           final double screenWidth = MediaQuery.of(context).size.width;
-          
+
           // Estimate this icon's exact X coordinate on the screen
           // The dock is centered, so we account for the padding and spacing
-          final double estimatedIconCenterX = (screenWidth / 2) - ((totalIcons * baseSize) / 2) + (index * baseSize) + (baseSize / 2);
-          
+          final double estimatedIconCenterX =
+              (screenWidth / 2) -
+              ((totalIcons * baseSize) / 2) +
+              (index * baseSize) +
+              (baseSize / 2);
+
           // Calculate exact distance from finger to this icon
           final double distance = (touchX! - estimatedIconCenterX).abs();
-          
+
           if (distance < influenceRadius) {
             // The finger is close! Calculate a magnification factor using a bell curve (cosine)
             // so it smoothly ramps up and ramps down
-            final double normalizedDistance = distance / influenceRadius; // 0.0 to 1.0
-            
+            final double normalizedDistance =
+                distance / influenceRadius; // 0.0 to 1.0
+
             // We use cosine to get a smooth bell curve: cos(0) = 1 (max magnification), cos(pi/2) = 0 (base size)
-            final double magnificationFactor = math.cos(normalizedDistance * math.pi / 2);
-            
+            final double magnificationFactor = math.cos(
+              normalizedDistance * math.pi / 2,
+            );
+
             // Apply magnification
-            currentSize = baseSize + ((magnifiedSize - baseSize) * magnificationFactor);
-            
+            currentSize =
+                baseSize + ((magnifiedSize - baseSize) * magnificationFactor);
+
             // Also translate it UP slightly so the bottom of the icons stay aligned
             translateY = -(currentSize - baseSize) * 0.5;
           }
         }
-        
+
         // We use AnimatedContainer to smoothly animate back to baseSize when the user lets go
-        return GestureDetector(
+        final bool reduceMotion =
+            MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        return Semantics(
+          button: true,
+          label: 'Dock item ${index + 1}',
           onTap: onTapped,
-          behavior: HitTestBehavior.opaque,
-          child: AnimatedContainer(
-            duration: touchX == null ? const Duration(milliseconds: 300) : const Duration(milliseconds: 50), // Fast response when dragging, slow bounce back when released
-            curve: touchX == null ? Curves.elasticOut : Curves.easeOut,
-            width: currentSize,
-            height: currentSize,
-            margin: EdgeInsets.symmetric(horizontal: currentSize * 0.1),
-            transform: Matrix4.identity()..translateByDouble(0.0, translateY, 0.0, 1.0),
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(currentSize * 0.25), // Apple style squircle
-              border: Border.all(color: iconColor.withValues(alpha: 0.2), width: 1.0),
-              boxShadow: touchX != null && currentSize > baseSize + 5 
-                ? [
-                    BoxShadow(
-                      color: iconColor.withValues(alpha: 0.3),
-                      blurRadius: 10 * (currentSize / magnifiedSize),
-                      offset: const Offset(0, 5),
-                    )
-                  ]
-                : null,
-            ),
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: currentSize * 0.5,
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onTapped,
+            behavior: HitTestBehavior.opaque,
+            child: AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : (touchX == null
+                        ? const Duration(milliseconds: 300)
+                        : const Duration(
+                            milliseconds: 50,
+                          )), // Fast response when dragging, slow bounce back when released
+              curve: touchX == null ? Curves.elasticOut : Curves.easeOut,
+              width: currentSize,
+              height: currentSize,
+              margin: EdgeInsets.symmetric(horizontal: currentSize * 0.1),
+              transform: Matrix4.identity()
+                ..translateByDouble(0.0, translateY, 0.0, 1.0),
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(
+                  currentSize * 0.25,
+                ), // Apple style squircle
+                border: Border.all(
+                  color: iconColor.withValues(alpha: 0.2),
+                  width: 1.0,
+                ),
+                boxShadow: touchX != null && currentSize > baseSize + 5
+                    ? [
+                        BoxShadow(
+                          color: iconColor.withValues(alpha: 0.3),
+                          blurRadius: 10 * (currentSize / magnifiedSize),
+                          offset: const Offset(0, 5),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Icon(icon, color: iconColor, size: currentSize * 0.5),
             ),
           ),
         );
-      }
+      },
     );
   }
 }
