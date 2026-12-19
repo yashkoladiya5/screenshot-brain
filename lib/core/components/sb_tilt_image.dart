@@ -149,7 +149,9 @@ class _SbTiltImageState extends State<SbTiltImage>
             onPanEnd: (_) => _onPointerExit(),
             child: TweenAnimationBuilder<Matrix4>(
               tween: Matrix4Tween(begin: transform, end: transform),
-              duration: const Duration(milliseconds: 100),
+              duration: _reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 100),
               curve: Curves.easeOutCubic,
               builder: (context, matrix, child) {
                 return Transform(

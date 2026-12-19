@@ -90,6 +90,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(_matrix(tester), equals(before));
     expect(tester.binding.hasScheduledFrame, isFalse);
+    final tween = tester.widget<TweenAnimationBuilder<Matrix4>>(
+      find.descendant(
+        of: find.byType(SbTiltImage),
+        matching: find.byType(TweenAnimationBuilder<Matrix4>),
+      ),
+    );
+    expect(tween.duration, Duration.zero);
   });
 
   testWidgets('SbTiltImage ignores hover on zero-size layout', (tester) async {
