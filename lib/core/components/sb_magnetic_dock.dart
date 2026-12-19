@@ -43,6 +43,17 @@ class _SbMagneticDockState extends State<SbMagneticDock> {
 
   @override
   Widget build(BuildContext context) {
+    final baseSize = widget.baseSize.isFinite && widget.baseSize > 0
+        ? widget.baseSize
+        : 50.0;
+    final magnifiedSize =
+        widget.magnifiedSize.isFinite && widget.magnifiedSize > 0
+        ? widget.magnifiedSize
+        : baseSize;
+    final influenceRadius =
+        widget.influenceRadius.isFinite && widget.influenceRadius > 0
+        ? widget.influenceRadius
+        : 0.0;
     // Wrap the entire dock in a gesture detector to track continuous horizontal drags
     return GestureDetector(
       onPanUpdate: (details) => _updateTouchPosition(details.localPosition.dx),
@@ -54,7 +65,7 @@ class _SbMagneticDockState extends State<SbMagneticDock> {
       behavior: HitTestBehavior.opaque,
       child: Container(
         height:
-            widget.magnifiedSize +
+            magnifiedSize +
             20, // Need enough height to allow the icons to grow
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.bottomCenter,
@@ -84,9 +95,9 @@ class _SbMagneticDockState extends State<SbMagneticDock> {
                 index: index,
                 touchX: _touchX,
                 totalIcons: widget.icons.length,
-                baseSize: widget.baseSize,
-                magnifiedSize: widget.magnifiedSize,
-                influenceRadius: widget.influenceRadius,
+                baseSize: baseSize,
+                magnifiedSize: magnifiedSize,
+                influenceRadius: influenceRadius,
                 iconColor: widget.iconColor,
                 onTapped: () => widget.onIconTapped(index),
               );
