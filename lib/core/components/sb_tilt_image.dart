@@ -69,11 +69,15 @@ class _SbTiltImageState extends State<SbTiltImage>
       _resetController.stop();
     }
 
+    // A zero-sized image made both divisors zero, and the NaN offset reached
+    // the transform matrix.
+    final double halfWidth = size.width / 2;
+    final double halfHeight = size.height / 2;
+    if (halfWidth <= 0 || halfHeight <= 0) return;
+
     // Calculate normalized offset from center (-1 to 1)
-    final double dx =
-        (event.localPosition.dx - (size.width / 2)) / (size.width / 2);
-    final double dy =
-        (event.localPosition.dy - (size.height / 2)) / (size.height / 2);
+    final double dx = (event.localPosition.dx - halfWidth) / halfWidth;
+    final double dy = (event.localPosition.dy - halfHeight) / halfHeight;
 
     setState(() {
       _isHovering = true;
@@ -84,11 +88,11 @@ class _SbTiltImageState extends State<SbTiltImage>
   void _onPointerExit() {
     setState(() {
       _isHovering = false;
+      if (_reduceMotion) {
+        _tiltOffset = Offset.zero;
+      }
     });
-    if (_reduceMotion) {
-      _tiltOffset = Offset.zero;
-      return;
-    }
+    if (_reduceMotion) return;
 
     _resetAnimation = Tween<Offset>(begin: _tiltOffset, end: Offset.zero)
         .animate(
@@ -97,7 +101,6 @@ class _SbTiltImageState extends State<SbTiltImage>
 
     _resetController.forward(from: 0.0);
   }
-
 
   @override
   void didChangeDependencies() {
