@@ -20,7 +20,8 @@ class SbAnimatedSpotlightCard extends StatefulWidget {
   });
 
   @override
-  State<SbAnimatedSpotlightCard> createState() => _SbAnimatedSpotlightCardState();
+  State<SbAnimatedSpotlightCard> createState() =>
+      _SbAnimatedSpotlightCardState();
 }
 
 class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
@@ -48,7 +49,6 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
     });
   }
 
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -63,6 +63,7 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
       onExit: _onExit,
       child: GestureDetector(
         onPanUpdate: (details) {
+          if (_reduceMotion) return;
           setState(() {
             _mousePosition = details.localPosition;
             _isHovering = true;
@@ -88,7 +89,9 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
           child: Stack(
             children: [
               AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
+                duration: _reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
                 opacity: _isHovering ? 1.0 : 0.0,
                 child: CustomPaint(
                   size: Size(widget.width, widget.height),
@@ -99,9 +102,7 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
                   ),
                 ),
               ),
-              Center(
-                child: widget.child,
-              ),
+              Center(child: widget.child),
             ],
           ),
         ),
@@ -124,13 +125,10 @@ class _SpotlightPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Rect rect = Rect.fromCircle(center: mousePosition, radius: radius);
-    
+
     final Paint paint = Paint()
       ..shader = RadialGradient(
-        colors: [
-          spotlightColor,
-          spotlightColor.withValues(alpha: 0.0),
-        ],
+        colors: [spotlightColor, spotlightColor.withValues(alpha: 0.0)],
         stops: const [0.0, 1.0],
       ).createShader(rect);
 
@@ -139,8 +137,8 @@ class _SpotlightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SpotlightPainter oldDelegate) {
-    return oldDelegate.mousePosition != mousePosition || 
-           oldDelegate.spotlightColor != spotlightColor || 
-           oldDelegate.radius != radius;
+    return oldDelegate.mousePosition != mousePosition ||
+        oldDelegate.spotlightColor != spotlightColor ||
+        oldDelegate.radius != radius;
   }
 }
