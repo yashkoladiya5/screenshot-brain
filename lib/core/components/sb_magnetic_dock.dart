@@ -205,15 +205,17 @@ class _DockIcon extends StatelessWidget {
                   color: iconColor.withValues(alpha: 0.2),
                   width: 1.0,
                 ),
-                boxShadow: touchX != null && currentSize > baseSize + 5
-                    ? [
-                        BoxShadow(
-                          color: iconColor.withValues(alpha: 0.3),
-                          blurRadius: 10 * (currentSize / magnifiedSize),
-                          offset: const Offset(0, 5),
-                        ),
-                      ]
-                    : null,
+                boxShadow: [
+                  BoxShadow(
+                    color: iconColor.withValues(
+                      alpha: touchX != null && currentSize > baseSize + 5
+                          ? 0.3
+                          : 0.0,
+                    ),
+                    blurRadius: 10 * (currentSize / magnifiedSize),
+                    offset: const Offset(0, 5),
+                  ),
+                ],
               ),
               child: Icon(icon, color: iconColor, size: currentSize * 0.5),
             ),
