@@ -6,11 +6,15 @@ class SbSkeleton extends StatefulWidget {
   final double height;
   final double borderRadius;
 
+  /// Accessibility announcement; empty hides a decorative placeholder.
+  final String semanticLabel;
+
   const SbSkeleton({
     super.key,
     required this.width,
     required this.height,
     this.borderRadius = SBRadius.sm,
+    this.semanticLabel = 'Loading',
   });
 
   @override
@@ -60,28 +64,32 @@ class _SbSkeletonState extends State<SbSkeleton>
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final baseColor = colorScheme.outlineVariant;
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
-
-    return Semantics(
-      label: 'Loading',
-      liveRegion: true,
-      child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (context, child) {
-            return Container(
-              width: width,
-              height: height,
-              decoration: BoxDecoration(
-                color: baseColor.withValues(alpha: _animation.value),
-                borderRadius: BorderRadius.circular(radius),
-              ),
-            );
-          },
-        ),
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
+    final label = widget.semanticLabel.trim();
+    final skeleton = ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _animation,
+        builder: (context, child) {
+          return Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              color: baseColor.withValues(alpha: _animation.value),
+              borderRadius: BorderRadius.circular(radius),
+            ),
+          );
+        },
       ),
     );
+    if (label.isEmpty) return skeleton;
+    return Semantics(label: label, liveRegion: true, child: skeleton);
   }
 }
