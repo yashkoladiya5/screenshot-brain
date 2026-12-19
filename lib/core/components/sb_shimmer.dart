@@ -22,14 +22,21 @@ class _SbShimmerState extends State<SbShimmer>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
   }
 
   @override
   void didUpdateWidget(covariant SbShimmer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration <= Duration.zero
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
       if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }
