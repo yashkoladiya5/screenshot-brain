@@ -64,7 +64,6 @@ class _SbFoldingTicketState extends State<SbFoldingTicket>
     final height = widget.height.isFinite && widget.height > 0
         ? widget.height
         : 0.0;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
       button: true,
       expanded: _isOpen,
