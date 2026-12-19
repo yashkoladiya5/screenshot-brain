@@ -82,6 +82,7 @@ class _SbCursorMagnetState extends State<SbCursorMagnet>
   }
 
   void _onEnter(PointerEnterEvent event) {
+    if (_reduceMotion) return;
     _controller.stop();
     setState(() {
       _isHovering = true;
@@ -91,15 +92,14 @@ class _SbCursorMagnetState extends State<SbCursorMagnet>
   void _onExit(PointerExitEvent event) {
     setState(() {
       _isHovering = false;
+      if (_reduceMotion) {
+        _magneticOffset = Offset.zero;
+      }
     });
-    if (_reduceMotion) {
-      _magneticOffset = Offset.zero;
-      return;
-    }
+    if (_reduceMotion) return;
     // Trigger elastic snap back
     _controller.forward(from: 0.0);
   }
-
 
   @override
   void didChangeDependencies() {
@@ -109,21 +109,27 @@ class _SbCursorMagnetState extends State<SbCursorMagnet>
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: _onEnter,
-      onHover: _onHover,
-      onExit: _onExit,
-      child: GestureDetector(
-        onTap: widget.onPressed,
-        child: TweenAnimationBuilder<Offset>(
-          // Smooth the immediate mouse jumps
-          tween: Tween<Offset>(begin: Offset.zero, end: _magneticOffset),
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOutCubic,
-          builder: (context, smoothedOffset, child) {
-            return Transform.translate(offset: smoothedOffset, child: child);
-          },
-          child: widget.child,
+    return Semantics(
+      button: true,
+      onTap: widget.onPressed,
+      child: MouseRegion(
+        onEnter: _onEnter,
+        onHover: _onHover,
+        onExit: _onExit,
+        child: GestureDetector(
+          onTap: widget.onPressed,
+          child: TweenAnimationBuilder<Offset>(
+            // Smooth the immediate mouse jumps
+            tween: Tween<Offset>(begin: Offset.zero, end: _magneticOffset),
+            duration: _reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 150),
+            curve: Curves.easeOutCubic,
+            builder: (context, smoothedOffset, child) {
+              return Transform.translate(offset: smoothedOffset, child: child);
+            },
+            child: widget.child,
+          ),
         ),
       ),
     );
