@@ -68,4 +68,31 @@ void main() {
     expect(containers, isNotEmpty);
     expect(containers.every((c) => c.duration == Duration.zero), isTrue);
   });
+
+  testWidgets('SbMagneticDock sanitizes invalid sizes and influence radius', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        SbMagneticDock(
+          icons: const [Icons.home, Icons.search],
+          onIconTapped: (_) {},
+          baseSize: double.nan,
+          magnifiedSize: double.infinity,
+          influenceRadius: 0,
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(SbMagneticDock)),
+    );
+    await gesture.moveBy(const Offset(20, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }
