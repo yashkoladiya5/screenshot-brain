@@ -104,4 +104,19 @@ void main() {
     expect(matrix.storage.every((v) => v.isFinite), isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('SbTiltImage sanitizes non-finite dimensions', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        SbTiltImage(
+          image: MemoryImage(_pixel),
+          width: double.nan,
+          height: double.nan,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(SbTiltImage)), const Size(0, 0));
+  });
 }
