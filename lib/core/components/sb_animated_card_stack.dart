@@ -38,53 +38,77 @@ class _SbAnimatedCardStackState extends State<SbAnimatedCardStack> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cardWidth = widget.cardWidth.isFinite && widget.cardWidth > 0
+        ? widget.cardWidth
+        : 0.0;
+    final cardHeight = widget.cardHeight.isFinite && widget.cardHeight > 0
+        ? widget.cardHeight
+        : 0.0;
+    final spacing = widget.spacing.isFinite && widget.spacing > 0
+        ? widget.spacing
+        : 0.0;
+    final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 400);
     return GestureDetector(
       onHorizontalDragEnd: _onPanEnd,
       child: SizedBox(
-        width: widget.cardWidth,
-        height: widget.cardHeight + (widget.spacing * 3),
+        width: cardWidth,
+        height: cardHeight + (spacing * 3),
         child: Stack(
           alignment: Alignment.topCenter,
           children: List.generate(widget.cards.length, (index) {
-            int relativeIndex = (index - _currentIndex + widget.cards.length) % widget.cards.length;
-            
+            int relativeIndex =
+                (index - _currentIndex + widget.cards.length) %
+                widget.cards.length;
+
             if (relativeIndex > 3) return const SizedBox.shrink();
 
             final double scale = 1.0 - (relativeIndex * 0.05);
-            final double topOffset = relativeIndex * widget.spacing;
+            final double topOffset = relativeIndex * spacing;
             final double opacity = 1.0 - (relativeIndex * 0.2);
 
+            // Only the top card is interactive/readable; the ones behind are
+            // decoration and should not be focusable.
+            final content = Container(
+              width: cardWidth,
+              height: cardHeight,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.colorScheme.shadow.withValues(alpha: 0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: widget.cards[index],
+            );
             return AnimatedPositioned(
-              duration: const Duration(milliseconds: 400),
+              duration: duration,
               curve: Curves.easeOutCubic,
               top: topOffset,
               child: AnimatedScale(
                 scale: scale,
-                duration: const Duration(milliseconds: 400),
+                duration: duration,
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.topCenter,
                 child: AnimatedOpacity(
                   opacity: opacity.clamp(0.0, 1.0),
-                  duration: const Duration(milliseconds: 400),
-                  child: Container(
-                    width: widget.cardWidth,
-                    height: widget.cardHeight,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        )
-                      ]
+                  duration: duration,
+                  child: IgnorePointer(
+                    ignoring: relativeIndex != 0,
+                    child: ExcludeSemantics(
+                      excluding: relativeIndex != 0,
+                      child: content,
                     ),
-                    child: widget.cards[index],
                   ),
                 ),
               ),
             );
-          }).reversed.toList(), 
+          }).reversed.toList(),
         ),
       ),
     );
