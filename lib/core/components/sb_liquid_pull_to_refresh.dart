@@ -127,15 +127,15 @@ class _SbLiquidPullToRefreshState extends State<SbLiquidPullToRefresh>
       children: [
         // Liquid Background
         if (displayPull > 0)
-          Semantics(
-            container: true,
-            liveRegion: true,
-            label: _isRefreshing ? 'Refreshing' : 'Pull down to refresh',
-            child: Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: displayPull,
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: displayPull,
+            child: Semantics(
+              container: true,
+              liveRegion: true,
+              label: _isRefreshing ? 'Refreshing' : 'Pull down to refresh',
               child: ClipPath(
                 clipper: _LiquidClipper(curveIntensity: curveIntensity),
                 child: Container(
