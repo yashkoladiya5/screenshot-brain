@@ -73,7 +73,12 @@ class _SbTiltImageState extends State<SbTiltImage>
     // the transform matrix.
     final double halfWidth = size.width / 2;
     final double halfHeight = size.height / 2;
-    if (halfWidth <= 0 || halfHeight <= 0) return;
+    if (!halfWidth.isFinite ||
+        !halfHeight.isFinite ||
+        halfWidth <= 0 ||
+        halfHeight <= 0) {
+      return;
+    }
 
     // Calculate normalized offset from center (-1 to 1)
     final double dx = (event.localPosition.dx - halfWidth) / halfWidth;
@@ -113,8 +118,10 @@ class _SbTiltImageState extends State<SbTiltImage>
     return LayoutBuilder(
       builder: (context, constraints) {
         final double width = widget.width == double.infinity
-            ? constraints.maxWidth
-            : widget.width;
+            ? (constraints.maxWidth.isFinite ? constraints.maxWidth : 0.0)
+            : (widget.width.isFinite && widget.width > 0 ? widget.width : 0.0);
+        final double height =
+            widget.height.isFinite && widget.height > 0 ? widget.height : 0.0;
 
         // Active offset based on hover or animation
         final activeOffset = _isHovering || _resetController.isAnimating
@@ -132,12 +139,12 @@ class _SbTiltImageState extends State<SbTiltImage>
           ..rotateY(rotateY);
 
         return MouseRegion(
-          onHover: (event) => _onPointerMove(event, Size(width, widget.height)),
+          onHover: (event) => _onPointerMove(event, Size(width, height)),
           onExit: (_) => _onPointerExit(),
           child: GestureDetector(
             onPanUpdate: (details) => _onPointerMove(
               PointerHoverEvent(position: details.localPosition),
-              Size(width, widget.height),
+              Size(width, height),
             ),
             onPanEnd: (_) => _onPointerExit(),
             child: TweenAnimationBuilder<Matrix4>(
@@ -150,7 +157,7 @@ class _SbTiltImageState extends State<SbTiltImage>
                   alignment: FractionalOffset.center,
                   child: Container(
                     width: width,
-                    height: widget.height,
+                    height: height,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(widget.borderRadius),
                       boxShadow: [
