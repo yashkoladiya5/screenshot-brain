@@ -77,11 +77,11 @@ class _Sb3DCardState extends State<Sb3DCard>
   void _onPointerExit(PointerEvent event) {
     setState(() {
       _isHovering = false;
+      if (_reduceMotion) {
+        _currentPointerPosition = Offset(widget.width / 2, widget.height / 2);
+      }
     });
-    if (_reduceMotion) {
-      _currentPointerPosition = Offset(widget.width / 2, widget.height / 2);
-      return;
-    }
+    if (_reduceMotion) return;
 
     _resetAnimation =
         Tween<Offset>(
@@ -93,7 +93,6 @@ class _Sb3DCardState extends State<Sb3DCard>
 
     _resetController.forward(from: 0.0);
   }
-
 
   @override
   void didChangeDependencies() {
@@ -148,7 +147,9 @@ class _Sb3DCardState extends State<Sb3DCard>
         onPanEnd: (details) => _onPointerExit(const PointerExitEvent()),
         child: TweenAnimationBuilder<Matrix4>(
           tween: Matrix4Tween(begin: transform, end: transform),
-          duration: const Duration(milliseconds: 100),
+          duration: _reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 100),
           curve: Curves.easeOut,
           builder: (context, matrix, child) {
             return Transform(
