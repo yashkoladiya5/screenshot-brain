@@ -78,6 +78,7 @@ class _SbTiltCardState extends State<SbTiltCard>
   }
 
   void _onEnter(PointerEnterEvent event) {
+    if (_reduceMotion) return;
     _controller.stop();
     setState(() {
       _isHovered = true;
@@ -87,10 +88,13 @@ class _SbTiltCardState extends State<SbTiltCard>
   void _onExit(PointerExitEvent event) {
     setState(() {
       _isHovered = false;
+      if (_reduceMotion) {
+        _tiltOffset = Offset.zero;
+      }
     });
+    if (_reduceMotion) return;
     _controller.forward(from: 0.0);
   }
-
 
   @override
   void didChangeDependencies() {
