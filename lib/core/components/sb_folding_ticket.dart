@@ -96,7 +96,7 @@ class _SbFoldingTicketState extends State<SbFoldingTicket>
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: widget.height / 2,
+                    height: height / 2,
                     child: widget.innerTop,
                   ),
 
@@ -105,7 +105,7 @@ class _SbFoldingTicketState extends State<SbFoldingTicket>
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: widget.height / 2,
+                    height: height / 2,
                     child: widget.topHalf,
                   ),
 
