@@ -61,4 +61,23 @@ void main() {
     expect(find.text('inner bottom'), findsOneWidget);
     await tester.pumpAndSettle();
   });
+
+  testWidgets('SbFoldingTicket sanitizes non-finite dimensions', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const SbFoldingTicket(
+          width: double.nan,
+          height: double.nan,
+          topHalf: SizedBox(),
+          bottomHalf: SizedBox(),
+          innerTop: SizedBox(),
+          innerBottom: SizedBox(),
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(SbFoldingTicket)), const Size(0, 0));
+  });
 }
