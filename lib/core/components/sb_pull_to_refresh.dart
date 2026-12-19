@@ -41,15 +41,22 @@ class SbPullToRefresh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final safeDisplacement = displacement.isFinite && displacement >= 0
+        ? displacement
+        : 40.0;
+    final safeEdgeOffset = edgeOffset.isFinite && edgeOffset >= 0
+        ? edgeOffset
+        : 0.0;
 
     return Semantics(
-      label: semanticsLabel ?? 'Pull down to refresh',
+      // Disabled wrappers should not invite a gesture that does nothing.
+      label: enabled ? (semanticsLabel ?? 'Pull down to refresh') : null,
       child: RefreshIndicator(
         color: color ?? colorScheme.primary,
         backgroundColor: backgroundColor ?? colorScheme.surface,
         strokeWidth: 2.5,
-        displacement: displacement,
-        edgeOffset: edgeOffset,
+        displacement: safeDisplacement,
+        edgeOffset: safeEdgeOffset,
         notificationPredicate:
             notificationPredicate ?? defaultScrollNotificationPredicate,
         // RefreshIndicator has no `enabled` flag; swapping the callback for a
