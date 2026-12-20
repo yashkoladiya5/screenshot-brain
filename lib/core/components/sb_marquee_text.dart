@@ -179,6 +179,9 @@ class _SbMarqueeTextState extends State<SbMarqueeText>
               style: widget.style,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              textScaler: MediaQuery.textScalerOf(context).clamp(
+                maxScaleFactor: 1.2,
+              ),
             );
           }
           if (!_needsScroll) {

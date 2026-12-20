@@ -124,6 +124,9 @@ class _SbScrollingTextTickerState extends State<SbScrollingTextTicker>
         style: widget.style ?? Theme.of(context).textTheme.bodyLarge,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        textScaler: MediaQuery.textScalerOf(context).clamp(
+          maxScaleFactor: 1.2,
+        ),
       );
     }
     return SingleChildScrollView(

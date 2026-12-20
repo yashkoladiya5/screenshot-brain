@@ -174,6 +174,9 @@ class _SbAnimatedMarqueeState extends State<SbAnimatedMarquee>
           widget.text,
           style: widget.style,
           maxLines: 1,
+          textScaler: MediaQuery.textScalerOf(context).clamp(
+            maxScaleFactor: 1.2,
+          ),
           // With motion disabled the label cannot slide, so it clips with an
           // ellipsis instead of silently overflowing off-screen.
           overflow: _reduceMotion

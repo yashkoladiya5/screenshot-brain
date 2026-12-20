@@ -201,6 +201,9 @@ class SbCreditCardDisplay extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 1.5,
                                 ),
+                                textScaler: MediaQuery.textScalerOf(
+                                  context,
+                                ).clamp(maxScaleFactor: 1.2),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -224,6 +227,9 @@ class SbCreditCardDisplay extends StatelessWidget {
                                 expiryDate,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                textScaler: MediaQuery.textScalerOf(
+                                  context,
+                                ).clamp(maxScaleFactor: 1.2),
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
