@@ -664,6 +664,9 @@ class _LinkedExpenseRow extends ConsumerWidget {
                       Text(
                         expense.merchantDisplay,
                         style: theme.textTheme.titleLarge,
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.3),
                       ),
                       const SizedBox(height: SBSpacing.xxs),
                       Text(
@@ -680,6 +683,11 @@ class _LinkedExpenseRow extends ConsumerWidget {
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: AppColors.successFor(theme.brightness),
                   ),
+                  // The amount shares the row with the merchant column; an
+                  // unclamped large scale squeezed it out of the card.
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.3),
                 ),
               ],
             ),

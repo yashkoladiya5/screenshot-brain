@@ -492,6 +492,11 @@ class _ExpenseDashboardScreenState
                 Text(
                   _rupeeFormat.format(snapshot.total),
                   style: theme.textTheme.displaySmall?.copyWith(color: success),
+                  // The total is the largest number on the dashboard; an
+                  // unclamped 2x scale overflowed the summary card.
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.2),
                 ),
                 const SizedBox(height: SBSpacing.xxs),
                 Text(
@@ -571,6 +576,9 @@ class _ExpenseDashboardScreenState
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.primary,
                       ),
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.3),
                     ),
                     const SizedBox(height: SBSpacing.xxs),
                     Row(
@@ -1450,6 +1458,9 @@ class _ExpenseCard extends ConsumerWidget {
                       Text(
                         expense.merchantDisplay,
                         style: theme.textTheme.titleLarge,
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.3),
                       ),
                       const SizedBox(height: SBSpacing.xxs),
                       Text(
@@ -1466,6 +1477,9 @@ class _ExpenseCard extends ConsumerWidget {
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: AppColors.successFor(theme.brightness),
                   ),
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.3),
                 ),
               ],
             ),

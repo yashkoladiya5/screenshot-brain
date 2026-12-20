@@ -387,6 +387,9 @@ class _PermissionScreenState extends State<PermissionScreen>
                         key: const Key('permissionTitle'),
                         style: theme.textTheme.headlineMedium,
                         textAlign: TextAlign.center,
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.3),
                       ),
                       if (_statusBadge != null) ...[
                         const SizedBox(height: SBSpacing.sm),

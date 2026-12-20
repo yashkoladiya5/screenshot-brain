@@ -85,6 +85,11 @@ class SbBottomSheetAction extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: foregroundColor,
                     ),
+                    // Clamp like the sheet header family so a 2x scale
+                    // factor cannot push the trailing slot out of the row.
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(maxScaleFactor: 1.3),
                   ),
                 ),
                 if (trailing != null) ...[

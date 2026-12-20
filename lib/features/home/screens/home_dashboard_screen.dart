@@ -200,12 +200,20 @@ class _SliverAppBar extends ConsumerWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.headlineSmall,
+            // Same clamp family as SbSectionHeader: a 2x scale factor made
+            // the AppBar title block grow past the action buttons' row.
+            textScaler: MediaQuery.textScalerOf(
+              context,
+            ).clamp(maxScaleFactor: 1.3),
           ),
           Text(
             'Your intelligent screenshot assistant',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
+            textScaler: MediaQuery.textScalerOf(
+              context,
+            ).clamp(maxScaleFactor: 1.2),
           ),
         ],
       ),

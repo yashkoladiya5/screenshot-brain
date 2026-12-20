@@ -155,6 +155,14 @@ class LoadingWidget extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: compact ? 1 : null,
                   overflow: compact ? TextOverflow.ellipsis : null,
+                  // The compact single-line message sits inside list rows
+                  // and tiles; clamp it like the rest of the family so a 2x
+                  // scale factor cannot clip it mid-word.
+                  textScaler: compact
+                      ? MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.2)
+                      : null,
                 ),
               ],
               if (detail != null) ...[
