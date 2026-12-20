@@ -385,5 +385,39 @@ void main() {
         isTrue,
       );
     });
+    test('tertiary containers come from AppColors, not M3 defaults', () {
+      // Regression: the theme never set tertiaryContainer/onTertiaryContainer,
+      // so the connectivity banner's metered state painted M3's violet
+      // family instead of the app's sky palette.
+      expect(dark.colorScheme.tertiaryContainer, AppColors.tertiaryContainer);
+      expect(
+        dark.colorScheme.onTertiaryContainer,
+        AppColors.onTertiaryContainer,
+      );
+      expect(
+        light.colorScheme.tertiaryContainer,
+        AppColors.lightTertiaryContainer,
+      );
+      expect(
+        light.colorScheme.onTertiaryContainer,
+        AppColors.lightOnTertiaryContainer,
+      );
+      expect(
+        contrastRatio(
+              dark.colorScheme.onTertiaryContainer,
+              dark.colorScheme.tertiaryContainer,
+            ) >=
+            4.5,
+        isTrue,
+      );
+      expect(
+        contrastRatio(
+              light.colorScheme.onTertiaryContainer,
+              light.colorScheme.tertiaryContainer,
+            ) >=
+            4.5,
+        isTrue,
+      );
+    });
   });
 }

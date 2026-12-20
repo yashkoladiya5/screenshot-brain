@@ -47,6 +47,15 @@ class AppColors {
   static const tertiary = Color(0xFF38BDF8);
   static const onTertiary = Color(0xFF0F172A);
 
+  /// Container pair for the metered/tertiary warning state (the connectivity
+  /// banner paints on these). The theme previously left them unset, so M3
+  /// filled them with its own violet family and the banner clashed with the
+  /// sky-blue tertiary accent everywhere else.
+  static const tertiaryContainer = Color(0xFF082F49);
+
+  /// Readable ink on [tertiaryContainer] (13.4:1).
+  static const onTertiaryContainer = Color(0xFFBAE6FD);
+
   static const textPrimary = Color(0xFFF8FAFC);
   static const textSecondary = Color(0xFF94A3B8);
 
@@ -106,6 +115,11 @@ class AppColors {
   /// 0284C7 left lightOnTertiary at 4.42:1; 0274AE is 5.61:1.
   static const lightTertiary = Color(0xFF0274AE);
   static const lightOnTertiary = Color(0xFFF8FAFC);
+
+  /// Light-mode counterpart of the dark [tertiaryContainer] pair; the pale
+  /// sky fill keeps the metered banner in the same family as the accent.
+  static const lightTertiaryContainer = Color(0xFFE0F2FE);
+  static const lightOnTertiaryContainer = Color(0xFF0C4A6E);
   static const lightPrimaryDim = Color(0xFF00BCD4);
   static const lightSecondaryDim = Color(0xFF7C3AED);
   static const lightShimmerBase = Color(0xFFE2E8F0);

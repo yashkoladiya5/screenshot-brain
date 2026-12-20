@@ -216,37 +216,54 @@ extension SbTheme on BuildContext {
   ScreenshotBrainThemeExtension get sb =>
       Theme.of(this).extension<ScreenshotBrainThemeExtension>()!;
 
+  /// The app palette extension when present, null under a plain MaterialApp
+  /// theme (widget tests, previews, embeds). Shared by the fallback getters
+  /// below so none of them has to repeat the null-check.
+  ScreenshotBrainThemeExtension? get sbOrNull =>
+      Theme.of(this).extension<ScreenshotBrainThemeExtension>();
+
+  /// Resolves one semantic tone from the app extension, falling back to the
+  /// brightness-aware palette when the extension is absent. Every fallback
+  /// getter shares this path so the "extension first, brightness second"
+  /// contract has exactly one implementation.
+  Color _semanticTone(Color? fromExtension, Color darkTone, Color lightTone) {
+    if (fromExtension != null) return fromExtension;
+    return Theme.of(this).colorScheme.brightness == Brightness.dark
+        ? darkTone
+        : lightTone;
+  }
+
   /// Success container tone that also works when the widget is hosted under
   /// a plain MaterialApp theme (widget tests, previews, embeds) where the
   /// app extension is absent. Falls back to brightness-aware semantic tones
   /// instead of throwing on a null-check.
-  Color get sbSuccessContainer =>
-      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.successContainer ??
-      (Theme.of(this).colorScheme.brightness == Brightness.dark
-          ? const Color(0xFF064E3B)
-          : const Color(0xFFD1FAE5));
+  Color get sbSuccessContainer => _semanticTone(
+    sbOrNull?.successContainer,
+    const Color(0xFF064E3B),
+    const Color(0xFFD1FAE5),
+  );
 
   /// Warning container tone with the same fallback contract as
   /// [sbSuccessContainer].
-  Color get sbWarningContainer =>
-      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.warningContainer ??
-      (Theme.of(this).colorScheme.brightness == Brightness.dark
-          ? const Color(0xFF78350F)
-          : const Color(0xFFFEF3C7));
+  Color get sbWarningContainer => _semanticTone(
+    sbOrNull?.warningContainer,
+    const Color(0xFF78350F),
+    const Color(0xFFFEF3C7),
+  );
 
   /// Success tone with the same fallback contract as [sbSuccessContainer].
-  Color get sbSuccess =>
-      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.success ??
-      (Theme.of(this).colorScheme.brightness == Brightness.dark
-          ? const Color(0xFF10B981)
-          : const Color(0xFF059669));
+  Color get sbSuccess => _semanticTone(
+    sbOrNull?.success,
+    const Color(0xFF10B981),
+    const Color(0xFF059669),
+  );
 
   /// Warning tone with the same fallback contract as [sbSuccessContainer].
-  Color get sbWarning =>
-      Theme.of(this).extension<ScreenshotBrainThemeExtension>()?.warning ??
-      (Theme.of(this).colorScheme.brightness == Brightness.dark
-          ? const Color(0xFFF59E0B)
-          : const Color(0xFFD97706));
+  Color get sbWarning => _semanticTone(
+    sbOrNull?.warning,
+    const Color(0xFFF59E0B),
+    const Color(0xFFD97706),
+  );
 }
 
 /// Convenience accessors on the app's palette for common composite colours.

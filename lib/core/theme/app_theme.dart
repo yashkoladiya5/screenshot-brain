@@ -24,6 +24,8 @@ class ScreenshotBrainTheme {
     onSecondaryContainer: AppColors.onSecondaryContainer,
     tertiary: AppColors.tertiary,
     onTertiary: AppColors.onTertiary,
+    tertiaryContainer: AppColors.tertiaryContainer,
+    onTertiaryContainer: AppColors.onTertiaryContainer,
     success: AppColors.success,
     successContainer: AppColors.successContainer,
     warning: AppColors.warning,
@@ -60,6 +62,8 @@ class ScreenshotBrainTheme {
     onSecondaryContainer: AppColors.lightOnSecondaryContainer,
     tertiary: AppColors.lightTertiary,
     onTertiary: AppColors.lightOnTertiary,
+    tertiaryContainer: AppColors.lightTertiaryContainer,
+    onTertiaryContainer: AppColors.lightOnTertiaryContainer,
     success: AppColors.lightSuccess,
     successContainer: AppColors.lightSuccessContainer,
     warning: AppColors.lightWarning,
@@ -96,6 +100,8 @@ class ScreenshotBrainTheme {
     required Color onSecondaryContainer,
     required Color tertiary,
     required Color onTertiary,
+    required Color tertiaryContainer,
+    required Color onTertiaryContainer,
     required Color success,
     required Color successContainer,
     required Color warning,
@@ -125,6 +131,11 @@ class ScreenshotBrainTheme {
       onSecondaryContainer: onSecondaryContainer,
       tertiary: tertiary,
       onTertiary: onTertiary,
+      // The connectivity banner (and any future tertiary-surface state)
+      // paints on these; without them M3 fell back to its own violet family
+      // and the metered warning clashed with the app's sky palette.
+      tertiaryContainer: tertiaryContainer,
+      onTertiaryContainer: onTertiaryContainer,
       error: error,
       // Per-mode ink from AppColors: white on the dark-mode error is 4.01:1
       // and misses AA, so the hardwired Colors.white here was a dark-only bug.
