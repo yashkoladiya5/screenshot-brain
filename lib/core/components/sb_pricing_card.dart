@@ -95,6 +95,9 @@ class SbPricingCard extends StatelessWidget {
                       price,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.2),
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.w900,
                         color: colorScheme.onSurface,
@@ -107,6 +110,9 @@ class SbPricingCard extends StatelessWidget {
                       billingPeriod,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.2),
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w500,

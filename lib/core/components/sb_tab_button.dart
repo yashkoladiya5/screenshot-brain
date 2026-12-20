@@ -86,6 +86,9 @@ class SbTabButton extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.2),
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: enabled ? foreground : disabledForeground,
                         fontWeight: isSelected

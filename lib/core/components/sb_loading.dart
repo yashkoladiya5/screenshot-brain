@@ -80,6 +80,9 @@ class SbLoading extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: compact ? 1 : 3,
                 overflow: TextOverflow.ellipsis,
+                textScaler: MediaQuery.textScalerOf(context).clamp(
+                  maxScaleFactor: 1.2,
+                ),
                 style: textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

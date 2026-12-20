@@ -52,6 +52,9 @@ class SbTab extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              textScaler: MediaQuery.textScalerOf(context).clamp(
+                maxScaleFactor: 1.3,
+              ),
               style: textTheme.titleSmall?.copyWith(
                 color: selected
                     ? colorScheme.primary
