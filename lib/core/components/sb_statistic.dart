@@ -58,6 +58,9 @@ class SbStatistic extends StatelessWidget {
                   color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
                 ),
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.2),
               ),
             ],
           ),

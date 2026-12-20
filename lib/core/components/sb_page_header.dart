@@ -73,6 +73,9 @@ class SbPageHeader extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       color: colorScheme.onSurface,
                     ),
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(maxScaleFactor: 1.3),
                   ),
                 ),
                 if (hasSubtitle) ...[
@@ -84,6 +87,9 @@ class SbPageHeader extends StatelessWidget {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(maxScaleFactor: 1.2),
                   ),
                 ],
               ],

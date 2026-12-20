@@ -80,6 +80,9 @@ class SbCheckboxListItem extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                             color: colorScheme.onSurface,
                           ),
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.3),
                         ),
                         if (hasSubtitle) ...[
                           const SizedBox(height: SBSpacing.xxs),
@@ -90,6 +93,9 @@ class SbCheckboxListItem extends StatelessWidget {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
+                            textScaler: MediaQuery.textScalerOf(
+                              context,
+                            ).clamp(maxScaleFactor: 1.2),
                           ),
                         ],
                       ],

@@ -116,6 +116,9 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.3),
                     ),
                   ),
                 ),
@@ -190,6 +193,9 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
                                   ? FontWeight.bold
                                   : FontWeight.normal,
                             ),
+                            textScaler: MediaQuery.textScalerOf(
+                              context,
+                            ).clamp(maxScaleFactor: 1.3),
                           ),
                           subtitle: hasSubtitle
                               ? Text(
@@ -199,6 +205,9 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
+                                  textScaler: MediaQuery.textScalerOf(
+                                    context,
+                                  ).clamp(maxScaleFactor: 1.2),
                                 )
                               : null,
                           trailing: isSelected

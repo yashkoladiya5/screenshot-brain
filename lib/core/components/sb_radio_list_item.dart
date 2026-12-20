@@ -110,6 +110,9 @@ class SbRadioListItem<T> extends StatelessWidget {
                                   ? colorScheme.primary
                                   : colorScheme.onSurface,
                             ),
+                            textScaler: MediaQuery.textScalerOf(
+                              context,
+                            ).clamp(maxScaleFactor: 1.3),
                           ),
                           if (hasSubtitle) ...[
                             const SizedBox(height: SBSpacing.xxs),
@@ -120,6 +123,9 @@ class SbRadioListItem<T> extends StatelessWidget {
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
+                              textScaler: MediaQuery.textScalerOf(
+                                context,
+                              ).clamp(maxScaleFactor: 1.2),
                             ),
                           ],
                         ],

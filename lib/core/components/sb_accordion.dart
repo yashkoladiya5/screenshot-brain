@@ -45,6 +45,9 @@ class SbAccordion extends StatelessWidget {
             fontWeight: FontWeight.w600,
             color: colorScheme.onSurface,
           ),
+          textScaler: MediaQuery.textScalerOf(context).clamp(
+            maxScaleFactor: 1.3,
+          ),
         ),
         subtitle: hasSubtitle
             ? Text(
@@ -53,6 +56,9 @@ class SbAccordion extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
+                ),
+                textScaler: MediaQuery.textScalerOf(context).clamp(
+                  maxScaleFactor: 1.2,
                 ),
               )
             : null,
