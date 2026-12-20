@@ -91,6 +91,9 @@ class _SbExpandableTextState extends State<SbExpandableText> {
               overflow: _isExpanded
                   ? TextOverflow.visible
                   : TextOverflow.ellipsis,
+              textScaler: MediaQuery.textScalerOf(context).clamp(
+                maxScaleFactor: 1.2,
+              ),
             ),
             const SizedBox(height: 4),
             Semantics(

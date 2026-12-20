@@ -137,6 +137,14 @@ class AppErrorWidget extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: compact ? 3 : null,
                 overflow: compact ? TextOverflow.ellipsis : null,
+                // Compact errors sit inside cards and list footers; clamp
+                // like the rest of the state-widget family so a large scale
+                // factor cannot clip the message mid-word.
+                textScaler: compact
+                    ? MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.2)
+                    : null,
               ),
               if (hasDetails) ...[
                 SizedBox(height: compact ? SBSpacing.sm : SBSpacing.md),

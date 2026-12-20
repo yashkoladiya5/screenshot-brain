@@ -135,6 +135,9 @@ class SbStatCard extends StatelessWidget {
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.2),
               ),
               if (caption != null) ...[
                 const SizedBox(height: SBSpacing.xxs),

@@ -55,6 +55,9 @@ class SbDividerText extends StatelessWidget {
                   preserveCase ? text : text.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.2),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.bold,

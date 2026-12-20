@@ -112,6 +112,9 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
                                   ? colorScheme.primary
                                   : colorScheme.onSurface,
                             ),
+                            textScaler: MediaQuery.textScalerOf(
+                              context,
+                            ).clamp(maxScaleFactor: 1.3),
                           ),
                           if (hasSubtitle) ...[
                             const SizedBox(height: SBSpacing.xxs),
@@ -122,6 +125,9 @@ class _SbExpansionTileState extends State<SbExpansionTile> {
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
+                              textScaler: MediaQuery.textScalerOf(
+                                context,
+                              ).clamp(maxScaleFactor: 1.2),
                             ),
                           ],
                         ],

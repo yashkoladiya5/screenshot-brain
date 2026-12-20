@@ -80,6 +80,9 @@ class SbBreadcrumbs extends StatelessWidget {
               visiblePaths[pathIndex],
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              textScaler: MediaQuery.textScalerOf(
+                context,
+              ).clamp(maxScaleFactor: 1.2),
               style: textTheme.labelLarge?.copyWith(
                 color: color,
                 fontWeight: weight,
