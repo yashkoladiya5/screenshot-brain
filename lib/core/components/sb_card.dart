@@ -134,6 +134,10 @@ class SbCardHeader extends StatelessWidget {
     final scheme = theme.colorScheme;
     final primaryColor = scheme.primary;
     final accent = leadingColor ?? primaryColor;
+    // Same clamp SbSectionHeader applies: a 2x accessibility scale factor
+    // pushed the header title out of dense list tiles before ellipsis could
+    // catch it.
+    final textScaler = MediaQuery.textScalerOf(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -165,6 +169,7 @@ class SbCardHeader extends StatelessWidget {
                   style: compact ? textTheme.titleSmall : textTheme.titleMedium,
                   maxLines: compact ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
+                  textScaler: textScaler.clamp(maxScaleFactor: 1.4),
                 ),
               ),
               if (subtitle != null && subtitle!.trim().isNotEmpty)
@@ -174,6 +179,7 @@ class SbCardHeader extends StatelessWidget {
                     subtitle!,
                     maxLines: compact ? 1 : 2,
                     overflow: TextOverflow.ellipsis,
+                    textScaler: textScaler.clamp(maxScaleFactor: 1.3),
                     style: textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

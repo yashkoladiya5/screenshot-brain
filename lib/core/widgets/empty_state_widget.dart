@@ -72,7 +72,14 @@ class EmptyStateWidget extends StatelessWidget {
         action ??
         ((actionLabel != null && onAction != null)
             ? (compact
-                  ? TextButton(onPressed: onAction, child: Text(actionLabel!))
+                  ? TextButton(
+                      onPressed: onAction,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, SBSizes.minTouchTarget),
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                      ),
+                      child: Text(actionLabel!),
+                    )
                   : FilledButton(
                       onPressed: onAction,
                       child: Text(actionLabel!),
@@ -194,6 +201,13 @@ class EmptyStateWidget extends StatelessWidget {
               if (secondaryActionLabel != null && onSecondaryAction != null)
                 TextButton(
                   onPressed: onSecondaryAction,
+                  style: TextButton.styleFrom(
+                    // Secondary actions sit under the primary one where a
+                    // mis-tap would trigger the wrong flow; enforce the
+                    // shared minimum touch target here too.
+                    minimumSize: const Size(0, SBSizes.minTouchTarget),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
                   child: Text(secondaryActionLabel!),
                 ),
             ],

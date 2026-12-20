@@ -176,6 +176,13 @@ class AppErrorWidget extends StatelessWidget {
                           ? TextButton.icon(
                               key: const Key('appErrorRetryButton'),
                               onPressed: onRetry,
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(
+                                  0,
+                                  SBSizes.minTouchTarget,
+                                ),
+                                tapTargetSize: MaterialTapTargetSize.padded,
+                              ),
                               icon: const Icon(
                                 Icons.refresh_rounded,
                                 size: SBSizes.iconSm,

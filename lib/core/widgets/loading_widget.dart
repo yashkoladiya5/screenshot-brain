@@ -175,6 +175,11 @@ class LoadingWidget extends StatelessWidget {
                   onPressed: onCancel,
                   style: TextButton.styleFrom(
                     foregroundColor: colorScheme.onSurfaceVariant,
+                    // The quiet cancel action sits below a spinner and can be
+                    // mis-tapped; keep it at the shared minimum touch target
+                    // like every other action in the state-widget family.
+                    minimumSize: const Size(0, SBSizes.minTouchTarget),
+                    tapTargetSize: MaterialTapTargetSize.padded,
                     visualDensity: VisualDensity.compact,
                   ),
                   child: Text(cancelLabel!),
@@ -204,9 +209,11 @@ class LoadingWidget extends StatelessWidget {
 /// the wording and the icon stay consistent across tabs.
 extension LoadingMessages on LoadingWidget {
   /// True when this loader is showing a determinate progress bar rather than
-  /// an indeterminate spinner.
+  /// an indeterminate spinner. Mirrors the [build] guard: a non-finite value
+  /// (NaN from a zero-length batch, infinity from a bad division) renders the
+  /// indeterminate spinner and must not count as determinate here.
   bool get showsDeterminateProgress {
     final value = progress;
-    return value != null && value >= 0 && value <= 1;
+    return value != null && value.isFinite && value >= 0 && value <= 1;
   }
 }
