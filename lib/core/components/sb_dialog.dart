@@ -65,6 +65,12 @@ class SbDialog {
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
                           ),
+                          // Same clamp as SbSectionHeader/SbCardHeader: a
+                          // 2x scale factor pushed long titles out of the
+                          // dialog's fixed padding on small screens.
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.3),
                         ),
                       ),
                     ),

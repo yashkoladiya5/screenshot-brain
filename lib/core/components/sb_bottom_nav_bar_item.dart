@@ -42,8 +42,12 @@ class SbBottomNavBarItem {
     }
 
     // A visible badge is purely visual: screen readers only learn the count
-    // through the destination's spoken label/tooltip.
-    final tooltip = hasBadge ? '$label, $count unread' : label;
+    // through the destination's spoken label/tooltip. The spoken count must
+    // match the visible badge, so anything past the 99+ cap is announced as
+    // "99+ unread" instead of the raw number.
+    final tooltip = hasBadge
+        ? '$label, ${count > 99 ? '99+' : count} unread'
+        : label;
 
     return NavigationDestination(
       icon: iconWidget,

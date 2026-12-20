@@ -99,6 +99,12 @@ class SbBottomSheet {
                               style: theme.textTheme.titleMedium,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              // Clamp like the rest of the header family so
+                              // a 2x accessibility scale cannot blow the
+                              // single-line title out of the sheet header.
+                              textScaler: MediaQuery.textScalerOf(
+                                context,
+                              ).clamp(maxScaleFactor: 1.3),
                             ),
                           ),
                         ),

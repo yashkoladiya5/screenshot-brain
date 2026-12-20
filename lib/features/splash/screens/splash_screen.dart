@@ -96,6 +96,10 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    // The splash is the first thing a large-scale user sees; an unclamped
+    // 2x headline pushes the spinner off a small screen. Same clamp family
+    // as SbSectionHeader/SbCardHeader.
+    final textScaler = MediaQuery.textScalerOf(context);
     return Scaffold(
       body: Center(
         child: FadeTransition(
@@ -132,6 +136,7 @@ class _SplashScreenState extends State<SplashScreen>
                       color: scheme.onSurface,
                       letterSpacing: -0.5,
                     ),
+                    textScaler: textScaler.clamp(maxScaleFactor: 1.3),
                   ),
                 ),
                 const SizedBox(height: SBSpacing.sm),
@@ -140,6 +145,8 @@ class _SplashScreenState extends State<SplashScreen>
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
+                  textAlign: TextAlign.center,
+                  textScaler: textScaler.clamp(maxScaleFactor: 1.2),
                 ),
                 const SizedBox(height: SBSpacing.massive),
                 SizedBox(

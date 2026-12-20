@@ -75,6 +75,13 @@ class ConnectivityBanner extends ConsumerWidget {
               child: Text(
                 message,
                 style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+                // A 2x scale factor wrapped the sentence to three lines and
+                // squeezed the settings button off narrow phones; the clamp
+                // keeps the banner one or two lines like the rest of the
+                // state-widget family.
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.3),
               ),
             ),
           ),
