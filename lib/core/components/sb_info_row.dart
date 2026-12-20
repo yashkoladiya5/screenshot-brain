@@ -53,6 +53,9 @@ class SbInfoRow extends StatelessWidget {
                     theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.2),
               ),
             ),
             const SizedBox(width: SBSpacing.md),
@@ -67,6 +70,9 @@ class SbInfoRow extends StatelessWidget {
                       textAlign: TextAlign.end,
                       maxLines: effectiveMaxLines,
                       overflow: TextOverflow.ellipsis,
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.2),
                       style:
                           valueStyle ??
                           theme.textTheme.bodyMedium?.copyWith(

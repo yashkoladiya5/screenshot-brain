@@ -67,6 +67,9 @@ class SbListItem extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                     color: colorScheme.onSurface,
                                   ),
+                                  textScaler: MediaQuery.textScalerOf(
+                                    context,
+                                  ).clamp(maxScaleFactor: 1.3),
                                 ),
                                 if (subtitle != null) ...[
                                   const SizedBox(height: SBSpacing.xxs),
@@ -77,6 +80,9 @@ class SbListItem extends StatelessWidget {
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: colorScheme.onSurfaceVariant,
                                     ),
+                                    textScaler: MediaQuery.textScalerOf(
+                                      context,
+                                    ).clamp(maxScaleFactor: 1.2),
                                   ),
                                 ],
                               ],

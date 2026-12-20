@@ -88,6 +88,9 @@ class SbActionCard extends StatelessWidget {
                                       ? colorScheme.error
                                       : colorScheme.onSurface,
                                 ),
+                                textScaler: MediaQuery.textScalerOf(
+                                  context,
+                                ).clamp(maxScaleFactor: 1.3),
                               ),
                               if (trimmedDescription.isNotEmpty) ...[
                                 const SizedBox(height: SBSpacing.xxs),
@@ -98,6 +101,9 @@ class SbActionCard extends StatelessWidget {
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
+                                  textScaler: MediaQuery.textScalerOf(
+                                    context,
+                                  ).clamp(maxScaleFactor: 1.2),
                                 ),
                               ],
                             ],

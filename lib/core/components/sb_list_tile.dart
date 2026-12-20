@@ -85,6 +85,9 @@ class SbListTile extends StatelessWidget {
                           color: titleColor,
                           fontWeight: FontWeight.w600,
                         ),
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.3),
                       ),
                       if (subtitle != null) ...[
                         // One gap, not two: the SizedBox plus the Padding below
@@ -97,6 +100,9 @@ class SbListTile extends StatelessWidget {
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: subtitleColor,
                           ),
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.2),
                         ),
                       ],
                       if (caption != null) ...[
@@ -108,6 +114,9 @@ class SbListTile extends StatelessWidget {
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: subtitleColor,
                           ),
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.2),
                         ),
                       ],
                     ],

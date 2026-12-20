@@ -71,6 +71,11 @@ class SbBadge extends StatelessWidget {
                   color: foreground,
                   fontWeight: FontWeight.bold,
                 ),
+                // Badges sit inside fixed-height pills; an unclamped scale
+                // factor made the label taller than the pill itself.
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.2),
               ),
             ),
           ],

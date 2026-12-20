@@ -62,6 +62,11 @@ class SbTag extends StatelessWidget {
                   color: onTagColor,
                   fontWeight: FontWeight.w500,
                 ),
+                // Same pill-height contract as SbBadge: clamp so a large
+                // scale factor cannot outgrow the tag container.
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.2),
               ),
             ),
             if (onDeleted != null) ...[
