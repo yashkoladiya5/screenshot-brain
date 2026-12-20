@@ -135,6 +135,9 @@ class SbCreditCardWidget extends StatelessWidget {
                         cardHolder.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.2),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -164,6 +167,9 @@ class SbCreditCardWidget extends StatelessWidget {
                         expiryDate,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.2),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,

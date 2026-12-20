@@ -114,6 +114,9 @@ class SbWeatherWidget extends StatelessWidget {
                           description,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.2),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: mutedInk,
                           ),

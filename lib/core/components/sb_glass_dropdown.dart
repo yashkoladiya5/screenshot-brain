@@ -311,6 +311,9 @@ class _SbGlassDropdownState<T> extends State<SbGlassDropdown<T>>
                           selectedItem?.label ?? widget.hint,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          textScaler: MediaQuery.textScalerOf(
+                            context,
+                          ).clamp(maxScaleFactor: 1.2),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: selectedItem == null
                                 ? theme.colorScheme.onSurfaceVariant

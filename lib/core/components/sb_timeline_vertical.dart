@@ -53,6 +53,9 @@ class SbTimelineVertical extends StatelessWidget {
                       event.time,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      textScaler: MediaQuery.textScalerOf(
+                        context,
+                      ).clamp(maxScaleFactor: 1.2),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.bold,

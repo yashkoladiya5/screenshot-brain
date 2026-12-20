@@ -176,6 +176,9 @@ class _SbFloatingMusicPlayerState extends State<SbFloatingMusicPlayer>
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            textScaler: MediaQuery.textScalerOf(
+                              context,
+                            ).clamp(maxScaleFactor: 1.2),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -185,6 +188,9 @@ class _SbFloatingMusicPlayerState extends State<SbFloatingMusicPlayer>
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            textScaler: MediaQuery.textScalerOf(
+                              context,
+                            ).clamp(maxScaleFactor: 1.2),
                           ),
                         ],
                       ),
