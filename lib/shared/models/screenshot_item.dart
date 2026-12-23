@@ -205,13 +205,6 @@ class ScreenshotItem {
     return ratio != null && ratio < 1;
   }
 
-  /// True when the screenshot was captured on the same calendar day as
-  /// [reference] (defaults to now).
-  bool isFromDay(DateTime reference) =>
-      createdAt.year == reference.year &&
-      createdAt.month == reference.month &&
-      createdAt.day == reference.day;
-
   /// A filename-derived title: the stored base name without its extension,
   /// underscores and hyphens turned into spaces and whitespace collapsed, so
   /// `Screenshot_2025-03-04 UPI.png` reads `Screenshot 2025 03 04 UPI`.
@@ -239,33 +232,12 @@ class ScreenshotItem {
     return filled / 4;
   }
 
-  /// True when the screenshot was captured in the same calendar month as
-  /// [reference] (defaults to now).
-  bool isFromMonth(DateTime reference) =>
-      createdAt.year == reference.year && createdAt.month == reference.month;
-
-  /// True when [query] appears (case-insensitively) in the OCR text, file
-  /// name or category. The screen can then highlight matches without a second
-  /// lowercasing pass; an empty query matches everything.
-  bool matchesQuery(String query) {
-    final needle = query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    if (needle.isEmpty) return true;
-    return searchHaystack.contains(needle);
-  }
-
   /// A compact two-part subtitle for list rows: `Category · 1.2 MB`, with
   /// the size dropped when it was never recorded so rows stay even.
   String get subtitleDisplay {
     final parts = <String>[categoryDisplay];
     if (fileSize != null) parts.add(fileSizeDisplay);
     return parts.join(' · ');
-  }
-
-  /// True when the image is unusually tall (aspect ratio below [threshold]),
-  /// which the viewer uses to switch to fit-width instead of fit-screen.
-  bool isTall({double threshold = 0.4}) {
-    final ratio = aspectRatio;
-    return ratio != null && ratio < threshold;
   }
 
   /// Search haystack for this row: OCR text, file name and category joined,

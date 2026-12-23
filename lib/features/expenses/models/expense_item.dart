@@ -108,14 +108,6 @@ class ExpenseItem {
     return date.year == reference.year && date.month == reference.month;
   }
 
-  /// True when the expense falls on the same calendar day as [reference].
-  bool isOnDayOf(DateTime reference) {
-    final date = effectiveDate;
-    return date.year == reference.year &&
-        date.month == reference.month &&
-        date.day == reference.day;
-  }
-
   /// Short one-line summary for list tiles: merchant plus amount.
   String get summaryLine =>
       hasAmount ? '$merchantDisplay · $amountDisplay' : merchantDisplay;
@@ -139,16 +131,6 @@ class ExpenseItem {
   /// True when the expense is dated (an extracted date, not the fallback
   /// creation date). Callers use this to mark inferred dates in the UI.
   bool get hasExplicitDate => expenseDate != null;
-
-  /// A share (0..1) of [total] this expense accounts for; 0 when [total] is
-  /// not positive so chart segments never divide by zero.
-  ///
-  /// Non-finite totals are treated like zero: a NaN total made every share
-  /// NaN, which then asserted inside pie/bar geometry.
-  double shareOf(double total) {
-    if (!total.isFinite || total <= 0 || !hasAmount) return 0;
-    return (amount! / total).clamp(0.0, 1.0);
-  }
 
   /// True when the merchant name looks auto-extracted (contains a digit or
   /// is entirely upper-case bank noise), so the UI can show an "edit" nudge.
