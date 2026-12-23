@@ -34,7 +34,7 @@ class SbAnimatedToastMessage extends StatefulWidget {
 
     entry = OverlayEntry(
       builder: (context) => Positioned(
-        top: MediaQuery.of(context).padding.top + 20, // SafeArea + 20
+        top: MediaQuery.paddingOf(context).top + 20, // SafeArea + 20
         left: 20,
         right: 20,
         child: Material(

@@ -110,7 +110,7 @@ class _SbLiquidSwipeCardsState extends State<SbLiquidSwipeCards>
       _touchY = details.localPosition.dy;
 
       // Calculate how far we've dragged relative to screen width
-      final double screenWidth = MediaQuery.of(context).size.width;
+      final double screenWidth = MediaQuery.sizeOf(context).width;
 
       // Horizontal drag
       double dragDelta = -details.delta.dx / screenWidth;

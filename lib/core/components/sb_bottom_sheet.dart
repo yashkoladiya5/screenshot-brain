@@ -40,7 +40,7 @@ class SbBottomSheet {
                 ),
               ),
           padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
           child: SafeArea(
             top: false,

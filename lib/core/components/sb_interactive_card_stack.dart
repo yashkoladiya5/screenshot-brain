@@ -102,7 +102,7 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
       _isDragging = false;
     });
 
-    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
     final double escapeThreshold = _safeCardWidth * 0.4;
 
     // Check if swiped far enough or fast enough

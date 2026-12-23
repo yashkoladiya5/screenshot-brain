@@ -105,7 +105,7 @@ class _SbSwipeableCardsState extends State<SbSwipeableCards>
       // Calculate angle based on how far it's dragged horizontally
       // Dragging right tilts it right, dragging left tilts it left
       _dragAngle =
-          (_dragOffset.dx / MediaQuery.of(context).size.width) * (math.pi / 8);
+          (_dragOffset.dx / MediaQuery.sizeOf(context).width) * (math.pi / 8);
     });
   }
 
@@ -116,7 +116,7 @@ class _SbSwipeableCardsState extends State<SbSwipeableCards>
       _isDragging = false;
     });
 
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final velocityX = details.velocity.pixelsPerSecond.dx;
 
     // Threshold to swipe away is 30% of screen width or a fast flick
