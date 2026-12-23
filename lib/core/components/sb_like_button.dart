@@ -119,6 +119,10 @@ class _SbLikeButtonState extends State<SbLikeButton>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN size asserted inside the SizedBox and the Icon.
+    final double size = widget.size.isFinite && widget.size > 0
+        ? widget.size.clamp(8.0, 200.0)
+        : 32.0;
     final theme = Theme.of(context);
     final active = widget.activeColor ?? Colors.redAccent;
     final inactive =
@@ -135,8 +139,8 @@ class _SbLikeButtonState extends State<SbLikeButton>
         onTap: _handleTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: widget.size * 2, // Space for particles
-          height: widget.size * 2,
+          width: size * 2, // Space for particles
+          height: size * 2,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -146,7 +150,7 @@ class _SbLikeButtonState extends State<SbLikeButton>
                   animation: _particlesController,
                   builder: (context, child) {
                     return CustomPaint(
-                      size: Size(widget.size * 2, widget.size * 2),
+                      size: Size(size * 2, size * 2),
                       painter: _ParticlesPainter(
                         progress: _particlesController.value,
                         color: active,
@@ -170,7 +174,7 @@ class _SbLikeButtonState extends State<SbLikeButton>
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
                   color: _isLiked ? active : inactive,
-                  size: widget.size,
+                  size: size,
                 ),
               ),
             ],

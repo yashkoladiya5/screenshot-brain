@@ -107,6 +107,15 @@ class _SbNeuSwitchState extends State<SbNeuSwitch>
 
   @override
   Widget build(BuildContext context) {
+    // Negative/NaN track dimensions asserted inside the track Container and
+    // made the thumb (`height - 8`) negative.
+    final double width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 80.0;
+    final double height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 40.0;
+    final double thumbEdge = height - 8 > 0 ? height - 8 : 0.0;
     return Semantics(
       button: true,
       toggled: widget.value,
@@ -122,12 +131,12 @@ class _SbNeuSwitchState extends State<SbNeuSwitch>
             animation: _controller,
             builder: (context, child) {
               return Container(
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 decoration: BoxDecoration(
                   color: widget.backgroundColor,
-                  borderRadius: BorderRadius.circular(widget.height / 2),
+                  borderRadius: BorderRadius.circular(height / 2),
                   // Simulating inner shadow with standard shadows or just plain track
                   boxShadow: [
                     BoxShadow(
@@ -140,8 +149,8 @@ class _SbNeuSwitchState extends State<SbNeuSwitch>
                 child: Align(
                   alignment: _alignmentAnimation.value,
                   child: Container(
-                    width: widget.height - 8,
-                    height: widget.height - 8,
+                    width: thumbEdge,
+                    height: thumbEdge,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: widget.backgroundColor,
@@ -161,8 +170,8 @@ class _SbNeuSwitchState extends State<SbNeuSwitch>
                     ),
                     child: Center(
                       child: Container(
-                        width: (widget.height - 8) * 0.4,
-                        height: (widget.height - 8) * 0.4,
+                        width: thumbEdge * 0.4,
+                        height: thumbEdge * 0.4,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: _colorAnimation.value,

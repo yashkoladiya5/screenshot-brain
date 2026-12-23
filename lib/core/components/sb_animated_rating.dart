@@ -139,6 +139,10 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN icon size asserted inside the Icon.
+    final double iconSize = widget.iconSize.isFinite && widget.iconSize > 0
+        ? widget.iconSize.clamp(8.0, 200.0)
+        : 40.0;
     final max = widget.maxRating <= 0 ? 0 : widget.maxRating;
     return Semantics(
       label:
@@ -167,7 +171,7 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
                         color: isFilled
                             ? widget.activeColor
                             : widget.inactiveColor,
-                        size: widget.iconSize,
+                        size: iconSize,
                       ),
                     ),
                   );

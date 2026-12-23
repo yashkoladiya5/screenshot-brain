@@ -55,11 +55,15 @@ class _SbRippleRingButtonState extends State<SbRippleRingButton> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN size asserted inside the SizedBox and the Icon.
+    final double size = widget.size.isFinite && widget.size > 0
+        ? widget.size.clamp(8.0, 200.0)
+        : 80.0;
     return GestureDetector(
       onTap: widget.onPressed,
       child: SizedBox(
-        width: widget.size * 2, // Extra space for ripples to expand
-        height: widget.size * 2,
+        width: size * 2, // Extra space for ripples to expand
+        height: size * 2,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -87,8 +91,8 @@ class _SbRippleRingButtonState extends State<SbRippleRingButton> with SingleTick
                     child: Opacity(
                       opacity: opacity.clamp(0.0, 1.0),
                       child: Container(
-                        width: widget.size,
-                        height: widget.size,
+                        width: size,
+                        height: size,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
@@ -105,8 +109,8 @@ class _SbRippleRingButtonState extends State<SbRippleRingButton> with SingleTick
             
             // The actual core button
             Container(
-              width: widget.size,
-              height: widget.size,
+              width: size,
+              height: size,
               decoration: BoxDecoration(
                 color: widget.rippleColor,
                 shape: BoxShape.circle,

@@ -91,6 +91,10 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN icon size asserted inside the SizedBox and the Icon.
+    final double iconSize = widget.iconSize.isFinite && widget.iconSize > 0
+        ? widget.iconSize.clamp(8.0, 200.0)
+        : 30.0;
     final iconDuration = _reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 300);
@@ -138,8 +142,8 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                           duration: iconDuration,
                           curve: Curves.elasticOut,
                           child: Container(
-                            width: widget.iconSize,
-                            height: widget.iconSize,
+                            width: iconSize,
+                            height: iconSize,
                             decoration: BoxDecoration(
                               color: isActive ? widget.activeColor : widget.inactiveColor.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
@@ -154,7 +158,7 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
                             child: Icon(
                               item.icon,
                               color: isActive ? Colors.white : widget.inactiveColor,
-                              size: widget.iconSize * 0.6,
+                              size: iconSize * 0.6,
                             ),
                           ),
                         ),

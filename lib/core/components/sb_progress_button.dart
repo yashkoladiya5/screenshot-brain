@@ -166,6 +166,10 @@ class _SbProgressButtonState extends State<SbProgressButton>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN height asserted inside the SizedBox and the radius.
+    final double height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 50.0;
     final label = switch (_state) {
       ButtonState.idle => widget.idleText,
       ButtonState.loading => 'Loading',
@@ -185,10 +189,10 @@ class _SbProgressButtonState extends State<SbProgressButton>
             onTap: _handlePress,
             child: Container(
               width: _widthAnimation.value,
-              height: widget.height,
+              height: height,
               decoration: BoxDecoration(
                 color: _colorAnimation.value,
-                borderRadius: BorderRadius.circular(widget.height / 2),
+                borderRadius: BorderRadius.circular(height / 2),
                 boxShadow: [
                   BoxShadow(
                     color: (_colorAnimation.value ?? Colors.black).withValues(
