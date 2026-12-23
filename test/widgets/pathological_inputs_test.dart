@@ -18,6 +18,7 @@ import 'package:screenshot_brain/core/components/sb_floating_action_menu.dart';
 import 'package:screenshot_brain/core/components/sb_flip_card.dart';
 import 'package:screenshot_brain/core/components/sb_gooey_button.dart';
 import 'package:screenshot_brain/core/components/sb_interactive_black_hole.dart';
+import 'package:screenshot_brain/core/components/sb_interactive_card_stack.dart';
 import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
 import 'package:screenshot_brain/core/components/sb_like_button.dart';
 import 'package:screenshot_brain/core/components/sb_magnetic_button.dart';
@@ -37,6 +38,7 @@ import 'package:screenshot_brain/core/components/sb_split_flap_display.dart';
 import 'package:screenshot_brain/core/components/sb_star_rating.dart';
 import 'package:screenshot_brain/core/components/sb_staggered_list.dart';
 import 'package:screenshot_brain/core/components/sb_stretchy_header.dart';
+import 'package:screenshot_brain/core/components/sb_swipeable_deck.dart';
 import 'package:screenshot_brain/core/components/sb_tilt_card.dart';
 import 'package:screenshot_brain/core/components/sb_typing_indicator.dart';
 
@@ -557,6 +559,34 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           const SbDivider(height: -5, thickness: -1, indent: -2),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbInteractiveCardStack negative card size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbInteractiveCardStack(
+            cards: const [Card(child: Text('a')), Card(child: Text('b'))],
+            cardWidth: -5,
+            cardHeight: -5,
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbSwipeableDeck negative card size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbSwipeableDeck(
+            cards: const [Card(child: Text('a')), Card(child: Text('b'))],
+            cardWidth: -5,
+            cardHeight: -5,
+          ),
         ),
       );
       await _pumpFrames(tester);
