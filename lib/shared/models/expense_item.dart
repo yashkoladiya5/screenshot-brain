@@ -183,18 +183,6 @@ class ExpenseItem {
   String get merchantDisplay =>
       hasMerchant ? merchant!.trim() : 'Unknown merchant';
 
-  /// True when the expense has a description or a merchant worth searching
-  /// by — the row is "findable" in the expense search.
-  bool get isSearchable => hasMerchant || (description ?? '').trim().isNotEmpty;
-
-  /// True when the extracted amount is suspiciously high for a single
-  /// receipt (over ten lakh), which almost always means OCR merged a
-  /// balance with a payment. The dashboard flags these for review.
-  bool get hasSuspiciousAmount {
-    final value = amount;
-    return value != null && value.isFinite && value > 1000000;
-  }
-
   /// Whitespace-only values fall back to the placeholder and padded values
   /// are trimmed, matching how `AnalyticsService` buckets categories —
   /// otherwise the same row shows a blank chip here but 'Uncategorized' on
@@ -331,18 +319,4 @@ extension ExpenseItemCollection on Iterable<ExpenseItem> {
         if (e.isComplete) e,
     ],
   );
-
-  /// The single largest expense, or null when nothing has an amount.
-  ExpenseItem? get largestByAmount {
-    ExpenseItem? best;
-    for (final expense in this) {
-      final value = expense.amount;
-      if (value == null || !value.isFinite || value <= 0) continue;
-      final bestValue = best?.amount;
-      if (best == null || value > (bestValue ?? 0)) {
-        best = expense;
-      }
-    }
-    return best;
-  }
 }

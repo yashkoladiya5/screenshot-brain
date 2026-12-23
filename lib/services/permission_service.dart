@@ -63,31 +63,12 @@ class GalleryPermissionResult {
     }
   }
 
-  /// True when the user must leave the app to change the outcome.
-  bool get requiresSettings => shouldOpenSettings;
-
   /// Whether asking the system for permission again would surface a dialog.
   /// False for permanent denial/restriction — this is what prevents the
   /// double-prompt loop.
   bool get canRetryRequest =>
       status == GalleryPermissionStatus.denied ||
       status == GalleryPermissionStatus.unsupported;
-
-  /// True when nothing blocks reading screenshots right now (granted,
-  /// limited or unsupported platforms such as desktop where the file system
-  /// is read directly).
-  bool get canProceed =>
-      canReadPhotos || status == GalleryPermissionStatus.unsupported;
-
-  /// A short call to action that matches the status: the primary button
-  /// label on the permission screen.
-  String get primaryActionLabel {
-    if (canReadPhotos) return 'Continue';
-    if (requiresSettings) return 'Open Settings';
-    if (status == GalleryPermissionStatus.restricted) return 'Learn more';
-    if (status == GalleryPermissionStatus.unsupported) return 'Continue';
-    return 'Allow Access';
-  }
 
   @override
   bool operator ==(Object other) =>
@@ -372,27 +353,8 @@ class PermissionService {
   }
 }
 
-/// Stable codes for logging and analytics, decoupled from the enum names so a
-/// rename does not invalidate stored telemetry.
-extension GalleryPermissionStatusCodes on GalleryPermissionStatus {
-  String get analyticsCode => switch (this) {
-    GalleryPermissionStatus.granted => 'granted',
-    GalleryPermissionStatus.limited => 'limited',
-    GalleryPermissionStatus.denied => 'denied',
-    GalleryPermissionStatus.permanentlyDenied => 'permanently_denied',
-    GalleryPermissionStatus.restricted => 'restricted',
-    GalleryPermissionStatus.unsupported => 'unsupported',
-  };
-}
-
 /// Badge presentation for the permission status, used by the settings row.
 extension PermissionStatusBadge on GalleryPermissionStatus {
-  /// True when the status should be rendered in the error/success tone.
-  bool get isBlocking =>
-      this == GalleryPermissionStatus.denied ||
-      this == GalleryPermissionStatus.permanentlyDenied ||
-      this == GalleryPermissionStatus.restricted;
-
   /// A short badge text (`Allowed`, `Partial`, `Blocked`, `N/A`).
   String get badgeText => switch (this) {
     GalleryPermissionStatus.granted => 'Allowed',

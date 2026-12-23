@@ -208,29 +208,4 @@ class LoadingWidget extends StatelessWidget {
       ),
     );
   }
-
-  /// TalkBack/VoiceOver label for the current state, exposed so the parent
-  /// screen can mirror it in a live region or app-bar subtitle.
-  String get announcementText {
-    if (message == null) return 'Loading';
-    final raw = progress;
-    final clamped = raw == null || !raw.isFinite
-        ? null
-        : raw.clamp(0.0, 1.0);
-    if (clamped == null) return 'Loading. $message';
-    return 'Loading. $message. ${(clamped * 100).round()}% complete';
-  }
-}
-
-/// Ready-made loading copy for the screens that all say "just a moment", so
-/// the wording and the icon stay consistent across tabs.
-extension LoadingMessages on LoadingWidget {
-  /// True when this loader is showing a determinate progress bar rather than
-  /// an indeterminate spinner. Mirrors the [build] guard: a non-finite value
-  /// (NaN from a zero-length batch, infinity from a bad division) renders the
-  /// indeterminate spinner and must not count as determinate here.
-  bool get showsDeterminateProgress {
-    final value = progress;
-    return value != null && value.isFinite && value >= 0 && value <= 1;
-  }
 }
