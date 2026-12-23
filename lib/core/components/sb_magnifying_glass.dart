@@ -67,13 +67,22 @@ class _SbMagnifyingGlassState extends State<SbMagnifyingGlass> {
               top: _magnifierPosition!.dy - widget.radius,
               child: IgnorePointer(
                 child: Container(
-                  width: widget.radius * 2,
-                  height: widget.radius * 2,
+                  // A negative radius/borderWidth asserted inside the
+                  // circle container and Border.all.
+                  width: widget.radius.isFinite && widget.radius > 0
+                      ? widget.radius * 2
+                      : 0.0,
+                  height: widget.radius.isFinite && widget.radius > 0
+                      ? widget.radius * 2
+                      : 0.0,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: widget.borderColor,
-                      width: widget.borderWidth,
+                      width: widget.borderWidth.isFinite &&
+                              widget.borderWidth > 0
+                          ? widget.borderWidth
+                          : 0.0,
                     ),
                     boxShadow: [
                       BoxShadow(

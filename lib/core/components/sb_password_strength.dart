@@ -133,7 +133,10 @@ class _SbPasswordStrengthMeterState extends State<SbPasswordStrengthMeter> {
       label: label.isEmpty ? 'Password strength: empty' : 'Password strength: $label',
       excludeSemantics: true,
       child: SizedBox(
-      width: widget.width,
+      // Negative width asserted inside the SizedBox.
+      width: widget.width.isFinite && widget.width > 0
+          ? widget.width
+          : 0.0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

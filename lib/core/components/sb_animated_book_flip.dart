@@ -136,8 +136,13 @@ class _SbAnimatedBookFlipState extends State<SbAnimatedBookFlip>
         },
         child: Center(
           child: Container(
-            width: widget.width,
-            height: widget.height,
+            // Negative dimensions asserted inside the cover Container.
+            width: widget.width.isFinite && widget.width > 0
+                ? widget.width
+                : 0.0,
+            height: widget.height.isFinite && widget.height > 0
+                ? widget.height
+                : 0.0,
             decoration: BoxDecoration(
               color: widget.coverColor,
               borderRadius: const BorderRadius.only(

@@ -90,8 +90,14 @@ class _Sb3DFlipCardState extends State<Sb3DFlipCard>
       child: GestureDetector(
         onTap: _flip,
         child: SizedBox(
-          width: widget.width,
-          height: widget.height,
+          // Negative dimensions asserted inside the card box (the
+          // duration is sanitized, the box was not).
+          width: widget.width.isFinite && widget.width > 0
+              ? widget.width
+              : 0.0,
+          height: widget.height.isFinite && widget.height > 0
+              ? widget.height
+              : 0.0,
           child: AnimatedBuilder(
             animation: _animation,
             builder: (context, child) {

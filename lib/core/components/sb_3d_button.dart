@@ -62,7 +62,11 @@ class _Sb3dButtonState extends State<Sb3dButton> {
           });
         },
         child: SizedBox(
-          width: widget.width,
+          // Negative width asserted inside the SizedBox
+          // (height + depth are already sanitized below).
+          width: widget.width.isFinite && widget.width > 0
+              ? widget.width
+              : 0.0,
           height: height + depth,
           child: Stack(
             alignment: Alignment.bottomCenter,
