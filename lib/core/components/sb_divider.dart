@@ -39,12 +39,19 @@ class SbDivider extends StatelessWidget {
         ? (themeDivider.thickness ?? thickness)
         : thickness;
 
+    // Divider asserts on negative height/thickness/indent; a caller
+    // computing them from data would crash in release builds.
+    double safeValue(double value, double fallback) =>
+        value.isFinite && value > 0 ? value : fallback;
+
     Widget divider = Divider(
-      height: height,
-      thickness: dividerThickness,
+      height: safeValue(height, SBSpacing.lg),
+      thickness: dividerThickness.isFinite && dividerThickness > 0
+          ? dividerThickness
+          : 1.0,
       color: dividerColor,
-      indent: indent,
-      endIndent: endIndent,
+      indent: indent.isFinite && indent > 0 ? indent : 0,
+      endIndent: endIndent.isFinite && endIndent > 0 ? endIndent : 0,
     );
 
     if (padding != null) {

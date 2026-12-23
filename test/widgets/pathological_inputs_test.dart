@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:screenshot_brain/core/components/sb_3d_button.dart';
 import 'package:screenshot_brain/core/components/sb_3d_card.dart';
 import 'package:screenshot_brain/core/components/sb_3d_flip_card.dart';
+import 'package:screenshot_brain/core/components/sb_animated_book_flip.dart';
 import 'package:screenshot_brain/core/components/sb_animated_border.dart';
 import 'package:screenshot_brain/core/components/sb_animated_counter_text.dart';
 import 'package:screenshot_brain/core/components/sb_animated_flip_digit.dart';
@@ -10,6 +12,7 @@ import 'package:screenshot_brain/core/components/sb_animated_spotlight_card.dart
 import 'package:screenshot_brain/core/components/sb_animated_weather_card.dart';
 import 'package:screenshot_brain/core/components/sb_bouncy_checkbox.dart';
 import 'package:screenshot_brain/core/components/sb_color_picker.dart';
+import 'package:screenshot_brain/core/components/sb_divider.dart';
 import 'package:screenshot_brain/core/components/sb_elastic_toggle.dart';
 import 'package:screenshot_brain/core/components/sb_floating_action_menu.dart';
 import 'package:screenshot_brain/core/components/sb_flip_card.dart';
@@ -18,9 +21,11 @@ import 'package:screenshot_brain/core/components/sb_interactive_black_hole.dart'
 import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
 import 'package:screenshot_brain/core/components/sb_like_button.dart';
 import 'package:screenshot_brain/core/components/sb_magnetic_button.dart';
+import 'package:screenshot_brain/core/components/sb_magnifying_glass.dart';
 import 'package:screenshot_brain/core/components/sb_morphing_shape.dart';
 import 'package:screenshot_brain/core/components/sb_neu_switch.dart';
 import 'package:screenshot_brain/core/components/sb_notification_badge.dart';
+import 'package:screenshot_brain/core/components/sb_password_strength.dart';
 import 'package:screenshot_brain/core/components/sb_particle_explosion_button.dart';
 import 'package:screenshot_brain/core/components/sb_plasma_globe_button.dart';
 import 'package:screenshot_brain/core/components/sb_progress_button.dart';
@@ -474,6 +479,85 @@ void main() {
     testWidgets('SbFloatingActionMenu empty items', (tester) async {
       await tester.pumpWidget(
         _wrap(const SbFloatingActionMenu(items: [])),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Sb3dButton negative box', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          Sb3dButton(
+            onPressed: () {},
+            color: Colors.blue,
+            shadowColor: Colors.black,
+            width: -10,
+            height: -5,
+            depth: -2,
+            child: const Text('go'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbPasswordStrengthMeter negative width', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const SbPasswordStrengthMeter(password: 'abc', width: -10)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbMagnifyingGlass negative radius and border', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbMagnifyingGlass(
+            radius: -10,
+            borderWidth: -1,
+            child: Text('lens'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbAnimatedBookFlip negative cover', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbAnimatedBookFlip(
+            pages: const [Text('a'), Text('b')],
+            width: -10,
+            height: -5,
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Sb3DFlipCard negative box', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Sb3DFlipCard(
+            width: -10,
+            height: -5,
+            front: Text('front'),
+            back: Text('back'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbDivider negative geometry', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbDivider(height: -5, thickness: -1, indent: -2),
+        ),
       );
       await _pumpFrames(tester);
       expect(tester.takeException(), isNull);
