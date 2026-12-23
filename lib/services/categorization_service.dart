@@ -417,27 +417,10 @@ class CategorizationService {
     final band = confidenceLabel(confidenceFor(text, category));
     return '$category · $band';
   }
-
-  /// Categories a user is most likely to pick, ordered by how often they
-  /// appear in the canonical list, for the manual re-categorise menu. Keeps
-  /// `Other` last so it is never the accidental first tap.
-  static List<String> get pickerOrder => [
-    for (final category in knownCategories)
-      if (category != 'Other') category,
-    'Other',
-  ];
 }
 
 /// Helpers for category pickers built from [CategorizationService].
 extension CategoryVocabulary on List<String> {
-  /// The vocabulary with `Other` moved to the end so it is never the first
-  /// item an accidental tap selects.
-  List<String> get withFallbackLast {
-    final others = where((category) => category != 'Other').toList();
-    if (contains('Other')) others.add('Other');
-    return others;
-  }
-
   /// True when [category] belongs to this vocabulary.
   ///
   /// Trimmed and case-insensitive so a chip built from OCR casing still

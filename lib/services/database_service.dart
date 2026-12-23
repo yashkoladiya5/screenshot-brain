@@ -154,10 +154,6 @@ class DatabaseService {
   /// The open database, or null when not initialized (no throwing path).
   static Isar? get maybeDb => _instance;
 
-  /// True while an open is in flight (used by splash to keep its spinner
-  /// visible instead of flashing the permission screen).
-  static bool get isOpening => _opening != null && _instance == null;
-
   /// Runs [action] against the open database, opening it first when needed.
   ///
   /// Centralises the "init then use" dance so repositories cannot forget the
@@ -216,7 +212,4 @@ extension DatabaseGenerationHealth on int {
   /// True when a screen cached data at [previous] generation and the handle
   /// has since been reopened, so it must re-query.
   bool isStaleSince(int previous) => this != previous;
-
-  /// A stable key used to invalidate Isar-derived Riverpod caches.
-  String get cacheKey => 'isar_gen_$this';
 }

@@ -102,12 +102,6 @@ class ExpenseSnapshot {
   /// Number of stored expense rows.
   int get count => expenses.length;
 
-  /// Average amount per stored expense; 0 when there are none.
-  double get averageAmount {
-    if (expenses.isEmpty) return 0;
-    return (total / expenses.length).roundTo(2);
-  }
-
   /// Share of the all-time total spent in the current month (0..1).
   double get monthlyShare {
     if (total <= 0) return 0;
@@ -145,14 +139,6 @@ class ExpenseSnapshot {
       }
     }
     return best;
-  }
-
-  /// Average spend per day of the current month so far; 0 when the month has
-  /// no spend. Guards against dividing on the first day (day 1 divides by 1).
-  double get dailyAverageThisMonth {
-    if (monthlyTotal <= 0) return 0;
-    final day = DateTime.now().day.clamp(1, 31);
-    return (monthlyTotal / day).roundTo(2);
   }
 
   /// A compact summary line for the dashboard hero: `₹4,320.00 across

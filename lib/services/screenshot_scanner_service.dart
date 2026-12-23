@@ -589,38 +589,6 @@ class ScreenshotScannerService {
 /// Presentation helpers over a scanner batch, kept next to [ScannedAsset] so
 /// callers do not re-derive the same counts per screen.
 extension ScannedAssetBatch on Iterable<ScannedAsset> {
-  /// The batch reduced to the newest asset per path, guarding against a page
-  /// that listed the same file twice.
-  ///
-  /// Uses [ScreenshotScannerService.pathDedupeKey] so the same file reached
-  /// through case variants or mixed separators collapses too, matching the
-  /// dedupe the scanner itself applies before persistence.
-  List<ScannedAsset> get dedupedByPath {
-    final byPath = <String, ScannedAsset>{};
-    for (final asset in this) {
-      final key = ScreenshotScannerService.pathDedupeKey(asset.path);
-      final existing = byPath[key];
-      if (existing == null || asset.modified.isAfter(existing.modified)) {
-        byPath[key] = asset;
-      }
-    }
-    return byPath.values.toList();
-  }
-
-  /// Batch ordered newest first, matching the library's default sort.
-  ///
-  /// Same-timestamp assets fall back to the scanner's natural path compare
-  /// (`IMG_9` before `IMG_10`), not raw lexicographic order, so this view
-  /// agrees with [ScreenshotScannerService.selectNewAssets] and two scans of
-  /// the same album produce an identical order.
-  List<ScannedAsset> get newestFirst => toList()
-    ..sort((a, b) {
-      final byTime = b.modified.compareTo(a.modified);
-      if (byTime != 0) return byTime;
-      final byName = ScreenshotScannerService.compareNatural(a.path, b.path);
-      return byName != 0 ? byName : a.path.compareTo(b.path);
-    });
-
   /// The batch bounded to assets modified on or after [since].
   List<ScannedAsset> since(DateTime since) => [
     for (final asset in this)
