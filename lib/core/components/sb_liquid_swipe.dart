@@ -102,7 +102,7 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
     }
 
     // Animate the rest of the way
-    final tween = Tween<double>(begin: _dragOffset, end: _dragOffset > 0 ? MediaQuery.of(context).size.width : -MediaQuery.of(context).size.width);
+    final tween = Tween<double>(begin: _dragOffset, end: _dragOffset > 0 ? MediaQuery.sizeOf(context).width : -MediaQuery.sizeOf(context).width);
     _armAnimation(tween, Curves.easeOut);
 
     // whenCompleteOrCancel, not then: toggling reduced motion mid-swipe stops

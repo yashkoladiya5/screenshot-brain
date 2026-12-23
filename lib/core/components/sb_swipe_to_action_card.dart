@@ -71,7 +71,7 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
   void _onPanStart(DragStartDetails details) {
     if (_controller.isAnimating) _controller.stop();
     setState(() {
-      _screenWidth = MediaQuery.of(context).size.width;
+      _screenWidth = MediaQuery.sizeOf(context).width;
     });
   }
 

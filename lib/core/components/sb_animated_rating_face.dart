@@ -78,7 +78,8 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
   @override
   Widget build(BuildContext context) {
     final interactive = widget.onRatingChanged != null;
-    final size = widget.size < 0 ? 0.0 : widget.size;
+    // The < 0 guard let NaN through (NaN < 0 is false) into the face box.
+    final size = widget.size.isFinite && widget.size > 0 ? widget.size : 0.0;
     final percent = (_currentRating * 100).round();
     final up = ((_currentRating + 0.1).clamp(0.0, 1.0) * 100).round();
     final down = ((_currentRating - 0.1).clamp(0.0, 1.0) * 100).round();

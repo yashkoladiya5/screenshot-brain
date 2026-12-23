@@ -24,8 +24,10 @@ class SbColorPicker extends StatelessWidget {
     final Duration motionDuration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 200);
-    final size = itemSize < 0 ? 0.0 : itemSize;
-    final gap = spacing < 0 ? 0.0 : spacing;
+    // The < 0 guard let NaN through (NaN < 0 is false) into the
+    // swatch boxes; require a finite, positive value.
+    final size = itemSize.isFinite && itemSize > 0 ? itemSize : 0.0;
+    final gap = spacing.isFinite && spacing > 0 ? spacing : 0.0;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

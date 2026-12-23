@@ -64,7 +64,11 @@ class _SbStretchyHeaderState extends State<SbStretchyHeader> {
     // Scale factor for the background image/widget to make it zoom in as it stretches
     // A zero expandedHeight divided to Infinity, which scaled the header to
     // an Infinity-high box and asserted in layout.
-    final stretchBase = expandedHeight <= 0 ? 1.0 : expandedHeight;
+    // The <= 0 guard let NaN through (NaN <= 0 is false) and the NaN
+    // scaled the header box to NaN height.
+    final stretchBase = expandedHeight.isFinite && expandedHeight > 0
+        ? expandedHeight
+        : 1.0;
     final double scale = 1.0 + (overscroll / stretchBase);
 
     // How much the header should slide up under the status bar when scrolling down

@@ -475,7 +475,7 @@ class _GalleryPagerState extends ConsumerState<_GalleryPager> {
           },
         ),
         Positioned(
-          top: MediaQuery.of(context).padding.top + 12,
+          top: MediaQuery.paddingOf(context).top + 12,
           left: 0,
           right: 0,
           child: Padding(
@@ -528,7 +528,7 @@ class _GalleryPagerState extends ConsumerState<_GalleryPager> {
         ),
         if (widget.categoryName != null)
           Positioned(
-            top: MediaQuery.of(context).padding.top + 60,
+            top: MediaQuery.paddingOf(context).top + 60,
             left: 0,
             right: 0,
             child: IgnorePointer(
@@ -577,7 +577,7 @@ class _ImageViewer extends ConsumerWidget {
           ),
         ),
         Positioned(
-          top: MediaQuery.of(context).padding.top + 12,
+          top: MediaQuery.paddingOf(context).top + 12,
           left: 12,
           right: 12,
           child: Row(
