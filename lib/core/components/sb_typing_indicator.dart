@@ -29,8 +29,20 @@ class _SbTypingIndicatorState extends State<SbTypingIndicator>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    // AnimationController asserts on a negative duration; a caller computing
+    // it from data would crash the first frame.
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
   }
+
+  /// Dot edge, sanitized: a zero/negative size asserted inside the dot
+  /// Containers and made the opacity division below divide by zero.
+  static double _safeSize(double size) =>
+      size.isFinite && size > 0 ? size.clamp(2.0, 100.0) : 8.0;
 
   @override
   void didChangeDependencies() {
@@ -49,7 +61,9 @@ class _SbTypingIndicatorState extends State<SbTypingIndicator>
   void didUpdateWidget(covariant SbTypingIndicator oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
       if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }
@@ -64,7 +78,8 @@ class _SbTypingIndicatorState extends State<SbTypingIndicator>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dotColor = widget.color ?? theme.colorScheme.primary;
-    final spacing = widget.size * 0.8;
+    final double size = _safeSize(widget.size);
+    final spacing = size * 0.8;
 
     return Semantics(
       label: widget.semanticLabel ?? 'Typing',
@@ -79,20 +94,18 @@ class _SbTypingIndicatorState extends State<SbTypingIndicator>
               double progress = (_controller.value + offset) % 1.0;
 
               // Create a bouncing sine wave motion
-              final yOffset =
-                  math.sin(progress * math.pi * 2) * (widget.size * 0.5);
+              final yOffset = math.sin(progress * math.pi * 2) * (size * 0.5);
 
               return Container(
                 margin: EdgeInsets.only(right: index < 2 ? spacing : 0),
                 child: Transform.translate(
                   offset: Offset(0, -yOffset.abs()),
                   child: Container(
-                    width: widget.size,
-                    height: widget.size,
+                    width: size,
+                    height: size,
                     decoration: BoxDecoration(
                       color: dotColor.withValues(
-                        alpha:
-                            0.3 + (0.7 * yOffset.abs() / (widget.size * 0.5)),
+                        alpha: 0.3 + (0.7 * yOffset.abs() / (size * 0.5)),
                       ),
                       shape: BoxShape.circle,
                     ),

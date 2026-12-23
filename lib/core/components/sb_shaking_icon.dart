@@ -28,9 +28,13 @@ class _SbShakingIconState extends State<SbShakingIcon> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
+    // AnimationController asserts on a negative duration; a caller computing
+    // it from data would crash the first frame.
     _controller = AnimationController(
       vsync: this,
-      duration: widget.duration,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
     );
   }
 
@@ -84,7 +88,11 @@ class _SbShakingIconState extends State<SbShakingIcon> with SingleTickerProvider
       },
       child: Icon(
         widget.icon,
-        size: widget.size,
+        // A negative icon size asserted inside Icon; clamp to the family
+        // window.
+        size: widget.size.isFinite && widget.size > 0
+            ? widget.size.clamp(8.0, 200.0)
+            : 24.0,
         color: widget.color ?? Theme.of(context).colorScheme.primary,
       ),
     );

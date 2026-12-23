@@ -34,7 +34,14 @@ class _SbFlipCardState extends State<SbFlipCard>
   void initState() {
     super.initState();
     _isFront = widget.initialIsFront;
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    // AnimationController asserts on a negative duration; a caller computing
+    // it from data would crash the first frame.
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
 
     _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
@@ -74,7 +81,9 @@ class _SbFlipCardState extends State<SbFlipCard>
   void didUpdateWidget(SbFlipCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
     }
   }
 

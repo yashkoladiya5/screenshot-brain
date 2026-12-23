@@ -59,7 +59,14 @@ class _StaggeredItemState extends State<_StaggeredItem>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    // AnimationController asserts on a negative duration; a caller computing
+    // it from data would crash the first frame.
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
 
     _slideAnimation = Tween<Offset>(
       begin: widget.slideOffset,
@@ -99,10 +106,14 @@ class _StaggeredItemState extends State<_StaggeredItem>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
+        final offset = _slideAnimation.value;
         return Opacity(
           opacity: _fadeAnimation.value,
           child: Transform.translate(
-            offset: _slideAnimation.value,
+            // A NaN slideOffset stayed NaN through the whole tween (it is
+            // the tween's begin) and asserted inside Transform.translate;
+            // fall back to the resting pose instead.
+            offset: offset.isFinite ? offset : Offset.zero,
             child: child,
           ),
         );

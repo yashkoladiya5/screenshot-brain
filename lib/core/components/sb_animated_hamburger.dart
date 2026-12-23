@@ -29,12 +29,19 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
   @override
   void initState() {
     super.initState();
+    // AnimationController asserts on a negative duration; a caller computing
+    // it from data would crash the first frame.
     _controller = AnimationController(
       vsync: this,
-      duration: widget.duration,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
       value: widget.isOpen ? 1.0 : 0.0,
     );
   }
+
+  static double _safeSize(double size) =>
+      size.isFinite && size > 0 ? size.clamp(8.0, 200.0) : 24.0;
 
   @override
   void didChangeDependencies() {
@@ -46,7 +53,9 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
   void didUpdateWidget(SbAnimatedHamburger oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
     }
     if (widget.isOpen != oldWidget.isOpen) {
       if (_reduceMotion) {
@@ -67,7 +76,10 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
 
   @override
   Widget build(BuildContext context) {
-    final double strokeWidth = widget.size / 10;
+    // A negative/NaN size asserted inside the SizedBox and produced a NaN
+    // strokeWidth for the bar containers.
+    final double size = _safeSize(widget.size);
+    final double strokeWidth = size / 10;
 
     return Semantics(
       button: true,
@@ -79,8 +91,8 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
         onTap: widget.onPressed,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: widget.size,
-          height: widget.size,
+          width: size,
+          height: size,
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, child) {
@@ -98,7 +110,7 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
                       ..translateByDouble(
                         0.0,
                         // Move down to center
-                        (widget.size / 3) * progress,
+                        (size / 3) * progress,
                         0.0,
                         1.0,
                       )
@@ -107,7 +119,7 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
                       alignment: Alignment.topCenter,
                       child: Container(
                         height: strokeWidth,
-                        width: widget.size,
+                        width: size,
                         decoration: BoxDecoration(
                           color: widget.color,
                           borderRadius: BorderRadius.circular(strokeWidth / 2),
@@ -125,7 +137,7 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
                         alignment: Alignment.center,
                         child: Container(
                           height: strokeWidth,
-                          width: widget.size,
+                          width: size,
                           decoration: BoxDecoration(
                             color: widget.color,
                             borderRadius: BorderRadius.circular(
@@ -144,7 +156,7 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
                       ..translateByDouble(
                         0.0,
                         // Move up to center
-                        -(widget.size / 3) * progress,
+                        -(size / 3) * progress,
                         0.0,
                         1.0,
                       )
@@ -153,7 +165,7 @@ class _SbAnimatedHamburgerState extends State<SbAnimatedHamburger>
                       alignment: Alignment.bottomCenter,
                       child: Container(
                         height: strokeWidth,
-                        width: widget.size,
+                        width: size,
                         decoration: BoxDecoration(
                           color: widget.color,
                           borderRadius: BorderRadius.circular(strokeWidth / 2),

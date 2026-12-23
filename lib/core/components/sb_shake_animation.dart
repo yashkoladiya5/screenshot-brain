@@ -30,7 +30,14 @@ class _SbShakeAnimationState extends State<SbShakeAnimation>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    // AnimationController asserts on a negative duration; a caller computing
+    // it from data would crash the first frame.
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
 
     // We use a sine wave to create the left/right shaking motion
     _animation = Tween<double>(
@@ -59,7 +66,9 @@ class _SbShakeAnimationState extends State<SbShakeAnimation>
   void didUpdateWidget(SbShakeAnimation oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
     }
     if (widget.shake && !oldWidget.shake) {
       if (_reduceMotion) {
@@ -88,11 +97,20 @@ class _SbShakeAnimationState extends State<SbShakeAnimation>
         // Dampen the effect as it gets closer to the end
         final double dampening = 1.0 - _animation.value;
 
+        // A NaN count/offset travelled straight into Transform.translate's
+        // offset, which asserts on non-finite values; clamp both.
+        final double shakeCount = widget.shakeCount.isFinite
+            ? widget.shakeCount.clamp(0.0, 100.0)
+            : 3.0;
+        final double shakeOffset = widget.shakeOffset.isFinite
+            ? widget.shakeOffset.abs().clamp(0.0, 200.0)
+            : 10.0;
+
         final double sineValue = math.sin(
-          _animation.value * math.pi * 2 * widget.shakeCount,
+          _animation.value * math.pi * 2 * shakeCount,
         );
 
-        final double currentOffset = sineValue * widget.shakeOffset * dampening;
+        final double currentOffset = sineValue * shakeOffset * dampening;
 
         return Transform.translate(
           offset: Offset(currentOffset, 0),
