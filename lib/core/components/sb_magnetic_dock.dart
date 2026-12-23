@@ -149,7 +149,7 @@ class _DockIcon extends StatelessWidget {
         if (touchX != null) {
           // We have to map the touchX (which is relative to the entire screen width because of the parent GestureDetector)
           // to find its distance from our estimated center
-          final double screenWidth = MediaQuery.of(context).size.width;
+          final double screenWidth = MediaQuery.sizeOf(context).width;
 
           // Estimate this icon's exact X coordinate on the screen
           // The dock is centered, so we account for the padding and spacing

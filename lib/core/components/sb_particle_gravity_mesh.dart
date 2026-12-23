@@ -71,8 +71,10 @@ class _SbParticleGravityMeshState extends State<SbParticleGravityMesh> with Sing
 
   void _updatePhysics() {
     if (_particles.isEmpty) return;
-    
-    final Size size = MediaQuery.of(context).size;
+
+    // Per-tick hot path: sizeOf keeps the dependency on the viewport only;
+    // the full MediaQuery.of re-registers every unrelated media change.
+    final Size size = MediaQuery.sizeOf(context);
     
     setState(() {
       for (final particle in _particles) {
@@ -131,7 +133,7 @@ class _SbParticleGravityMeshState extends State<SbParticleGravityMesh> with Sing
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_particles.isEmpty && mounted) {
-        _initParticles(MediaQuery.of(context).size);
+        _initParticles(MediaQuery.sizeOf(context));
       }
     });
 

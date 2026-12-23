@@ -200,7 +200,7 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
         if (_pullDistance > 0)
           Positioned(
             top: (_pullDistance / 2) - 15,
-            left: MediaQuery.of(context).size.width / 2 - 15,
+            left: MediaQuery.sizeOf(context).width / 2 - 15,
             child: Opacity(
               // A zero height - the obvious way to hide the indicator - divided
               // the pull distance to NaN, and clamp lets NaN through unchanged,

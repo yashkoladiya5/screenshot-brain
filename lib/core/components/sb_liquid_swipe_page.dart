@@ -113,8 +113,11 @@ class _SbLiquidSwipePageState extends State<SbLiquidSwipePage>
 
   @override
   Widget build(BuildContext context) {
-    _screenWidth = MediaQuery.of(context).size.width;
-    _screenHeight = MediaQuery.of(context).size.height;
+    // sizeOf narrows the dependency to the viewport size; the full
+    // MediaQuery.of rebuilds this page on unrelated media changes (padding,
+    // insets, accessibility navigation flags).
+    _screenWidth = MediaQuery.sizeOf(context).width;
+    _screenHeight = MediaQuery.sizeOf(context).height;
 
     // We only need to show the liquid effect if we're dragging or animating
     final bool showLiquid = _dragOffset > 0;

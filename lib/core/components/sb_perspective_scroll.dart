@@ -48,7 +48,7 @@ class _SbPerspectiveScrollState extends State<SbPerspectiveScroll> {
             (_scrollController.hasClients ? _scrollController.offset : 0);
 
         // Find the center of the screen
-        final double screenHeight = MediaQuery.of(context).size.height;
+        final double screenHeight = MediaQuery.sizeOf(context).height;
         final double screenCenter = screenHeight / 2;
 
         // Find center of this item
