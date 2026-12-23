@@ -75,8 +75,14 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
           });
         },
         child: Container(
-          width: widget.width,
-          height: widget.height,
+          // The box itself asserts on negative/NaN dimensions (the painter
+          // Size below is only one of the two consumers of these values).
+          width: widget.width.isFinite && widget.width > 0
+              ? widget.width
+              : 0.0,
+          height: widget.height.isFinite && widget.height > 0
+              ? widget.height
+              : 0.0,
           decoration: BoxDecoration(
             color: widget.baseColor,
             borderRadius: BorderRadius.circular(16.0),

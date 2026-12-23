@@ -6,11 +6,13 @@ import 'package:screenshot_brain/core/components/sb_animated_border.dart';
 import 'package:screenshot_brain/core/components/sb_animated_counter_text.dart';
 import 'package:screenshot_brain/core/components/sb_animated_flip_digit.dart';
 import 'package:screenshot_brain/core/components/sb_animated_rating.dart';
+import 'package:screenshot_brain/core/components/sb_animated_spotlight_card.dart';
 import 'package:screenshot_brain/core/components/sb_animated_weather_card.dart';
 import 'package:screenshot_brain/core/components/sb_bouncy_checkbox.dart';
 import 'package:screenshot_brain/core/components/sb_color_picker.dart';
 import 'package:screenshot_brain/core/components/sb_elastic_toggle.dart';
 import 'package:screenshot_brain/core/components/sb_flip_card.dart';
+import 'package:screenshot_brain/core/components/sb_gooey_button.dart';
 import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
 import 'package:screenshot_brain/core/components/sb_like_button.dart';
 import 'package:screenshot_brain/core/components/sb_magnetic_button.dart';
@@ -22,6 +24,7 @@ import 'package:screenshot_brain/core/components/sb_progress_button.dart';
 import 'package:screenshot_brain/core/components/sb_ripple_ring_button.dart';
 import 'package:screenshot_brain/core/components/sb_shake_animation.dart';
 import 'package:screenshot_brain/core/components/sb_signature_pad.dart';
+import 'package:screenshot_brain/core/components/sb_split_flap_display.dart';
 import 'package:screenshot_brain/core/components/sb_star_rating.dart';
 import 'package:screenshot_brain/core/components/sb_staggered_list.dart';
 import 'package:screenshot_brain/core/components/sb_stretchy_header.dart';
@@ -376,6 +379,49 @@ void main() {
             expandedHeight: double.nan,
             header: Container(height: 100, color: Colors.blue),
             body: const Text('body'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbGooeyButton canvas size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbGooeyButton(
+            onPressed: () {},
+            width: -10,
+            height: double.nan,
+            child: const Text('goo'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbAnimatedSpotlightCard canvas size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbAnimatedSpotlightCard(
+            width: -20,
+            height: double.nan,
+            child: Text('spotlight'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbSplitFlapDisplay NaN geometry', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbSplitFlapDisplay(
+            text: 'AB',
+            widthPerChar: double.nan,
+            height: -15,
           ),
         ),
       );

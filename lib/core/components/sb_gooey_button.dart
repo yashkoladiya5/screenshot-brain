@@ -62,8 +62,14 @@ class _SbGooeyButtonState extends State<SbGooeyButton>
       child: GestureDetector(
         onTap: widget.onPressed,
         child: SizedBox(
-          width: widget.width,
-          height: widget.height,
+          // The box itself asserts on negative/NaN dimensions (the painter
+          // Size below is only one of the two consumers of these values).
+          width: widget.width.isFinite && widget.width > 0
+              ? widget.width
+              : 0.0,
+          height: widget.height.isFinite && widget.height > 0
+              ? widget.height
+              : 0.0,
           child: Stack(
             alignment: Alignment.center,
             children: [
