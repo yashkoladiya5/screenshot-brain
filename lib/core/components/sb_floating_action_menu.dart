@@ -101,7 +101,13 @@ class _SbFloatingActionMenuState extends State<SbFloatingActionMenu>
               excluding: !_isOpen,
               child: ScaleTransition(
                 scale: _expandAnimation,
-                child: Padding(
+                // ScaleTransition scales the paint only — the rows kept
+                // their layout height while closed, leaving a column of
+                // invisible gaps above the FAB. heightFactor collapses the
+                // space in sync with the expand animation.
+                child: Align(
+                  heightFactor: _expandAnimation.value.clamp(0.0, 1.0),
+                  child: Padding(
                   padding: const EdgeInsets.only(bottom: SBSpacing.md),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -149,8 +155,9 @@ class _SbFloatingActionMenuState extends State<SbFloatingActionMenu>
                 ),
               ),
             ),
-          );
-        }),
+          ),
+        );
+      }),
         Semantics(
           button: true,
           expanded: _isOpen,

@@ -78,6 +78,9 @@ class _SbOtpInputState extends State<SbOtpInput> {
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        // length: 0 allocates no nodes and `_focusNodes[0]` threw a
+        // RangeError on the first frame after mount.
+        if (_focusNodes.isEmpty) return;
         FocusScope.of(context).requestFocus(_focusNodes[0]);
       });
     }

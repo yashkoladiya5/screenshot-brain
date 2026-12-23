@@ -56,7 +56,11 @@ class _SbInteractiveBlackHoleState extends State<SbInteractiveBlackHole> with Si
     _holePosition = Offset(size.width / 2, size.height / 2);
     
     final math.Random random = math.Random();
-    _particles = List.generate(widget.particleCount, (index) {
+    // List.generate throws a RangeError on a negative count; clamp it.
+    final int particleCount = widget.particleCount < 0
+        ? 0
+        : widget.particleCount;
+    _particles = List.generate(particleCount, (index) {
       return _SpaceParticle(
         x: random.nextDouble() * size.width,
         y: random.nextDouble() * size.height,

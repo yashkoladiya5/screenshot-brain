@@ -106,8 +106,10 @@ class _SbNotificationBadgeState extends State<SbNotificationBadge>
         widget.child,
         if (shouldShow)
           Positioned(
-            right: widget.offset.dx,
-            top: widget.offset.dy,
+            // A NaN caller offset asserted inside the Positioned layout;
+            // fall back to the anchored corner.
+            right: widget.offset.dx.isFinite ? widget.offset.dx : 0.0,
+            top: widget.offset.dy.isFinite ? widget.offset.dy : 0.0,
             child: Semantics(
               container: true,
               liveRegion: true,

@@ -113,7 +113,12 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
                   painter: _SpotlightPainter(
                     mousePosition: _mousePosition,
                     spotlightColor: widget.spotlightColor,
-                    radius: widget.spotlightRadius,
+                    // A negative radius asserted inside the painter's
+                    // RadialGradient.
+                    radius: widget.spotlightRadius.isFinite &&
+                            widget.spotlightRadius > 0
+                        ? widget.spotlightRadius
+                        : 0.0,
                   ),
                 ),
               ),
