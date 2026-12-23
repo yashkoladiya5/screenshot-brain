@@ -92,6 +92,15 @@ class LoadingWidget extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final textTheme = context.textTheme;
     final effectiveIcon = compact ? null : icon;
+    // SizedBox/CircularProgressIndicator assert on non-positive dimensions,
+    // so a mis-computed size or stroke degrades to the family defaults
+    // instead of taking the loading state down with it.
+    final effectiveIndicatorSize = indicatorSize.isFinite && indicatorSize > 0
+        ? indicatorSize.clamp(8.0, 200.0)
+        : (compact ? 20.0 : 32.0);
+    final effectiveStrokeWidth = strokeWidth.isFinite && strokeWidth > 0
+        ? strokeWidth.clamp(1.0, effectiveIndicatorSize / 2)
+        : 2.0;
     // `clamp` propagates NaN, and a NaN `value` asserts inside
     // CircularProgressIndicator. A progress value restored from storage or
     // computed from a zero-length batch can be non-finite, so treat anything
@@ -138,10 +147,10 @@ class LoadingWidget extends StatelessWidget {
                 const SizedBox(height: SBSpacing.lg),
               ],
               SizedBox(
-                width: indicatorSize,
-                height: indicatorSize,
+                width: effectiveIndicatorSize,
+                height: effectiveIndicatorSize,
                 child: CircularProgressIndicator(
-                  strokeWidth: strokeWidth,
+                  strokeWidth: effectiveStrokeWidth,
                   color: colorScheme.primary,
                   value: clampedProgress,
                 ),

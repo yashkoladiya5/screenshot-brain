@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
@@ -45,9 +47,16 @@ extension BuildContextExtensions on BuildContext {
   /// Alias used by lightweight widgets that only import the extension barrel.
   bool get isKeyboardVisible => isKeyboardOpen;
 
-  /// Horizontal padding that keeps content readable on tablets.
-  double get readableHorizontalPadding =>
-      screenWidth >= 900 ? (screenWidth - 720) / 2 : 16;
+  /// Horizontal padding that keeps content readable on tablets. Derived from
+  /// the shared content-width token instead of a hardcoded 900/720 pair: the
+  /// old formula jumped from 16 to 90 at a 900px viewport, which snapped the
+  /// content column sideways mid-resize. Below the token width the shared
+  /// minimum gutter applies; above it the remainder is split evenly so the
+  /// column stays centered at [SBSizes.contentMaxWidth].
+  double get readableHorizontalPadding => math.max(
+    SBSpacing.lg,
+    (screenWidth - SBSizes.contentMaxWidth) / 2,
+  );
 
   /// Removes current focus (closes keyboard).
   void unfocus() => FocusScope.of(this).unfocus();

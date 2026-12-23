@@ -63,10 +63,16 @@ class SbFileImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // ResizeImage asserts on a non-positive width and a pathological value
+    // (a mis-computed layout constant) would decode a giant bitmap; clamp
+    // the request into a sane window instead.
+    final effectiveDecodeWidth = decodeWidth.isFinite && decodeWidth > 0
+        ? decodeWidth.clamp(1, 4096)
+        : 1024;
     Widget image = Image(
       image: ResizeImage(
         FileImage(File(path)),
-        width: decodeWidth,
+        width: effectiveDecodeWidth,
         // Ask the codec for a cheap downscale instead of filtering a
         // full-resolution bitmap on every paint.
         allowUpscaling: false,

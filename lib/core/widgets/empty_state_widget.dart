@@ -85,7 +85,11 @@ class EmptyStateWidget extends StatelessWidget {
                       child: Text(actionLabel!),
                     ))
             : null);
-    final effectiveIconSize = iconSize != null && iconSize!.isFinite
+    // A non-positive iconSize (0 from a bad constant, negative from a
+    // mis-computed layout) rendered an invisible badge; treat it as absent.
+    final effectiveIconSize = iconSize != null &&
+            iconSize!.isFinite &&
+            iconSize! > 0
         ? iconSize!.clamp(0.0, 200.0)
         : (compact ? 24.0 : 40.0);
     final padding = compact

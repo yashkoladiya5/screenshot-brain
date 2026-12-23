@@ -128,6 +128,11 @@ class AppErrorWidget extends StatelessWidget {
                       ? textTheme.titleMedium
                       : textTheme.headlineSmall,
                   textAlign: TextAlign.center,
+                  // Same scale clamp as the message: a long failure title at
+                  // 2x text scale used to push the badge out of the viewport.
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.2),
                 ),
               ],
               SizedBox(height: compact ? SBSpacing.xs : SBSpacing.lg),
