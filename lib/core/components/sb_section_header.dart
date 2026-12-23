@@ -114,30 +114,3 @@ class SbSectionHeader extends StatelessWidget {
   }
 }
 
-/// Common section header presets used across the dashboards, built on
-/// [SbSectionHeader] so the spacing and type scale stay identical.
-class SbSectionPresets {
-  SbSectionPresets._();
-
-  /// A "See all" style header for a carousel or list preview.
-  ///
-  /// [padding] is forwarded to [SbSectionHeader] so presets can match the
-  /// surrounding screen padding instead of every caller wrapping the result
-  /// in its own [Padding].
-  static Widget seeAll({
-    Key? key,
-    required String title,
-    String? subtitle,
-    required VoidCallback onSeeAll,
-    EdgeInsetsGeometry? padding,
-  }) {
-    return SbSectionHeader(
-      key: key,
-      title: title,
-      subtitle: subtitle,
-      actionLabel: 'See all',
-      onAction: onSeeAll,
-      padding: padding,
-    );
-  }
-}
