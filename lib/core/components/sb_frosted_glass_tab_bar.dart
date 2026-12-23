@@ -200,12 +200,19 @@ class _SbFrostedGlassTabBarState extends State<SbFrostedGlassTabBar> {
                                 ? Duration.zero
                                 : const Duration(milliseconds: 300),
                             curve: Curves.easeOutCubic,
-                            style: theme.textTheme.titleSmall!.copyWith(
-                              color: isSelected ? activeColor : inactiveColor,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                            ),
+                            // A custom TextTheme can omit titleSmall; the
+                            // force-unwrap crashed every host that trimmed it.
+                            style:
+                                (theme.textTheme.titleSmall ??
+                                        const TextStyle())
+                                    .copyWith(
+                                      color: isSelected
+                                          ? activeColor
+                                          : inactiveColor,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
                             child: Text(widget.tabs[index]),
                           ),
                         ),

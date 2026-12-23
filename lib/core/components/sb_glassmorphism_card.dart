@@ -42,6 +42,34 @@ class SbGlassmorphismCard extends StatelessWidget {
         ? (height! < 0 ? 0.0 : height)
         : null;
 
+    // A zero sigma still allocates the expensive backdrop save layer for a
+    // no-op blur; render the plain tinted surface instead.
+    if (sigma <= 0) {
+      return Container(
+        width: safeWidth,
+        height: safeHeight,
+        padding: padding,
+        decoration: BoxDecoration(
+          color: cardColor.withValues(alpha: alpha),
+          borderRadius: BorderRadius.circular(radius),
+          border:
+              border ??
+              Border.all(
+                color: Colors.white.withValues(alpha: 0.2),
+                width: 1.5,
+              ),
+          boxShadow: [
+            BoxShadow(
+              color: theme.colorScheme.shadow.withValues(alpha: 0.1),
+              blurRadius: 24,
+              spreadRadius: -12,
+            ),
+          ],
+        ),
+        child: child,
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(

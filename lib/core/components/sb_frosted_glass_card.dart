@@ -55,6 +55,21 @@ class SbFrostedGlassCard extends StatelessWidget {
       );
     }
 
+    // A zero sigma still allocates the expensive backdrop save layer for a
+    // no-op blur; render the plain tinted surface instead.
+    if (sigma <= 0) {
+      return Container(
+        width: safeWidth,
+        height: safeHeight,
+        decoration: BoxDecoration(
+          color: baseColor.withValues(alpha: alpha),
+          borderRadius: effectiveBorderRadius,
+          border: border ?? Border.all(color: Colors.white24, width: 1.5),
+        ),
+        child: child,
+      );
+    }
+
     return ClipRRect(
       borderRadius: effectiveBorderRadius,
       child: BackdropFilter(

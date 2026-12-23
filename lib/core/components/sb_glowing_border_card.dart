@@ -104,9 +104,12 @@ class _SbGlowingBorderCardState extends State<SbGlowingBorderCard>
                   return Transform.rotate(
                     angle: _controller.value * 2 * math.pi,
                     child: Container(
-                      // Make it significantly larger than the box so the rotating gradient corners don't clip
-                      width: width * 1.5,
-                      height: width * 1.5,
+                      // Make it significantly larger than the box so the rotating gradient corners don't clip.
+                      // Sized off the LARGER dimension: a width*1.5 square on a
+                      // tall card (e.g. 200x400) left the top and bottom edges
+                      // without a border once the rotation moved the corners.
+                      width: math.max(width, height) * 1.5,
+                      height: math.max(width, height) * 1.5,
                       decoration: BoxDecoration(
                         gradient: SweepGradient(colors: colors),
                       ),
