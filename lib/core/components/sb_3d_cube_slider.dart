@@ -51,10 +51,17 @@ class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
     final height = widget.height.isFinite && widget.height > 0
         ? widget.height
         : 0.0;
-    return Container(
-      height: height,
-      color: widget.backgroundColor,
-      child: PageView.builder(
+    return Semantics(
+      container: true,
+      // Accessibility parity with the sibling carousels: a screen reader
+      // announces the active face instead of an unlabeled page view.
+      label:
+          'Cube slider. Item ${(_currentPageValue.round() + 1).clamp(1, widget.children.length)} '
+          'of ${widget.children.length}',
+      child: Container(
+        height: height,
+        color: widget.backgroundColor,
+        child: PageView.builder(
         controller: _pageController,
         itemCount: widget.children.length,
         itemBuilder: (context, index) {
@@ -112,6 +119,7 @@ class _Sb3DCubeSliderState extends State<Sb3DCubeSlider> {
             ),
           );
         },
+        ),
       ),
     );
   }

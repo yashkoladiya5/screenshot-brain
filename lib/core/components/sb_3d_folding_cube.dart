@@ -45,10 +45,14 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final wasReduced = _reduceMotion;
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (_reduceMotion) {
+    if (_reduceMotion && !wasReduced) {
       // Reduced motion shows the folded cube immediately; dragging still
       // spins it because that gesture is user-driven, not autoplay.
+      // Gated on the transition: re-applying on every dependency change
+      // (text-scale, platform tweaks) snapped a cube the user had manually
+      // unfolded back to the folded state.
       _controller
         ..stop()
         ..value = 1.0;
@@ -215,14 +219,9 @@ class _Sb3dFoldingCubeState extends State<Sb3dFoldingCube> with SingleTickerProv
           fit: StackFit.expand,
           children: [
             widget.faces[index],
-            
+
             // Shading overlay
             Container(color: shadingColors[index]),
-            
-            // Debug text just so we can see which face is which during folding
-            // Center(
-            //   child: Text('Face $index', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-            // ),
           ],
         ),
       ),

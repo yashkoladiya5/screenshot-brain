@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +25,12 @@ class _Sb3DHoverTiltState extends State<Sb3DHoverTilt>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   Offset _tilt = Offset.zero;
+
+  /// The tilt captured when the pointer left, so the exit animation lerps
+  /// from a fixed start. Lerping from the moving `_tilt` on every tick
+  /// compounded the interpolation (each tick decayed an already-decayed
+  /// value) and never reached zero on schedule.
+  Offset _tiltFromExit = Offset.zero;
   bool _reduceMotion = false;
 
   @override
@@ -34,9 +42,15 @@ class _Sb3DHoverTiltState extends State<Sb3DHoverTilt>
     );
 
     _controller.addListener(() {
+      if (!mounted) return;
       setState(() {
         _tilt =
-            Offset.lerp(_tilt, Offset.zero, _controller.value) ?? Offset.zero;
+            Offset.lerp(
+              _tiltFromExit,
+              Offset.zero,
+              _controller.value,
+            ) ??
+            Offset.zero;
       });
     });
   }
@@ -63,9 +77,14 @@ class _Sb3DHoverTiltState extends State<Sb3DHoverTilt>
         (localPosition.dy / (size.height <= 0 ? 1.0 : size.height)) * 2 - 1;
 
     setState(() {
+      // A NaN maxTilt poisoned the transform matrix; clamp to a sane tilt
+      // window (a full quarter turn reads as a spin, not a tilt).
+      final maxTilt = widget.maxTilt.isFinite
+          ? widget.maxTilt.clamp(0.0, math.pi / 2)
+          : 0.2;
       _tilt = Offset(
-        -normalizedY * widget.maxTilt,
-        normalizedX * widget.maxTilt,
+        -normalizedY * maxTilt,
+        normalizedX * maxTilt,
       );
     });
   }
@@ -79,6 +98,7 @@ class _Sb3DHoverTiltState extends State<Sb3DHoverTilt>
       setState(() => _tilt = Offset.zero);
       return;
     }
+    _tiltFromExit = _tilt;
     _controller.forward(from: 0.0);
   }
 

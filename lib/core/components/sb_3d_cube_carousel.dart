@@ -55,6 +55,12 @@ class _Sb3DCubeCarouselState extends State<Sb3DCubeCarousel> {
           _pageController.jumpToPage(0);
         }
       });
+      // jumpToPage notifies the controller listener, but the Semantics label
+      // below reads _currentPageValue directly: reset it now so a screen
+      // reader hears the first item instead of the stale pre-shrink page.
+      setState(() {
+        _currentPageValue = 0.0;
+      });
     }
     if (widget.autoPlay != oldWidget.autoPlay ||
         widget.autoPlayInterval != oldWidget.autoPlayInterval ||

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
@@ -105,6 +107,18 @@ class _Sb3DCardState extends State<Sb3DCard>
     final theme = Theme.of(context);
     final bg = widget.backgroundColor ?? theme.colorScheme.surface;
 
+    // Geometry sanitisation: a NaN tilt fed NaN radians into the transform
+    // matrix, a negative radius/depth asserted inside BorderRadius/BoxShadow.
+    // A responsive caller computing these from a shrinking viewport hits all
+    // three.
+    final tilt = widget.maxTiltAngle.isFinite
+        ? widget.maxTiltAngle.clamp(0.0, math.pi / 2)
+        : 0.2;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
+    final depth = widget.depth.isFinite && widget.depth > 0 ? widget.depth : 0.0;
+
     // Default center if not hovering and not animating
     final center = Offset(widget.width / 2, widget.height / 2);
     final activePosition = _isHovering || _resetController.isAnimating
@@ -125,9 +139,9 @@ class _Sb3DCardState extends State<Sb3DCard>
     final clampedY = normalizedY.clamp(-1.0, 1.0);
 
     // X axis rotation is controlled by Y pointer movement
-    final rotateX = -clampedY * widget.maxTiltAngle;
+    final rotateX = -clampedY * tilt;
     // Y axis rotation is controlled by X pointer movement
-    final rotateY = clampedX * widget.maxTiltAngle;
+    final rotateY = clampedX * tilt;
 
     final transform = Matrix4.identity()
       ..setEntry(3, 2, 0.001) // perspective
@@ -135,8 +149,8 @@ class _Sb3DCardState extends State<Sb3DCard>
       ..rotateY(rotateY);
 
     // Calculate shadow offset based on tilt
-    final shadowOffsetX = clampedX * widget.depth;
-    final shadowOffsetY = clampedY * widget.depth;
+    final shadowOffsetX = clampedX * depth;
+    final shadowOffsetY = clampedY * depth;
 
     return MouseRegion(
       onHover: (event) => _onPointerMove(event),
@@ -160,11 +174,11 @@ class _Sb3DCardState extends State<Sb3DCard>
                 height: widget.height,
                 decoration: BoxDecoration(
                   color: bg,
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderRadius: BorderRadius.circular(radius),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: widget.depth,
+                      blurRadius: depth,
                       spreadRadius: -5,
                       offset: Offset(-shadowOffsetX, -shadowOffsetY + 10),
                     ),
@@ -175,15 +189,13 @@ class _Sb3DCardState extends State<Sb3DCard>
                   fit: StackFit.expand,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(widget.borderRadius),
+                      borderRadius: BorderRadius.circular(radius),
                       child: widget.child,
                     ),
                     // Only show gloss if hovering
                     if (_isHovering || _resetController.isAnimating)
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          widget.borderRadius,
-                        ),
+                        borderRadius: BorderRadius.circular(radius),
                         child: Container(
                           decoration: BoxDecoration(
                             gradient: RadialGradient(

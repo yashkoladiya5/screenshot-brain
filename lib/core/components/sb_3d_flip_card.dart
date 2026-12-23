@@ -32,11 +32,19 @@ class _Sb3DFlipCardState extends State<Sb3DFlipCard>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    // AnimationController asserts on a negative duration; a caller computing
+    // it from a data-driven value would crash the first frame.
+    _controller = AnimationController(vsync: this, duration: _safeDuration(widget.duration));
 
     _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOutBack),
     );
+  }
+
+  static Duration _safeDuration(Duration duration) {
+    // Duration cannot be non-finite, only negative — and the controller
+    // asserts on anything below zero.
+    return duration.isNegative ? Duration.zero : duration;
   }
 
   @override
@@ -49,7 +57,7 @@ class _Sb3DFlipCardState extends State<Sb3DFlipCard>
   void didUpdateWidget(Sb3DFlipCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = _safeDuration(widget.duration);
     }
   }
 
