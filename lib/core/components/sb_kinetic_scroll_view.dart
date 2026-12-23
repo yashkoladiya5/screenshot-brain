@@ -63,7 +63,7 @@ class _SbKineticScrollViewState extends State<SbKineticScrollView> {
 
   @override
   Widget build(BuildContext context) {
-    final itemHeight = widget.itemHeight < 0 ? 0.0 : widget.itemHeight;
+    final itemHeight = widget.itemHeight.isFinite && widget.itemHeight > 0 ? widget.itemHeight : 0.0;
     final stretchFactor =
         widget.stretchFactor.isFinite && widget.stretchFactor > 0
         ? widget.stretchFactor

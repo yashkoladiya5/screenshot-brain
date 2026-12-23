@@ -38,7 +38,7 @@ class _SbParallaxScrollListState extends State<SbParallaxScrollList> {
       itemCount: widget.imageUrls.length,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
       itemBuilder: (context, index) {
-        final height = widget.itemHeight < 0 ? 0.0 : widget.itemHeight;
+        final height = widget.itemHeight.isFinite && widget.itemHeight > 0 ? widget.itemHeight : 0.0;
         return Padding(
           padding: const EdgeInsets.only(bottom: 16.0),
           child: _ParallaxListItem(

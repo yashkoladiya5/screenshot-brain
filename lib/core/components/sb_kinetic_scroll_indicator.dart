@@ -166,11 +166,11 @@ class _SbKineticScrollIndicatorState extends State<SbKineticScrollIndicator>
   @override
   Widget build(BuildContext context) {
     _ensureScrollingNotifier();
-    final minHeight = widget.minHeight < 0 ? 0.0 : widget.minHeight;
+    final minHeight = widget.minHeight.isFinite && widget.minHeight > 0 ? widget.minHeight : 0.0;
     final maxHeight = widget.maxHeight < minHeight
         ? minHeight
         : widget.maxHeight;
-    final width = widget.width < 0 ? 0.0 : widget.width;
+    final width = widget.width.isFinite && widget.width > 0 ? widget.width : 0.0;
     return LayoutBuilder(
       builder: (context, constraints) {
         final double trackHeight = constraints.maxHeight;

@@ -91,8 +91,8 @@ class _SbAnimatedBorderState extends State<SbAnimatedBorder>
     final colors = widget.gradientColors.length >= 2
         ? widget.gradientColors
         : [theme.colorScheme.primary, theme.colorScheme.secondary];
-    final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
-    final borderWidth = widget.borderWidth < 0 ? 0.0 : widget.borderWidth;
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0 ? widget.borderRadius : 0.0;
+    final borderWidth = widget.borderWidth.isFinite && widget.borderWidth > 0 ? widget.borderWidth : 0.0;
 
     Widget frame(double angle) {
       return Container(

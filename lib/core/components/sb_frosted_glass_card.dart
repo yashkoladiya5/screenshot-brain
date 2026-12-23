@@ -35,8 +35,10 @@ class SbFrostedGlassCard extends StatelessWidget {
     final alpha = opacity.isFinite ? opacity.clamp(0.0, 1.0) : 0.2;
     final topAlpha = (alpha + 0.1).clamp(0.0, 1.0);
     final bottomAlpha = (alpha - 0.1).clamp(0.0, 1.0);
+    // The inner guard used to read `width < 0 ? 0.0 : width`, which let NaN
+    // through (NaN < 0 is false) into the glass box.
     final safeWidth = width.isFinite
-        ? (width < 0 ? 0.0 : width)
+        ? (width > 0 ? width : 0.0)
         : double.infinity;
     final safeHeight = height.isFinite && height > 0 ? height : 0.0;
     final reduce =

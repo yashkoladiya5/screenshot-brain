@@ -73,8 +73,10 @@ class _SbGlowCardState extends State<SbGlowCard>
 
   @override
   Widget build(BuildContext context) {
+    // The inner guard used to read `widget.width < 0 ? 0.0 : widget.width`,
+    // which let NaN through (NaN < 0 is false) into the card box.
     final width = widget.width.isFinite
-        ? (widget.width < 0 ? 0.0 : widget.width)
+        ? (widget.width > 0 ? widget.width : 0.0)
         : double.infinity;
     final height = widget.height.isFinite && widget.height > 0
         ? widget.height
