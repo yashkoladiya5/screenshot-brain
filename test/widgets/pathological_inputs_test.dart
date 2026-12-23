@@ -18,6 +18,7 @@ import 'package:screenshot_brain/core/components/sb_elastic_toggle.dart';
 import 'package:screenshot_brain/core/components/sb_floating_action_menu.dart';
 import 'package:screenshot_brain/core/components/sb_flip_card.dart';
 import 'package:screenshot_brain/core/components/sb_gooey_button.dart';
+import 'package:screenshot_brain/core/components/sb_glitch_text.dart';
 import 'package:screenshot_brain/core/components/sb_interactive_black_hole.dart';
 import 'package:screenshot_brain/core/components/sb_interactive_card_stack.dart';
 import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
@@ -42,6 +43,7 @@ import 'package:screenshot_brain/core/components/sb_stretchy_header.dart';
 import 'package:screenshot_brain/core/components/sb_swipeable_deck.dart';
 import 'package:screenshot_brain/core/components/sb_tilt_card.dart';
 import 'package:screenshot_brain/core/components/sb_typing_indicator.dart';
+import 'package:screenshot_brain/core/components/sb_water_ripple_effect.dart';
 
 /// Regression suite for the sanitisation pass: every component below used to
 /// assert (negative duration in AnimationController, negative size in
@@ -609,6 +611,73 @@ void main() {
       await tester.pump();
       expect(selected, 1);
       await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbWaterRippleEffect ripple budget clamps', (tester) async {
+      // A pathological budget used to create a controller per tap and never
+      // evict any; the clamp keeps the pool bounded.
+      await tester.pumpWidget(
+        _wrap(
+          SizedBox(
+            width: 200,
+            height: 200,
+            child: SbWaterRippleEffect(
+              maxRipples: 1000,
+              child: const ColoredBox(color: Colors.blue),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 60; i++) {
+        await tester.tapAt(const Offset(100, 100));
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      expect(tester.takeException(), isNull);
+
+      // A zero budget must not create ripples at all.
+      await tester.pumpWidget(
+        _wrap(
+          SizedBox(
+            width: 200,
+            height: 200,
+            child: SbWaterRippleEffect(
+              maxRipples: 0,
+              child: const ColoredBox(color: Colors.blue),
+            ),
+          ),
+        ),
+      );
+      await tester.tapAt(const Offset(100, 100));
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbGlitchText stops cleanly when animation is disabled',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbGlitchText(
+            text: 'GLITCH',
+            isAnimated: true,
+            glitchInterval: Duration(milliseconds: 50),
+          ),
+        ),
+      );
+      // Let at least one burst fire, then disable animation mid-flight:
+      // the stop path must reset the glitch state via whenCompleteOrCancel.
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpWidget(
+        _wrap(
+          const SbGlitchText(
+            text: 'GLITCH',
+            isAnimated: false,
+            glitchInterval: Duration(milliseconds: 50),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(find.text('GLITCH'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });
