@@ -53,7 +53,6 @@ int compareUnprocessedOrder(ScreenshotModel a, ScreenshotModel b) {
   return byDate != 0 ? byDate : a.id.compareTo(b.id);
 }
 
-
 class ScreenshotRepository {
   final Isar db = DatabaseService.db;
 
@@ -167,10 +166,6 @@ class ScreenshotRepository {
     }).toList();
   }
 
-  Future<int> getScreenshotCount() async {
-    return await db.screenshotModels.count();
-  }
-
   /// Case-insensitive substring search restricted to [extractedText].
   Future<List<ScreenshotItem>> searchExtractedText(String query) async {
     if (query.trim().isEmpty) return const [];
@@ -277,14 +272,6 @@ class ScreenshotRepository {
         .thenByIdDesc()
         .findAll();
     return models.map(_toItem).toList();
-  }
-
-  /// Number of screenshots that still need OCR/categorization processing.
-  ///
-  /// Mirrors [getUnprocessedScreenshots]'s filter without materialising the
-  /// rows, so a badge can poll it cheaply.
-  Future<int> getUnprocessedCount() async {
-    return db.screenshotModels.filter().isProcessedEqualTo(false).count();
   }
 
   /// Screenshots that carry extracted text, newest first.

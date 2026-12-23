@@ -84,21 +84,6 @@ class ExpenseRepository {
         .toList();
   }
 
-  Future<double> getTotalExpenses() async {
-    final all = await getAllExpenses();
-    double total = 0;
-    for (final e in all) {
-      final amount = e.amount;
-      // Non-finite OCR values are skipped rather than folded into the total.
-      if (amount == null || !amount.isFinite) continue;
-      total += amount;
-    }
-    // Sum-then-round, like ExpenseSnapshot: a caller comparing this against a
-    // displayed total would otherwise see 334.55999999999995 vs 334.56.
-    // A sum that overflows to Infinity must not reach `roundTo`.
-    return total.isFinite ? total.roundTo(2) : 0;
-  }
-
   Future<Map<String, double>> getExpensesByCategory() async {
     final all = await getAllExpenses();
     final byCategory = <String, double>{};
@@ -150,20 +135,6 @@ class ExpenseRepository {
     });
   }
 
-  /// Total spent (sum of amounts) with effective expense date inside
-  /// `[start, end]` (inclusive at day granularity, matching
-  /// [AnalyticsService.totalAmount]). The Isar window is widened to whole
-  /// days so a late-day timestamp is never dropped before the analytics
-  /// filter gets to judge it.
-  Future<double> getTotalForPeriod(DateTime start, DateTime end) async {
-    final (windowStart, windowEnd) = periodQueryWindow(start, end);
-    final models = await _modelsWithEffectiveDateBetween(
-      windowStart,
-      windowEnd,
-    );
-    return AnalyticsService.totalAmount(models, start: start, end: end);
-  }
-
   /// Month-by-month spending totals between [from] and [to] (inclusive,
   /// month granularity, gaps filled with zero buckets).
   Future<List<MonthlyBucket>> getMonthlyBreakdown({
@@ -208,38 +179,6 @@ class ExpenseRepository {
     return models.map(_toItem).toList();
   }
 
-  /// Largest single expense in the table, or `null` when there are none.
-  ///
-  /// Ties break on the newer row so the result is stable across refreshes
-  /// (Isar returns rows in primary-key order, which is not meaningful here).
-  Future<ExpenseItem?> getLargestExpense() async {
-    final models = await db.expenseModels.where().findAll();
-    ExpenseModel? best;
-    for (final model in models) {
-      final amount = model.amount;
-      if (amount == null || !amount.isFinite || amount <= 0) continue;
-      if (best == null ||
-          amount > (best.amount ?? 0) ||
-          (amount == best.amount && model.createdAt.isAfter(best.createdAt))) {
-        best = model;
-      }
-    }
-    return best == null ? null : _toItem(best);
-  }
-
-  /// Number of rows whose effective date falls inside `[start, end]`.
-  ///
-  /// Cheaper than [getExpensesForDay] when only a count is needed (e.g. a
-  /// badge), and it shares the same window so the two never disagree.
-  Future<int> countForPeriod(DateTime start, DateTime end) async {
-    final (windowStart, windowEnd) = periodQueryWindow(start, end);
-    final models = await _modelsWithEffectiveDateBetween(
-      windowStart,
-      windowEnd,
-    );
-    return models.length;
-  }
-
   /// Expenses extracted from one screenshot (normally zero or one), newest
   /// first. Uses the `screenshotId` index so the detail screen does not scan
   /// the whole expense table.
@@ -251,17 +190,6 @@ class ExpenseRepository {
         .thenByIdDesc()
         .findAll();
     return models.map(_toItem).toList(growable: false);
-  }
-
-  /// Removes every expense extracted from the given screenshot.
-  /// Returns the number of rows deleted.
-  Future<int> deleteByScreenshotId(int screenshotId) async {
-    return db.writeTxn(
-      () => db.expenseModels
-          .filter()
-          .screenshotIdEqualTo(screenshotId)
-          .deleteAll(),
-    );
   }
 
   ExpenseItem _toItem(ExpenseModel model) {
@@ -298,13 +226,4 @@ class ExpenseRepository {
     return {for (final entry in ordered) entry.key: entry.value.roundTo(2)};
   }
 
-  /// Total spend in the calendar month containing [reference], rounded once.
-  Future<double> getMonthTotal(DateTime reference) async {
-    // getTotalForPeriod is inclusive at day granularity, so passing the first
-    // day of the next month as the end used to count that whole day as part
-    // of the previous month. Use the shared last-day window instead.
-    final (start, end) = monthQueryWindow(reference);
-    final total = await getTotalForPeriod(start, end);
-    return total.roundTo(2);
-  }
 }
