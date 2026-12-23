@@ -173,9 +173,12 @@ class HomeStats {
   bool get isLibraryUpToDate => isFullyProcessed;
 
   /// Average spend per category in [expensesByCategory]; 0 when empty.
+  ///
+  /// Guards a non-finite total like [averageExpense] does: a corrupted legacy
+  /// amount would otherwise render `NaN/₹` in the category summary.
   double get averageCategorySpend {
     final categories = topCategories;
-    if (categories.isEmpty) return 0;
+    if (categories.isEmpty || !totalExpenses.isFinite) return 0;
     return totalExpenses / categories.length;
   }
 

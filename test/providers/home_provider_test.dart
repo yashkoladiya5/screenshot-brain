@@ -256,4 +256,52 @@ void main() {
       expect(repo.getAllCalls, 2);
     });
   });
+
+  group('HomeStats derived figures guard non-finite totals', () {
+    HomeStats stats({
+      required double total,
+      double monthly = 0,
+      int screenshots = 10,
+      int expenses = 4,
+    }) => HomeStats(
+      screenshotCount: screenshots,
+      expenseCount: expenses,
+      unprocessedCount: 0,
+      totalExpenses: total,
+      monthlyExpenses: monthly,
+      recentExpenses: const [],
+    );
+
+    test('averageExpense returns 0 for a corrupted (non-finite) total', () {
+      expect(stats(total: double.nan).averageExpense, 0);
+      expect(stats(total: double.infinity).averageExpense, 0);
+      expect(stats(total: 100, expenses: 4).averageExpense, 25);
+    });
+
+    test('averageCategorySpend returns 0 for a non-finite total', () {
+      // The category buckets are finite, but the all-time total a corrupted
+      // legacy row poisoned must not leak NaN into the category summary.
+      final poisoned = HomeStats(
+        screenshotCount: 10,
+        expenseCount: 2,
+        unprocessedCount: 0,
+        totalExpenses: double.nan,
+        monthlyExpenses: 0,
+        expensesByCategory: const {'Travel': 25.0, 'Food': 15.0},
+        recentExpenses: const [],
+      );
+      expect(poisoned.averageCategorySpend, 0);
+      expect(
+        stats(total: 80).averageCategorySpend,
+        0,
+        reason: 'no categories recorded yet',
+      );
+    });
+
+    test('monthlyShare guards a non-finite monthly figure', () {
+      expect(stats(total: 100, monthly: double.nan).monthlyShare, 0);
+      expect(stats(total: 100, monthly: 50).monthlyShare, 0.5);
+      expect(stats(total: 0, monthly: 50).monthlyShare, 0);
+    });
+  });
 }
