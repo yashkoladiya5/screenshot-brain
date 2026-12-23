@@ -31,33 +31,6 @@ class MonthlyBucket {
       '${month.year.toString().padLeft(4, '0')}-'
       '${month.month.toString().padLeft(2, '0')}';
 
-  /// Short axis label for charts, e.g. `Jan` or `Jan 25` when [withYear].
-  ///
-  /// Built from a fixed month-name table rather than `DateFormat` so chart
-  /// axes do not change width with the device locale.
-  String axisLabel({bool withYear = false}) {
-    const names = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final name = names[(month.month - 1).clamp(0, 11)];
-    if (!withYear) return name;
-    return '$name ${(month.year % 100).toString().padLeft(2, '0')}';
-  }
-
-  /// True when this bucket's total is strictly greater than [other]'s.
-  bool isHigherThan(MonthlyBucket other) => total > other.total;
-
   @override
   String toString() =>
       'MonthlyBucket(month: $monthKey, count: $count, total: $total)';
@@ -98,10 +71,6 @@ class CategoryBucket {
         : rounded.toStringAsFixed(1);
     return '$text%';
   }
-
-  /// True when this category accounts for at least [threshold] percent of the
-  /// grand total. Used to fold the long tail of tiny slices into "Other".
-  bool isAtLeast(double threshold) => percentage >= threshold;
 
   /// True when the bucket has any spending recorded.
   bool get hasSpending => total > 0;
