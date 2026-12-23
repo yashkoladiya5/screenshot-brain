@@ -33,7 +33,10 @@ class _SbWaterRippleEffectState extends State<SbWaterRippleEffect>
   void _handleTap(TapUpDetails details) {
     if (!mounted) return;
     // A zero/negative budget would remove the ripple that was just added
-    // and then try to animate its disposed controller.
+    // and then try to animate its disposed controller. A pathological
+    // budget (tap-spamming a 10000-ripple widget) would create a controller
+    // per tap and never evict any; cap it like the other particle systems.
+    final maxRipples = widget.maxRipples.clamp(1, 50);
     if (_reduceMotion || widget.maxRipples <= 0) return;
 
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
@@ -65,7 +68,7 @@ class _SbWaterRippleEffectState extends State<SbWaterRippleEffect>
 
     setState(() {
       _ripples.add(ripple);
-      if (_ripples.length > widget.maxRipples) {
+      if (_ripples.length > maxRipples) {
         final oldRipple = _ripples.removeAt(0);
         oldRipple.controller.dispose();
       }

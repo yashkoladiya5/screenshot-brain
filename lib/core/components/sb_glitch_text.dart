@@ -60,8 +60,13 @@ class _SbGlitchTextState extends State<SbGlitchText>
       // the periodic burst would otherwise keep re-triggering the controller.
       _glitchTimer?.cancel();
       _controller.stop();
-      _isGlitching = false;
-      _offset1 = _offset2 = _offset3 = 0;
+      // The mutations must be announced: the build reads _isGlitching and the
+      // offsets, and without setState the stale glitch offsets stayed painted
+      // until an unrelated rebuild happened.
+      setState(() {
+        _isGlitching = false;
+        _offset1 = _offset2 = _offset3 = 0;
+      });
     } else if (widget.isAnimated && _glitchTimer == null) {
       _startGlitchCycle();
     }
@@ -104,7 +109,11 @@ class _SbGlitchTextState extends State<SbGlitchText>
       if (!mounted || _reduceMotion) return;
       // Trigger a short burst of glitching
       _isGlitching = true;
-      _controller.forward(from: 0.0).then((_) {
+      // whenCompleteOrCancel, not then: didChangeDependencies/didUpdateWidget
+      // stop the controller when motion is reduced or animation is toggled
+      // off, and a canceled TickerFuture never completes — the burst state
+      // and glyph offsets would stay stuck on forever.
+      _controller.forward(from: 0.0).whenCompleteOrCancel(() {
         if (!mounted) return;
         _isGlitching = false;
         setState(() {

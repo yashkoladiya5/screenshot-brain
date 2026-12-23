@@ -137,10 +137,12 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
 
       // The swipe-away branch never armed the animation listener, so the
       // card teleported instead of flying out. Attach it like the snap-back
-      // branch does.
-      _snapController.addListener(_updateSnapState);
-      _snapController.forward(from: 0.0).then((_) {
-        _snapController.removeListener(_updateSnapState);
+      // branch does. A second gesture's _onPanStart stops the controller
+      // mid-flight; a canceled TickerFuture never completes, so the cleanup
+      // and the committed removal must run via whenCompleteOrCancel.
+      _attachSnapListener();
+      _snapController.forward(from: 0.0).whenCompleteOrCancel(() {
+        _detachSnapListener();
         if (!mounted) return;
         // Remove the top card (which is the last in the list)
         final removedIndex = widget.cards.length - _currentCards.length;
@@ -174,11 +176,28 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
         });
         return;
       }
-      _snapController.addListener(_updateSnapState);
-      _snapController.forward(from: 0.0).then((_) {
-        _snapController.removeListener(_updateSnapState);
+      _attachSnapListener();
+      _snapController.forward(from: 0.0).whenCompleteOrCancel(() {
+        _detachSnapListener();
       });
     }
+  }
+
+  // A quick double-swipe used to attach the snap listener twice (the first
+  // flight's cleanup never ran when a new gesture canceled it), so every tick
+  // fired setState twice. The flag keeps exactly one attachment alive.
+  bool _snapListenerAttached = false;
+
+  void _attachSnapListener() {
+    if (_snapListenerAttached) return;
+    _snapListenerAttached = true;
+    _snapController.addListener(_updateSnapState);
+  }
+
+  void _detachSnapListener() {
+    if (!_snapListenerAttached) return;
+    _snapListenerAttached = false;
+    _snapController.removeListener(_updateSnapState);
   }
 
   void _updateSnapState() {

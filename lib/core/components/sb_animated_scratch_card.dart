@@ -24,6 +24,12 @@ class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
   final List<Offset> _points = [];
   double _brushSize = 30.0;
 
+  // The painter receives the SAME mutable _points list every build, so the
+  // length comparison in shouldRepaint is always "same list == same list"
+  // and the cached picture never refreshed — strokes never appeared. This
+  // counter changes on every accepted point and drives the repaint instead.
+  int _paintVersion = 0;
+
   static const int _maxPoints = 2000;
 
   @override
@@ -34,6 +40,9 @@ class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
     if (widget.overlay != oldWidget.overlay ||
         widget.child != oldWidget.child) {
       _points.clear();
+      // Bumped so the cleared cover actually repaints: the length check on
+      // the shared list cannot see the change on its own.
+      _paintVersion++;
     }
   }
 
@@ -44,6 +53,7 @@ class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
     if (!pos.dx.isFinite || !pos.dy.isFinite) return;
     if (_points.length >= _maxPoints) return;
     setState(() {
+      _paintVersion++;
       _points.add(pos);
     });
   }
@@ -52,6 +62,7 @@ class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
     final pos = details.localPosition;
     if (!pos.dx.isFinite || !pos.dy.isFinite) return;
     setState(() {
+      _paintVersion++;
       _points.add(pos);
     });
   }
@@ -92,6 +103,7 @@ class _SbAnimatedScratchCardState extends State<SbAnimatedScratchCard> {
                   foregroundPainter: _ScratchPainter(
                     points: _points,
                     brushSize: _brushSize,
+                    version: _paintVersion,
                   ),
                   child: SizedBox(
                     width: width,
@@ -112,7 +124,15 @@ class _ScratchPainter extends CustomPainter {
   final List<Offset> points;
   final double brushSize;
 
-  _ScratchPainter({required this.points, required this.brushSize});
+  /// Bumped by the state on every accepted stroke point; identity/length of
+  /// the shared list can never detect a change on its own.
+  final int version;
+
+  _ScratchPainter({
+    required this.points,
+    required this.brushSize,
+    required this.version,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -151,7 +171,7 @@ class _ScratchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScratchPainter oldDelegate) {
-    return oldDelegate.points.length != points.length ||
+    return oldDelegate.version != version ||
         oldDelegate.brushSize != brushSize;
   }
 }

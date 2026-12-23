@@ -105,7 +105,10 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
     final tween = Tween<double>(begin: _dragOffset, end: _dragOffset > 0 ? MediaQuery.of(context).size.width : -MediaQuery.of(context).size.width);
     _armAnimation(tween, Curves.easeOut);
 
-    _animationController.forward(from: 0.0).then((_) {
+    // whenCompleteOrCancel, not then: toggling reduced motion mid-swipe stops
+    // the controller, and a canceled TickerFuture never completes — the index
+    // would never advance and the card would stay parked off-center.
+    _animationController.forward(from: 0.0).whenCompleteOrCancel(() {
       if (!mounted) return;
       setState(() {
         _currentIndex = newIndex;
