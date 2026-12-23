@@ -448,16 +448,3 @@ extension CategoryVocabulary on List<String> {
     return any((value) => value.trim().toLowerCase() == needle);
   }
 }
-
-/// Confidence-band colour hints, decoupled from the theme so callers can map
-/// a band to their own semantic colour.
-enum ConfidenceTone { high, medium, low, unknown }
-
-/// Maps a 0..1 confidence to a coarse tone, matching
-/// [CategorizationService.confidenceLabel]'s bands.
-ConfidenceTone confidenceToneOf(double confidence) {
-  if (confidence >= 0.75) return ConfidenceTone.high;
-  if (confidence >= 0.4) return ConfidenceTone.medium;
-  if (confidence > 0) return ConfidenceTone.low;
-  return ConfidenceTone.unknown;
-}
