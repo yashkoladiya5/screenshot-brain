@@ -107,8 +107,14 @@ class _SbAnimated3DFlipCardState extends State<SbAnimated3DFlipCard>
             final bool isUnderThreshold = curvedRotation < (math.pi / 2);
 
             return SizedBox(
-              width: widget.width,
-              height: widget.height,
+              // A negative/NaN box size asserted inside SizedBox; a
+              // responsive caller can compute both from a shrinking viewport.
+              width: widget.width.isFinite && widget.width > 0
+                  ? widget.width
+                  : 0.0,
+              height: widget.height.isFinite && widget.height > 0
+                  ? widget.height
+                  : 0.0,
               child: Transform(
                 alignment: FractionalOffset.center,
                 transform: Matrix4.identity()

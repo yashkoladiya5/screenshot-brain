@@ -68,16 +68,20 @@ class SbGlassMorphCard extends StatelessWidget {
             // 2. The Semi-Transparent Background and Content
             Container(
               decoration: BoxDecoration(
-                color: backgroundColor,
                 borderRadius: BorderRadius.circular(radius),
                 border: Border.all(color: borderColor, width: stroke),
-                // Add a very subtle inner glow
+                // The gradient used to hardcode white over the `color`, and
+                // BoxDecoration ignores `color` whenever a gradient is set —
+                // so [backgroundColor] never reached the screen. The glow is
+                // now derived from it: the parameter actually paints.
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.15),
-                    Colors.white.withValues(alpha: 0.05),
+                    backgroundColor.withValues(
+                      alpha: (backgroundColor.a * 1.8).clamp(0.0, 1.0),
+                    ),
+                    backgroundColor,
                   ],
                 ),
               ),

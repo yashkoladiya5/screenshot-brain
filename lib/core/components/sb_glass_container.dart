@@ -47,6 +47,23 @@ class SbGlassContainer extends StatelessWidget {
       );
     }
 
+    // A zero sigma still allocates the expensive backdrop save layer for a
+    // no-op blur; render the plain tinted surface instead.
+    if (sigma <= 0) {
+      return Container(
+        padding: padding ?? const EdgeInsets.all(SBSpacing.md),
+        decoration: BoxDecoration(
+          color: colorScheme.surface.withValues(alpha: alpha),
+          borderRadius: radius,
+          border: Border.all(
+            color: colorScheme.outline.withValues(alpha: borderAlpha),
+            width: 1.0,
+          ),
+        ),
+        child: child,
+      );
+    }
+
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(

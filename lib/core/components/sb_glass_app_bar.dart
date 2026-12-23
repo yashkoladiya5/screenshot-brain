@@ -36,41 +36,56 @@ class SbGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     final barHeight = _safeHeight;
 
     return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: Container(
-          height: barHeight + statusBarHeight,
-          padding: EdgeInsets.only(top: statusBarHeight),
-          decoration: BoxDecoration(
-            color: colorScheme.surface.withValues(alpha: alpha),
-            border: Border(
-              bottom: BorderSide(
-                color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                width: 1.0,
-              ),
-            ),
-          ),
-          child: NavigationToolbar(
-            leading: leading ?? _buildDefaultLeading(context),
-            middle: title != null
-                ? Semantics(
-                    header: true,
-                    child: DefaultTextStyle(
-                      style: (theme.textTheme.titleLarge ?? const TextStyle())
-                          .copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
-                      child: title!,
-                    ),
-                  )
-                : null,
-            trailing: actions != null
-                ? Row(mainAxisSize: MainAxisSize.min, children: actions!)
-                : null,
-            centerMiddle: true,
+      // A zero sigma still allocates the expensive backdrop save layer for a
+      // no-op blur; render the plain tinted bar instead.
+      child: sigma > 0
+          ? BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+              child: _bar(context, theme, colorScheme, alpha, barHeight, statusBarHeight),
+            )
+          : _bar(context, theme, colorScheme, alpha, barHeight, statusBarHeight),
+    );
+  }
+
+  Widget _bar(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    double alpha,
+    double barHeight,
+    double statusBarHeight,
+  ) {
+    return Container(
+      height: barHeight + statusBarHeight,
+      padding: EdgeInsets.only(top: statusBarHeight),
+      decoration: BoxDecoration(
+        color: colorScheme.surface.withValues(alpha: alpha),
+        border: Border(
+          bottom: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+            width: 1.0,
           ),
         ),
+      ),
+      child: NavigationToolbar(
+        leading: leading ?? _buildDefaultLeading(context),
+        middle: title != null
+            ? Semantics(
+                header: true,
+                child: DefaultTextStyle(
+                  style: (theme.textTheme.titleLarge ?? const TextStyle())
+                      .copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                  child: title!,
+                ),
+              )
+            : null,
+        trailing: actions != null
+            ? Row(mainAxisSize: MainAxisSize.min, children: actions!)
+            : null,
+        centerMiddle: true,
       ),
     );
   }

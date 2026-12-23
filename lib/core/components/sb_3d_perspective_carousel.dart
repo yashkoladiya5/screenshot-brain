@@ -73,7 +73,12 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
     setState(() {
       // Convert horizontal pixel drag to radian rotation
       // Moving 1 full radius horizontally = 1 radian of rotation
-      _currentAngle += details.delta.dx / widget.radius;
+      // A zero/negative radius divided to NaN and parked the carousel at a
+      // NaN angle (NaN offsets assert inside Transform.translate).
+      final radius = widget.radius.isFinite && widget.radius > 0
+          ? widget.radius
+          : 160.0;
+      _currentAngle += details.delta.dx / radius;
     });
   }
 
@@ -115,6 +120,18 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
     if (itemCount == 0) {
       return const SizedBox.shrink();
     }
+    // Geometry sanitisation: the pan math and the layout box below both read
+    // these; a negative/NaN value asserted inside SizedBox/Container or sent
+    // NaN offsets through the whole transform chain.
+    final radius = widget.radius.isFinite && widget.radius > 0
+        ? widget.radius
+        : 160.0;
+    final itemWidth = widget.itemWidth.isFinite && widget.itemWidth > 0
+        ? widget.itemWidth
+        : 0.0;
+    final itemHeight = widget.itemHeight.isFinite && widget.itemHeight > 0
+        ? widget.itemHeight
+        : 0.0;
     final double anglePerItem = (math.pi * 2) / itemCount;
 
     // We apply a Z-index approximation. Flutter Stack renders back-to-front,
@@ -140,7 +157,7 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
       // but we'll render it with scaling to simulate true 3D
 
       // 4. Calculate X position on the screen based on sine (horizontal spread)
-      final double xOffset = math.sin(normalizedAngle) * widget.radius;
+      final double xOffset = math.sin(normalizedAngle) * radius;
 
       // 5. Calculate scale (items in the back are smaller)
       // depth is [-1, 1]. We map it to [0.5, 1.0] for scale.
@@ -178,7 +195,7 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
       child: Center(
         child: SizedBox(
           width: double.infinity,
-          height: widget.itemHeight * 1.5,
+          height: itemHeight * 1.5,
           child: Stack(
             alignment: Alignment.center,
             children: sortedItems.map((data) {
@@ -189,8 +206,8 @@ class _Sb3dPerspectiveCarouselState extends State<Sb3dPerspectiveCarousel>
                   child: Opacity(
                     opacity: data.opacity,
                     child: Container(
-                      width: widget.itemWidth,
-                      height: widget.itemHeight,
+                      width: itemWidth,
+                      height: itemHeight,
                       decoration: BoxDecoration(
                         boxShadow: [
                           BoxShadow(
