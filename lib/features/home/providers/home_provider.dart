@@ -38,19 +38,6 @@ class HomeStats {
   /// route to the first-run empty state instead of an all-zero grid.
   bool get isEmpty => screenshotCount == 0 && expenseCount == 0;
 
-  /// Human count of what the library holds: `12 screenshots · 3 expenses`.
-  String get libraryLine {
-    final shots = screenshotCount == 1
-        ? '1 screenshot'
-        : '$screenshotCount screenshots';
-    final expenses = expenseCount == 1 ? '1 expense' : '$expenseCount expenses';
-    return '$shots · $expenses';
-  }
-
-  /// True when screenshots exist but none has been processed yet, so the
-  /// dashboard can prompt the user to run the first scan.
-  bool get needsFirstScan => screenshotCount > 0 && unprocessedCount > 0;
-
   /// Fraction (0..1) of screenshots already processed; 0 when there are
   /// none, so progress bars never divide by zero.
   double get processedRatio {
@@ -126,10 +113,6 @@ class HomeStats {
     };
   }
 
-  /// The most recent expense, or null when none is recorded.
-  ExpenseItem? get latestExpense =>
-      recentExpenses.isEmpty ? null : recentExpenses.first;
-
   /// Number of screenshots still waiting for OCR.
   int get pendingCount => unprocessedCount < 0 ? 0 : unprocessedCount;
 
@@ -167,11 +150,6 @@ class HomeStats {
   /// Alias of [processedPercent] kept for callers that read the longer name.
   int get processedPercentage => processedPercent;
 
-  /// True when every screenshot has been processed and there is at least
-  /// one, i.e. the dashboard can show a success state instead of a progress
-  /// bar. Alias of [isFullyProcessed].
-  bool get isLibraryUpToDate => isFullyProcessed;
-
   /// Average spend per category in [expensesByCategory]; 0 when empty.
   ///
   /// Guards a non-finite total like [averageExpense] does: a corrupted legacy
@@ -180,21 +158,6 @@ class HomeStats {
     final categories = topCategories;
     if (categories.isEmpty || !totalExpenses.isFinite) return 0;
     return totalExpenses / categories.length;
-  }
-
-  /// A compact one-liner for the mini header: `₹4,320.00 this month · 85%
-  /// processed`, degrading gracefully when nothing is recorded.
-  String get compactSummary {
-    if (isEmpty) return 'Nothing indexed yet';
-    final processed = processedPercentage;
-    if (hasMonthlySpend) {
-      // Same Indian-grouped rupee formatting as every other money label;
-      // `toStringAsFixed(2)` rendered ₹129900.00 in the header next to
-      // ₹1,29,900.00 cards.
-      return '${monthlyExpenses.toIndianRupees()} this month · '
-          '$processed% processed';
-    }
-    return '$processed% processed';
   }
 
   /// A short status line for the dashboard header.
@@ -268,23 +231,3 @@ final homeStatsProvider = FutureProvider<HomeStats>((ref) async {
     recentExpenses: snapshot.recent.take(5).toList(),
   );
 });
-
-/// Read-only presentation helpers over [HomeStats] for the compact dashboard
-/// header, kept out of the widget so they stay testable.
-extension HomeStatsSummary on HomeStats {
-  /// True when the first-run prompt should be shown instead of stats.
-  bool get needsOnboarding => screenshotCount == 0;
-
-  /// The category label with the highest spend, or null when none recorded.
-  String? get topCategoryLabel {
-    final entry = topCategory;
-    return entry?.key;
-  }
-
-  /// A one-word health label for the processing pipeline.
-  String get pipelineHealth {
-    if (screenshotCount == 0) return 'Empty';
-    if (unprocessedCount <= 0) return 'Up to date';
-    return 'Processing';
-  }
-}

@@ -75,11 +75,6 @@ class AppSettings {
 
   /// Scan interval as a [Duration], for schedulers and countdown labels.
   ///
-  /// Uses the repaired value: a corrupted persisted interval (0, negative or
-  /// beyond a week) must not build a Duration the scheduler then treats as
-  /// "always due" or "never due".
-  Duration get scanInterval => Duration(hours: safeScanIntervalHours);
-
   /// True when automatic scanning is on and the interval is sane. Guards the
   /// scheduler against a corrupted persisted value.
   bool get isAutoScanEffective =>
@@ -112,20 +107,6 @@ class AppSettings {
   /// a picker or restored value from writing an interval the scheduler
   /// considers invalid.
   int get safeScanIntervalHours => scanIntervalHours.clamp(1, 168);
-
-  /// A short summary of the active automations for the settings header:
-  /// `Auto scan off · OCR on Wi-Fi only`, or `All set` at the defaults.
-  String get automationSummary {
-    if (!isAutoScanEffective) {
-      return ocrOnWifiOnly
-          ? 'Auto scan off · OCR on Wi-Fi only'
-          : 'Auto scanning is off';
-    }
-    final base = scanIntervalLabel;
-    return ocrOnWifiOnly
-        ? '$base · OCR on Wi-Fi only'
-        : '$base · OCR on any network';
-  }
 
   /// Copies with the scan interval clamped to the valid range, used when a
   /// persisted settings document is restored from disk.
@@ -309,18 +290,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
 /// Validation helpers for a settings document restored from storage.
 extension AppSettingsRestore on AppSettings {
-  /// True when every bound is satisfiable; a false result means the caller
-  /// should fall back to defaults instead of clamping silently.
-  bool get isRestorable =>
-      scanIntervalHours >= 1 &&
-      scanIntervalHours <= 168 &&
-      scanIntervalHours == scanIntervalHours.round();
-
   /// The settings with any out-of-range field repaired, used after a partial
   /// restore so a corrupted value never reaches the scheduler.
   AppSettings get repaired =>
       copyWith(scanIntervalHours: scanIntervalHours.clamp(1, 168));
-
-  /// Whether the OCR network policy differs from the shipped default.
-  bool get usesCustomNetworkPolicy => ocrOnWifiOnly;
 }
