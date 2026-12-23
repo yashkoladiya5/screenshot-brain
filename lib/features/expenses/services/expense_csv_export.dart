@@ -119,12 +119,6 @@ bool _isInMonth(ExpenseItem expense, DateTime month) {
 
 /// Builds a CSV document containing only expenses dated in [month].
 ///
-/// Uses the same `expenseDate ?? createdAt` fallback as the row builder, so a
-/// monthly export always matches what the dashboard shows for that month.
-String buildExpenseCsvForMonth(Iterable<ExpenseItem> expenses, DateTime month) {
-  final filtered = expenses.where((expense) => _isInMonth(expense, month));
-  return buildExpenseCsv(filtered);
-}
 
 /// Total amount across [expenses], rounded once after summing.
 ///
@@ -144,10 +138,6 @@ double expenseCsvTotal(Iterable<ExpenseItem> expenses) {
 
 /// Number of rows [buildExpenseCsv] would emit, excluding the header.
 int expenseCsvRowCount(Iterable<ExpenseItem> expenses) => expenses.length;
-
-/// True when there is at least one expense worth exporting.
-bool hasExportableExpenses(Iterable<ExpenseItem> expenses) =>
-    expenses.isNotEmpty;
 
 /// A filtered export request for the dashboard's "Export" action.
 ///

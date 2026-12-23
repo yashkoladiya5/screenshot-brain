@@ -161,16 +161,3 @@ class SbStatCard extends StatelessWidget {
 /// Formats a stat value one place so every stat card shows the same
 /// precision: whole numbers stay whole, fractions keep up to two decimals.
 ///
-/// The epsilon is the rounding guard: anything within half a cent of a whole
-/// number is displayed as that whole number, so `$4.999` reads `5` instead of
-/// `5.00` while `$4.94` still reads `4.94`.
-const double _formatRoundingEpsilon = 0.005;
-
-String formatStatValue(num value) {
-  if (value.isNaN || value.isInfinite) return '–';
-  final rounded = value.roundToDouble();
-  if ((value - rounded).abs() < _formatRoundingEpsilon) {
-    return rounded.toInt().toString();
-  }
-  return value.toStringAsFixed(2);
-}

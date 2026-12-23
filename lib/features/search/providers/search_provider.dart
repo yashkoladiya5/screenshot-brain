@@ -97,16 +97,6 @@ List<ScreenshotModel> rankScreenshots(
   return [for (final entry in scored) entry.model];
 }
 
-/// A one-line result summary: `12 results for "train"`, or the empty-state
-/// copy when nothing matched.
-String searchSummary(int count, String normalizedQuery) {
-  if (normalizedQuery.isEmpty) return 'Search your screenshots';
-  if (count == 0) return 'No matches for "$normalizedQuery"';
-  return count == 1
-      ? '1 result for "$normalizedQuery"'
-      : '$count results for "$normalizedQuery"';
-}
-
 /// Pure in-memory filtering used by both the default DB-backed searcher and
 /// tests.
 List<ScreenshotModel> filterScreenshotsByQuery(
@@ -306,9 +296,6 @@ List<String> filterSuggestions(
   }
   return [...prefix, ...contains].take(safeLimit).toList();
 }
-
-/// True when [query] is long enough to run a search (one non-space char).
-bool isSearchableQuery(String query) => normalizeSearchQuery(query).isNotEmpty;
 
 /// Helpers over the current search result list for the results header.
 extension SearchResultStats on List<ScreenshotModel> {
