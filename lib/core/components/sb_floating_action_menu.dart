@@ -104,9 +104,17 @@ class _SbFloatingActionMenuState extends State<SbFloatingActionMenu>
                 // ScaleTransition scales the paint only — the rows kept
                 // their layout height while closed, leaving a column of
                 // invisible gaps above the FAB. heightFactor collapses the
-                // space in sync with the expand animation.
-                child: Align(
-                  heightFactor: _expandAnimation.value.clamp(0.0, 1.0),
+                // space in sync with the expand animation. The AnimatedBuilder
+                // is required: heightFactor is a layout property, and reading
+                // the animation value inside a plain build would freeze it at
+                // the value from the last rebuild (items stayed collapsed and
+                // un-tappable after expanding).
+                child: AnimatedBuilder(
+                  animation: _expandAnimation,
+                  builder: (context, child) => Align(
+                    heightFactor: _expandAnimation.value.clamp(0.0, 1.0),
+                    child: child,
+                  ),
                   child: Padding(
                   padding: const EdgeInsets.only(bottom: SBSpacing.md),
                   child: Row(
