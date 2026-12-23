@@ -67,6 +67,12 @@ class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTi
     super.dispose();
   }
 
+  /// Sanitized globe edge: the physics path centers on it and the layout
+  /// boxes assert on negative values; a NaN size poisoned every bolt angle.
+  double get _safeSize => widget.size.isFinite && widget.size > 0
+      ? widget.size.clamp(8.0, 2000.0)
+      : 150.0;
+
   void _updatePhysics() {
     if (!mounted) return;
     final math.Random random = math.Random();
@@ -76,8 +82,8 @@ class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTi
         // If the globe is being touched, all bolts rapidly aggressively target the finger!
         if (_touchPosition != null) {
           // We calculate the angle from the center (size/2, size/2) to the touch position
-          final double centerX = widget.size / 2;
-          final double centerY = widget.size / 2;
+          final double centerX = _safeSize / 2;
+          final double centerY = _safeSize / 2;
           final double dx = _touchPosition!.dx - centerX;
           final double dy = _touchPosition!.dy - centerY;
           
@@ -135,8 +141,8 @@ class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTi
       onPanEnd: _onPanEnd,
       onPanCancel: () => _onPanEnd(DragEndDetails()),
       child: Container(
-        width: widget.size,
-        height: widget.size,
+        width: _safeSize,
+        height: _safeSize,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           // Glass globe effect
@@ -162,7 +168,7 @@ class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTi
           children: [
             // The plasma lightning generator
             CustomPaint(
-              size: Size(widget.size, widget.size),
+              size: Size(_safeSize, _safeSize),
               painter: _PlasmaPainter(
                 bolts: _bolts,
                 color: widget.plasmaColor,
@@ -174,8 +180,8 @@ class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTi
             
             // Central core electrode
             Container(
-              width: widget.size * 0.2,
-              height: widget.size * 0.2,
+              width: _safeSize * 0.2,
+              height: _safeSize * 0.2,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
@@ -195,13 +201,13 @@ class _SbPlasmaGlobeButtonState extends State<SbPlasmaGlobeButton> with SingleTi
               
             // Specular reflection (makes it look like a shiny glass sphere)
             Positioned(
-              top: widget.size * 0.1,
-              left: widget.size * 0.15,
+              top: _safeSize * 0.1,
+              left: _safeSize * 0.15,
               child: Container(
-                width: widget.size * 0.3,
-                height: widget.size * 0.15,
+                width: _safeSize * 0.3,
+                height: _safeSize * 0.15,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.elliptical(widget.size * 0.3, widget.size * 0.15)),
+                  borderRadius: BorderRadius.all(Radius.elliptical(_safeSize * 0.3, _safeSize * 0.15)),
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,

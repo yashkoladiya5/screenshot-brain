@@ -100,6 +100,11 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN size asserted inside the checkbox Container and made
+    // the check stroke width negative.
+    final double size = widget.size.isFinite && widget.size > 0
+        ? widget.size.clamp(8.0, 200.0)
+        : 28.0;
     return Semantics(
       checked: widget.value,
       label: widget.semanticLabel ?? 'Checkbox',
@@ -123,8 +128,8 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
               return Transform.scale(
                 scale: _scaleAnimation.value,
                 child: Container(
-                  width: widget.size,
-                  height: widget.size,
+                  width: size,
+                  height: size,
                   decoration: BoxDecoration(
                     color: isChecked ? widget.activeColor : Colors.transparent,
                     borderRadius: BorderRadius.circular(SBRadius.sm),
@@ -150,7 +155,7 @@ class _SbBouncyCheckboxState extends State<SbBouncyCheckbox>
                     painter: _CheckmarkPainter(
                       progress: _checkAnimation.value,
                       color: widget.checkColor,
-                      strokeWidth: widget.size * 0.12,
+                      strokeWidth: size * 0.12,
                     ),
                   ),
                 ),

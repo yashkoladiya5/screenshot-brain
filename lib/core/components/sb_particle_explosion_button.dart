@@ -100,16 +100,23 @@ class _SbParticleExplosionButtonState extends State<SbParticleExplosionButton>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN size asserted inside the padded SizedBox.
+    final double width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 200.0;
+    final double height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 60.0;
     return SizedBox(
-      width: widget.width + 150, // Add padding for particles to explode into
-      height: widget.height + 150,
+      width: width + 150, // Add padding for particles to explode into
+      height: height + 150,
       child: Stack(
         alignment: Alignment.center,
         children: [
           // The particles
           if (_isExploding)
             CustomPaint(
-              size: Size(widget.width + 150, widget.height + 150),
+              size: Size(width + 150, height + 150),
               painter: _ParticlePainter(
                 particles: _particles,
                 progress: Curves.easeOutCubic.transform(_controller.value),
@@ -134,8 +141,8 @@ class _SbParticleExplosionButtonState extends State<SbParticleExplosionButton>
                   return Transform.scale(
                     scale: scale,
                     child: Container(
-                      width: widget.width,
-                      height: widget.height,
+                      width: width,
+                      height: height,
                       decoration: BoxDecoration(
                         color: widget.particleColor,
                         borderRadius: BorderRadius.circular(30.0),

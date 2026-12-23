@@ -19,6 +19,16 @@ class SbSwipeableDeck extends StatefulWidget {
 }
 
 class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
+  /// Sanitized card dimensions: negative sizes asserted inside the card
+  /// Containers.
+  double get _safeCardWidth =>
+      widget.cardWidth.isFinite && widget.cardWidth > 0
+      ? widget.cardWidth
+      : 300.0;
+  double get _safeCardHeight =>
+      widget.cardHeight.isFinite && widget.cardHeight > 0
+      ? widget.cardHeight
+      : 400.0;
   late List<Widget> _currentCards;
   bool _reduceMotion = false;
 
@@ -57,8 +67,8 @@ class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
       container: true,
       label: 'Card deck, ${_currentCards.length} cards. Swipe to cycle.',
       child: SizedBox(
-      width: widget.cardWidth,
-      height: widget.cardHeight + (widget.cards.length * widget.offsetFactor),
+      width: _safeCardWidth,
+      height: _safeCardHeight + (widget.cards.length * widget.offsetFactor),
       child: Stack(
         alignment: Alignment.topCenter,
         children: List.generate(_currentCards.length, (index) {
@@ -71,8 +81,8 @@ class _SbSwipeableDeckState extends State<SbSwipeableDeck> {
             scale: scale,
             alignment: Alignment.bottomCenter,
             child: Container(
-              width: widget.cardWidth,
-              height: widget.cardHeight,
+              width: _safeCardWidth,
+              height: _safeCardHeight,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20.0),
                 boxShadow: [

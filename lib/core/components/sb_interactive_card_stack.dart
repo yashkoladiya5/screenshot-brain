@@ -67,6 +67,16 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
     super.dispose();
   }
 
+  /// Sanitized card dimensions: a zero cardWidth divided to NaN in the
+  /// drag-angle maths, and negative sizes asserted in the card boxes.
+  double get _safeCardWidth => widget.cardWidth.isFinite && widget.cardWidth > 0
+      ? widget.cardWidth
+      : 300.0;
+  double get _safeCardHeight =>
+      widget.cardHeight.isFinite && widget.cardHeight > 0
+      ? widget.cardHeight
+      : 400.0;
+
   void _onPanStart(DragStartDetails details) {
     if (_currentCards.isEmpty) return;
     if (_snapController.isAnimating) _snapController.stop();
@@ -82,7 +92,7 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
     setState(() {
       _dragOffset += details.delta;
       // Rotate card slightly based on X drag distance
-      _dragAngle = (_dragOffset.dx / widget.cardWidth) * 0.2;
+      _dragAngle = (_dragOffset.dx / _safeCardWidth) * 0.2;
     });
   }
 
@@ -93,7 +103,7 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
     });
 
     final double screenWidth = MediaQuery.of(context).size.width;
-    final double escapeThreshold = widget.cardWidth * 0.4;
+    final double escapeThreshold = _safeCardWidth * 0.4;
 
     // Check if swiped far enough or fast enough
     if (_dragOffset.dx.abs() > escapeThreshold ||
@@ -212,15 +222,15 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
   Widget build(BuildContext context) {
     if (_currentCards.isEmpty) {
       return SizedBox(
-        width: widget.cardWidth,
-        height: widget.cardHeight,
+        width: _safeCardWidth,
+        height: _safeCardHeight,
         child: const Center(child: Text('No more cards')),
       );
     }
 
     return SizedBox(
-      width: widget.cardWidth,
-      height: widget.cardHeight,
+      width: _safeCardWidth,
+      height: _safeCardHeight,
       child: Stack(
         alignment: Alignment.center,
         children: _currentCards.asMap().entries.map((entry) {
@@ -242,7 +252,7 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
             // values above 1.0 once they are finite - Infinity clamps to 1.0
             // but NaN from 0/0 does not, so the neighbour cards tilted by a
             // NaN scale and translation.
-            final dragSpan = widget.cardWidth * 0.5;
+            final dragSpan = _safeCardWidth * 0.5;
             final double dragPercent =
                 (_dragOffset.dx.abs() / (dragSpan <= 0 ? 1.0 : dragSpan)).clamp(
                   0.0,
@@ -271,8 +281,8 @@ class _SbInteractiveCardStackState extends State<SbInteractiveCardStack>
                 scale: scale,
                 alignment: Alignment.bottomCenter,
                 child: Container(
-                  width: widget.cardWidth,
-                  height: widget.cardHeight,
+                  width: _safeCardWidth,
+                  height: _safeCardHeight,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(SBRadius.xl),
                     boxShadow: [
