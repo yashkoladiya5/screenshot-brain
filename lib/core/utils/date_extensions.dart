@@ -200,14 +200,3 @@ extension DateTimeExtensions on DateTime {
 }
 
 /// Greeting/deadline helpers for the home header.
-extension HeaderDateLabels on DateTime {
-  /// `Good morning`, `Good afternoon`, `Good evening` by local hour.
-  String get greeting {
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  }
-
-  /// True when the date is in a previous calendar year.
-  bool get isLastYear => year < DateTime.now().year;
-}

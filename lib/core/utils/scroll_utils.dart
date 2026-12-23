@@ -261,9 +261,3 @@ extension ScrollProgressMetrics on ScrollController {
 }
 
 /// Grid delegate convenience for the library's adaptive grid.
-extension AdaptiveGridDelegate on SliverGridDelegateWithMaxCrossAxisExtent {
-  /// The number of columns this delegate would lay out in [availableWidth],
-  /// for callers building a parallel list that must match the grid.
-  int columnCount(double availableWidth) =>
-      (availableWidth / maxCrossAxisExtent).ceil().clamp(1, 1 << 20);
-}

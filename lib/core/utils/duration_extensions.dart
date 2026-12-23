@@ -1,7 +1,18 @@
+
 /// Record of a duration split into non-negative h/m/s components.
 typedef HoursMinutesSeconds = ({int hours, int minutes, int seconds});
 
 extension DurationExtensions on Duration {
+
+  /// Record of a duration split into non-negative h/m/s components.
+  HoursMinutesSeconds get asHoursMinutesSeconds {
+    final abs = inSeconds.abs();
+    return (
+      hours: abs ~/ 3600,
+      minutes: (abs % 3600) ~/ 60,
+      seconds: abs % 60,
+    );
+  }
   /// Formats the duration into a readable `mm:ss` string (e.g., 04:05).
   /// Values are taken from the absolute duration: Dart's `remainder()`
   /// keeps the dividend's sign, so an un-`abs()`ed negative duration used
@@ -42,14 +53,6 @@ extension DurationExtensions on Duration {
   /// Duration split into `hours`/`minutes`/`seconds` (each < 60 for the
   /// smaller units). Values are derived from `inSeconds.abs()`, so a 90-minute
   /// duration reports 1 hour, not 1 remainder-minute.
-  HoursMinutesSeconds get asHoursMinutesSeconds {
-    final total = inSeconds.abs();
-    return (
-      hours: total ~/ 3600,
-      minutes: (total % 3600) ~/ 60,
-      seconds: total % 60,
-    );
-  }
 
   /// True when the duration is zero or negative.
   bool get isElapsed => this <= Duration.zero;
@@ -160,20 +163,3 @@ extension DurationExtensions on Duration {
 }
 
 /// Delay and countdown helpers for scheduled rescans.
-extension ScheduledDurationLabels on Duration {
-  /// Human "in N" label for a future [this] delay: `now`, `in 3 m`,
-  /// `in 2 h`, `in 4 d`.
-  String get untilLabel {
-    if (this <= Duration.zero) return 'now';
-    if (inMinutes < 1) {
-      return 'in ${inSeconds}s';
-    }
-    if (inHours < 1) return 'in ${inMinutes}m';
-    if (inDays < 1) return 'in ${inHours}h';
-    return 'in ${inDays}d';
-  }
-
-  /// True when the duration is closer to a whole-day step (>= 20 hours), so
-  /// the scheduler can snap it to days.
-  bool get looksLikeDayStep => this >= const Duration(hours: 20);
-}

@@ -69,20 +69,6 @@ extension FileSizeExtensions on int {
   }
 }
 
-extension FileSizeExtensionsInt on int {
-  /// True when the byte count is a plausible image size for OCR work.
-  /// Guards against 0-byte placeholders and absurd values from a bad stat.
-  bool get isPlausibleImageSize => this > 0 && this <= 512 * 1024 * 1024;
-
-  /// Bytes as a fraction of [total] in the 0..1 range, clamped so a caller
-  /// can feed it straight into a progress indicator.
-  double fractionOf(int total) {
-    if (total <= 0 || this <= 0) return 0;
-    final ratio = this / total;
-    return ratio > 1 ? 1 : ratio;
-  }
-}
-
 extension ScreenshotPathExtensions on String {
   /// Lower-cased file extension without the dot ('' when there is none).
   String get fileExtension {
@@ -207,11 +193,6 @@ extension ScreenshotPathExtensions on String {
     }
     return '$stem (2)$ext';
   }
-}
-
-extension ScreenshotBatchExtensions on List<String> {
-  /// True when at least one entry is an image path the importer accepts.
-  bool get hasSupportedImage => any((path) => path.isAllowedImageExtension);
 }
 
 /// Extra path helpers for grouping screenshots by capture source.

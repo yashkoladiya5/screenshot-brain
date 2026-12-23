@@ -98,15 +98,3 @@ extension DoubleExtensions on double {
 }
 
 /// File-size oriented formatting that keeps byte units readable in list rows.
-extension DoubleByteSizePresentation on double {
-  /// This value as megabytes with one decimal, e.g. `1.5 MB`; the input is
-  /// taken to be bytes when [isBytes] is true.
-  String toMegabyteLabel({bool isBytes = false}) {
-    final mb = (isBytes ? this / (1024 * 1024) : this).orZero;
-    return '${mb.toStringAsFixed(mb >= 100 ? 0 : 1)} MB';
-  }
-
-  /// True when a stored ratio is far enough from 0 or 1 that a meaningfully
-  /// partial progress bar would be drawn.
-  bool get isPartialRatio => this > 0.001 && this < 0.999;
-}
