@@ -34,7 +34,13 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit>
     _currentValue = widget.initialValue;
     _nextValue = widget.newValue;
 
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    // AnimationController asserts on a negative duration; clamp it.
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
 
     if (_currentValue != _nextValue) {
       _controller.forward();
@@ -56,7 +62,9 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit>
   void didUpdateWidget(SbAnimatedFlipDigit oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
     }
     if (widget.newValue != oldWidget.newValue) {
       setState(() {
@@ -79,12 +87,20 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN size asserted inside the Container and made the digit
+    // fontSize negative (Text asserts on that too).
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 40.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 60.0;
     return Semantics(
       label: _nextValue,
       excludeSemantics: true,
       child: Container(
-        width: widget.width,
-        height: widget.height,
+        width: width,
+        height: height,
         decoration: BoxDecoration(
           color: Colors.black87,
           borderRadius: BorderRadius.circular(8.0),
@@ -161,9 +177,15 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit>
   }
 
   Widget _buildDigitPanel(String text) {
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 40.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 60.0;
     return Container(
-      width: widget.width,
-      height: widget.height,
+      width: width,
+      height: height,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.black87,
@@ -173,7 +195,7 @@ class _SbAnimatedFlipDigitState extends State<SbAnimatedFlipDigit>
         text,
         style: TextStyle(
           color: Colors.white,
-          fontSize: widget.height * 0.7,
+          fontSize: height * 0.7,
           fontWeight: FontWeight.bold,
           height: 1.0,
         ),

@@ -138,7 +138,10 @@ class _SbPixelDissolveRevealState extends State<SbPixelDissolveReveal>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.duration,
+      // AnimationController asserts on a negative duration; clamp it.
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
     )
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed && !_completed) {
@@ -153,7 +156,9 @@ class _SbPixelDissolveRevealState extends State<SbPixelDissolveReveal>
   void didUpdateWidget(covariant SbPixelDissolveReveal oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
     }
   }
 

@@ -30,7 +30,10 @@ class _SbKineticTypographyState extends State<SbKineticTypography> with SingleTi
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.animationDuration,
+      // AnimationController asserts on a negative duration; clamp it.
+      duration: widget.animationDuration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.animationDuration,
     );
   }
 

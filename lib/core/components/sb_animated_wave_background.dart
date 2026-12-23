@@ -32,7 +32,10 @@ class _SbAnimatedWaveBackgroundState extends State<SbAnimatedWaveBackground>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.animationDuration,
+      // AnimationController asserts on a negative duration; clamp it.
+      duration: widget.animationDuration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.animationDuration,
     );
   }
 
@@ -55,7 +58,9 @@ class _SbAnimatedWaveBackgroundState extends State<SbAnimatedWaveBackground>
   void didUpdateWidget(covariant SbAnimatedWaveBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animationDuration != oldWidget.animationDuration) {
-      _controller.duration = widget.animationDuration;
+      _controller.duration = widget.animationDuration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.animationDuration;
       if (!_reduceMotion && !_controller.isAnimating) _controller.repeat();
     }
   }

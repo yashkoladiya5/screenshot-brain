@@ -31,7 +31,10 @@ class _SbBreathingBackgroundState extends State<SbBreathingBackground> with Sing
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: widget.cycleDuration,
+      // AnimationController asserts on a negative duration; clamp it.
+      duration: widget.cycleDuration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.cycleDuration,
     );
   }
 
