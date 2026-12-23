@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 class ScreenshotBrainThemeExtension
     extends ThemeExtension<ScreenshotBrainThemeExtension> {
   final Color background;
@@ -20,6 +22,32 @@ class ScreenshotBrainThemeExtension
   final Color secondaryDim;
   final Color shimmerBase;
   final Color shimmerHighlight;
+
+  /// Dark-palette instance used when a widget is hosted under a theme that
+  /// does not carry the extension (widget tests, previews, embeds). Without
+  /// it, every `context.sb` read in such a host crashed on a null-check; with
+  /// it those hosts render with the shipped dark palette instead.
+  static const ScreenshotBrainThemeExtension fallback =
+      ScreenshotBrainThemeExtension(
+        background: AppColors.background,
+        surface: AppColors.surface,
+        card: AppColors.card,
+        elevated: AppColors.elevated,
+        border: AppColors.border,
+        borderLight: AppColors.borderLight,
+        success: AppColors.success,
+        successContainer: AppColors.successContainer,
+        warning: AppColors.warning,
+        warningContainer: AppColors.warningContainer,
+        textPrimary: AppColors.textPrimary,
+        textSecondary: AppColors.textSecondary,
+        textTertiary: AppColors.textTertiary,
+        textInverse: AppColors.textInverse,
+        primaryDim: AppColors.primaryDim,
+        secondaryDim: AppColors.secondaryDim,
+        shimmerBase: AppColors.shimmerBase,
+        shimmerHighlight: AppColors.shimmerHighlight,
+      );
 
   const ScreenshotBrainThemeExtension({
     required this.background,
@@ -213,8 +241,10 @@ class ScreenshotBrainThemeExtension
 }
 
 extension SbTheme on BuildContext {
+  /// The app palette extension, falling back to [ScreenshotBrainThemeExtension.fallback]
+  /// when the host theme does not carry it (tests, previews, embeds).
   ScreenshotBrainThemeExtension get sb =>
-      Theme.of(this).extension<ScreenshotBrainThemeExtension>()!;
+      sbOrNull ?? ScreenshotBrainThemeExtension.fallback;
 
   /// The app palette extension when present, null under a plain MaterialApp
   /// theme (widget tests, previews, embeds). Shared by the fallback getters

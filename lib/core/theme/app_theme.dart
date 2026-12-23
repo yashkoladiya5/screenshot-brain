@@ -393,6 +393,51 @@ class ScreenshotBrainTheme {
         waitDuration: const Duration(milliseconds: 400),
       ),
 
+      // Date picker: showDatePicker (SbDatePickerButton, expense filters)
+      // otherwise renders with M3's own palette, which ignored both the
+      // cyan accent and the surface stack.
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: primaryContainer,
+        headerForegroundColor: onPrimaryContainer,
+        dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return onPrimary;
+          if (states.contains(WidgetState.disabled)) return textTertiary;
+          return textPrimary;
+        }),
+        dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return primary;
+          return Colors.transparent;
+        }),
+        dayOverlayColor: WidgetStatePropertyAll(primary.withValues(alpha: 0.08)),
+        todayBackgroundColor: WidgetStatePropertyAll(
+          tertiaryContainer.withValues(alpha: 0.5),
+        ),
+        todayForegroundColor: WidgetStatePropertyAll(tertiary),
+        todayBorder: BorderSide(color: tertiary, width: 1.5),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SBRadius.xl),
+        ),
+      ),
+
+      // Expansion tile: SbAccordion and the error widget's details panel
+      // inherit Material's default chevron/text colors, which drifted from
+      // the app palette.
+      expansionTileTheme: ExpansionTileThemeData(
+        backgroundColor: Colors.transparent,
+        collapsedBackgroundColor: Colors.transparent,
+        textColor: textPrimary,
+        iconColor: primary,
+        collapsedIconColor: textSecondary,
+        childrenPadding: const EdgeInsets.fromLTRB(
+          SBSpacing.lg,
+          0,
+          SBSpacing.lg,
+          SBSpacing.md,
+        ),
+      ),
+
       // Progress indicator
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primary,

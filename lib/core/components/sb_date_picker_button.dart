@@ -55,21 +55,14 @@ class SbDatePickerButton extends StatelessWidget {
     if (initialDate.isBefore(first)) initialDate = first;
     if (initialDate.isAfter(last)) initialDate = last;
 
+    // The app theme now carries a datePickerTheme (see app_theme.dart), so
+    // the dialog inherits the palette directly; the old builder here only
+    // re-wrapped the child in a Theme whose copyWith was a no-op.
     final picked = await showDatePicker(
       context: context,
       initialDate: initialDate,
       firstDate: first,
       lastDate: last,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
     );
 
     if (picked != null && picked != selectedDate) {

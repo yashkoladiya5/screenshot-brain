@@ -221,13 +221,16 @@ class StringValidators {
 
   /// True when [value] is a plausible ISO-8601-ish date (`2025-01-31`,
   /// `2025/1/31`) that also exists on the calendar — `2025-02-30` is
-  /// rejected rather than silently rolled over to March 2.
-  static bool isValidDate(String value) {
+  /// rejected rather than silently rolled over to March 2. The year is
+  /// windowed to [minYear]..[maxYear]: OCR of receipt footers regularly
+  /// produces `0001-01-01`-style garbage that used to pass as a real date.
+  static bool isValidDate(String value, {int minYear = 1900, int maxYear = 2100}) {
     final match = RegExp(
       r'^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$',
     ).firstMatch(value.trim());
     if (match == null) return false;
     final year = int.parse(match.group(1)!);
+    if (year < minYear || year > maxYear) return false;
     final month = int.parse(match.group(2)!);
     final day = int.parse(match.group(3)!);
     if (month < 1 || month > 12 || day < 1) return false;
