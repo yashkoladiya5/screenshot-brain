@@ -159,20 +159,6 @@ extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
     return sum;
   }
 
-  /// The key with the largest value, or `null` when empty. Ties keep the
-  /// first key encountered so labels stay stable between rebuilds.
-  K? get topKey {
-    K? best;
-    V? bestValue;
-    for (final entry in entries) {
-      if (bestValue == null || entry.value > bestValue) {
-        best = entry.key;
-        bestValue = entry.value;
-      }
-    }
-    return best;
-  }
-
   /// Every value as a 0..1 share of the map's [total]; an all-zero map
   /// yields zeros instead of dividing by zero.
   Map<K, double> normalizedShares() {

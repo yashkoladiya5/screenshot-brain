@@ -201,24 +201,6 @@ extension NumListExtensions<T extends num> on List<T> {
     ];
   }
 
-  /// The element appearing most often, or `null` when empty. Ties resolve to
-  /// the value seen first, which keeps the label stable between rebuilds.
-  T? get modeOrNull {
-    if (isEmpty) return null;
-    final counts = <T, int>{};
-    T? best;
-    var bestCount = 0;
-    for (final value in this) {
-      final next = (counts[value] ?? 0) + 1;
-      counts[value] = next;
-      if (next > bestCount) {
-        best = value;
-        bestCount = next;
-      }
-    }
-    return best;
-  }
-
   /// The list split into pages of [size]; the last page holds the remainder.
   ///
   /// A non-positive [size] yields a single page containing everything. An
@@ -254,8 +236,4 @@ extension ReorderGuards<T> on List<T> {
     copy.insert(target, element);
     return copy;
   }
-
-  /// True when every element is non-null (for lists typed with nullable
-  /// entries) — used to gate bulk actions.
-  bool get isFullyPopulated => every((element) => element != null);
 }

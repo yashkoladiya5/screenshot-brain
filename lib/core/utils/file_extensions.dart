@@ -89,16 +89,6 @@ extension ScreenshotPathExtensions on String {
     return base == '.' || base == '..' ? '' : base;
   }
 
-  /// File name with the extension removed (`a/b/c.png` -> `c`).
-  String get fileNameWithoutExtension {
-    final base = baseFileName;
-    final dot = base.lastIndexOf('.');
-    return dot <= 0 ? base : base.substring(0, dot);
-  }
-
-  /// True when the path points at a hidden file (`.DS_Store`, `.thumb.png`).
-  bool get isHiddenFile => baseFileName.startsWith('.');
-
   /// Directory portion of the path, or '' when there is none.
   ///
   /// Handles both separators so a Windows path pasted from a log still
@@ -107,13 +97,6 @@ extension ScreenshotPathExtensions on String {
     final normalized = replaceAll(r'\', '/');
     final slash = normalized.lastIndexOf('/');
     return slash <= 0 ? '' : normalized.substring(0, slash);
-  }
-
-  /// A stable MIME-ish label for a screenshot path (`image/png`), or
-  /// `unknown` for dotless names instead of an empty string.
-  String get fileTypeLabel {
-    final ext = fileExtension;
-    return ext.isEmpty ? 'unknown' : 'image/$ext';
   }
 
   /// True when this path already ends with [extension] (case-insensitive,
@@ -139,10 +122,6 @@ extension ScreenshotPathExtensions on String {
     final renamed = '$stem.$ext';
     return parent.isEmpty ? renamed : '$parent/$renamed';
   }
-
-  /// A short, stable label for a file size in bytes (`1.2 MB`), or `—` when
-  /// the size is unknown. Keeps list tiles from rendering `null`.
-  String get readableSizeOrDash => isEmpty ? '—' : this;
 
   /// Makes a path-derived string safe to use as a local file name.
   /// Proven against traversal and separator tricks:
@@ -192,33 +171,5 @@ extension ScreenshotPathExtensions on String {
       }
     }
     return '$stem (2)$ext';
-  }
-}
-
-/// Extra path helpers for grouping screenshots by capture source.
-extension ScreenshotSourcePath on String {
-  /// The immediate parent folder name (`Screenshots` in
-  /// `/storage/.../Screenshots/IMG_1.png`), or an empty string.
-  String get parentFolderName {
-    final normalized = replaceAll(r'\', '/');
-    final parts = normalized.split('/');
-    return parts.length >= 2 ? parts[parts.length - 2] : '';
-  }
-
-  /// True when the path looks like a synthetic/edited copy rather than a
-  /// device capture (`-edited`, `(1)` suffixes).
-  bool get isLikelyEditedCopy {
-    final base = baseFileName.toLowerCase();
-    return base.contains('-edited') ||
-        RegExp(r'\(\d+\)\.[^.]*$').hasMatch(base);
-  }
-
-  /// A short path label for diagnostics: the last two segments joined.
-  String get trailingPathLabel {
-    final parts = replaceAll(r'\', '/').split('/')
-      ..removeWhere((part) => part.isEmpty);
-    if (parts.isEmpty) return '';
-    if (parts.length == 1) return parts.first;
-    return '${parts[parts.length - 2]}/${parts.last}';
   }
 }

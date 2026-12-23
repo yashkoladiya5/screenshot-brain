@@ -87,10 +87,6 @@ class PlatformUtils {
   /// backgrounded (mobile only; desktop and web are suspended or closed).
   static bool get supportsBackgroundWork => isMobile;
 
-  /// True when the platform's file picker returns real paths rather than
-  /// in-memory bytes, so thumbnails can be cached on disk.
-  static bool get hasStableFilePaths => supportsFileSystem && !isWeb;
-
   /// A short "shared from" footer label, e.g. `Shared from Android`.
   static String get shareFooterLabel => 'Shared from $platformLabel';
 
@@ -104,10 +100,6 @@ class PlatformUtils {
     if (isMacOS || isIOS) return '⌘';
     return 'Ctrl';
   }
-
-  /// True when the app can write to a user-visible downloads folder without
-  /// an extra prompt (desktop and mobile; the web downloads via the browser).
-  static bool get supportsDirectExport => isMobile || isDesktop;
 
   static bool _check(bool Function() test) {
     if (kIsWeb) return false;

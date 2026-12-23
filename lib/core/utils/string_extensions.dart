@@ -54,20 +54,9 @@ extension StringExtensions on String {
   /// True when the string is null, empty or only whitespace.
   bool get isBlank => trim().isEmpty;
 
-  /// True when the string carries at least one non-whitespace character.
-  bool get isNotBlank => !isBlank;
-
   /// The string, or [fallback] when it is blank. Keeps call sites free of
   /// `(value ?? '').trim().isEmpty ? ... : value` chains.
   String orFallback(String fallback) => isBlank ? fallback : this;
-
-  /// First line of a multi-line string, trimmed. OCR text often starts with
-  /// a header line that makes a good list title.
-  String get firstLine {
-    if (isEmpty) return this;
-    final index = indexOf('\n');
-    return (index < 0 ? this : substring(0, index)).trim();
-  }
 
   /// Truncates to at most [maxRunes] code points and appends [ellipsis].
   ///
@@ -183,17 +172,6 @@ extension StringExtensions on String {
     return slug;
   }
 
-  /// The number of words separated by whitespace runs; 0 for a blank string.
-  int get wordCount => isBlank ? 0 : trim().split(RegExp(r'\s+')).length;
-
-  /// A reading-time estimate in minutes at ~200 words per minute, rounded up
-  /// and never below 1 for any non-blank text.
-  int get readingMinutes {
-    final words = wordCount;
-    if (words == 0) return 0;
-    return (words / 200).ceil().clamp(1, 1 << 20);
-  }
-
   /// Strips leading emoji / symbols commonly prefixed by OCR ("✓ Paid",
   /// "• Note") while keeping the words and internal punctuation intact.
   String stripLeadingSymbols() =>
@@ -224,16 +202,6 @@ extension StringExtensions on String {
 /// Presentation helpers for OCR text snippets, shared by search rows and the
 /// detail screen.
 extension OcrTextPresentation on String {
-  /// The first non-empty line, collapsed to a single line, or null when the
-  /// text carries nothing to show.
-  String? get firstMeaningfulLine {
-    for (final line in split(RegExp(r'\r?\n'))) {
-      final collapsed = line.replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (collapsed.isNotEmpty) return collapsed;
-    }
-    return null;
-  }
-
   /// A word-bounded snippet of at most [maxChars], centered on the first
   /// occurrence of [needle] when present. Falls back to a plain prefix.
   ///
@@ -267,12 +235,6 @@ extension OcrTextPresentation on String {
 
 /// Query and label helpers for filter/search chips.
 extension FilterLabelStrings on String {
-  /// True when the string is a single short word suitable for a chip.
-  bool get isChipSized => trim().split(' ').length <= 2 && trim().length <= 18;
-
-  /// A de-duplicated, case-insensitive comparison key for chip lists.
-  String get filterKey => trim().toLowerCase();
-
   /// This string with the query wrapped in brackets when it already contains
   /// the query, otherwise unchanged — a marker-based highlight primitive.
   ///
@@ -307,8 +269,4 @@ extension RowTextTrimming on String {
     final cut = lastSpace > max ~/ 2 ? slice.substring(0, lastSpace) : slice;
     return '${cut.trimRight()}…';
   }
-
-  /// Collapses newlines and tabs into single spaces, for titles that must stay
-  /// on one visual line.
-  String get asSingleLine => replaceAll(RegExp(r'\s+'), ' ').trim();
 }

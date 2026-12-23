@@ -50,13 +50,6 @@ extension DurationExtensions on Duration {
     return parts.join(' ');
   }
 
-  /// Duration split into `hours`/`minutes`/`seconds` (each < 60 for the
-  /// smaller units). Values are derived from `inSeconds.abs()`, so a 90-minute
-  /// duration reports 1 hour, not 1 remainder-minute.
-
-  /// True when the duration is zero or negative.
-  bool get isElapsed => this <= Duration.zero;
-
   /// Remaining time as a 0..1 fraction of [total], clamped so a finished
   /// countdown reports 0 and an overrun never exceeds 1.
   double progressOf(Duration total) {
@@ -74,9 +67,6 @@ extension DurationExtensions on Duration {
     if (this > hi) return hi;
     return this;
   }
-
-  /// True when the duration is strictly positive (time still remaining).
-  bool get isRemaining => this > Duration.zero;
 
   /// This duration rounded down to whole [unit]s.
   ///
@@ -143,9 +133,6 @@ extension DurationExtensions on Duration {
     if (total < 86400) return '${total ~/ 3600} hr';
     return '${total ~/ 86400} d';
   }
-
-  /// True when the duration is under a minute, for "just now" thresholds.
-  bool get isUnderAMinute => inSeconds.abs() < 60;
 
   /// This duration scaled by [factor], clamped at zero so a negative factor
   /// cannot produce a nonsensical negative delay.

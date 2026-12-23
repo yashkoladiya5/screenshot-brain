@@ -29,12 +29,6 @@ extension IntExtensions on int {
     return this;
   }
 
-  /// True when the integer is a positive, non-zero count.
-  bool get isPositive => this > 0;
-
-  /// True when the integer is zero or negative.
-  bool get isNonPositive => this <= 0;
-
   /// Returns this value capped at [max] (never below zero).
   int cappedAt(int max) {
     if (max < 0) return 0;
@@ -135,8 +129,4 @@ extension IntProgressPresentation on int {
 
   /// Whole-number percent of [total], rounded, clamped to 0..100.
   int percentOf(int total) => (ratioOf(total) * 100).round();
-
-  /// True when this is a small count that should be rendered as a word
-  /// (`None`, `One`, `Two`) rather than a digit in prose.
-  bool get isSmallCount => this >= 0 && this <= 2;
 }

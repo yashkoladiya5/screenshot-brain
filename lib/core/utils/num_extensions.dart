@@ -158,10 +158,6 @@ extension NumExtensions on num {
     return (this / total * 100).toDouble();
   }
 
-  /// True when the value is finite (not NaN and not infinite). OCR and
-  /// ratio math both produce non-finite values that must not reach labels.
-  bool get isFiniteNumber => isFinite;
-
   /// This value rounded to the nearest whole number as an `int`, with
   /// non-finite input resolving to `0` instead of throwing.
   int toSafeInt() => isFinite ? round() : 0;

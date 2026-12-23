@@ -104,12 +104,6 @@ extension DateTimeExtensions on DateTime {
   bool isAfterNow({DateTime? reference}) =>
       isAfter(reference ?? DateTime.now());
 
-  /// True when this date is strictly before the start of today.
-  ///
-  /// Compares against midnight, not the current instant, so "today at 8 AM"
-  /// is not classified as past at 6 PM.
-  bool get isPast => isBefore(DateTime.now().startOfDay);
-
   /// Start of this date's calendar day (00:00:00.000).
   DateTime get startOfDay => DateTime(year, month, day);
 
@@ -147,12 +141,6 @@ extension DateTimeExtensions on DateTime {
     startOfWeek.month,
     startOfWeek.day + 7,
   ).subtract(const Duration(milliseconds: 1));
-
-  /// Number of days in this date's month (28..31).
-  int get daysInMonth => DateTime(year, month + 1, 0).day;
-
-  /// True when this date is the last day of its month.
-  bool get isLastDayOfMonth => day == daysInMonth;
 
   /// This date shifted by [months], clamped to the target month's length so
   /// `Jan 31 + 1 month` lands on Feb 28/29 instead of overflowing into March.

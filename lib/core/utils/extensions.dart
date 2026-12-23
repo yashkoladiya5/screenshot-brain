@@ -25,11 +25,6 @@ export 'string_extensions.dart';
 /// re-implementing it, so the barrel can never drift from the canonical
 /// behaviour (the previous `capitalized`/`truncated` copies did exactly that).
 extension StringExtension on String {
-  /// A true when the string is a non-blank, already-URL string (delegates to
-  /// the canonical validator so links in notes and merchants agree with the
-  /// form field that validates them).
-  bool get isUrl => StringValidators.isValidUrl(this);
-
   /// Characters trimmed to [max] without leaving dangling whitespace or a
   /// split surrogate pair; empty when [max] is not positive.
   String limitTo(int max) {
@@ -64,14 +59,6 @@ extension StringExtension on String {
   /// Strict address check shared with the form validators; `contains('@')`
   /// accepted `'@'`, `'a@@b.com'` and `'user@'`, which is never valid.
   bool get isEmail => StringValidators.isValidEmail(this);
-
-  /// Strict phone check shared with the form validators: the legacy loose
-  /// pattern accepted any 1-4 digit run plus digit-ish punctuation, so
-  /// `'12'`, `'12345'` and `'0000.000000'` passed here while
-  /// `ValidatorUtils.validatePhone` rejected the same strings. Delegates to
-  /// [StringValidators.isValidPhone] (E.164 or 10-digit national), the same
-  /// single source of truth as [isEmail] above.
-  bool get isPhoneNumber => StringValidators.isValidPhone(this);
 }
 
 // The duplicate `ContextExtension` that used to live here made every member
