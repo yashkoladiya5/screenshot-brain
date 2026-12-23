@@ -119,7 +119,14 @@ class DatabaseService {
       // instance is an orphan: shut it down rather than installing it, or the
       // singleton would claim an initialized database that callers already
       // asked to tear down (and leak the native handle).
-      await opened.close();
+      try {
+        await opened.close();
+      } catch (error, stack) {
+        // Orphan teardown is best-effort: a close failure here must not
+        // surface as an error to the init() caller, whose open itself
+        // succeeded — the handle is already obsolete either way.
+        debugPrint('[DatabaseService] orphan close failed: $error\n$stack');
+      }
       return;
     }
     _instance = opened;

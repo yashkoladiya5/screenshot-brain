@@ -108,15 +108,21 @@ String expenseCsvSearchFileName(DateTime now, String query) {
   return 'expenses-$safe-${_isoDate(now)}.csv';
 }
 
+/// True when [expense] falls inside [month] (same `expenseDate ?? createdAt`
+/// fallback the row builder uses). Shared by the monthly export and the
+/// combined month+category filter so the two can never disagree about which
+/// rows a month window contains.
+bool _isInMonth(ExpenseItem expense, DateTime month) {
+  final date = expense.expenseDate ?? expense.createdAt;
+  return date.year == month.year && date.month == month.month;
+}
+
 /// Builds a CSV document containing only expenses dated in [month].
 ///
 /// Uses the same `expenseDate ?? createdAt` fallback as the row builder, so a
 /// monthly export always matches what the dashboard shows for that month.
 String buildExpenseCsvForMonth(Iterable<ExpenseItem> expenses, DateTime month) {
-  final filtered = expenses.where((expense) {
-    final date = expense.expenseDate ?? expense.createdAt;
-    return date.year == month.year && date.month == month.month;
-  });
+  final filtered = expenses.where((expense) => _isInMonth(expense, month));
   return buildExpenseCsv(filtered);
 }
 
@@ -155,10 +161,7 @@ String buildExpenseCsvFiltered(
 }) {
   final wantedCategory = category?.trim().toLowerCase();
   final filtered = expenses.where((expense) {
-    if (month != null) {
-      final date = expense.expenseDate ?? expense.createdAt;
-      if (date.year != month.year || date.month != month.month) return false;
-    }
+    if (month != null && !_isInMonth(expense, month)) return false;
     if (wantedCategory != null && wantedCategory.isNotEmpty) {
       final stored = (expense.category ?? '').trim().toLowerCase();
       if (stored != wantedCategory) return false;

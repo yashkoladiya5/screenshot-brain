@@ -14,11 +14,15 @@ class OcrService {
   OcrService() : _recognizer = TextRecognizer();
 
   Future<String> extractText(String imagePath) {
-    if (imagePath.trim().isEmpty) {
+    final path = imagePath.trim();
+    if (path.isEmpty) {
       return Future.error(ArgumentError.value(imagePath, 'imagePath'));
     }
     return _enqueue(() async {
-      final inputImage = InputImage.fromFilePath(imagePath);
+      // The trimmed path is what gets handed to the plugin: the guard above
+      // accepted `path\n` (trailing newline from a paste), but the native
+      // layer failed on the untrimmed original.
+      final inputImage = InputImage.fromFilePath(path);
       final recognisedText = await _recognizer.processImage(inputImage);
       return recognisedText.text;
     });

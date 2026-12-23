@@ -207,7 +207,17 @@ class PermissionService {
     }
 
     _debug('requesting Permission.photos');
-    final requested = await Permission.photos.request();
+    // A vendor ROM or a broken plugin channel can make the request itself
+    // throw; that must degrade to the last known status instead of surfacing
+    // as an unhandled error on the permission screen's button.
+    late final PermissionStatus requested;
+    try {
+      requested = await Permission.photos.request();
+    } catch (error, stack) {
+      _debug('photos request threw: $error');
+      debugPrint('[PermissionService] request stack: $stack');
+      return currentResult;
+    }
     var status = statusFrom(permissionStatus: requested, isIos: Platform.isIOS);
     _debug('photos request result: ${requested.name} -> ${status.name}');
 
@@ -217,14 +227,22 @@ class PermissionService {
         (status == GalleryPermissionStatus.denied ||
             status == GalleryPermissionStatus.unsupported)) {
       _debug('photos did not grant on Android, trying storage fallback');
-      final storage = await Permission.storage.request();
-      final storageStatus = statusFrom(permissionStatus: storage, isIos: false);
-      if (GalleryPermissionResult(storageStatus).canReadPhotos) {
-        return GalleryPermissionResult(storageStatus);
+      try {
+        final storage = await Permission.storage.request();
+        final storageStatus = statusFrom(
+          permissionStatus: storage,
+          isIos: false,
+        );
+        if (GalleryPermissionResult(storageStatus).canReadPhotos) {
+          return GalleryPermissionResult(storageStatus);
+        }
+        // Keep the more actionable of the two states (same tie-break the
+        // check path uses when both axes end up blocked).
+        status = resolveBlockedGalleryStatus(status, storageStatus);
+      } catch (error, stack) {
+        _debug('storage fallback threw: $error');
+        debugPrint('[PermissionService] storage fallback stack: $stack');
       }
-      // Keep the more actionable of the two states (same tie-break the
-      // check path uses when both axes end up blocked).
-      status = resolveBlockedGalleryStatus(status, storageStatus);
     }
 
     return GalleryPermissionResult(status);
@@ -279,25 +297,40 @@ class PermissionService {
 
   static Future<GalleryPermissionStatus> _currentStatus() async {
     if (!_isGalleryPlatform) return GalleryPermissionStatus.unsupported;
-    final photos = await Permission.photos.status;
-    var status = statusFrom(permissionStatus: photos, isIos: Platform.isIOS);
-    if (status == GalleryPermissionStatus.granted ||
-        status == GalleryPermissionStatus.limited) {
-      return status;
-    }
-    if (Platform.isIOS) return status;
+    try {
+      final photos = await Permission.photos.status;
+      var status = statusFrom(
+        permissionStatus: photos,
+        isIos: Platform.isIOS,
+      );
+      if (status == GalleryPermissionStatus.granted ||
+          status == GalleryPermissionStatus.limited) {
+        return status;
+      }
+      if (Platform.isIOS) return status;
 
-    // Android: photos may report denied on API < 33 while legacy storage is
-    // granted.
-    final storage = await Permission.storage.status;
-    final storageStatus = statusFrom(permissionStatus: storage, isIos: false);
-    if (GalleryPermissionResult(storageStatus).canReadPhotos) {
-      return storageStatus;
+      // Android: photos may report denied on API < 33 while legacy storage is
+      // granted.
+      final storage = await Permission.storage.status;
+      final storageStatus = statusFrom(
+        permissionStatus: storage,
+        isIos: false,
+      );
+      if (GalleryPermissionResult(storageStatus).canReadPhotos) {
+        return storageStatus;
+      }
+      // Both blocked: a permanently-denied storage axis must override the
+      // stuck-at-denied photos axis, or the check reports a retryable state
+      // forever (same promotion the request path applies).
+      return resolveBlockedGalleryStatus(status, storageStatus);
+    } catch (error, stack) {
+      // A plugin failure during the status read must degrade to "unsupported"
+      // (the app's no-permission-needed path on desktop) rather than throw
+      // out of checkGalleryPermission and block the splash screen.
+      _debug('status read threw: $error');
+      debugPrint('[PermissionService] status stack: $stack');
+      return GalleryPermissionStatus.unsupported;
     }
-    // Both blocked: a permanently-denied storage axis must override the
-    // stuck-at-denied photos axis, or the check reports a retryable state
-    // forever (same promotion the request path applies).
-    return resolveBlockedGalleryStatus(status, storageStatus);
   }
 
   /// One-line next step for the permission screen's primary button, or null

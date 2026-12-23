@@ -135,12 +135,10 @@ bool isMeteredConnection({required bool? onWifi, required bool online}) {
   return onWifi == false;
 }
 
-/// An icon suggestion for [connectivityLabel]'s state, for banners.
-String connectivityIconName({required bool? onWifi, required bool online}) {
-  if (!online) return 'wifi_off';
-  if (onWifi == null) return 'sync';
-  return onWifi ? 'wifi' : 'signal_cellular_alt';
-}
+/// An icon suggestion for [connectivityLabel]'s state, for banners. Delegates
+/// to [connectionSeverity] so the icon and the banner tone can never disagree.
+String connectivityIconName({required bool? onWifi, required bool online}) =>
+    connectionSeverity(onWifi: onWifi, online: online).iconName;
 
 /// Severity of the current connection, for banner colour selection.
 enum ConnectionSeverity { unknown, offline, metered, unmetered }
@@ -180,4 +178,14 @@ extension ConnectionSeverityPresentation on ConnectionSeverity {
   /// True when scanning that respects "Wi-Fi only" should be paused.
   bool get pausesWifiOnlyScan =>
       this == ConnectionSeverity.offline || this == ConnectionSeverity.metered;
+
+  /// Icon name for the same state, kept next to [chipLabel] so a banner picks
+  /// label and icon from one switch instead of two parallel ones that could
+  /// drift (e.g. "Mobile data" paired with the wifi glyph).
+  String get iconName => switch (this) {
+    ConnectionSeverity.unknown => 'sync',
+    ConnectionSeverity.offline => 'wifi_off',
+    ConnectionSeverity.metered => 'signal_cellular_alt',
+    ConnectionSeverity.unmetered => 'wifi',
+  };
 }
