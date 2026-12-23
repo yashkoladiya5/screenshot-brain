@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar/isar.dart';
-import '../../../core/utils/num_extensions.dart';
 import '../../../services/database_service.dart';
 import '../../../shared/models/screenshot_model.dart';
 import '../../expenses/models/expense_item.dart';
