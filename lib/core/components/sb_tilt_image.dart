@@ -115,6 +115,10 @@ class _SbTiltImageState extends State<SbTiltImage>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN radius asserted inside BorderRadius.circular.
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
     return LayoutBuilder(
       builder: (context, constraints) {
         final double width = widget.width == double.infinity
@@ -161,7 +165,7 @@ class _SbTiltImageState extends State<SbTiltImage>
                     width: width,
                     height: height,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(widget.borderRadius),
+                      borderRadius: BorderRadius.circular(radius),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.2),
@@ -175,7 +179,7 @@ class _SbTiltImageState extends State<SbTiltImage>
                       ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(widget.borderRadius),
+                      borderRadius: BorderRadius.circular(radius),
                       child: Stack(
                         fit: StackFit.expand,
                         children: [

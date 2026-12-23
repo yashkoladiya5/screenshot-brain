@@ -135,9 +135,19 @@ class _SbElasticToggleState extends State<SbElasticToggle>
 
   @override
   Widget build(BuildContext context) {
+    // Negative/NaN track dimensions asserted inside the Containers and made
+    // thumbSize negative (the thumb's borderRadius divided it further).
+    final double trackHeight = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final double trackWidth = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
     final double padding = 2.0;
-    final double thumbSize = widget.height - (padding * 2);
-    final double rawTravel = widget.width - widget.height;
+    final double thumbSize = trackHeight - (padding * 2) > 0
+        ? trackHeight - (padding * 2)
+        : 0.0;
+    final double rawTravel = trackWidth - trackHeight;
     final double trackTravel = rawTravel < 0 ? 0.0 : rawTravel;
 
     return Semantics(
@@ -212,12 +222,12 @@ class _SbElasticToggleState extends State<SbElasticToggle>
               }
 
               return Container(
-                width: widget.width,
-                height: widget.height,
+                width: trackWidth,
+                height: trackHeight,
                 padding: EdgeInsets.all(padding),
                 decoration: BoxDecoration(
                   color: currentColor,
-                  borderRadius: BorderRadius.circular(widget.height / 2),
+                  borderRadius: BorderRadius.circular(trackHeight / 2),
                   boxShadow: [
                     BoxShadow(
                       color: (currentColor ?? Colors.black).withValues(

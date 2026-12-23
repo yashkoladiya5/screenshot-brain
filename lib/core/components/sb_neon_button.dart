@@ -88,6 +88,10 @@ class _SbNeonButtonState extends State<SbNeonButton>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN radius asserted inside BorderRadius.circular.
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
     return AnimatedBuilder(
       animation: _glowAnimation,
       builder: (context, child) {
@@ -130,7 +134,7 @@ class _SbNeonButtonState extends State<SbNeonButton>
                   decoration: BoxDecoration(
                     color: Colors
                         .transparent, // Neon is usually hollow or dark inside
-                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    borderRadius: BorderRadius.circular(radius),
                     border: Border.all(
                       color: widget.neonColor.withValues(alpha: 0.8),
                       width: 2.0,

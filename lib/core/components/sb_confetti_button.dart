@@ -161,6 +161,10 @@ class _SbConfettiButtonState extends State<SbConfettiButton>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bg = widget.backgroundColor ?? theme.colorScheme.primary;
+    // A negative/NaN radius asserted inside BorderRadius.circular.
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
 
     return Stack(
       clipBehavior: Clip.none, // Allow confetti to fly outside container bounds
@@ -190,7 +194,7 @@ class _SbConfettiButtonState extends State<SbConfettiButton>
             foregroundColor: theme.colorScheme.onPrimary,
             padding: widget.padding,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(widget.borderRadius),
+              borderRadius: BorderRadius.circular(radius),
             ),
             elevation: 4,
           ),

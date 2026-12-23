@@ -122,6 +122,10 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bg = widget.backgroundColor ?? theme.colorScheme.primary;
+    // A negative/NaN radius asserted inside BorderRadius.circular.
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
 
     final activeOffset = _isHovering || _resetController.isAnimating
         ? _magnetOffset
@@ -153,7 +157,7 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
                 height: widget.height,
                 decoration: BoxDecoration(
                   color: bg,
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderRadius: BorderRadius.circular(radius),
                   boxShadow: [
                     BoxShadow(
                       color: bg.withValues(alpha: 0.4),
@@ -170,7 +174,7 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: widget.onPressed,
-                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    borderRadius: BorderRadius.circular(radius),
                     child: Center(
                       child: DefaultTextStyle(
                         style: theme.textTheme.labelLarge!.copyWith(

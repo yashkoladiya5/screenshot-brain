@@ -104,6 +104,10 @@ class _SbTiltCardState extends State<SbTiltCard>
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN radius asserted inside BorderRadius.circular.
+    final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
+        ? widget.borderRadius
+        : 0.0;
     return MouseRegion(
       onEnter: _onEnter,
       onHover: _onHover,
@@ -142,7 +146,7 @@ class _SbTiltCardState extends State<SbTiltCard>
                 width: widget.width,
                 height: widget.height,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderRadius: BorderRadius.circular(radius),
                   boxShadow: [
                     // Dynamic shadow that shifts opposite to the tilt direction
                     BoxShadow(
@@ -157,7 +161,7 @@ class _SbTiltCardState extends State<SbTiltCard>
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
+                  borderRadius: BorderRadius.circular(radius),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
