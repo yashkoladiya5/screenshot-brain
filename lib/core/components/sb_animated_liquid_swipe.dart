@@ -109,6 +109,9 @@ class _SbAnimatedLiquidSwipeState extends State<SbAnimatedLiquidSwipe> with Sing
         CurvedAnimation(parent: _springController, curve: Curves.easeOutCubic)
       );
       _springController.forward(from: 0.0).then((_) {
+        // The reveal flight outlives the widget whenever the parent removes
+        // the card mid-swipe; setState after dispose threw on the next frame.
+        if (!mounted) return;
         setState(() {
           _isRevealed = true;
         });
