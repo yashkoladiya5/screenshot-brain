@@ -10,6 +10,7 @@ import 'package:screenshot_brain/core/components/sb_animated_flip_digit.dart';
 import 'package:screenshot_brain/core/components/sb_animated_rating.dart';
 import 'package:screenshot_brain/core/components/sb_animated_spotlight_card.dart';
 import 'package:screenshot_brain/core/components/sb_animated_weather_card.dart';
+import 'package:screenshot_brain/core/components/sb_bouncing_jelly_menu.dart';
 import 'package:screenshot_brain/core/components/sb_bouncy_checkbox.dart';
 import 'package:screenshot_brain/core/components/sb_color_picker.dart';
 import 'package:screenshot_brain/core/components/sb_divider.dart';
@@ -589,6 +590,24 @@ void main() {
           ),
         ),
       );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbBouncingJellyMenu selection fires and stays quiet',
+        (tester) async {
+      var selected = -1;
+      await tester.pumpWidget(
+        _wrap(
+          SbBouncingJellyMenu(
+            icons: const [Icons.home, Icons.search],
+            onItemSelected: (index) => selected = index,
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      expect(selected, 1);
       await _pumpFrames(tester);
       expect(tester.takeException(), isNull);
     });

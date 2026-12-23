@@ -197,19 +197,27 @@ class _SbBouncingJellyMenuState extends State<SbBouncingJellyMenu>
                         width: itemWidth,
                         height: constraints.maxHeight,
                         child: Center(
-                          // We also animate the icon popping up when selected
-                          child: AnimatedContainer(
+                          // We also animate the icon popping up when selected.
+                          // AnimatedContainer does NOT tween `transform` (its
+                          // tween set covers decoration/padding/margin/
+                          // alignment only), so the old code snapped the pop
+                          // instantly despite the comment. TweenAnimationBuilder
+                          // actually animates the offset.
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(
+                              begin: 0.0,
+                              end: isActive ? -8.0 : 0.0,
+                            ),
                             duration: reduceMotion
                                 ? Duration.zero
                                 : const Duration(milliseconds: 300),
                             curve: Curves.easeOutBack,
-                            transform: Matrix4.identity()
-                              ..translateByDouble(
-                                0.0,
-                                isActive ? -8.0 : 0.0,
-                                0.0,
-                                1.0,
-                              ),
+                            builder: (context, popOffset, child) {
+                              return Transform.translate(
+                                offset: Offset(0, popOffset),
+                                child: child,
+                              );
+                            },
                             child: Icon(
                               widget.icons[index],
                               color: isActive ? Colors.white : Colors.black54,
