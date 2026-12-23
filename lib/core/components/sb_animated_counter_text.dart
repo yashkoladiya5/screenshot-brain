@@ -27,7 +27,13 @@ class _SbAnimatedCounterTextState extends State<SbAnimatedCounterText>
   void initState() {
     super.initState();
     _oldValue = widget.value;
-    _controller = AnimationController(vsync: this, duration: widget.duration);
+    // AnimationController asserts on a negative duration; clamp it.
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration,
+    );
     _animation = Tween<double>(
       begin: _oldValue.toDouble(),
       end: widget.value.toDouble(),
@@ -50,7 +56,9 @@ class _SbAnimatedCounterTextState extends State<SbAnimatedCounterText>
   void didUpdateWidget(SbAnimatedCounterText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.duration != oldWidget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = widget.duration.isNegative
+          ? const Duration(milliseconds: 1)
+          : widget.duration;
     }
     if (oldWidget.value != widget.value) {
       _oldValue = oldWidget.value;

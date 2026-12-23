@@ -41,9 +41,16 @@ class _SbAnimatedBorderState extends State<SbAnimatedBorder>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration)
-      ..repeat();
+    // AnimationController asserts on a negative duration; a caller computing
+    // the speed from data would crash the first frame.
+    _controller = AnimationController(
+      vsync: this,
+      duration: _safeDuration(widget.duration),
+    )..repeat();
   }
+
+  static Duration _safeDuration(Duration value) =>
+      value.isNegative ? const Duration(milliseconds: 1) : value;
 
   @override
   void dispose() {
@@ -59,7 +66,7 @@ class _SbAnimatedBorderState extends State<SbAnimatedBorder>
     // that changed the speed afterwards kept getting the original rotation
     // rate for as long as the widget lived.
     if (oldWidget.duration != widget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = _safeDuration(widget.duration);
       if (widget.animated && !_isReducedMotion(context)) {
         _controller.repeat();
       }

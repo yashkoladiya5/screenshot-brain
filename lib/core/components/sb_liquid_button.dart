@@ -87,7 +87,10 @@ class _SbLiquidButtonState extends State<SbLiquidButton>
                         progress: _controller.value,
                         color: widget.liquidColor,
                       ),
-                      size: Size(widget.width, widget.height),
+                      // The sanitized dimensions, not the raw widget ones:
+                      // a negative size here disagreed with the SizedBox and
+                      // handed the painter a negative canvas.
+                      size: Size(width, height),
                     );
                   },
                 ),

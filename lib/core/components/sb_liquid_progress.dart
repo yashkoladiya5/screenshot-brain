@@ -110,8 +110,11 @@ class _SbLiquidProgressState extends State<SbLiquidProgress>
                   builder: (context, child) {
                     return CustomPaint(
                       size: Size(
+                        // sizeOf keeps the dependency on the screen width
+                        // only; the full MediaQuery.of rebuilds every bar on
+                        // unrelated media changes (padding, insets, …).
                         width == double.infinity
-                            ? MediaQuery.of(context).size.width
+                            ? MediaQuery.sizeOf(context).width
                             : width,
                         height,
                       ),

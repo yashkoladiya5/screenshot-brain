@@ -39,9 +39,12 @@ class _SbLiquidFillButtonState extends State<SbLiquidFillButton>
   void initState() {
     super.initState();
     // Controls the overall fill level (0.0 to 1.0)
+    // A negative fill duration asserted inside the controller; clamp it.
     _fillController = AnimationController(
       vsync: this,
-      duration: widget.fillDuration,
+      duration: widget.fillDuration.isNegative
+          ? Duration.zero
+          : widget.fillDuration,
     );
 
     _fillController.addStatusListener((status) {
@@ -114,11 +117,21 @@ class _SbLiquidFillButtonState extends State<SbLiquidFillButton>
           return Transform.scale(
             scale: scale,
             child: Container(
-              width: widget.width,
-              height: widget.height,
+              // Negative sizes asserted inside the Container; a responsive
+              // caller can compute both from a shrinking viewport.
+              width: widget.width.isFinite && widget.width > 0
+                  ? widget.width
+                  : 0.0,
+              height: widget.height.isFinite && widget.height > 0
+                  ? widget.height
+                  : 0.0,
               decoration: BoxDecoration(
                 color: widget.backgroundColor,
-                borderRadius: BorderRadius.circular(widget.height / 2),
+                borderRadius: BorderRadius.circular(
+                  widget.height.isFinite && widget.height > 0
+                      ? widget.height / 2
+                      : 0.0,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: widget.liquidColor.withValues(
