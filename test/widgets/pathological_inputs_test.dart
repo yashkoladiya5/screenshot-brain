@@ -1,0 +1,330 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screenshot_brain/core/components/sb_3d_card.dart';
+import 'package:screenshot_brain/core/components/sb_3d_flip_card.dart';
+import 'package:screenshot_brain/core/components/sb_animated_border.dart';
+import 'package:screenshot_brain/core/components/sb_animated_counter_text.dart';
+import 'package:screenshot_brain/core/components/sb_animated_flip_digit.dart';
+import 'package:screenshot_brain/core/components/sb_animated_rating.dart';
+import 'package:screenshot_brain/core/components/sb_bouncy_checkbox.dart';
+import 'package:screenshot_brain/core/components/sb_elastic_toggle.dart';
+import 'package:screenshot_brain/core/components/sb_flip_card.dart';
+import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
+import 'package:screenshot_brain/core/components/sb_like_button.dart';
+import 'package:screenshot_brain/core/components/sb_magnetic_button.dart';
+import 'package:screenshot_brain/core/components/sb_morphing_shape.dart';
+import 'package:screenshot_brain/core/components/sb_neu_switch.dart';
+import 'package:screenshot_brain/core/components/sb_particle_explosion_button.dart';
+import 'package:screenshot_brain/core/components/sb_plasma_globe_button.dart';
+import 'package:screenshot_brain/core/components/sb_progress_button.dart';
+import 'package:screenshot_brain/core/components/sb_ripple_ring_button.dart';
+import 'package:screenshot_brain/core/components/sb_shake_animation.dart';
+import 'package:screenshot_brain/core/components/sb_signature_pad.dart';
+import 'package:screenshot_brain/core/components/sb_staggered_list.dart';
+import 'package:screenshot_brain/core/components/sb_tilt_card.dart';
+import 'package:screenshot_brain/core/components/sb_typing_indicator.dart';
+
+/// Regression suite for the sanitisation pass: every component below used to
+/// assert (negative duration in AnimationController, negative size in
+/// SizedBox/Icon/Container, NaN in a transform or padding) when a caller
+/// computed its geometry or speed from data. Each test pumps the widget with
+/// pathological inputs and fails if the framework caught an exception.
+///
+/// The components with perpetual `repeat()` animations are pumped for a few
+/// frames instead of `pumpAndSettle`, which never settles on them.
+Widget _wrap(Widget child) =>
+    MaterialApp(home: Scaffold(body: Center(child: child)));
+
+Future<void> _pumpFrames(WidgetTester tester, [int frames = 4]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 60));
+  }
+}
+
+void main() {
+  group('negative durations no longer assert', () {
+    testWidgets('SbFlipCard', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbFlipCard(
+            duration: Duration(milliseconds: -500),
+            front: Text('front'),
+            back: Text('back'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Sb3DFlipCard', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Sb3DFlipCard(
+            duration: Duration(seconds: -1),
+            front: Text('front'),
+            back: Text('back'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbLiquidFillButton', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbLiquidFillButton(
+            text: 'Hold',
+            fillDuration: const Duration(milliseconds: -200),
+            onFilled: () {},
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbAnimatedCounterText', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbAnimatedCounterText(
+            value: 42,
+            duration: const Duration(milliseconds: -1),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbAnimatedFlipDigit', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbAnimatedFlipDigit(
+            initialValue: '1',
+            newValue: '2',
+            duration: Duration(milliseconds: -10),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbAnimatedBorder', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbAnimatedBorder(
+            duration: const Duration(milliseconds: -30),
+            child: const Text('bordered'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbShakeAnimation', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbShakeAnimation(
+            shake: true,
+            duration: const Duration(milliseconds: -40),
+            child: const Text('shake'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('negative/NaN geometry no longer asserts', () {
+    testWidgets('SbLikeButton size', (tester) async {
+      await tester.pumpWidget(_wrap(const SbLikeButton(size: -10)));
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbNeuSwitch track', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbNeuSwitch(
+            value: false,
+            onChanged: (_) {},
+            width: -20,
+            height: -10,
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbMagneticButton box', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbMagneticButton(
+            onPressed: () {},
+            width: -30,
+            height: -15,
+            child: const Text('go'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbTiltCard box', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const SbTiltCard(width: -40, height: -20, child: Text('tilt'))),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbSignaturePad', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const SbSignaturePad(height: -50, strokeWidth: -2)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbMorphingShape', (tester) async {
+      await tester.pumpWidget(_wrap(const SbMorphingShape(size: -60)));
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbElasticToggle track', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbElasticToggle(
+            value: false,
+            onChanged: (_) {},
+            width: -80,
+            height: -40,
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbProgressButton height', (tester) async {
+      await tester.pumpWidget(
+        _wrap(SbProgressButton(onPressed: () async {}, height: -25)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbRippleRingButton size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbRippleRingButton(
+            onPressed: () {},
+            size: -35,
+            child: const Text('ripple'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbBouncyCheckbox size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbBouncyCheckbox(value: false, onChanged: (_) {}, size: -12),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbParticleExplosionButton box', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbParticleExplosionButton(
+            onPressed: () {},
+            width: -90,
+            height: -30,
+            child: const Text('boom'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbTypingIndicator zero size', (tester) async {
+      await tester.pumpWidget(_wrap(const SbTypingIndicator(size: 0)));
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbAnimatedRating icon size', (tester) async {
+      await tester.pumpWidget(_wrap(const SbAnimatedRating(iconSize: -18)));
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbPlasmaGlobeButton size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(SbPlasmaGlobeButton(onTap: () {}, size: -45)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Sb3DCard tilt/radius/depth', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          Sb3DCard(
+            width: -100,
+            height: -60,
+            maxTiltAngle: double.nan,
+            borderRadius: -8,
+            depth: -6,
+            child: const Text('card'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbStaggeredList NaN slide offset', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbStaggeredList(
+            slideOffset: const Offset(double.nan, double.nan),
+            children: const [Text('a'), Text('b')],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbShakeAnimation NaN count/offset', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbShakeAnimation(
+            shake: true,
+            shakeCount: double.nan,
+            shakeOffset: double.infinity,
+            child: const Text('shake'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

@@ -94,7 +94,16 @@ class _SbAnimatedSpotlightCardState extends State<SbAnimatedSpotlightCard> {
                     : const Duration(milliseconds: 200),
                 opacity: _isHovering ? 1.0 : 0.0,
                 child: CustomPaint(
-                  size: Size(widget.width, widget.height),
+                  // A negative canvas size handed the painter inverted
+                  // coordinates; clamp the box the widget already renders.
+                  size: Size(
+                    widget.width.isFinite && widget.width > 0
+                        ? widget.width
+                        : 0.0,
+                    widget.height.isFinite && widget.height > 0
+                        ? widget.height
+                        : 0.0,
+                  ),
                   painter: _SpotlightPainter(
                     mousePosition: _mousePosition,
                     spotlightColor: widget.spotlightColor,

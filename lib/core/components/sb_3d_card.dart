@@ -127,10 +127,15 @@ class _Sb3DCardState extends State<Sb3DCard>
 
     // Calculate rotation angles
     // Normalize coordinates so center is (0,0), ranging from -1 to 1. A zero
-    // width or height made that 0/0, and NaN survived the clamp below, tilting
-    // the card by NaN radians instead of leaving it flat.
-    final safeWidth = widget.width == 0 ? 1.0 : widget.width;
-    final safeHeight = widget.height == 0 ? 1.0 : widget.height;
+    // or negative width/height made that 0/0 or a sign-flipped division, and
+    // NaN survived the clamp below, tilting the card by NaN radians instead
+    // of leaving it flat.
+    final safeWidth = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 1.0;
+    final safeHeight = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 1.0;
     final normalizedX = ((activePosition.dx / safeWidth) * 2) - 1;
     final normalizedY = ((activePosition.dy / safeHeight) * 2) - 1;
 
@@ -170,8 +175,15 @@ class _Sb3DCardState extends State<Sb3DCard>
               transform: matrix,
               alignment: FractionalOffset.center,
               child: Container(
-                width: widget.width,
-                height: widget.height,
+                // The box itself asserts on negative dimensions ("NOT
+                // NORMALIZED" constraints); the divisors above only protect
+                // the tilt maths, not the layout.
+                width: widget.width.isFinite && widget.width > 0
+                    ? widget.width
+                    : 0.0,
+                height: widget.height.isFinite && widget.height > 0
+                    ? widget.height
+                    : 0.0,
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(radius),

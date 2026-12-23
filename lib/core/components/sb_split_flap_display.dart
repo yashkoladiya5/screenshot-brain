@@ -51,9 +51,17 @@ class _SbSplitFlapDisplayState extends State<SbSplitFlapDisplay> {
     final int maxLength = math.max(currentText.length, previousText.length);
     currentText = currentText.padRight(maxLength, ' ');
     previousText = previousText.padRight(maxLength, ' ');
-    final width = widget.widthPerChar < 0 ? 0.0 : widget.widthPerChar;
-    final height = widget.height < 0 ? 0.0 : widget.height;
-    final spacing = widget.spacing < 0 ? 0.0 : widget.spacing;
+    // The `< 0` guards let NaN through (NaN < 0 is false) and the NaN
+    // reached the flap boxes and Text styles below; require finite values.
+    final width = widget.widthPerChar.isFinite && widget.widthPerChar > 0
+        ? widget.widthPerChar
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
+    final spacing = widget.spacing.isFinite && widget.spacing > 0
+        ? widget.spacing
+        : 0.0;
 
     return Semantics(
       label: widget.text,
