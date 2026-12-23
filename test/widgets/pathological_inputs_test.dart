@@ -6,7 +6,9 @@ import 'package:screenshot_brain/core/components/sb_animated_border.dart';
 import 'package:screenshot_brain/core/components/sb_animated_counter_text.dart';
 import 'package:screenshot_brain/core/components/sb_animated_flip_digit.dart';
 import 'package:screenshot_brain/core/components/sb_animated_rating.dart';
+import 'package:screenshot_brain/core/components/sb_animated_weather_card.dart';
 import 'package:screenshot_brain/core/components/sb_bouncy_checkbox.dart';
+import 'package:screenshot_brain/core/components/sb_color_picker.dart';
 import 'package:screenshot_brain/core/components/sb_elastic_toggle.dart';
 import 'package:screenshot_brain/core/components/sb_flip_card.dart';
 import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
@@ -20,7 +22,9 @@ import 'package:screenshot_brain/core/components/sb_progress_button.dart';
 import 'package:screenshot_brain/core/components/sb_ripple_ring_button.dart';
 import 'package:screenshot_brain/core/components/sb_shake_animation.dart';
 import 'package:screenshot_brain/core/components/sb_signature_pad.dart';
+import 'package:screenshot_brain/core/components/sb_star_rating.dart';
 import 'package:screenshot_brain/core/components/sb_staggered_list.dart';
+import 'package:screenshot_brain/core/components/sb_stretchy_header.dart';
 import 'package:screenshot_brain/core/components/sb_tilt_card.dart';
 import 'package:screenshot_brain/core/components/sb_typing_indicator.dart';
 
@@ -320,6 +324,58 @@ void main() {
             shakeCount: double.nan,
             shakeOffset: double.infinity,
             child: const Text('shake'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbColorPicker swatch geometry', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbColorPicker(
+            colors: const [Colors.red, Colors.blue],
+            selectedColor: Colors.red,
+            onColorSelected: (_) {},
+            itemSize: -10,
+            spacing: double.nan,
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbAnimatedWeatherCard box', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SbAnimatedWeatherCard(
+            weatherType: SbWeatherType.sunny,
+            width: -20,
+            height: double.nan,
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbStarRating star size', (tester) async {
+      await tester.pumpWidget(
+        _wrap(SbStarRating(rating: 3.0, starSize: -8)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbStretchyHeader NaN expanded height', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbStretchyHeader(
+            expandedHeight: double.nan,
+            header: Container(height: 100, color: Colors.blue),
+            body: const Text('body'),
           ),
         ),
       );
