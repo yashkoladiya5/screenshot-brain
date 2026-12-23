@@ -89,7 +89,7 @@ class _SbFloatingPhysicsBubblesState extends State<SbFloatingPhysicsBubbles> wit
   void _updatePhysics() {
     if (_bubbles.isEmpty) return;
     
-    final Size size = MediaQuery.of(context).size;
+    final Size size = MediaQuery.sizeOf(context);
     
     setState(() {
       for (final bubble in _bubbles) {
@@ -179,7 +179,7 @@ class _SbFloatingPhysicsBubblesState extends State<SbFloatingPhysicsBubbles> wit
     // Initialize bubbles on first build when we have context size
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_bubbles.isEmpty && mounted) {
-        _initBubbles(MediaQuery.of(context).size);
+        _initBubbles(MediaQuery.sizeOf(context));
       }
     });
 

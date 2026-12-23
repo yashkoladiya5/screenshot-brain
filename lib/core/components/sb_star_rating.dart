@@ -92,7 +92,10 @@ class _SbStarRatingState extends State<SbStarRating> {
         widget.inactiveColor ??
         colorScheme.outlineVariant.withValues(alpha: 0.5);
     final maxStars = widget.maxStars < 1 ? 1 : widget.maxStars;
-    final starSize = widget.starSize < 0 ? 0.0 : widget.starSize;
+    // The < 0 guard let NaN through (NaN < 0 is false) into the star box.
+    final starSize = widget.starSize.isFinite && widget.starSize > 0
+        ? widget.starSize
+        : 0.0;
     final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
         ? Duration.zero
         : const Duration(milliseconds: 200);

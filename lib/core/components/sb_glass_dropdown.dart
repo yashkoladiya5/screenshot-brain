@@ -91,7 +91,7 @@ class _SbGlassDropdownState<T> extends State<SbGlassDropdown<T>>
     final offset = renderBox.localToGlobal(Offset.zero);
 
     // Determine if we should open upwards or downwards based on screen space
-    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenHeight = MediaQuery.sizeOf(context).height;
     final double spaceBelow = screenHeight - offset.dy - size.height;
 
     // Estimate menu height (max 250px or item count * 50px)

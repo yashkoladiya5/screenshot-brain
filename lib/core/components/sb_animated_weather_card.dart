@@ -88,8 +88,14 @@ class _SbAnimatedWeatherCardState extends State<SbAnimatedWeatherCard>
 
   @override
   Widget build(BuildContext context) {
-    final width = widget.width < 0 ? 0.0 : widget.width;
-    final height = widget.height < 0 ? 0.0 : widget.height;
+    // The '< 0' guards let NaN through (NaN < 0 is false) into the card
+    // box; require finite, positive values.
+    final width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 0.0;
+    final height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 0.0;
     return Semantics(
       container: true,
       label:

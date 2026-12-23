@@ -93,7 +93,7 @@ class _SbParallaxBackgroundState extends State<SbParallaxBackground> with Single
 
   @override
   Widget build(BuildContext context) {
-    final Size screenSize = MediaQuery.of(context).size;
+    final Size screenSize = MediaQuery.sizeOf(context);
     
     // We need to scale the layers up slightly so that when they pan, we don't see the edges of the screen
     // We calculate a safe scale factor based on the maximum parallax translation
