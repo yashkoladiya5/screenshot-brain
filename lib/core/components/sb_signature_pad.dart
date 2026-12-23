@@ -61,8 +61,17 @@ class SbSignaturePadState extends State<SbSignaturePad> {
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN height asserted inside the pad Container; a negative
+    // stroke width rendered hairline ink.
+    final double height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 200.0;
+    final double strokeWidth = widget.strokeWidth.isFinite &&
+            widget.strokeWidth > 0
+        ? widget.strokeWidth.clamp(1.0, 20.0)
+        : 4.0;
     return Container(
-      height: widget.height,
+      height: height,
       width: double.infinity,
       decoration: BoxDecoration(
         color: widget.backgroundColor,
@@ -95,7 +104,7 @@ class SbSignaturePadState extends State<SbSignaturePad> {
                 painter: _SignaturePainter(
                   strokes: _strokes,
                   strokeColor: widget.strokeColor,
-                  strokeWidth: widget.strokeWidth,
+                  strokeWidth: strokeWidth,
                 ),
                 size: Size.infinite,
               ),

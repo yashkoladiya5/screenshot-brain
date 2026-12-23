@@ -123,6 +123,13 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
     final theme = Theme.of(context);
     final bg = widget.backgroundColor ?? theme.colorScheme.primary;
     // A negative/NaN radius asserted inside BorderRadius.circular.
+    // A negative/NaN box size asserted inside the padded SizedBox.
+    final double width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 150.0;
+    final double height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 50.0;
     final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
         ? widget.borderRadius
         : 0.0;
@@ -145,16 +152,16 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
           child: Container(
             // We wrap in a slightly larger invisible container so the hover area
             // is larger than the button itself, making the magnetic pull start earlier
-            width: widget.width + 40,
-            height: widget.height + 40,
+            width: width + 40,
+            height: height + 40,
             color: Colors.transparent,
             alignment: Alignment.center,
             child: Transform.translate(
               offset: activeOffset,
               child: Container(
                 key: _buttonKey,
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(radius),

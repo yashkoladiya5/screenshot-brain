@@ -58,6 +58,10 @@ class _SbMorphingShapeState extends State<SbMorphingShape> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
+    // A negative/NaN size asserted inside the shape box.
+    final double size = widget.size.isFinite && widget.size > 0
+        ? widget.size
+        : 200.0;
     final theme = Theme.of(context);
     final shapeColor = widget.color ?? theme.colorScheme.primaryContainer;
 
@@ -69,8 +73,8 @@ class _SbMorphingShapeState extends State<SbMorphingShape> with SingleTickerProv
             progress: _controller.value,
           ),
           child: Container(
-            width: widget.size,
-            height: widget.size,
+            width: size,
+            height: size,
             color: shapeColor,
             alignment: Alignment.center,
             child: widget.child,

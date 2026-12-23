@@ -79,7 +79,11 @@ class _SbRotatingBorderState extends State<SbRotatingBorder>
   @override
   Widget build(BuildContext context) {
     final radius = widget.borderRadius < 0 ? 0.0 : widget.borderRadius;
-    final borderWidth = widget.borderWidth < 0 ? 0.0 : widget.borderWidth;
+    // NaN survived the `< 0` check and reached EdgeInsets.all, which
+    // asserts on non-finite padding.
+    final borderWidth = widget.borderWidth.isFinite && widget.borderWidth > 0
+        ? widget.borderWidth
+        : 0.0;
     final colors = widget.gradientColors.length >= 2
         ? widget.gradientColors
         : [Colors.cyanAccent, Colors.pinkAccent];

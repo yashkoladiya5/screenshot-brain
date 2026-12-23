@@ -105,6 +105,13 @@ class _SbTiltCardState extends State<SbTiltCard>
   @override
   Widget build(BuildContext context) {
     // A negative/NaN radius asserted inside BorderRadius.circular.
+    // A negative/NaN box size asserted inside the card Container.
+    final double width = widget.width.isFinite && widget.width > 0
+        ? widget.width
+        : 300.0;
+    final double height = widget.height.isFinite && widget.height > 0
+        ? widget.height
+        : 400.0;
     final radius = widget.borderRadius.isFinite && widget.borderRadius > 0
         ? widget.borderRadius
         : 0.0;
@@ -143,8 +150,8 @@ class _SbTiltCardState extends State<SbTiltCard>
               transform: matrix,
               alignment: FractionalOffset.center,
               child: Container(
-                width: widget.width,
-                height: widget.height,
+                width: width,
+                height: height,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(radius),
                   boxShadow: [

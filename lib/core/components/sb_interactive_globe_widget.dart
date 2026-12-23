@@ -90,11 +90,16 @@ class _SbInteractiveGlobeWidgetState extends State<SbInteractiveGlobeWidget> wit
 
   @override
   Widget build(BuildContext context) {
+    // A negative radius made the inner-shadow blur/spread negative, which
+    // BoxShadow asserts on.
+    final double radius = widget.radius.isFinite && widget.radius > 0
+        ? widget.radius
+        : 150.0;
     return GestureDetector(
       onPanUpdate: _onPanUpdate,
       child: Container(
-        width: widget.radius * 2,
-        height: widget.radius * 2,
+        width: radius * 2,
+        height: radius * 2,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: widget.oceanColor,
@@ -102,9 +107,9 @@ class _SbInteractiveGlobeWidgetState extends State<SbInteractiveGlobeWidget> wit
             // Inner shadow for 3D sphere effect
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: widget.radius * 0.5,
-              spreadRadius: -widget.radius * 0.1,
-              offset: Offset(-widget.radius * 0.2, -widget.radius * 0.2),
+              blurRadius: radius * 0.5,
+              spreadRadius: -radius * 0.1,
+              offset: Offset(-radius * 0.2, -radius * 0.2),
               blurStyle: BlurStyle.inner,
             ),
             // Outer glow/atmosphere
