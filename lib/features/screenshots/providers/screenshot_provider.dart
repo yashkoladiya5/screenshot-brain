@@ -185,10 +185,6 @@ class ScanOutcome {
     deferred: deferred + other.deferred,
   );
 
-  /// Whether the user should see a snackbar at all: silent when nothing
-  /// happened and nothing is pending, noisy on any failure.
-  bool get deservesToast => !wasAborted && (!isEmpty || hasFailures);
-
   /// Count of files that ended up stored (new plus retried), for tiles.
   int get stored => persisted + reprocessed;
 
@@ -197,24 +193,8 @@ class ScanOutcome {
   /// expense rows even though no file was persisted.
   bool get changedAnything => persisted > 0 || reprocessed > 0;
 
-  /// Total files the scan touched, including duplicates and failures.
-  int get accounted => persisted + reprocessed + duplicatesSkipped + failures;
-
   /// Files that still need work after this run (failures plus deferred).
   int get pending => failures + deferred;
-
-  /// True when the run finished with nothing left to retry.
-  bool get isClean => databaseReady && pending == 0;
-
-  /// Share of discovered files that ended up stored, in `0..1`.
-  ///
-  /// Returns `0` when nothing was discovered so callers can feed this
-  /// straight into a progress bar without a divide-by-zero guard.
-  double get successRate {
-    if (discovered <= 0) return 0;
-    final stored = persisted + reprocessed;
-    return (stored / discovered).clamp(0.0, 1.0);
-  }
 
   /// One-line summary suitable for a snackbar after a manual scan.
   String get summary {
@@ -243,15 +223,6 @@ class ScanOutcome {
 
   /// True when at least one file failed and the user should be told.
   bool get hasFailures => failures > 0;
-
-  /// Files that were already indexed, as a share of everything discovered.
-  ///
-  /// A high value means the gallery is mostly in sync; the settings screen
-  /// uses it to explain why a manual scan "found nothing new".
-  double get duplicateRate {
-    if (discovered <= 0) return 0;
-    return (duplicatesSkipped / discovered).clamp(0.0, 1.0);
-  }
 
   /// Short status line for the scan button's subtitle.
   String get statusLine {
@@ -750,19 +721,3 @@ final updateScreenshotCategoryProvider = FutureProvider.autoDispose
         '(caches invalidated)',
       );
     });
-
-/// Display helpers over a scan outcome for the scan button and snackbar.
-extension ScanOutcomePresentation on ScanOutcome {
-  /// A single emoji-free badge label for the scan tile.
-  String get badgeLabel {
-    if (wasAborted) return 'Blocked';
-    if (hasFailures) return 'Issues';
-    if (deferred > 0) return 'Deferred';
-    if (persisted + reprocessed > 0) return 'Updated';
-    return 'Idle';
-  }
-
-  /// True when the outcome should refresh the list without a toast, e.g. a
-  /// background auto-scan finding nothing new.
-  bool get isSilentRefresh => !wasAborted && !changedAnything && !hasFailures;
-}

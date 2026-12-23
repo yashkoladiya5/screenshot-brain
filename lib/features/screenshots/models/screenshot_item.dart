@@ -77,13 +77,6 @@ class ScreenshotItem {
   /// True when the row is still waiting for OCR/categorization.
   bool get isPending => !isProcessed;
 
-  /// True when the row is processed and carries no expense.
-  ///
-  /// The two flags are independent columns, so a processed non-expense row is
-  /// the ordinary "nothing to extract here" outcome and should not be
-  /// presented as a failure.
-  bool get isProcessedNonExpense => isProcessed && !isExpense;
-
   /// Lowercased, whitespace-collapsed search haystack for this row: OCR text,
   /// path and category. Collapsing lets a query with spaces match OCR text
   /// that was stored with line breaks, and lowercasing once keeps callers
@@ -252,36 +245,6 @@ List<T> sortByScreenshotOrder<T>(
     }
   });
   return sorted;
-}
-
-/// Presentation helpers kept off the widget tree so list screens share one
-/// definition of the row copy.
-extension ScreenshotItemPresentation on ScreenshotItem {
-  /// A compact chip label that names the category or flags an unprocessed row.
-  String get statusChipLabel =>
-      isProcessed ? categoryDisplay : 'Needs processing';
-
-  /// True when the row should show a "new" dot: captured within the last
-  /// day and never opened (approximated by an unprocessed state).
-  bool get showsNewIndicator {
-    final now = DateTime.now();
-    return !isProcessed &&
-        createdAt.year == now.year &&
-        createdAt.month == now.month &&
-        createdAt.day == now.day;
-  }
-
-  /// The row's secondary line: category plus a human-readable size.
-  ///
-  /// The size goes through the shared formatter so a row reads `1.2 MB`
-  /// instead of the raw `1258291 bytes`; an unknown size is omitted rather
-  /// than printing `0 bytes`.
-  String get rowSubtitleLine {
-    final parts = <String>[categoryDisplay];
-    final size = fileSizeDisplay;
-    if (size != null) parts.add(size);
-    return parts.join(' · ');
-  }
 }
 
 /// Bulk-selection helpers for the multi-select library mode.
