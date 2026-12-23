@@ -25,7 +25,11 @@ class SbFractalTreeGenerator extends StatefulWidget {
   State<SbFractalTreeGenerator> createState() => _SbFractalTreeGeneratorState();
 }
 
-class _SbFractalTreeGeneratorState extends State<SbFractalTreeGenerator> with SingleTickerProviderStateMixin {
+// Two AnimationControllers are driven through `vsync: this` (the grow-in
+// controller and the per-flick wind spring), which SingleTickerProviderStateMixin
+// rejects with an assertion on the second createTicker call — the first flick
+// crashed the widget. TickerProviderStateMixin allows both.
+class _SbFractalTreeGeneratorState extends State<SbFractalTreeGenerator> with TickerProviderStateMixin {
   late AnimationController _controller;
   AnimationController? _windController;
 
@@ -107,10 +111,12 @@ class _SbFractalTreeGeneratorState extends State<SbFractalTreeGenerator> with Si
 
     springController.forward().then((_) {
       if (!mounted) return;
-      springController.dispose();
-      // Only clear if nothing newer replaced it mid-flight.
+      // Dispose only while this controller is still the current one: a newer
+      // flick already stopped and disposed it in _onPanEnd, and disposing an
+      // already-disposed controller throws.
       if (identical(_windController, springController)) {
         _windController = null;
+        springController.dispose();
       }
     });
   }
@@ -133,7 +139,9 @@ class _SbFractalTreeGeneratorState extends State<SbFractalTreeGenerator> with Si
               painter: _FractalTreePainter(
                 growthProgress: _controller.value,
                 windAngle: _windAngle,
-                maxDepth: widget.maxDepth,
+                // A negative maxDepth would recurse past the depth==0 base
+                // case forever (stack overflow); clamp it at the boundary.
+                maxDepth: math.max(0, widget.maxDepth),
                 trunkLength: widget.trunkLength,
                 branchAngle: widget.branchAngle,
                 lengthDecay: widget.lengthDecay,
@@ -258,6 +266,15 @@ class _FractalTreePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _FractalTreePainter oldDelegate) {
-    return oldDelegate.growthProgress != growthProgress || oldDelegate.windAngle != windAngle;
+    // Every field the painter reads: comparing only the animated values meant
+    // a colour or geometry change on the widget never reached the canvas.
+    return oldDelegate.growthProgress != growthProgress ||
+        oldDelegate.windAngle != windAngle ||
+        oldDelegate.maxDepth != maxDepth ||
+        oldDelegate.trunkLength != trunkLength ||
+        oldDelegate.branchAngle != branchAngle ||
+        oldDelegate.lengthDecay != lengthDecay ||
+        oldDelegate.trunkColor != trunkColor ||
+        oldDelegate.leafColor != leafColor;
   }
 }

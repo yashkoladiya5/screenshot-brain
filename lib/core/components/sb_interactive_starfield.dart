@@ -41,6 +41,10 @@ class _SbInteractiveStarfieldState extends State<SbInteractiveStarfield>
       vsync: this,
       duration: const Duration(milliseconds: 16),
     )..addListener(_updatePhysics);
+    // The star positions never depend on the viewport size, so seeding them
+    // here (instead of a post-frame callback re-armed on every build) removes
+    // a frame of empty sky and the repeated callback registration.
+    _initStars();
   }
 
   @override
@@ -56,17 +60,20 @@ class _SbInteractiveStarfieldState extends State<SbInteractiveStarfield>
     }
   }
 
-  void _initStars(Size size) {
+  void _initStars() {
     if (_stars.isNotEmpty) return;
     final count = widget.starCount.clamp(0, 1000);
     for (int i = 0; i < count; i++) {
+      final z = _random.nextDouble();
       _stars.add(
         _Star(
           // Distribute randomly in 3D space (-1 to 1 for X/Y, 0 to 1 for Z)
           x: (_random.nextDouble() - 0.5) * 2,
           y: (_random.nextDouble() - 0.5) * 2,
-          z: _random.nextDouble(),
-          prevZ: 0.0,
+          z: z,
+          // prevZ seeds to z: the old 0.0 made the first warp frame divide by
+          // zero (Infinity trail endpoints) for every star.
+          prevZ: z,
         ),
       );
     }
@@ -123,12 +130,6 @@ class _SbInteractiveStarfieldState extends State<SbInteractiveStarfield>
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_stars.isEmpty && mounted) {
-        _initStars(MediaQuery.of(context).size);
-      }
-    });
-
     return Semantics(
       image: true,
       label: widget.semanticLabel ?? 'Animated starfield',

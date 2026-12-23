@@ -27,6 +27,12 @@ class _SbScratchCardState extends State<SbScratchCard> {
   final List<Offset?> _points = [];
   bool _isCleared = false;
 
+  // The painter reads the SAME mutable _points list every build, so any
+  // length comparison in shouldRepaint is always "same list == same list".
+  // Without this counter the cached picture never refreshed and the scratch
+  // strokes never appeared.
+  int _paintVersion = 0;
+
   // To calculate threshold, we'll track the bounding box of points and compare to total area
   // This is a rough estimation for performance
   double _scratchedAreaApproximation = 0.0;
@@ -37,6 +43,7 @@ class _SbScratchCardState extends State<SbScratchCard> {
     final totalArea = size.width * size.height;
     var completed = false;
     setState(() {
+      _paintVersion++;
       _points.add(point);
 
       // Rough estimation of scratched area
@@ -107,6 +114,7 @@ class _SbScratchCardState extends State<SbScratchCard> {
                           painter: _ScratchPainter(
                             points: _points,
                             strokeWidth: widget.strokeWidth,
+                            version: _paintVersion,
                           ),
                         ),
                       ],
@@ -126,7 +134,15 @@ class _ScratchPainter extends CustomPainter {
   final List<Offset?> points;
   final double strokeWidth;
 
-  _ScratchPainter({required this.points, required this.strokeWidth});
+  /// Bumped by the state on every stroke point; the points list is shared and
+  /// mutated in place, so identity/length alone can never detect a change.
+  final int version;
+
+  _ScratchPainter({
+    required this.points,
+    required this.strokeWidth,
+    required this.version,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -157,6 +173,7 @@ class _ScratchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScratchPainter oldDelegate) {
-    return oldDelegate.points.length != points.length;
+    return oldDelegate.version != version ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }

@@ -125,7 +125,11 @@ class _SbSwipeToActionCardState extends State<SbSwipeToActionCard>
     _animationTo = targetOffset;
     _animationCurve = Curves.easeOutCubic;
 
-    _controller.forward(from: 0.0).then((_) {
+    // whenCompleteOrCancel, not then: a second gesture's _onPanStart stops the
+    // slide-off mid-flight, and a canceled TickerFuture never completes its
+    // primary future — the committed swipe action was silently dropped. The
+    // intent was already expressed at pan-end, so it fires either way.
+    _controller.forward(from: 0.0).whenCompleteOrCancel(() {
       // The card can be removed by the action itself; calling setState or the
       // completion callback after disposal threw on the next frame.
       if (mounted) onComplete();

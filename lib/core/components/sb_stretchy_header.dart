@@ -28,8 +28,12 @@ class _SbStretchyHeaderState extends State<SbStretchyHeader> {
     super.initState();
     _scrollController = ScrollController()
       ..addListener(() {
+        final next = _scrollController.offset;
+        // Scroll notifications fire on ticks whose offset did not change
+        // (settle/edge cases); rebuilding for those was pure waste.
+        if (next == _scrollOffset) return;
         setState(() {
-          _scrollOffset = _scrollController.offset;
+          _scrollOffset = next;
         });
       });
   }
