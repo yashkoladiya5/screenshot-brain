@@ -121,29 +121,6 @@ class ExpenseItem {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  /// True when the row has a description worth rendering.
-  bool get hasDescription => trimmedDescription != null;
-
-  /// Amount as a plain two-decimal string without the currency symbol, for
-  /// CSV cells and clipboard copies where the symbol would break parsing.
-  String get amountPlain => hasAmount ? amount!.toStringAsFixed(2) : '';
-
-  /// True when the expense is dated (an extracted date, not the fallback
-  /// creation date). Callers use this to mark inferred dates in the UI.
-  bool get hasExplicitDate => expenseDate != null;
-
-  /// True when the merchant name looks auto-extracted (contains a digit or
-  /// is entirely upper-case bank noise), so the UI can show an "edit" nudge.
-  bool get merchantNeedsReview {
-    final name = merchantDisplay;
-    if (name == 'Unknown') return true;
-    if (RegExp(r'\d').hasMatch(name)) return true;
-    return name == name.toUpperCase() && name.length > 12;
-  }
-
-  /// A compact "5 days ago"-style age label for the row footer.
-  String get ageDisplay => effectiveDate.toRelativeString();
-
   /// Copy with selected fields replaced; used by optimistic list updates.
   ///
   /// Nullable fields keep their current value when omitted. Use the matching
@@ -215,29 +192,5 @@ extension ExpenseSpreadsheetTools on List<ExpenseItem> {
       if (amount != null && amount.isFinite) total += amount;
     }
     return total;
-  }
-
-  /// Rows whose amount is missing, for the "needs review" filter chip.
-  List<ExpenseItem> get missingAmounts => [
-    for (final expense in this)
-      if (!expense.hasAmount) expense,
-  ];
-
-  /// The busiest category by row count, or null when empty.
-  String? get mostFrequentCategory {
-    final counts = <String, int>{};
-    for (final expense in this) {
-      counts[expense.categoryDisplay] =
-          (counts[expense.categoryDisplay] ?? 0) + 1;
-    }
-    String? best;
-    var bestCount = 0;
-    for (final entry in counts.entries) {
-      if (entry.value > bestCount) {
-        best = entry.key;
-        bestCount = entry.value;
-      }
-    }
-    return best;
   }
 }

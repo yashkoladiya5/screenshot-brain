@@ -59,22 +59,6 @@ class CategoryBucket {
     return total / count;
   }
 
-  /// Share formatted for a donut legend, e.g. `12.5%`.
-  ///
-  /// A non-finite share (legacy rows with NaN totals) renders as `0%` rather
-  /// than `NaN%` in the legend.
-  String get percentageLabel {
-    if (!percentage.isFinite) return '0%';
-    final rounded = (percentage * 10).roundToDouble() / 10;
-    final text = rounded == rounded.roundToDouble()
-        ? rounded.toStringAsFixed(0)
-        : rounded.toStringAsFixed(1);
-    return '$text%';
-  }
-
-  /// True when the bucket has any spending recorded.
-  bool get hasSpending => total > 0;
-
   @override
   String toString() =>
       'CategoryBucket(category: $category, total: $total, count: $count, '
@@ -98,10 +82,6 @@ class MerchantBucket {
     if (count <= 0 || !total.isFinite) return 0.0;
     return total / count;
   }
-
-  /// True when the merchant was visited more than once, i.e. a repeat
-  /// merchant rather than a one-off purchase.
-  bool get isRepeat => count > 1;
 
   /// A one-line merchant row subtitle: `4 visits · avg ₹320.00`.
   String get rowSubtitle {
@@ -140,12 +120,6 @@ class StreakStats {
     required this.averagePerSpendingDay,
     required this.averagePerCalendarDay,
   });
-
-  /// True when the user has spent on at least one day.
-  bool get hasSpending => spendingDays > 0;
-
-  /// True when today (or yesterday) continues a spending run.
-  bool get isStreakActive => currentStreak > 0;
 
   @override
   String toString() =>
@@ -568,16 +542,6 @@ class AnalyticsService {
 
 /// Aggregation helpers over analytics buckets for dashboard summaries.
 extension AnalyticsBucketSummaries on List<MonthlyBucket> {
-  /// The bucket with the highest total, or null when every bucket is empty.
-  MonthlyBucket? get peakMonth {
-    MonthlyBucket? best;
-    for (final bucket in this) {
-      if (bucket.isEmpty) continue;
-      if (best == null || bucket.total > best.total) best = bucket;
-    }
-    return best;
-  }
-
   /// Total amount across every bucket.
   double get grandTotal {
     var total = 0.0;
@@ -586,9 +550,6 @@ extension AnalyticsBucketSummaries on List<MonthlyBucket> {
     }
     return total;
   }
-
-  /// True when at least one bucket carries a non-zero total.
-  bool get hasAnySpend => any((bucket) => !bucket.isEmpty);
 }
 
 /// Chart-axis helpers over monthly buckets.
@@ -607,13 +568,5 @@ extension MonthlyBucketSeries on List<MonthlyBucket> {
     final max = maxTotal;
     if (max <= 0) return 0;
     return (bucket.total / max).clamp(0.0, 1.0);
-  }
-
-  /// The newest non-empty bucket label (`Oct 2025`), or null when empty.
-  String? get lastActiveLabel {
-    for (final bucket in reversed) {
-      if (!bucket.isEmpty) return bucket.monthKey;
-    }
-    return null;
   }
 }

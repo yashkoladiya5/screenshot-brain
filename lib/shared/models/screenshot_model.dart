@@ -22,15 +22,6 @@ class ScreenshotModel {
   /// True when the row still needs an OCR pass.
   bool get needsProcessing => !isProcessed;
 
-  /// Pixel dimensions as a `WxH` label, or `null` when either side is
-  /// missing (older rows imported before dimensions were recorded).
-  String? get dimensionLabel {
-    final w = width;
-    final h = height;
-    if (w == null || h == null || w <= 0 || h <= 0) return null;
-    return '${w}x$h';
-  }
-
   /// True when the capture is taller than it is wide.
   bool get isPortrait {
     final w = width;
@@ -59,28 +50,6 @@ class ScreenshotModel {
 
 /// Presentation helpers over a batch of stored screenshots.
 extension ScreenshotModelBatch on Iterable<ScreenshotModel> {
-  /// Distinct categories present in this batch, trimmed and sorted.
-  ///
-  /// De-duplication is case-insensitive (the first spelling wins): rows
-  /// enriched by older builds stored `Bills` and `bills`, which produced two
-  /// chips for one bucket. Sorted case-insensitively for the same reason, so
-  /// the order does not put every capitalised label before every lowercase
-  /// one.
-  List<String> get distinctCategories {
-    final seen = <String, String>{};
-    for (final model in this) {
-      final category = (model.category ?? '').trim();
-      if (category.isEmpty) continue;
-      seen.putIfAbsent(category.toLowerCase(), () => category);
-    }
-    final categories = seen.values.toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    return categories;
-  }
-
-  /// How many rows still need OCR enrichment.
-  int get pendingEnrichmentCount => where((model) => !model.isProcessed).length;
-
   /// The newest row by capture time, or null when empty.
   ScreenshotModel? get newest {
     ScreenshotModel? best;
