@@ -31,6 +31,11 @@ class SbRating extends StatelessWidget {
     final double safeRating = rating.isFinite
         ? rating.clamp(0.0, safeMax.toDouble()).toDouble()
         : 0.0;
+    // Icon asserts on a negative size; the rating inputs above are clamped
+    // but the icon size was not.
+    final double safeIconSize = iconSize.isFinite && iconSize > 0
+        ? iconSize.clamp(8.0, 200.0)
+        : SBSizes.iconMd;
 
     final active = activeColor ?? Colors.amber;
     final inactive = inactiveColor ?? colorScheme.surfaceContainerHighest;
@@ -46,7 +51,7 @@ class SbRating extends StatelessWidget {
 
         final color = index < safeRating.ceil() ? active : inactive;
 
-        final child = Icon(icon, size: iconSize, color: color);
+        final child = Icon(icon, size: safeIconSize, color: color);
 
         final starLabel = index + 1 == 1 ? '1 star' : '${index + 1} stars';
         if (onRatingChanged != null) {

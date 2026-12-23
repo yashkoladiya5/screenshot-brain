@@ -11,16 +11,20 @@ import 'package:screenshot_brain/core/components/sb_animated_weather_card.dart';
 import 'package:screenshot_brain/core/components/sb_bouncy_checkbox.dart';
 import 'package:screenshot_brain/core/components/sb_color_picker.dart';
 import 'package:screenshot_brain/core/components/sb_elastic_toggle.dart';
+import 'package:screenshot_brain/core/components/sb_floating_action_menu.dart';
 import 'package:screenshot_brain/core/components/sb_flip_card.dart';
 import 'package:screenshot_brain/core/components/sb_gooey_button.dart';
+import 'package:screenshot_brain/core/components/sb_interactive_black_hole.dart';
 import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
 import 'package:screenshot_brain/core/components/sb_like_button.dart';
 import 'package:screenshot_brain/core/components/sb_magnetic_button.dart';
 import 'package:screenshot_brain/core/components/sb_morphing_shape.dart';
 import 'package:screenshot_brain/core/components/sb_neu_switch.dart';
+import 'package:screenshot_brain/core/components/sb_notification_badge.dart';
 import 'package:screenshot_brain/core/components/sb_particle_explosion_button.dart';
 import 'package:screenshot_brain/core/components/sb_plasma_globe_button.dart';
 import 'package:screenshot_brain/core/components/sb_progress_button.dart';
+import 'package:screenshot_brain/core/components/sb_rating.dart';
 import 'package:screenshot_brain/core/components/sb_ripple_ring_button.dart';
 import 'package:screenshot_brain/core/components/sb_shake_animation.dart';
 import 'package:screenshot_brain/core/components/sb_signature_pad.dart';
@@ -424,6 +428,52 @@ void main() {
             height: -15,
           ),
         ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbRating invalid icon size', (tester) async {
+      // maxRating stays >= rating so the constructor assert passes; the
+      // icon size is the unsanitized input (Icon asserts on negatives).
+      await tester.pumpWidget(
+        _wrap(const SbRating(rating: 0, maxRating: 0, iconSize: -10)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        _wrap(const SbRating(rating: 2.5, maxRating: 5, iconSize: double.nan)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbNotificationBadge NaN offset', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbNotificationBadge(
+            count: 3,
+            offset: const Offset(double.nan, double.nan),
+            child: const Icon(Icons.notifications),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbInteractiveBlackHole negative particle count', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const SbInteractiveBlackHole(particleCount: -5)),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbFloatingActionMenu empty items', (tester) async {
+      await tester.pumpWidget(
+        _wrap(const SbFloatingActionMenu(items: [])),
       );
       await _pumpFrames(tester);
       expect(tester.takeException(), isNull);
