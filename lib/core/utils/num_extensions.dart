@@ -163,10 +163,17 @@ extension NumExtensions on num {
   int toSafeInt() => isFinite ? round() : 0;
 
   /// Formats as a percentage with [decimals] places, e.g. `0.256` ->
-  /// `'25.6%'`. Non-finite values render as `'0%'`.
+  /// `'25.6%'`. Non-finite values and finite values that overflow when scaled
+  /// render as `'0%'`.
   String toPercentString({int decimals = 0}) {
-    if (!isFinite) return '0%';
-    return '${(this * 100).toStringAsFixed(decimals)}%';
+    assert(
+      decimals >= 0 && decimals <= 15,
+      'decimals must be between 0 and 15',
+    );
+    final safeDecimals = decimals.clamp(0, 15);
+    final percentage = this * 100;
+    if (!percentage.isFinite) return '0%';
+    return '${percentage.toStringAsFixed(safeDecimals)}%';
   }
 
   /// Formats using Indian digit grouping with a currency symbol.

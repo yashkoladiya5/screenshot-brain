@@ -112,6 +112,19 @@ void main() {
       expect(1299.5.toIndianRupees(decimals: 2), '₹1,299.50');
     });
 
+    test('toPercentString formats percentages and bounds precision', () {
+      expect(0.256.toPercentString(decimals: 1), '25.6%');
+      expect(0.5.toPercentString(), '50%');
+      expect(() => 0.5.toPercentString(decimals: -1), throwsAssertionError);
+      expect(() => 0.5.toPercentString(decimals: 16), throwsAssertionError);
+    });
+
+    test('toPercentString sanitizes non-finite and overflowing values', () {
+      expect(double.nan.toPercentString(), '0%');
+      expect(double.infinity.toPercentString(), '0%');
+      expect(1e308.toPercentString(), '0%');
+    });
+
     test('existing currency helpers still format', () {
       expect(1234.5.toCurrency('\$'), contains('1,234.50'));
       expect(1234567.toCompact(), isNotEmpty);
