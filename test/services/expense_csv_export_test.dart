@@ -131,9 +131,9 @@ void main() {
         ),
       ]);
 
-      expect(csv, contains("'   =1+1"));
-      expect(csv, contains("\"'\t@SUM(1,1)\""));
-      expect(csv, contains("' +cmd|calc"));
+      expect(csv, contains("'=1+1"));
+      expect(csv, contains("\"'@SUM(1,1)\""));
+      expect(csv, contains("'+cmd|calc"));
     });
 
     test('total ignores non-finite amounts', () {

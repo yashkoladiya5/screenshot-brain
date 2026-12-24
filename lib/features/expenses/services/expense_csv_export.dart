@@ -43,14 +43,12 @@ List<String> _rowFor(ExpenseItem expense) {
   final amount = expense.amount;
   return [
     _isoDate(date),
-    _formulaSafe(expense.merchant?.trim() ?? ''),
+    _formulaSafe(expense.merchant ?? ''),
     // Non-finite values would serialize as `NaN`/`Infinity` and break every
     // spreadsheet that imports the column; write an empty cell instead.
     amount == null || !amount.isFinite ? '' : amount.toStringAsFixed(2),
-    _formulaSafe(expense.category?.trim() ?? ''),
-    _formulaSafe(
-      expense.description?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '',
-    ),
+    _formulaSafe(expense.category ?? ''),
+    _formulaSafe(expense.description?.replaceAll(RegExp(r'\s+'), ' ') ?? ''),
     expense.screenshotId.toString(),
   ];
 }
@@ -61,12 +59,12 @@ List<String> _rowFor(ExpenseItem expense) {
 /// CSV is opened in Excel/Sheets; prefixing an apostrophe keeps the cell as
 /// literal text. Numeric amount cells are deliberately not passed through.
 String _formulaSafe(String value) {
-  if (value.isEmpty) return value;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return trimmed;
   final firstNonWhitespace = value.trimLeft();
   final startsWithFormula =
       firstNonWhitespace.isNotEmpty && '=+-@'.contains(firstNonWhitespace[0]);
-  final startsWithControl = value.startsWith('\t') || value.startsWith('\r');
-  return startsWithFormula || startsWithControl ? "'$value" : value;
+  return startsWithFormula ? "'$trimmed" : trimmed;
 }
 
 String _isoDate(DateTime date) {
