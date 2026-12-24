@@ -45,6 +45,8 @@ class ExpenseExtractionService {
 
   /// Digit totals at or above this are one number split across spaces.
   static const int _maxSpacedClusterDigits = 10;
+  static final RegExp _leftSpacedDigitGroup = RegExp(r'(\d+)[ \t]+$');
+  static final RegExp _rightSpacedDigitGroup = RegExp(r'^[ \t]+(\d+)');
 
   /// Extracts the most likely expense amount from [text].
   ///
@@ -152,17 +154,17 @@ class ExpenseExtractionService {
   /// inline spaces (line breaks end the run, so a total on the next line is
   /// never folded into the group above it).
   static int _spacedClusterDigits(String haystack, int offset, int end) {
-    final leftGroup = RegExp(r'(\d+)[ \t]+$');
-    final rightGroup = RegExp(r'^[ \t]+(\d+)');
     var start = offset;
     var stop = end;
     while (start > 0) {
-      final match = leftGroup.firstMatch(haystack.substring(0, start));
+      final match = _leftSpacedDigitGroup.firstMatch(
+        haystack.substring(0, start),
+      );
       if (match == null) break;
       start = match.start;
     }
     while (stop < haystack.length) {
-      final match = rightGroup.firstMatch(haystack.substring(stop));
+      final match = _rightSpacedDigitGroup.firstMatch(haystack.substring(stop));
       if (match == null) break;
       stop += match[0]!.length;
     }
