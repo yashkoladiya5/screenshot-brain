@@ -121,10 +121,10 @@ class AppSettings {
 
 /// Persistence hook point for [AppSettings].
 ///
-/// The app currently has no on-device settings storage wired up; this seam
-/// keeps the notifier storage-agnostic so any backing store (a file, the
-/// existing Isar database, etc.) can be plugged into [SettingsNotifier] later
-/// without touching the UI layer.
+/// The default provider uses [InMemorySettingsPersistence], while the app root
+/// injects its file-backed store so preferences survive restarts. Keeping the
+/// notifier storage-agnostic lets tests and alternate stores use the same
+/// state-management path without changing the UI layer.
 abstract class SettingsPersistence {
   const SettingsPersistence();
 
@@ -136,9 +136,8 @@ abstract class SettingsPersistence {
   Future<void> save(AppSettings settings);
 }
 
-/// Process-lifetime in-memory persistence (the default when nothing is
-/// injected). Keeps the last committed snapshot available across notifier
-/// rebuilds within a session.
+/// In-memory persistence used by the default provider and lightweight tests.
+/// The snapshot lasts as long as this store instance, not across app restarts.
 class InMemorySettingsPersistence implements SettingsPersistence {
   AppSettings? _snapshot;
 
