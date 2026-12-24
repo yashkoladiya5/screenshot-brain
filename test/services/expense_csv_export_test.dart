@@ -122,6 +122,20 @@ void main() {
       expect(csv, contains("'+cmd|calc"));
     });
 
+    test('formula markers after leading whitespace are neutralized', () {
+      final csv = buildExpenseCsv([
+        _expense(
+          merchant: '   =1+1',
+          category: '\t@SUM(1,1)',
+          description: ' +cmd|calc',
+        ),
+      ]);
+
+      expect(csv, contains("'   =1+1"));
+      expect(csv, contains("\"'\t@SUM(1,1)\""));
+      expect(csv, contains("' +cmd|calc"));
+    });
+
     test('total ignores non-finite amounts', () {
       expect(
         expenseCsvTotal([

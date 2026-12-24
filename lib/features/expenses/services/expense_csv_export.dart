@@ -62,7 +62,11 @@ List<String> _rowFor(ExpenseItem expense) {
 /// literal text. Numeric amount cells are deliberately not passed through.
 String _formulaSafe(String value) {
   if (value.isEmpty) return value;
-  return RegExp(r'^[=+\-@\t\r]').hasMatch(value) ? "'$value" : value;
+  final firstNonWhitespace = value.trimLeft();
+  final startsWithFormula =
+      firstNonWhitespace.isNotEmpty && '=+-@'.contains(firstNonWhitespace[0]);
+  final startsWithControl = value.startsWith('\t') || value.startsWith('\r');
+  return startsWithFormula || startsWithControl ? "'$value" : value;
 }
 
 String _isoDate(DateTime date) {
