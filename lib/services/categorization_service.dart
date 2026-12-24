@@ -240,8 +240,13 @@ class CategorizationService {
   /// Each keyword counts once no matter how many times it appears. Multi-word
   /// phrases must appear as consecutive tokens. Exposed so sibling services
   /// (e.g. expense extraction) can reuse the same matching engine.
-  static int weightedScore(String text, Map<String, int> keywords) {
-    final tokens = tokenize(text);
+  static int weightedScore(String text, Map<String, int> keywords) =>
+      _weightedScoreTokens(tokenize(text), keywords);
+
+  static int _weightedScoreTokens(
+    List<String> tokens,
+    Map<String, int> keywords,
+  ) {
     if (tokens.isEmpty) return 0;
     int score = 0;
     for (final entry in keywords.entries) {
@@ -286,13 +291,14 @@ class CategorizationService {
     String fallback = 'Other',
   }) {
     if (text.trim().isEmpty) return fallback;
+    final tokens = tokenize(text);
     final ranked = priority.where(table.containsKey).toSet();
     final unranked = table.keys.where((c) => !ranked.contains(c)).toList()
       ..sort();
     String? best;
     var bestScore = 0;
     for (final category in [...ranked, ...unranked]) {
-      final score = weightedScore(text, table[category]!);
+      final score = _weightedScoreTokens(tokens, table[category]!);
       if (score > bestScore) {
         bestScore = score;
         best = category;
@@ -359,13 +365,14 @@ class CategorizationService {
   /// UI can offer "did you mean…" alternatives for a low-confidence result.
   static List<String> matchingCategories(String text) {
     if (text.trim().isEmpty) return const [];
+    final tokens = tokenize(text);
     final scored = <(String, int)>[];
     final ranks = <String, int>{
       for (var i = 0; i < _categoryPriority.length; i++)
         _categoryPriority[i]: i,
     };
     for (final category in _categoryPriority) {
-      final score = weightedScore(text, _weightedKeywords[category]!);
+      final score = _weightedScoreTokens(tokens, _weightedKeywords[category]!);
       if (score > 0) scored.add((category, score));
     }
     scored.sort((a, b) {
