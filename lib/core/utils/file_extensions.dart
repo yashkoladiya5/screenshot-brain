@@ -99,30 +99,6 @@ extension ScreenshotPathExtensions on String {
     return slash <= 0 ? '' : normalized.substring(0, slash);
   }
 
-  /// True when this path already ends with [extension] (case-insensitive,
-  /// with or without a leading dot).
-  bool endsWithExtension(String extension) {
-    final wanted = extension.startsWith('.')
-        ? extension.substring(1)
-        : extension;
-    return wanted.isNotEmpty && fileExtension == wanted.toLowerCase();
-  }
-
-  /// This path with its extension replaced by [newExtension].
-  ///
-  /// `photo.heic` -> `photo.jpg`; a dotless name simply gains the suffix.
-  /// The replacement is normalized to a single leading dot.
-  String withExtension(String newExtension) {
-    final ext = newExtension.replaceFirst(RegExp(r'^\.+'), '');
-    if (ext.isEmpty) return this;
-    final base = baseFileName;
-    final dot = base.lastIndexOf('.');
-    final stem = dot <= 0 ? base : base.substring(0, dot);
-    final parent = parentDirectory;
-    final renamed = '$stem.$ext';
-    return parent.isEmpty ? renamed : '$parent/$renamed';
-  }
-
   /// Makes a path-derived string safe to use as a local file name.
   /// Proven against traversal and separator tricks:
   /// * `../../../etc/passwd` -> `passwd`

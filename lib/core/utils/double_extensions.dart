@@ -62,13 +62,6 @@ extension DoubleExtensions on double {
     return this;
   }
 
-  /// Rounds to the nearest [step] (e.g. 0.25 for quarter steps). A
-  /// non-positive step returns the value unchanged instead of dividing by 0.
-  double roundToStep(double step) {
-    if (step <= 0 || !isFinite) return this;
-    return (this / step).round() * step;
-  }
-
   /// Percentage of [total] in the 0..100 range. A non-positive or
   /// non-finite [total] returns [orElse] (default 0) so labels never print
   /// `NaN%`. Callers on a statically-`num` value get

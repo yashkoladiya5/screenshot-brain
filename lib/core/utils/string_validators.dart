@@ -206,19 +206,6 @@ class StringValidators {
     return count;
   }
 
-  /// Strength score in `0..4` for [value]: 0 empty, 1 weak, 2 fair,
-  /// 3 good, 4 strong. Length dominates (a 12-character passphrase beats a
-  /// short symbol soup), character variety adds the rest.
-  static int passwordStrength(String value) {
-    if (value.isEmpty) return 0;
-    var score = 0;
-    if (value.length >= 8) score++;
-    if (value.length >= 12) score++;
-    if (characterClassCount(value) >= 3) score++;
-    if (characterClassCount(value) == 4 && value.length >= 10) score++;
-    return score > 4 ? 4 : score;
-  }
-
   /// True when [value] is a plausible ISO-8601-ish date (`2025-01-31`,
   /// `2025/1/31`) that also exists on the calendar — `2025-02-30` is
   /// rejected rather than silently rolled over to March 2. The year is
@@ -258,17 +245,6 @@ class StringValidators {
     return RegExp(
       r'^[A-Za-z0-9][A-Za-z0-9._-]{1,49}@[a-z]{2,20}$',
     ).hasMatch(trimmed);
-  }
-
-  /// True when [value] looks like a masked card fragment (`•••• 1234`,
-  /// `****1234`, `xx12`). Keeps OCR of receipt footers from being treated as
-  /// a full card number while still allowing the last-four display.
-  static bool isMaskedCardNumber(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) return false;
-    final hasMask = RegExp(r'[•*xX]{2,}').hasMatch(trimmed);
-    final lastDigits = RegExp(r'\d{4}\s*$').hasMatch(trimmed);
-    return hasMask && lastDigits;
   }
 
   /// True when [value] is a plausible six-digit OTP (strict digits only, no

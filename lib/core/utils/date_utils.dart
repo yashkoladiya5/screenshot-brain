@@ -219,26 +219,6 @@ class DateUtils {
   /// Compact day label for chart axes (`1`, `15`, `31`).
   static String dayLabel(DateTime date) => '${date.day}';
 
-  /// Inclusive list of the calendar days from [start] to [end].
-  ///
-  /// Returns an empty list when [end] precedes [start] rather than throwing,
-  /// so a reversed range in a chart config renders nothing instead of
-  /// crashing the dashboard. Times are normalized to midnight.
-  static List<DateTime> daysBetweenInclusive(DateTime start, DateTime end) {
-    final first = startOfDay(start);
-    final last = startOfDay(end);
-    if (last.isBefore(first)) return const [];
-    final days = <DateTime>[];
-    for (
-      var day = first;
-      !day.isAfter(last);
-      day = DateTime(day.year, day.month, day.day + 1)
-    ) {
-      days.add(day);
-    }
-    return days;
-  }
-
   /// Whole calendar days from [from] to [to]; negative when [to] is earlier.
   ///
   /// Unlike `Duration.inDays` this is DST-safe: it compares normalized
@@ -263,48 +243,11 @@ class DateUtils {
     );
   }
 
-  /// Human label for the span between two dates (`Today`, `Yesterday`,
-  /// `3 days ago`, `12 Jan 2025`), for timeline group headers.
-  static String relativeDayLabel(DateTime date, {DateTime? now}) {
-    final reference = now ?? DateTime.now();
-    final delta = signedDaysBetween(date, reference);
-    if (delta == 0) return 'Today';
-    if (delta == 1) return 'Yesterday';
-    if (delta > 1 && delta < 7) return '$delta days ago';
-    return DateFormat('d MMM yyyy', _labelLocale).format(date);
-  }
-
   /// Calendar days remaining from [now] until the start of [target]'s day,
   /// negative once it has passed. Used for "in 3 days" countdowns on bills.
   static int daysUntil(DateTime target, {DateTime? now}) =>
       signedDaysBetween(now ?? DateTime.now(), target);
 
-  /// True when [date] is within the last [days] calendar days of [now]
-  /// (inclusive of today), e.g. a "new this week" badge on a screenshot.
-  static bool isWithinLastDays(DateTime date, int days, {DateTime? now}) {
-    if (days <= 0) return false;
-    final delta = signedDaysBetween(date, now ?? DateTime.now());
-    return delta >= 0 && delta < days;
-  }
-
-  /// A compact range label for two optional bounds, e.g. `Mar 3 – Mar 9`,
-  /// `Since Mar 3`, `Until Mar 9` or `All time` when both are null.
-  static String rangeLabel(DateTime? start, DateTime? end) {
-    final formatter = DateFormat('d MMM', _labelLocale);
-    if (start == null && end == null) return 'All time';
-    if (end == null) return 'Since ${formatter.format(start!)}';
-    if (start == null) return 'Until ${formatter.format(end)}';
-    if (isSameDay(start, end)) return formatter.format(start);
-    final sameYear = start.year == end.year;
-    final startLabel = DateFormat(
-      sameYear ? 'd MMM' : 'd MMM yyyy',
-      _labelLocale,
-    ).format(start);
-    final endLabel = isSameDay(end, DateTime.now())
-        ? 'Today'
-        : DateFormat('d MMM', _labelLocale).format(end);
-    return '$startLabel – $endLabel';
-  }
 }
 
 /// Week and range helpers for the calendar filter sheet.

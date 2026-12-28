@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 class ScrollUtils {
   /// Scrolls the provided [ScrollController] to the very top.
@@ -132,53 +131,6 @@ class ScrollUtils {
     return remaining < 0 ? 0 : remaining;
   }
 
-  /// A [ScrollController] listener that fires [onNearEnd] once per approach
-  /// to the bottom, so pagination cannot be triggered twice for the same
-  /// page while a request is in flight.
-  ///
-  /// Returns the listener so callers can remove it in `dispose`.
-  static VoidCallback nearEndListener(
-    ScrollController controller, {
-    required VoidCallback onNearEnd,
-    double threshold = 240,
-  }) {
-    var fired = false;
-    return () {
-      if (!controller.hasClients || controller.positions.isEmpty) return;
-      // Inspect every attached position like the rest of this class; using
-      // `positions.first` missed the end of a second pane driven by the same
-      // controller and could throw when that first position was detached.
-      var nearEnd = false;
-      for (final position in List<ScrollPosition>.of(controller.positions)) {
-        if (!position.hasContentDimensions) continue;
-        if (position.maxScrollExtent - position.pixels <= threshold) {
-          nearEnd = true;
-          break;
-        }
-      }
-      if (nearEnd && !fired) {
-        fired = true;
-        onNearEnd();
-      } else if (!nearEnd) {
-        fired = false;
-      }
-    };
-  }
-
-  /// The direction the shared controller is currently scrolling, or
-  /// [ScrollDirection.idle] before the first user gesture. Screens hide
-  /// chrome (toolbars, FABs) on downward scroll using this.
-  static ScrollDirection directionOf(ScrollController controller) {
-    if (!controller.hasClients) return ScrollDirection.idle;
-    for (final position in controller.positions) {
-      if (!position.hasContentDimensions) continue;
-      final user = position.userScrollDirection;
-      if (user == ScrollDirection.reverse) return ScrollDirection.reverse;
-      if (user == ScrollDirection.forward) return ScrollDirection.forward;
-    }
-    return ScrollDirection.idle;
-  }
-
   /// Scrolls so that the child at [index] sits near the top of the viewport,
   /// assuming a uniform [itemExtent] (true for the library list rows). For
   /// variable-height children prefer `Scrollable.ensureVisible` on a key.
@@ -190,17 +142,6 @@ class ScrollUtils {
   }) async {
     if (index < 0) return;
     await scrollTo(controller, index * itemExtent, duration: duration);
-  }
-
-  /// True when the controller has been scrolled past a collapsed-header
-  /// threshold, so an app bar can swap to its compact title.
-  static bool isPastThreshold(ScrollController controller, double threshold) {
-    if (!controller.hasClients) return false;
-    for (final position in controller.positions) {
-      if (!position.hasContentDimensions) continue;
-      if (position.pixels > threshold) return true;
-    }
-    return false;
   }
 
   /// A [SliverGridDelegate] that keeps tile width inside [minTile]..[maxTile]
@@ -247,17 +188,5 @@ class ScrollUtils {
   }
 }
 
-/// Extra scroll maths used by sticky headers and reading progress bars.
-extension ScrollProgressMetrics on ScrollController {
-  /// 0..1 progress through the scrollable range, safe before first layout.
-  double get progress => ScrollUtils.scrollProgress(this);
-
-  /// True when at least one attached position has scrolled past [threshold].
-  bool scrolledPast(double threshold) =>
-      ScrollUtils.isPastThreshold(this, threshold);
-
-  /// The remaining scroll distance, in pixels, of the first attached view.
-  double get remaining => ScrollUtils.remainingExtent(this);
-}
 
 /// Grid delegate convenience for the library's adaptive grid.
