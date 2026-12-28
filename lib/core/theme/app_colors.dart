@@ -150,15 +150,6 @@ class AppColors {
 
   static Color errorFor(Brightness brightness) =>
       brightness == Brightness.light ? lightError : error;
-
-  /// The dark-mode surface stack, from the page background up to the most
-  /// elevated card. Index 0 is the page, the last entry the highest layer.
-  static const List<Color> darkSurfaceStack = [
-    background,
-    surface,
-    card,
-    elevated,
-  ];
 }
 
 /// Brightness-aware helpers over a surface colour.

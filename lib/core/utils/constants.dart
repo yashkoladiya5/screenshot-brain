@@ -22,15 +22,4 @@ class AppConstants {
   static const int minScanIntervalHours = 1;
   static const int maxScanIntervalHours = 24 * 7;
 
-  /// Truncates [text] to [maxLength] characters, backing off one code unit
-  /// when the cut would split a surrogate pair (OCR/user text can contain
-  /// emoji). Returns [text] unchanged when it already fits.
-  static String truncateSafely(String text, int maxLength) {
-    if (maxLength <= 0) return '';
-    if (text.length <= maxLength) return text;
-    var cut = maxLength;
-    if ((text.codeUnitAt(cut - 1) & 0xFC00) == 0xD800) cut -= 1;
-    return text.substring(0, cut);
-  }
-
 }

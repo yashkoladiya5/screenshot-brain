@@ -270,9 +270,4 @@ extension SbTheme on BuildContext {
 
 /// Convenience accessors on the app's palette for common composite colours.
 extension PaletteConvenience on ScreenshotBrainThemeExtension {
-  /// The soft chip background for [status], derived from the card surface so
-  /// it blends with both light and dark cards.
-  Color chipFor(Color status) =>
-      Color.alphaBlend(status.withValues(alpha: 0.14), card);
-
 }

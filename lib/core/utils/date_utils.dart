@@ -204,13 +204,6 @@ class DateUtils {
     999,
   );
 
-  /// Whole calendar days from [from] to [to]; negative when [to] is earlier.
-  ///
-  /// Unlike `Duration.inDays` this is DST-safe: it compares normalized
-  /// midnights, so a spring-forward day still counts as one day.
-  static int signedDaysBetween(DateTime from, DateTime to) =>
-      daysBetween(from, to);
-
   /// True when [date] is today's calendar day.
   static bool isToday(DateTime date) => isSameDay(date, DateTime.now());
 

@@ -308,11 +308,6 @@ class CategorizationService {
     return best;
   }
 
-  /// Every category this service can return, in tie-break priority order,
-  /// followed by the `Other` fallback. Screens use it to build filter chips
-  /// without duplicating the vocabulary.
-  static List<String> get knownCategories => [..._categoryPriority, 'Other'];
-
   /// Categorizes OCR [text] into one of the known categories or `Other`.
   static String categorize(String text) {
     return scoreCategories(
