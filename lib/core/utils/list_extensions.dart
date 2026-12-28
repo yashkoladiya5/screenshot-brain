@@ -73,28 +73,11 @@ extension ListExtensions<T> on List<T> {
     return copy;
   }
 
-  /// The last [count] elements, or the whole list when it is shorter.
-  /// Returns an empty list for a non-positive [count].
-  List<T> takeLast(int count) {
-    if (count <= 0) return <T>[];
-    if (count >= length) return List<T>.of(this);
-    return sublist(length - count);
-  }
-
   /// A copy with [element] appended, leaving the original untouched.
   List<T> plus(T element) => <T>[...this, element];
 
   /// A copy with every occurrence of [element] removed.
   List<T> minus(T element) => where((e) => e != element).toList();
-
-  /// A copy with [element] at [index] replaced; out-of-range indexes return
-  /// an unchanged copy instead of throwing.
-  List<T> replacedAt(int index, T element) {
-    if (index < 0 || index >= length) return List<T>.of(this);
-    final copy = List<T>.of(this);
-    copy[index] = element;
-    return copy;
-  }
 
   /// Pairs elements with [other], stopping at the shorter of the two lists.
   Iterable<R> zip<U, R>(List<U> other, R Function(T a, U b) transform) sync* {
@@ -215,25 +198,5 @@ extension NumListExtensions<T extends num> on List<T> {
     ];
   }
 
-  /// A list with [element] inserted at [index], clamped into range so a
-  /// stale index cannot throw.
-  List<T> insertAt(int index, T element) {
-    final target = index.clamp(0, length);
-    return <T>[...sublist(0, target), element, ...sublist(target)];
-  }
 }
 
-/// Safe-order helpers for lists rebuilt from storage where index drift is
-/// common.
-extension ReorderGuards<T> on List<T> {
-  /// A copy with the element at [from] moved to [to], both clamped into range;
-  /// returns an unchanged copy when either index is out of bounds.
-  List<T> movedSafely(int from, int to) {
-    if (isEmpty || from < 0 || from >= length) return toList();
-    final target = to.clamp(0, length - 1);
-    final copy = toList();
-    final element = copy.removeAt(from);
-    copy.insert(target, element);
-    return copy;
-  }
-}

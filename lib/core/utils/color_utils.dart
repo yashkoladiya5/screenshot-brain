@@ -41,19 +41,6 @@ class ColorUtils {
     return Color(parsed);
   }
 
-  /// Parses [hex] like [fromHex], returning [fallback] instead of throwing.
-  ///
-  /// Used for values that arrive from outside the app (theme overrides,
-  /// imported settings JSON) where a malformed color must degrade to a sane
-  /// default rather than crash the widget that renders it.
-  static Color fromHexOr(String hex, {Color fallback = Colors.transparent}) {
-    try {
-      return fromHex(hex);
-    } on FormatException {
-      return fallback;
-    }
-  }
-
   /// Serializes a [Color] back to `#AARRGGBB` uppercase hex.
   static String toHex(Color color, {bool includeAlpha = true}) {
     final value = color.toARGB32();
@@ -182,23 +169,6 @@ class ColorUtils {
   static Color withOpacity(Color color, double opacity) =>
       color.withValues(alpha: opacity.isFinite ? opacity.clamp(0.0, 1.0) : 1.0);
 
-  /// [color] desaturated toward its own grey by [amount] (0..1).
-  ///
-  /// Used for "inactive" chips and disabled category dots: the hue is kept
-  /// so the item stays recognisable, but the saturation drop reads as muted
-  /// without changing the perceived lightness.
-  static Color desaturate(Color color, [double amount = .3]) {
-    final safeAmount = amount.isFinite ? amount.clamp(0.0, 1.0) : 0.0;
-    final factor = 1 - safeAmount;
-    final grey = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
-    return Color.from(
-      alpha: color.a,
-      red: grey + (color.r - grey) * factor,
-      green: grey + (color.g - grey) * factor,
-      blue: grey + (color.b - grey) * factor,
-    );
-  }
-
   /// A soft tint of [color] suitable for card and chip backgrounds.
   ///
   /// Blends [color] into [surface] at [strength] (default 12%) so the result
@@ -206,35 +176,6 @@ class ColorUtils {
   /// light and dark themes instead of glowing on one of them.
   static Color tint(Color color, Color surface, {double strength = .12}) =>
       mix(surface, color, strength.isFinite ? strength.clamp(0.0, 1.0) : 0.0);
-
-  /// True when [color] is close enough to [other] to be considered the same
-  /// swatch by eye (per-channel distance under [tolerance], 0..1).
-  ///
-  /// Lets category colours be de-duplicated without exact float equality.
-  static bool isSimilar(Color color, Color other, {double tolerance = .04}) {
-    return (color.r - other.r).abs() <= tolerance &&
-        (color.g - other.g).abs() <= tolerance &&
-        (color.b - other.b).abs() <= tolerance;
-  }
-
-  /// The first colour in [palette] that is not visually similar to any
-  /// colour already in [used], falling back to [palette]'s first entry.
-  ///
-  /// Keeps auto-assigned category colours distinguishable as the list grows.
-  static Color firstDistinct(
-    List<Color> palette,
-    List<Color> used, {
-    double tolerance = .04,
-  }) {
-    if (palette.isEmpty) return Colors.transparent;
-    for (final candidate in palette) {
-      final clashes = used.any(
-        (existing) => isSimilar(candidate, existing, tolerance: tolerance),
-      );
-      if (!clashes) return candidate;
-    }
-    return palette.first;
-  }
 
   static double _pow(double base, double exponent) =>
       math.pow(base, exponent).toDouble();
@@ -247,22 +188,6 @@ class ColorUtils {
   static Color softFill(Color color, {double alpha = .14}) {
     final clamped = alpha.isFinite ? alpha.clamp(0.0, 1.0) : 0.0;
     return color.withValues(alpha: clamped);
-  }
-
-  /// The gradient used by hero headers and CTA cards: [color] eased into its
-  /// darker shade, left-to-right — one definition so every gradient reads as
-  /// the same family instead of each screen inventing its own.
-  static LinearGradient brandGradient(
-    Color color, {
-    double endDarken = .25,
-    Alignment begin = Alignment.topLeft,
-    Alignment end = Alignment.bottomRight,
-  }) {
-    return LinearGradient(
-      begin: begin,
-      end: end,
-      colors: [color, darken(color, endDarken)],
-    );
   }
 
   /// Picks a polished pair of related colours for a chart segment: the base

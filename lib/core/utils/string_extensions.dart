@@ -128,18 +128,6 @@ extension StringExtensions on String {
     return substring(begin, to);
   }
 
-  /// Splits on [separator] and trims each part, dropping empty parts.
-  ///
-  /// `'a, ,b'` -> `['a', 'b']`. Handy for comma-separated tags typed by a
-  /// user, where stray spaces and trailing commas are common.
-  List<String> splitTrimmed(String separator) {
-    if (isEmpty) return const [];
-    return split(separator)
-        .map((part) => part.trim())
-        .where((part) => part.isNotEmpty)
-        .toList(growable: false);
-  }
-
   /// True when the string contains [other] ignoring case.
   bool containsIgnoreCase(String other) =>
       other.isEmpty || toLowerCase().contains(other.toLowerCase());
@@ -177,26 +165,6 @@ extension StringExtensions on String {
   String stripLeadingSymbols() =>
       replaceFirst(RegExp(r'^[^\p{L}\p{N}]+', unicode: true), '').trim();
 
-  /// Highlights every case-insensitive [match] of [query] by wrapping it in
-  /// [start]/[end] markers. Used by search result rows where the list widget
-  /// builds a TextSpan from the marked segments.
-  String markMatches(
-    String query, {
-    String start = '\u0001',
-    String end = '\u0002',
-  }) {
-    final needle = query.trim();
-    if (needle.isEmpty) return this;
-    // A case-insensitive RegExp handles Unicode case folding whose lowercase
-    // form changes length (e.g. 'İ'), where index arithmetic on the lowercased
-    // copy could slice the original at the wrong offsets.
-    final pattern = RegExp(
-      RegExp.escape(needle),
-      caseSensitive: false,
-      unicode: true,
-    );
-    return replaceAllMapped(pattern, (match) => '$start${match[0]}$end');
-  }
 }
 
 /// Presentation helpers for OCR text snippets, shared by search rows and the
@@ -233,40 +201,3 @@ extension OcrTextPresentation on String {
   }
 }
 
-/// Query and label helpers for filter/search chips.
-extension FilterLabelStrings on String {
-  /// This string with the query wrapped in brackets when it already contains
-  /// the query, otherwise unchanged — a marker-based highlight primitive.
-  ///
-  /// The match is located with a case-insensitive [RegExp] rather than
-  /// `indexOf` on the lowercased copy: Unicode case folding can change the
-  /// length of the folded text (e.g. `İ`), which shifted the slice and
-  /// corrupted the highlighted label.
-  String markSelfAgainst(String query) {
-    final needle = query.trim();
-    if (needle.isEmpty) return this;
-    final pattern = RegExp(
-      RegExp.escape(needle),
-      caseSensitive: false,
-      unicode: true,
-    );
-    final match = pattern.firstMatch(this);
-    if (match == null) return this;
-    return '${substring(0, match.start)}[${match[0]}]'
-        '${substring(match.end)}';
-  }
-}
-
-/// Truncation helpers tailored to the two places list rows shrink text.
-extension RowTextTrimming on String {
-  /// Cuts to [max] characters preferring to end on a word boundary, adding an
-  /// ellipsis only when something was actually removed.
-  String trimToWords(int max) {
-    if (max <= 0) return '';
-    if (length <= max) return this;
-    final slice = substring(0, max);
-    final lastSpace = slice.lastIndexOf(' ');
-    final cut = lastSpace > max ~/ 2 ? slice.substring(0, lastSpace) : slice;
-    return '${cut.trimRight()}…';
-  }
-}

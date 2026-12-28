@@ -101,18 +101,6 @@ extension MapExtensions<K, V> on Map<K, V> {
     return null;
   }
 
-  /// A copy of this map with [key] set to [value], or removed when [value]
-  /// is null. Handy for immutable state updates in providers.
-  Map<K, V> withEntry(K key, V? value) {
-    final result = Map<K, V>.of(this);
-    if (value == null) {
-      result.remove(key);
-    } else {
-      result[key] = value;
-    }
-    return result;
-  }
-
   /// Swaps keys and values.
   ///
   /// Duplicate values collapse into one key; the last entry wins unless
@@ -159,13 +147,6 @@ extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
     return sum;
   }
 
-  /// Every value as a 0..1 share of the map's [total]; an all-zero map
-  /// yields zeros instead of dividing by zero.
-  Map<K, double> normalizedShares() {
-    final sum = total;
-    if (sum <= 0) return {for (final key in keys) key: 0.0};
-    return {for (final entry in entries) entry.key: entry.value / sum};
-  }
 }
 
 extension NullableMapValueExtensions<K, V> on Map<K, V> {
@@ -175,14 +156,6 @@ extension NullableMapValueExtensions<K, V> on Map<K, V> {
   /// A copy with every null-valued entry removed and the given entry added.
   Map<K, V> plus(K key, V value) => {...this, key: value};
 
-  /// A copy with [keys] removed in one pass.
-  Map<K, V> minusAll(Iterable<K> keys) {
-    final drop = keys.toSet();
-    return {
-      for (final entry in entries)
-        if (!drop.contains(entry.key)) entry.key: entry.value,
-    };
-  }
 }
 
 extension DeepMergeMapExtensions on Map<String, dynamic> {
@@ -205,38 +178,3 @@ extension DeepMergeMapExtensions on Map<String, dynamic> {
   }
 }
 
-/// Nested map helpers for the settings JSON document.
-extension DeepSettingMaps on Map<String, dynamic> {
-  /// The nested map at [key], or an empty map when missing or not a map.
-  Map<String, dynamic> subMap(String key) {
-    final value = this[key];
-    return value is Map<String, dynamic> ? value : const {};
-  }
-
-  /// A copy with [path] (dot-separated) set to [value], creating intermediate
-  /// maps as needed, for nested settings writes.
-  Map<String, dynamic> withNested(String path, dynamic value) {
-    final segments = path.split('.').where((s) => s.isNotEmpty).toList();
-    if (segments.isEmpty) return this;
-    // Recurse over the existing nested map, not over `this` at every level:
-    // the previous version copied the root keys into every intermediate map
-    // (`withNested('a.b', 1)` on `{x: 0}` produced `{a: {x: 0, b: 1}}` and
-    // repeated the leak for deeper paths).
-    Map<String, dynamic> build(
-      Map<String, dynamic> current,
-      List<String> remaining,
-    ) {
-      final head = remaining.first;
-      if (remaining.length == 1) {
-        return {...current, head: value};
-      }
-      final existing = current[head];
-      final child = existing is Map<String, dynamic>
-          ? existing
-          : const <String, dynamic>{};
-      return {...current, head: build(child, remaining.sublist(1))};
-    }
-
-    return build(this, segments);
-  }
-}
