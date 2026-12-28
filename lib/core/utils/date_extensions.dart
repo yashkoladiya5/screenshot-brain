@@ -174,17 +174,6 @@ extension DateTimeExtensions on DateTime {
   /// independent of time-of-day.
   bool isSameWeekAs(DateTime other) => startOfWeek == other.startOfWeek;
 
-  /// A friendly relative day-year label: `Mar 4` for the current year and
-  /// `Mar 4, 2024` for older captures, without repeating the full date in
-  /// list rows.
-  String toCompactDateString({DateTime? reference}) {
-    final now = reference ?? DateTime.now();
-    final formatter = DateFormat(
-      year == now.year ? 'd MMM' : 'd MMM yyyy',
-      _labelLocale,
-    );
-    return formatter.format(this);
-  }
 }
 
 /// Greeting/deadline helpers for the home header.

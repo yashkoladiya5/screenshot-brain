@@ -187,13 +187,4 @@ extension IterableExtensions<T> on Iterable<T> {
     }
   }
 
-  /// The elements of this iterable that are also in [other], preserving
-  /// order and duplicates from this side.
-  List<T> intersect(Iterable<T> other) {
-    final allowed = other.toSet();
-    return [
-      for (final element in this)
-        if (allowed.contains(element)) element,
-    ];
-  }
 }

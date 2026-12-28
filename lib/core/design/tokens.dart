@@ -223,13 +223,4 @@ class SBAnimations {
 
   static const double staggerDelay = 40;
 
-  /// Delay for the nth item of a staggered list entrance, capped so long
-  /// lists do not keep animating after the user has scrolled past them.
-  static Duration staggerFor(int index, {int maxSteps = 8}) {
-    // A negative cap produced a negative Duration, which Timer/animation
-    // APIs reject; clamp the cap itself before clamping the index.
-    final cap = maxSteps < 0 ? 0 : maxSteps;
-    final step = index < 0 ? 0 : (index > cap ? cap : index);
-    return Duration(milliseconds: (staggerDelay * step).round());
-  }
 }

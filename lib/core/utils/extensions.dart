@@ -25,16 +25,6 @@ export 'string_extensions.dart';
 /// re-implementing it, so the barrel can never drift from the canonical
 /// behaviour (the previous `capitalized`/`truncated` copies did exactly that).
 extension StringExtension on String {
-  /// Characters trimmed to [max] without leaving dangling whitespace or a
-  /// split surrogate pair; empty when [max] is not positive.
-  String limitTo(int max) {
-    if (max <= 0) return '';
-    if (length <= max) return this;
-    var cut = max;
-    if ((codeUnitAt(cut - 1) & 0xFC00) == 0xD800) cut -= 1;
-    return substring(0, cut).trimRight();
-  }
-
   /// Uppercases the first character and leaves the rest untouched.
   ///
   /// Delegates to [StringExtensions.capitalizeFirst] so casing rules live in

@@ -189,11 +189,4 @@ extension NumExtensions on num {
     return (this / total).clamp(0.0, 1.0);
   }
 
-  /// True when this number lies inside the inclusive [low]..[high] window,
-  /// tolerating a reversed pair.
-  bool withinRange(num low, num high) {
-    final lo = low <= high ? low : high;
-    final hi = low <= high ? high : low;
-    return this >= lo && this <= hi;
-  }
 }

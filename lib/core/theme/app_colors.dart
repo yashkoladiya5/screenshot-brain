@@ -156,36 +156,6 @@ class AppColors {
     'Other': categoryOther,
   };
 
-  /// The semantic status color for a 0..1 [ratio] in the current
-  /// [brightness]: light mode uses the darkened status hues so text and icons
-  /// painted in it pass AA on white cards.
-  static Color statusForRatio(double ratio, Brightness brightness) {
-    final light = brightness == Brightness.light;
-    // NaN/Infinity comparisons are all false, which used to fall through to
-    // the green "healthy" branch; an unknown ratio reads as "check it" amber.
-    if (!ratio.isFinite) return light ? lightWarning : warning;
-    if (ratio >= 0.9) return light ? lightError : error;
-    if (ratio >= 0.7) return light ? lightWarning : warning;
-    return light ? lightSuccess : success;
-  }
-
-  /// Color for [category], falling back to [categoryOther] for unknown names.
-  ///
-  /// Lookup is trimmed and case-insensitive: rows enriched by older builds
-  /// stored `bills`/`BILLS`, which used to paint the generic Other grey even
-  /// though the category screen showed them as Bills.
-  static Color forCategory(String? category) {
-    final key = category?.trim();
-    if (key == null || key.isEmpty) return categoryOther;
-    final exact = categoryColors[key];
-    if (exact != null) return exact;
-    final lower = key.toLowerCase();
-    for (final entry in categoryColors.entries) {
-      if (entry.key.toLowerCase() == lower) return entry.value;
-    }
-    return categoryOther;
-  }
-
   /// Success tone for the active [brightness]. Widgets that paint success
   /// text or icons on a card must not use the dark-mode [success] directly:
   /// its bright green only clears AA on dark surfaces.
@@ -198,15 +168,6 @@ class AppColors {
 
   static Color errorFor(Brightness brightness) =>
       brightness == Brightness.light ? lightError : error;
-
-  /// The semantic status color for a 0..1 [ratio] of a budget or quota.
-  ///
-  /// Green under 70%, amber up to 90%, red beyond — the same thresholds the
-  /// dashboard uses for its progress bars. [brightness] selects the mode-aware
-  /// hue: the dark-mode red only clears AA on dark surfaces, so light-mode
-  /// callers must pass [Brightness.light] or they paint 4.0:1 text.
-  static Color forRatio(double ratio, [Brightness brightness = Brightness.dark]) =>
-      statusForRatio(ratio, brightness);
 
   /// The dark-mode surface stack, from the page background up to the most
   /// elevated card. Index 0 is the page, the last entry the highest layer.
