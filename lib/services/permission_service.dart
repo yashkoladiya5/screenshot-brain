@@ -229,13 +229,6 @@ class PermissionService {
     return GalleryPermissionResult(status);
   }
 
-  /// Legacy boolean API kept for existing callers (permission screen).
-  static Future<bool> requestGalleryPermission() async {
-    _debug('requestGalleryPermission() called');
-    final result = await requestGalleryPermissionDetailed();
-    return result.canReadPhotos;
-  }
-
   /// Legacy boolean API kept for existing callers (splash, permission screen).
   static Future<bool> hasGalleryPermission() async {
     _debug('hasGalleryPermission() called');
@@ -311,25 +304,6 @@ class PermissionService {
       _debug('status read threw: $error');
       debugPrint('[PermissionService] status stack: $stack');
       return GalleryPermissionStatus.unsupported;
-    }
-  }
-
-  /// One-line next step for the permission screen's primary button, or null
-  /// when no action is needed (access already granted).
-  static String? nextStepLabelFor(GalleryPermissionStatus status) {
-    switch (status) {
-      case GalleryPermissionStatus.granted:
-        return null;
-      case GalleryPermissionStatus.limited:
-        return 'Allow all photos';
-      case GalleryPermissionStatus.denied:
-        return 'Allow access';
-      case GalleryPermissionStatus.permanentlyDenied:
-        return 'Open settings';
-      case GalleryPermissionStatus.restricted:
-        return 'Learn more';
-      case GalleryPermissionStatus.unsupported:
-        return 'Continue without photos';
     }
   }
 

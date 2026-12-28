@@ -515,18 +515,6 @@ class ScreenshotScannerService {
     return (fresh: fresh, known: known);
   }
 
-  /// Newest modification time in [assets], or `null` for an empty list.
-  /// Used to advance the incremental scan watermark.
-  static DateTime? latestModified(Iterable<ScannedAsset> assets) {
-    DateTime? latest;
-    for (final asset in assets) {
-      if (latest == null || asset.modified.isAfter(latest)) {
-        latest = asset.modified;
-      }
-    }
-    return latest;
-  }
-
   /// Drops assets outside the given date window.
   static List<ScannedAsset> filterDateWindow(
     Iterable<ScannedAsset> assets, {
@@ -603,10 +591,4 @@ extension ScannerWindowMath on DateTime {
   /// still re-reads the whole day's captures.
   DateTime get dayFloor => DateTime(year, month, day);
 
-  /// The boundary shifted back by [hours], floored to the day, used to give
-  /// a safety margin for assets whose mod time lags their capture.
-  DateTime lookbackFloor(int hours) {
-    if (hours <= 0) return dayFloor;
-    return subtract(Duration(hours: hours)).dayFloor;
-  }
 }

@@ -313,18 +313,6 @@ class CategorizationService {
   /// without duplicating the vocabulary.
   static List<String> get knownCategories => [..._categoryPriority, 'Other'];
 
-  /// True when [category] is one this service can produce.
-  ///
-  /// Comparison is trimmed and case-insensitive: stored rows enriched by
-  /// older builds used `'bills'`/`'BILLS'`, which the previous exact match
-  /// rejected even though the picker displays those very buckets.
-  static bool isKnownCategory(String? category) {
-    final value = category?.trim().toLowerCase();
-    if (value == null || value.isEmpty) return false;
-    if (value == 'other') return true;
-    return _categoryPriority.any((c) => c.toLowerCase() == value);
-  }
-
   /// Confidence of [text] for [category] as a 0..1 fraction of the strongest
   /// possible single-keyword score. Returns 0 for unknown categories or
   /// blank text, so callers can rank "how sure" without re-scoring.
@@ -335,54 +323,6 @@ class CategorizationService {
     if (maxWeight <= 0) return 0;
     final score = weightedScore(text, keywords);
     return (score / maxWeight).clamp(0.0, 1.0);
-  }
-
-  /// Confidence of [text] for the category [categorize] would return.
-  ///
-  /// `Other` is the fallback rather than a scored match, so it always reports
-  /// 0 — a caller showing a "confidence" badge should not claim certainty
-  /// about a bucket that means "we could not tell".
-  static double confidenceOf(String text) {
-    final category = categorize(text);
-    if (category == 'Other') return 0;
-    return confidenceFor(text, category);
-  }
-
-  /// Human-readable confidence band for a 0..1 [confidence] value.
-  ///
-  /// Bands are deliberately coarse: the keyword scorer is a heuristic, and
-  /// showing "73%" implied a precision it does not have.
-  static String confidenceLabel(double confidence) {
-    if (confidence >= 0.75) return 'High';
-    if (confidence >= 0.4) return 'Medium';
-    if (confidence > 0) return 'Low';
-    return 'Unknown';
-  }
-
-  /// Categories whose keyword table matches [text] at all, strongest first.
-  ///
-  /// Unlike [categorize] this does not apply the confidence threshold, so a
-  /// UI can offer "did you mean…" alternatives for a low-confidence result.
-  static List<String> matchingCategories(String text) {
-    if (text.trim().isEmpty) return const [];
-    final tokens = tokenize(text);
-    final scored = <(String, int)>[];
-    final ranks = <String, int>{
-      for (var i = 0; i < _categoryPriority.length; i++)
-        _categoryPriority[i]: i,
-    };
-    for (final category in _categoryPriority) {
-      final score = _weightedScoreTokens(tokens, _weightedKeywords[category]!);
-      if (score > 0) scored.add((category, score));
-    }
-    scored.sort((a, b) {
-      final byScore = b.$2.compareTo(a.$2);
-      if (byScore != 0) return byScore;
-      return (ranks[a.$1] ?? ranks.length).compareTo(
-        ranks[b.$1] ?? ranks.length,
-      );
-    });
-    return [for (final entry in scored) entry.$1];
   }
 
   /// Categorizes OCR [text] into one of the known categories or `Other`.
@@ -403,38 +343,5 @@ class CategorizationService {
     var score = weightedScore(text, _expenseCues).toDouble();
     if (_currencyAmountRe.hasMatch(text)) score += 3;
     return score >= _expenseThreshold;
-  }
-
-  /// The second-best category for [text], or null when no other category
-  /// scores at all. Lets the detail screen offer "Not X? Move to Y".
-  static String? runnerUpCategory(String text) {
-    final matches = matchingCategories(text);
-    final primary = categorize(text);
-    for (final candidate in matches) {
-      if (candidate != primary) return candidate;
-    }
-    return null;
-  }
-
-  /// A short badge line for a categorization result: `Payments · High`,
-  /// or `Other` when the text could not be classified.
-  static String categoryBadge(String text) {
-    final category = categorize(text);
-    if (category == 'Other') return 'Other';
-    final band = confidenceLabel(confidenceFor(text, category));
-    return '$category · $band';
-  }
-}
-
-/// Helpers for category pickers built from [CategorizationService].
-extension CategoryVocabulary on List<String> {
-  /// True when [category] belongs to this vocabulary.
-  ///
-  /// Trimmed and case-insensitive so a chip built from OCR casing still
-  /// counts as part of the canonical picker vocabulary.
-  bool includesCategory(String category) {
-    final needle = category.trim().toLowerCase();
-    if (needle.isEmpty) return false;
-    return any((value) => value.trim().toLowerCase() == needle);
   }
 }

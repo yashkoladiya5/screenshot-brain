@@ -37,15 +37,13 @@ List<int> orphanedExpenseRowIds(
   ];
 }
 
-/// Ordering contract of [ScreenshotRepository.getUnprocessedScreenshots]:
-/// oldest first, then id ascending.
+/// Ordering contract for the processing queue: oldest first, then id
+/// ascending.
 ///
-/// The queue is `limit`-bounded, so the ordering has to be total: Isar
-/// timestamps keep second precision and a burst of screenshots can easily
-/// share a `createdAt`. With date alone the tie order (and therefore which
-/// rows a `limit` page selects) can shift between runs, re-serving one row
-/// while another is never picked up; `id` makes the sequence deterministic.
-/// The query mirrors this with `sortByCreatedAt().thenById()`.
+/// The ordering has to be total: Isar timestamps keep second precision and a
+/// burst of screenshots can easily share a `createdAt`. With date alone the
+/// tie order can shift between runs, re-serving one row while another is
+/// never picked up; `id` makes the sequence deterministic.
 @visibleForTesting
 int compareUnprocessedOrder(ScreenshotModel a, ScreenshotModel b) {
   final byDate = a.createdAt.compareTo(b.createdAt);
