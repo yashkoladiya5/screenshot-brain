@@ -177,20 +177,3 @@ class ExpenseItem {
   );
 }
 
-/// Selection and bulk-action helpers over a list of expense rows.
-extension ExpenseSpreadsheetTools on List<ExpenseItem> {
-  /// The total `amountDisplay`-independent sum for selected ids.
-  ///
-  /// Non-finite amounts are skipped: one NaN row selected alongside real
-  /// expenses used to make the whole bulk-action total NaN, which then
-  /// rendered as an unformattable currency string.
-  double totalForIds(Set<int> ids) {
-    var total = 0.0;
-    for (final expense in this) {
-      if (!ids.contains(expense.id)) continue;
-      final amount = expense.amount;
-      if (amount != null && amount.isFinite) total += amount;
-    }
-    return total;
-  }
-}

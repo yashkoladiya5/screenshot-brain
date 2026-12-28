@@ -249,15 +249,6 @@ List<T> sortByScreenshotOrder<T>(
 
 /// Bulk-selection helpers for the multi-select library mode.
 extension ScreenshotSelectionTools on List<ScreenshotItem> {
-  /// Total bytes of the rows whose ids are in [selected].
-  int bytesForIds(Set<int> selected) {
-    var bytes = 0;
-    for (final item in this) {
-      if (selected.contains(item.id)) bytes += item.fileSizeBytes;
-    }
-    return bytes;
-  }
-
   /// Rows in [selected] that the importer flagged as expenses.
   int expenseCountForIds(Set<int> selected) =>
       where((item) => selected.contains(item.id) && item.isExpense).length;
