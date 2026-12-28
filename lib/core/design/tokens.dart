@@ -91,18 +91,13 @@ class SBSizes {
 
   static const double avatarSm = 28;
   static const double avatarMd = 36;
-  static const double avatarLg = 44;
 
-  static const double chipHeight = 32;
   static const double buttonHeight = 48;
   static const double inputHeight = 48;
   static const double minTouchTarget = 44;
 
   static const double dividerThickness = 1;
   static const double borderWidth = 1;
-
-  /// Height of a single-line list row in the screenshot library.
-  static const double listRowHeight = 72;
 
   /// Thumbnail edge in the compact library list.
   static const double thumbnailSm = 48;
@@ -177,11 +172,7 @@ class SBTypography {
   static const FontWeight weightBold = FontWeight.w700;
   static const FontWeight weightSemibold = FontWeight.w600;
   static const FontWeight weightMedium = FontWeight.w500;
-  static const FontWeight weightRegular = FontWeight.w400;
 
-  static const double heightTight = 1.2;
-  static const double heightNormal = 1.3;
-  static const double heightRelaxed = 1.5;
 }
 
 class SBAnimations {
@@ -217,10 +208,5 @@ class SBAnimations {
 
   /// Springy overshoot for playful confirmations (checkmarks, counters).
   static const Curve spring = Curves.easeOutBack;
-
-  /// Symmetric acceleration/deceleration for looping ambient motion.
-  static const Curve ambientCurve = Curves.easeInOutSine;
-
-  static const double staggerDelay = 40;
 
 }
