@@ -91,7 +91,7 @@ class SbTimelineNode extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DefaultTextStyle(
-                    style: theme.textTheme.titleSmall!.copyWith(
+                    style: (theme.textTheme.titleSmall ?? const TextStyle()).copyWith(
                       fontWeight: FontWeight.bold,
                       color: isCompleted ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
                     ),
@@ -100,7 +100,7 @@ class SbTimelineNode extends StatelessWidget {
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
                     DefaultTextStyle(
-                      style: theme.textTheme.labelMedium!.copyWith(
+                      style: (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
                         color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                       ),
                       child: subtitle!,

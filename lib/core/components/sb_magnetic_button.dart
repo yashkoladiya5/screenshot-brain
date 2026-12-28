@@ -184,7 +184,7 @@ class _SbMagneticButtonState extends State<SbMagneticButton>
                     borderRadius: BorderRadius.circular(radius),
                     child: Center(
                       child: DefaultTextStyle(
-                        style: theme.textTheme.labelLarge!.copyWith(
+                        style: (theme.textTheme.labelLarge ?? const TextStyle()).copyWith(
                           color: theme.colorScheme.onPrimary,
                           fontWeight: FontWeight.bold,
                         ),
