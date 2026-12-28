@@ -106,4 +106,29 @@ void main() {
     expect(find.text('NODE CHILD'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('SbTimelineNode draws the connector above mid-list nodes only',
+      (tester) async {
+    // isFirst was accepted and ignored: a non-first node must paint a
+    // connector segment above its dot, the first node must not.
+    await tester.pumpWidget(
+      _host(
+        const Column(children: [
+          SbTimelineNode(title: Text('First'), isFirst: true),
+        ]),
+      ),
+    );
+    final firstPositions = find.byType(Positioned).evaluate().length;
+
+    await tester.pumpWidget(
+      _host(
+        const Column(children: [
+          SbTimelineNode(title: Text('Middle')),
+        ]),
+      ),
+    );
+    final midPositions = find.byType(Positioned).evaluate().length;
+    expect(midPositions, firstPositions + 1);
+    expect(tester.takeException(), isNull);
+  });
 }

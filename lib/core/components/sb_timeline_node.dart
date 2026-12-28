@@ -37,7 +37,19 @@ class SbTimelineNode extends StatelessWidget {
             child: Stack(
               alignment: Alignment.topCenter,
               children: [
-                // Connecting line
+                // Connecting line above the node (omitted for the first
+                // entry — `isFirst` was previously accepted and ignored, so
+                // a mid-list node never connected to the one above it).
+                if (!isFirst)
+                  Positioned(
+                    top: 0,
+                    height: 8,
+                    child: Container(
+                      width: 2,
+                      color: lineColor,
+                    ),
+                  ),
+                // Connecting line below the node
                 if (!isLast)
                   Positioned(
                     top: 24, // Start below the node
