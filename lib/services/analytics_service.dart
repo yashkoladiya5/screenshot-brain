@@ -155,50 +155,6 @@ class AnalyticsService {
     return amount != null && amount.isFinite ? amount : 0.0;
   }
 
-  /// The highest single expense amount in [expenses]; 0.0 when none.
-  static double largestAmount(List<ExpenseModel> expenses) {
-    var largest = 0.0;
-    for (final expense in expenses) {
-      final amount = expenseAmountOf(expense);
-      if (amount > largest) largest = amount;
-    }
-    return roundTo2(largest);
-  }
-
-  /// Total spend per expense category, descending. Blank categories fold
-  /// into [uncategorizedLabel], matching the dashboard buckets.
-  static Map<String, double> spendByCategory(List<ExpenseModel> expenses) {
-    final totals = <String, double>{};
-    for (final expense in expenses) {
-      final raw = (expense.category ?? '').trim();
-      final key = raw.isEmpty ? uncategorizedLabel : raw;
-      totals[key] = (totals[key] ?? 0) + expenseAmountOf(expense);
-    }
-    final entries = totals.entries.toList()
-      ..sort((a, b) {
-        final byTotal = b.value.compareTo(a.value);
-        return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
-      });
-    return {for (final entry in entries) entry.key: roundTo2(entry.value)};
-  }
-
-  /// The busiest calendar weekday (1 = Mon .. 7 = Sun) by number of
-  /// expenses, or null when there are none. Ties resolve to the earlier
-  /// weekday in the week.
-  static int? busiestWeekday(List<ExpenseModel> expenses) {
-    if (expenses.isEmpty) return null;
-    final counts = List<int>.filled(7, 0);
-    for (final expense in expenses) {
-      final weekday = expenseDateOf(expense).weekday;
-      counts[weekday - 1]++;
-    }
-    var best = 0;
-    for (var i = 1; i < 7; i++) {
-      if (counts[i] > counts[best]) best = i;
-    }
-    return best + 1;
-  }
-
   /// Sum of expense amounts, optionally restricted to `[start, end]`
   /// (inclusive, compared at day granularity on the effective expense
   /// date). Rounded to two decimals once, after summing, so currency
@@ -380,25 +336,6 @@ class AnalyticsService {
     return best;
   }
 
-  /// Number of expenses whose effective date falls inside `[start, end]`
-  /// (inclusive, day granularity). Null bounds are unbounded.
-  static int countInRange(
-    List<ExpenseModel> expenses, {
-    DateTime? start,
-    DateTime? end,
-  }) {
-    final startDay = start == null ? null : dateOnly(start);
-    final endDay = end == null ? null : dateOnly(end);
-    var count = 0;
-    for (final e in expenses) {
-      final day = dateOnly(expenseDateOf(e));
-      if (startDay != null && day.isBefore(startDay)) continue;
-      if (endDay != null && day.isAfter(endDay)) continue;
-      count++;
-    }
-    return count;
-  }
-
   /// Merchant totals sorted by amount descending, capped at [limit].
   static List<MerchantBucket> topMerchants(
     List<ExpenseModel> expenses, {
@@ -563,10 +500,4 @@ extension MonthlyBucketSeries on List<MonthlyBucket> {
     return largest;
   }
 
-  /// 0..1 bar ratio for [bucket] relative to [maxTotal]; 0 when flat.
-  double ratioFor(MonthlyBucket bucket) {
-    final max = maxTotal;
-    if (max <= 0) return 0;
-    return (bucket.total / max).clamp(0.0, 1.0);
-  }
 }

@@ -195,57 +195,10 @@ class StringValidators {
         hasDigit(value);
   }
 
-  /// Number of distinct character classes present in [value] (lowercase,
-  /// uppercase, digit, special). Used to score password strength.
-  static int characterClassCount(String value) {
-    var count = 0;
-    if (hasLowerCase(value)) count++;
-    if (hasUpperCase(value)) count++;
-    if (hasDigit(value)) count++;
-    if (hasSpecialCharacter(value)) count++;
-    return count;
-  }
-
-  /// True when [value] is a plausible ISO-8601-ish date (`2025-01-31`,
-  /// `2025/1/31`) that also exists on the calendar — `2025-02-30` is
-  /// rejected rather than silently rolled over to March 2. The year is
-  /// windowed to [minYear]..[maxYear]: OCR of receipt footers regularly
-  /// produces `0001-01-01`-style garbage that used to pass as a real date.
-  static bool isValidDate(String value, {int minYear = 1900, int maxYear = 2100}) {
-    final match = RegExp(
-      r'^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$',
-    ).firstMatch(value.trim());
-    if (match == null) return false;
-    final year = int.parse(match.group(1)!);
-    if (year < minYear || year > maxYear) return false;
-    final month = int.parse(match.group(2)!);
-    final day = int.parse(match.group(3)!);
-    if (month < 1 || month > 12 || day < 1) return false;
-    return day <= DateTime(year, month + 1, 0).day;
-  }
-
-  /// True when [value] is a 4-8 digit one-time code (spaces and hyphens are
-  /// treated as cosmetic grouping, as OCR and SMS autofill both emit them).
-  static bool isValidOtp(String value) {
-    final digits = value.replaceAll(RegExp(r'[\s-]'), '');
-    return RegExp(r'^\d{4,8}$').hasMatch(digits);
-  }
-
   /// True when [value] contains no control characters other than tab and
   /// newline — the usual guard before persisting OCR text or user notes.
   static bool hasNoControlCharacters(String value) =>
       !RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]').hasMatch(value);
-
-  /// True when [value] is a plausible UPI handle (`name@okhdfcbank`,
-  /// `9876543210@ybl`). Handles start with a letter or digit, may contain
-  /// dots/hyphens/underscores, and end with a known-style lowercase bank
-  /// suffix.
-  static bool isValidUpiHandle(String value) {
-    final trimmed = value.trim();
-    return RegExp(
-      r'^[A-Za-z0-9][A-Za-z0-9._-]{1,49}@[a-z]{2,20}$',
-    ).hasMatch(trimmed);
-  }
 
   /// True when [value] is a plausible six-digit OTP (strict digits only, no
   /// grouping) — the shape most banks send, used to pick the code line out

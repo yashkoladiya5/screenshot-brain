@@ -133,18 +133,6 @@ class HomeStats {
     };
   }
 
-  /// The [limit] highest-spend categories, for a compact breakdown card.
-  List<MapEntry<String, double>> topCategoriesLimited([int limit = 3]) {
-    if (limit <= 0) return const <MapEntry<String, double>>[];
-    return topCategories.take(limit).toList(growable: false);
-  }
-
-  /// How many categories are hidden by [topCategoriesLimited].
-  int hiddenCategoryCount([int limit = 3]) {
-    final hidden = topCategories.length - limit;
-    return hidden < 0 ? 0 : hidden;
-  }
-
   /// The processed count as a 0..100 integer, for compact ring labels.
   /// Alias of [processedPercent] kept for callers that read the longer name.
   int get processedPercentage => processedPercent;

@@ -313,18 +313,6 @@ class CategorizationService {
   /// without duplicating the vocabulary.
   static List<String> get knownCategories => [..._categoryPriority, 'Other'];
 
-  /// Confidence of [text] for [category] as a 0..1 fraction of the strongest
-  /// possible single-keyword score. Returns 0 for unknown categories or
-  /// blank text, so callers can rank "how sure" without re-scoring.
-  static double confidenceFor(String text, String category) {
-    final keywords = _weightedKeywords[category];
-    if (keywords == null || text.trim().isEmpty) return 0;
-    final maxWeight = keywords.values.fold<int>(0, (a, b) => a > b ? a : b);
-    if (maxWeight <= 0) return 0;
-    final score = weightedScore(text, keywords);
-    return (score / maxWeight).clamp(0.0, 1.0);
-  }
-
   /// Categorizes OCR [text] into one of the known categories or `Other`.
   static String categorize(String text) {
     return scoreCategories(
