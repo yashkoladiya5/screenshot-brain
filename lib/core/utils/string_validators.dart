@@ -195,14 +195,4 @@ class StringValidators {
         hasDigit(value);
   }
 
-  /// True when [value] contains no control characters other than tab and
-  /// newline — the usual guard before persisting OCR text or user notes.
-  static bool hasNoControlCharacters(String value) =>
-      !RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]').hasMatch(value);
-
-  /// True when [value] is a plausible six-digit OTP (strict digits only, no
-  /// grouping) — the shape most banks send, used to pick the code line out
-  /// of an SMS screenshot.
-  static bool isSixDigitCode(String value) =>
-      RegExp(r'^\d{6}$').hasMatch(value.trim());
 }

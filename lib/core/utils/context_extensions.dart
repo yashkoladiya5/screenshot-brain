@@ -43,9 +43,6 @@ extension BuildContextExtensions on BuildContext {
   /// Removes current focus (closes keyboard).
   void unfocus() => FocusScope.of(this).unfocus();
 
-  /// Alias for [unfocus], kept for call sites on the extension barrel.
-  void unfocusKeyboard() => unfocus();
-
   /// Bottom inset the keyboard currently occupies (0 when closed).
   double get keyboardHeight => MediaQuery.viewInsetsOf(this).bottom;
 

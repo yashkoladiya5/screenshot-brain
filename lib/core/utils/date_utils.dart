@@ -204,21 +204,6 @@ class DateUtils {
     999,
   );
 
-  /// True when [date] falls inside the inclusive range [start]..[end].
-  static bool isWithin(DateTime date, DateTime start, DateTime end) =>
-      !date.isBefore(start) && !date.isAfter(end);
-
-  /// Inclusive day count of the month containing [date] (28-31).
-  static int daysInMonthOf(DateTime date) => daysInMonth(date.year, date.month);
-
-  /// Short weekday label for [date] (`Mon`, `Tue`, ...), English-only for
-  /// the same locale-stability reason as [monthLabel].
-  static String weekdayLabel(DateTime date) =>
-      DateFormat('EEE', _labelLocale).format(date);
-
-  /// Compact day label for chart axes (`1`, `15`, `31`).
-  static String dayLabel(DateTime date) => '${date.day}';
-
   /// Whole calendar days from [from] to [to]; negative when [to] is earlier.
   ///
   /// Unlike `Duration.inDays` this is DST-safe: it compares normalized
@@ -229,10 +214,6 @@ class DateUtils {
   /// True when [date] is today's calendar day.
   static bool isToday(DateTime date) => isSameDay(date, DateTime.now());
 
-  /// True when [date] falls on a Saturday or Sunday.
-  static bool isWeekend(DateTime date) =>
-      date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
-
   /// The most recent [count] month starts, newest first, ending with the
   /// month containing [anchor]. Used to seed month-picker chips.
   static List<DateTime> recentMonths(DateTime anchor, {int count = 6}) {
@@ -242,11 +223,6 @@ class DateUtils {
       (index) => startOfMonth(subtractMonths(anchor, index)),
     );
   }
-
-  /// Calendar days remaining from [now] until the start of [target]'s day,
-  /// negative once it has passed. Used for "in 3 days" countdowns on bills.
-  static int daysUntil(DateTime target, {DateTime? now}) =>
-      signedDaysBetween(now ?? DateTime.now(), target);
 
 }
 
@@ -261,7 +237,4 @@ extension CalendarRangeHelpers on DateTime {
   (DateTime, DateTime) get weekBounds =>
       (DateUtils.startOfWeek(this), DateUtils.endOfWeek(this));
 
-  /// The date shifted by [days] calendar days with the time-of-day reset to
-  /// midnight, which keeps filters stable across DST boundaries.
-  DateTime plusCalendarDays(int days) => DateTime(year, month, day + days);
 }

@@ -247,16 +247,3 @@ List<T> sortByScreenshotOrder<T>(
   return sorted;
 }
 
-/// Bulk-selection helpers for the multi-select library mode.
-extension ScreenshotSelectionTools on List<ScreenshotItem> {
-  /// Rows in [selected] that the importer flagged as expenses.
-  int expenseCountForIds(Set<int> selected) =>
-      where((item) => selected.contains(item.id) && item.isExpense).length;
-
-  /// The export-friendly file names for [selected], order preserved.
-  List<String> fileNamesForIds(Set<int> selected) => [
-    for (final item in this)
-      if (selected.contains(item.id))
-        item.filePath.split(RegExp(r'[/\\]')).last,
-  ];
-}

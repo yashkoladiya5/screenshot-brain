@@ -150,9 +150,6 @@ extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
 }
 
 extension NullableMapValueExtensions<K, V> on Map<K, V> {
-  /// The value at [key] when it is non-null, otherwise [fallback].
-  V valueOr(K key, V fallback) => this[key] ?? fallback;
-
   /// A copy with every null-valued entry removed and the given entry added.
   Map<K, V> plus(K key, V value) => {...this, key: value};
 

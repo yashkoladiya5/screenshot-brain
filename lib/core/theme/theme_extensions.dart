@@ -275,9 +275,4 @@ extension PaletteConvenience on ScreenshotBrainThemeExtension {
   Color chipFor(Color status) =>
       Color.alphaBlend(status.withValues(alpha: 0.14), card);
 
-  /// The ink for text placed on [chipFor]'s fill: a darkened status colour on
-  /// light cards, the raw status on dark ones so it stays legible.
-  Color chipInkFor(Color status) => card.computeLuminance() > 0.5
-      ? Color.alphaBlend(status.withValues(alpha: 0.7), const Color(0xFF000000))
-      : status;
 }

@@ -190,8 +190,4 @@ class ColorUtils {
     return color.withValues(alpha: clamped);
   }
 
-  /// Picks a polished pair of related colours for a chart segment: the base
-  /// hue and a lighter neighbour, avoiding the flat single-colour bars that
-  /// made multi-series charts hard to read.
-  static List<Color> chartPair(Color color) => [color, lighten(color, .22)];
 }

@@ -54,10 +54,6 @@ extension StringExtensions on String {
   /// True when the string is null, empty or only whitespace.
   bool get isBlank => trim().isEmpty;
 
-  /// The string, or [fallback] when it is blank. Keeps call sites free of
-  /// `(value ?? '').trim().isEmpty ? ... : value` chains.
-  String orFallback(String fallback) => isBlank ? fallback : this;
-
   /// Truncates to at most [maxRunes] code points and appends [ellipsis].
   ///
   /// Counting by runes (code points) instead of UTF-16 code units means an
@@ -103,17 +99,6 @@ extension StringExtensions on String {
     return picked.join(separator);
   }
 
-  /// The string with [prefix] prepended only when it is not already there.
-  ///
-  /// Keeps `'₹' + amount` style formatting idempotent when a value is
-  /// re-formatted after a round trip through storage.
-  String ensurePrefix(String prefix) =>
-      prefix.isEmpty || startsWith(prefix) ? this : '$prefix$this';
-
-  /// The string with [suffix] appended only when it is not already there.
-  String ensureSuffix(String suffix) =>
-      suffix.isEmpty || endsWith(suffix) ? this : '$this$suffix';
-
   /// The substring between [start] and [end] markers, or null when either
   /// marker is missing or they appear out of order.
   ///
@@ -127,10 +112,6 @@ extension StringExtensions on String {
     if (to < 0) return null;
     return substring(begin, to);
   }
-
-  /// True when the string contains [other] ignoring case.
-  bool containsIgnoreCase(String other) =>
-      other.isEmpty || toLowerCase().contains(other.toLowerCase());
 
   /// The string repeated [count] times, or '' when [count] is not positive.
   ///
@@ -159,11 +140,6 @@ extension StringExtensions on String {
     }
     return slug;
   }
-
-  /// Strips leading emoji / symbols commonly prefixed by OCR ("✓ Paid",
-  /// "• Note") while keeping the words and internal punctuation intact.
-  String stripLeadingSymbols() =>
-      replaceFirst(RegExp(r'^[^\p{L}\p{N}]+', unicode: true), '').trim();
 
 }
 

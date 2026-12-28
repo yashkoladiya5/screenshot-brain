@@ -99,11 +99,6 @@ extension DateTimeExtensions on DateTime {
     return toStandardFormat();
   }
 
-  /// True when this date is in the future relative to [reference]
-  /// (defaults to now). Compares instants, not calendar days.
-  bool isAfterNow({DateTime? reference}) =>
-      isAfter(reference ?? DateTime.now());
-
   /// Start of this date's calendar day (00:00:00.000).
   DateTime get startOfDay => DateTime(year, month, day);
 
@@ -116,10 +111,6 @@ extension DateTimeExtensions on DateTime {
   /// Last day of this date's month at 23:59:59.999.
   DateTime get endOfMonth =>
       DateTime(year, month, DateTime(year, month + 1, 0).day, 23, 59, 59, 999);
-
-  /// True when this date falls in the same calendar month as [other].
-  bool isSameMonthAs(DateTime other) =>
-      year == other.year && month == other.month;
 
   /// First day of this date's week (Monday-based, matching the app's
   /// weekly analytics buckets).

@@ -206,10 +206,3 @@ class DatabaseStatus {
   String toString() => 'DatabaseStatus($label)';
 }
 
-/// Size and health presentation for the diagnostics screen, derived from the
-/// generation counter without touching Isar directly.
-extension DatabaseGenerationHealth on int {
-  /// True when a screen cached data at [previous] generation and the handle
-  /// has since been reopened, so it must re-query.
-  bool isStaleSince(int previous) => this != previous;
-}

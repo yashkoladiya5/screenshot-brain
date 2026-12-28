@@ -158,10 +158,6 @@ extension NumExtensions on num {
     return (this / total * 100).toDouble();
   }
 
-  /// This value rounded to the nearest whole number as an `int`, with
-  /// non-finite input resolving to `0` instead of throwing.
-  int toSafeInt() => isFinite ? round() : 0;
-
   /// Formats as a percentage with [decimals] places, e.g. `0.256` ->
   /// `'25.6%'`. Non-finite values and finite values that overflow when scaled
   /// render as `'0%'`.
