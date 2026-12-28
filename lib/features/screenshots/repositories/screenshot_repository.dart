@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
-import '../../../services/analytics_service.dart';
 import '../../../services/database_service.dart';
 import '../../../shared/models/expense_model.dart';
 import '../../../shared/models/screenshot_model.dart';
@@ -166,71 +165,6 @@ class ScreenshotRepository {
     }).toList();
   }
 
-  /// Case-insensitive substring search restricted to [extractedText].
-  Future<List<ScreenshotItem>> searchExtractedText(String query) async {
-    if (query.trim().isEmpty) return const [];
-    final models = await db.screenshotModels
-        .filter()
-        .extractedTextContains(query.trim(), caseSensitive: false)
-        .findAll();
-    return models.map(_toItem).toList();
-  }
-
-  /// All screenshots with the given [category].
-  Future<List<ScreenshotItem>> getScreenshotsByCategory(String category) async {
-    final models = await db.screenshotModels
-        .filter()
-        .categoryEqualTo(category)
-        .findAll();
-    return models.map(_toItem).toList();
-  }
-
-  /// Screenshots whose [ScreenshotModel.createdAt] falls inside
-  /// `[start, end]` (inclusive).
-  Future<List<ScreenshotItem>> getScreenshotsInRange(
-    DateTime start,
-    DateTime end,
-  ) async {
-    final models = await db.screenshotModels
-        .filter()
-        .createdAtBetween(start, end)
-        .findAll();
-    return models.map(_toItem).toList();
-  }
-
-  /// Queue of screenshots that still need OCR/categorization processing.
-  ///
-  /// Sorted oldest first with `id` as a stable secondary key (see
-  /// [compareUnprocessedOrder]): the limit means a total order decides which
-  /// tied rows make the cut. `isProcessed` is a non-nullable Isar bool, so
-  /// `EqualTo(false)` cannot miss NULL rows — there is no NULL state to miss.
-  Future<List<ScreenshotItem>> getUnprocessedScreenshots({int? limit}) async {
-    // Isar's `limit` rejects a negative count; a caller deriving the page
-    // size from an empty viewport can compute 0 or less, so return an empty
-    // page instead of throwing.
-    if (limit != null && limit <= 0) return const [];
-    final query = db.screenshotModels
-        .filter()
-        .isProcessedEqualTo(false)
-        .sortByCreatedAt()
-        .thenById();
-    final models = limit != null
-        ? await query.limit(limit).findAll()
-        : await query.findAll();
-    return models.map(_toItem).toList();
-  }
-
-  /// Monthly upload counts for a dashboard, between [from] and [to]
-  /// (inclusive, month granularity). Months without uploads are returned
-  /// as zero-count buckets (gap filling delegated to [AnalyticsService]).
-  Future<List<MonthlyBucket>> getMonthlyCounts({
-    required DateTime from,
-    DateTime? to,
-  }) async {
-    final models = await db.screenshotModels.where().findAll();
-    return AnalyticsService.monthlyScreenshotSeries(models, from: from, to: to);
-  }
-
   /// Deletes screenshot rows whose file path is not present in
   /// [existingFilePaths], plus the expense rows derived from them — the bulk
   /// `deleteAll` does not cascade, so without the second sweep the orphan
@@ -255,41 +189,6 @@ class ScreenshotRepository {
       '${orphanIds.length} rows and cascaded their expense rows',
     );
     return orphanIds.length;
-  }
-
-  /// Screenshots captured on the calendar day of [day], newest first.
-  ///
-  /// The window is widened to the last microsecond of the day: Isar's
-  /// `between` is inclusive on both ends, so a `23:59:59` bound would drop
-  /// anything captured in the final second.
-  Future<List<ScreenshotItem>> getScreenshotsForDay(DateTime day) async {
-    final start = DateTime(day.year, day.month, day.day);
-    final end = DateTime(day.year, day.month, day.day, 23, 59, 59, 999, 999);
-    final models = await db.screenshotModels
-        .filter()
-        .createdAtBetween(start, end)
-        .sortByCreatedAtDesc()
-        .thenByIdDesc()
-        .findAll();
-    return models.map(_toItem).toList();
-  }
-
-  /// Screenshots that carry extracted text, newest first.
-  ///
-  /// `extractedTextIsNull()` is checked explicitly because Isar's
-  /// `isNotEmpty` on a nullable string does not exclude NULL rows on every
-  /// platform; the two filters together keep the result to rows that would
-  /// actually render a preview.
-  Future<List<ScreenshotItem>> getScreenshotsWithText() async {
-    final models = await db.screenshotModels
-        .filter()
-        .extractedTextIsNotNull()
-        .and()
-        .extractedTextIsNotEmpty()
-        .sortByCreatedAtDesc()
-        .thenByIdDesc()
-        .findAll();
-    return models.map(_toItem).toList();
   }
 
   ScreenshotItem _toItem(ScreenshotModel model) {

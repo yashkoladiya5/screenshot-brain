@@ -1,5 +1,4 @@
 import 'package:isar/isar.dart';
-import '../../../core/utils/num_extensions.dart';
 import '../../../services/analytics_service.dart';
 import '../../../services/database_service.dart';
 import '../../../shared/models/expense_model.dart';
@@ -84,39 +83,6 @@ class ExpenseRepository {
         .toList();
   }
 
-  Future<Map<String, double>> getExpensesByCategory() async {
-    final all = await getAllExpenses();
-    final byCategory = <String, double>{};
-    for (final e in all) {
-      // Trimming keeps a whitespace-only category from becoming its own
-      // invisible bucket next to 'Other' (model getters already trim, and
-      // AnalyticsService buckets on the trimmed value).
-      final category = (e.category ?? '').trim();
-      // 'Other' matches the expense UI's categoryDisplay and the provider's
-      // fallback bucket.
-      final cat = category.isEmpty ? 'Other' : category;
-      final amount = e.amount;
-      // Non-finite OCR amounts would make the whole category (and the total
-      // that compares against it) non-finite.
-      if (amount == null || !amount.isFinite) continue;
-      byCategory[cat] = (byCategory[cat] ?? 0) + amount;
-    }
-    return byCategory;
-  }
-
-  Future<List<ExpenseItem>> getRecentExpenses({int limit = 10}) async {
-    final models = await db.expenseModels.where().findAll();
-    // Id-descending tie-break: `List.sort` leaves equal elements in whatever
-    // order the table scan returned them, so two expenses created in the same
-    // microsecond swapped places between refreshes. `take` also throws
-    // ArgumentError on a negative count, so the limit is floored at zero.
-    models.sort((a, b) {
-      final byNewest = b.createdAt.compareTo(a.createdAt);
-      return byNewest != 0 ? byNewest : b.id.compareTo(a.id);
-    });
-    return models.take(limit < 0 ? 0 : limit).map(_toItem).toList();
-  }
-
   Future<void> deleteExpense(int id) async {
     await db.writeTxn(() => db.expenseModels.delete(id));
   }
@@ -133,50 +99,6 @@ class ExpenseRepository {
       model.category = trimmed;
       await db.expenseModels.put(model);
     });
-  }
-
-  /// Month-by-month spending totals between [from] and [to] (inclusive,
-  /// month granularity, gaps filled with zero buckets).
-  Future<List<MonthlyBucket>> getMonthlyBreakdown({
-    required DateTime from,
-    DateTime? to,
-  }) async {
-    final startMonth = AnalyticsService.monthStart(from);
-    final endMonth = AnalyticsService.monthStart(to ?? DateTime.now());
-    final (_, windowEnd) = monthQueryWindow(endMonth);
-    final models = await _modelsWithEffectiveDateBetween(startMonth, windowEnd);
-    return AnalyticsService.monthlyExpenseSeries(models, from: from, to: to);
-  }
-
-  /// Per-category totals with percentage shares, sorted by total desc.
-  Future<List<CategoryBucket>> getCategoryTotals() async {
-    final models = await db.expenseModels.where().findAll();
-    return AnalyticsService.categoryShares(models);
-  }
-
-  /// Highest-volume merchants by total spend, sorted desc.
-  Future<List<MerchantBucket>> getTopMerchants({int limit = 5}) async {
-    final models = await db.expenseModels.where().findAll();
-    return AnalyticsService.topMerchants(models, limit: limit);
-  }
-
-  /// Expenses whose effective date falls on the calendar day of [day],
-  /// newest first.
-  ///
-  /// Reuses [periodQueryWindow] so the day window matches every other query
-  /// in this repository (inclusive last microsecond, undated rows matched on
-  /// `createdAt`).
-  Future<List<ExpenseItem>> getExpensesForDay(DateTime day) async {
-    final (windowStart, windowEnd) = periodQueryWindow(day, day);
-    final models = await _modelsWithEffectiveDateBetween(
-      windowStart,
-      windowEnd,
-    );
-    models.sort((a, b) {
-      final byNewest = b.createdAt.compareTo(a.createdAt);
-      return byNewest != 0 ? byNewest : b.id.compareTo(a.id);
-    });
-    return models.map(_toItem).toList();
   }
 
   /// Expenses extracted from one screenshot (normally zero or one), newest
@@ -203,27 +125,6 @@ class ExpenseRepository {
       description: model.description,
       createdAt: model.createdAt,
     );
-  }
-
-  /// Expenses for [month] grouped by category, descending by total, using the
-  /// same effective-date rules as [getExpensesByMonth]. Lets the dashboard's
-  /// month view render its breakdown without a second query per category.
-  Future<Map<String, double>> getMonthCategoryTotals(DateTime month) async {
-    final expenses = await getExpensesByMonth(month);
-    final totals = <String, double>{};
-    for (final expense in expenses) {
-      final category = (expense.category ?? '').trim();
-      final key = category.isEmpty ? 'Other' : category;
-      final amount = expense.amount;
-      if (amount == null || !amount.isFinite) continue;
-      totals[key] = (totals[key] ?? 0) + amount;
-    }
-    final ordered = totals.entries.toList()
-      ..sort((a, b) {
-        final byTotal = b.value.compareTo(a.value);
-        return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
-      });
-    return {for (final entry in ordered) entry.key: entry.value.roundTo(2)};
   }
 
 }
