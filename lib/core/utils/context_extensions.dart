@@ -117,7 +117,6 @@ extension BuildContextExtensions on BuildContext {
               ? null
               : SnackBarAction(
                   label: 'Retry',
-                  // ignore: deprecated_member_use
                   textColor: colorScheme.onError,
                   onPressed: onRetry,
                 ),
