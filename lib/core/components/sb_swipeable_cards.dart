@@ -171,13 +171,15 @@ class _SbSwipeableCardsState extends State<SbSwipeableCards>
     _offsetAnimation = animOffset;
     _angleAnimation = animAngle;
 
-    _controller.forward(from: 0.0).then((_) {
+    // whenCompleteOrCancel, not then: a new gesture's _onPanStart stops the
+    // controller mid-flight, and a canceled TickerFuture never completes —
+    // the committed swipe was dropped and the card never advanced.
+    _controller.forward(from: 0.0).whenCompleteOrCancel(() {
       if (!mounted) return;
       if (widget.onSwiped != null) {
         widget.onSwiped!(_currentIndex, direction);
       }
 
-      if (!mounted) return;
       setState(() {
         _currentIndex++;
         _dragOffset = Offset.zero;
