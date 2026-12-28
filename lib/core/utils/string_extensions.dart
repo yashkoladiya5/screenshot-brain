@@ -51,9 +51,6 @@ extension StringExtensions on String {
   /// `'  hello \t\n world ' -> 'hello world'`.
   String collapseWhitespace() => trim().replaceAll(RegExp(r'\s+'), ' ');
 
-  /// True when the string is null, empty or only whitespace.
-  bool get isBlank => trim().isEmpty;
-
   /// Truncates to at most [maxRunes] code points and appends [ellipsis].
   ///
   /// Counting by runes (code points) instead of UTF-16 code units means an

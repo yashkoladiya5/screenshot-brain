@@ -43,9 +43,6 @@ extension BuildContextExtensions on BuildContext {
   /// Removes current focus (closes keyboard).
   void unfocus() => FocusScope.of(this).unfocus();
 
-  /// Bottom inset the keyboard currently occupies (0 when closed).
-  double get keyboardHeight => MediaQuery.viewInsetsOf(this).bottom;
-
   /// True on narrow phones where two-column layouts should collapse.
   bool get isCompactWidth => screenWidth < SBBreakpoints.compact;
 

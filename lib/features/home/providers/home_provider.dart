@@ -118,9 +118,6 @@ class HomeStats {
   /// True when a scan is worth offering: there is work left to do.
   bool get hasPendingWork => pendingCount > 0;
 
-  /// Percentage of screenshots processed, rounded for display (`0..100`).
-  int get processedPercent => (processedRatio * 100).round();
-
   /// Spend per category as a fraction of the all-time total (`0..1`).
   ///
   /// Unlike [categoryShares] (percentages for labels) this is the raw ratio

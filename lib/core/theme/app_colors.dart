@@ -138,24 +138,6 @@ class AppColors {
   static const categorySocial = Color(0xFF06B6D4);
   static const categoryOther = Color(0xFF64748B);
 
-  /// Every category color keyed by the canonical category name.
-  ///
-  /// Kept in sync with `CategorizationService.knownCategories`; screens use
-  /// this map so a new category only needs one entry here.
-  static const Map<String, Color> categoryColors = {
-    'OTP Screenshots': categoryOtp,
-    'UPI Receipts': categoryUpi,
-    'Travel Tickets': categoryTravel,
-    'Documents': categoryDocuments,
-    'Bills': categoryBills,
-    'Shopping': categoryShopping,
-    'Payments': categoryPayments,
-    'Social Media': categorySocial,
-    'Addresses': categoryAddress,
-    'Notes': categoryNotes,
-    'Other': categoryOther,
-  };
-
   /// Success tone for the active [brightness]. Widgets that paint success
   /// text or icons on a card must not use the dark-mode [success] directly:
   /// its bright green only clears AA on dark surfaces.
@@ -176,14 +158,6 @@ class AppColors {
     surface,
     card,
     elevated,
-  ];
-
-  /// The light-mode counterpart of [darkSurfaceStack].
-  static const List<Color> lightSurfaceStack = [
-    lightBackground,
-    lightSurface,
-    lightCard,
-    lightElevated,
   ];
 }
 

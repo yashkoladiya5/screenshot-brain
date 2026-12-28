@@ -18,18 +18,6 @@ class AppConstants {
   static const String dateFormat = 'dd MMM yyyy';
   static const String dateTimeFormat = 'dd MMM yyyy HH:mm';
 
-  /// Longest search query the debounced searchers will run.
-  ///
-  /// Longer input is almost always a paste accident; truncating keeps the
-  /// per-token AND matcher from scanning the whole table for nothing.
-  static const int maxSearchQueryLength = 120;
-
-  /// Upper bound for a single expense amount, in rupees.
-  ///
-  /// Guards against OCR reading a reference number as money: the extractor
-  /// already caps digit runs, and this is the second line of defence.
-  static const double maxExpenseAmount = 100000000;
-
   /// Allowed range for the automatic scan interval, in hours.
   static const int minScanIntervalHours = 1;
   static const int maxScanIntervalHours = 24 * 7;
