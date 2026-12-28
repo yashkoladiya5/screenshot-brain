@@ -54,8 +54,6 @@ class SbSignaturePadState extends State<SbSignaturePad> {
     widget.onCleared?.call();
   }
 
-  bool get hasSignature => _hasSignature;
-
   // Potential helper method for users to extract image
   // Future<ui.Image> toImage() async { ... }
 

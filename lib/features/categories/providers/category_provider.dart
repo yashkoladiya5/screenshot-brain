@@ -164,14 +164,6 @@ int largestBucketCount(Map<String, int> counts) {
   return largest;
 }
 
-/// 0..1 bar length for [category] relative to the largest bucket; 0 when the
-/// library is empty so charts never divide by zero.
-double categoryBarRatio(Map<String, int> counts, String category) {
-  final largest = largestBucketCount(counts);
-  if (largest <= 0) return 0;
-  return (countOf(counts, category) / largest).clamp(0.0, 1.0);
-}
-
 /// A `label`/`count` pair list for the category grid, most-filled first and
 /// with zero-count buckets dropped. Unknown buckets are folded under `Other`
 /// and their counts summed, matching [displayCategoryOf].
@@ -208,36 +200,6 @@ String? topCategory(Map<String, int> counts) {
 /// Number of buckets that contain at least one screenshot.
 int occupiedCategoryCount(Map<String, int> counts) =>
     counts.values.where((value) => value > 0).length;
-
-/// Percentage of the library in [category], rounded for display (`0..100`).
-int categoryPercent(Map<String, int> counts, String category) =>
-    (categoryShare(counts, category) * 100).round();
-
-/// The [limit] fullest buckets, highest count first.
-///
-/// Used by the categories screen summary so it can show a short "top
-/// categories" strip without re-sorting the whole map in the widget.
-List<MapEntry<String, int>> topCategoriesByCount(
-  Map<String, int> counts, {
-  int limit = 3,
-}) {
-  if (limit <= 0) return const <MapEntry<String, int>>[];
-  final entries = counts.entries.where((entry) => entry.value > 0).toList()
-    ..sort((a, b) {
-      final byCount = b.value.compareTo(a.value);
-      // Stable alphabetical tie-break: equal counts must not reorder
-      // between rebuilds depending on map insertion order.
-      return byCount != 0 ? byCount : a.key.compareTo(b.key);
-    });
-  return entries.take(limit).toList(growable: false);
-}
-
-/// True when every screenshot lives in a single bucket.
-///
-/// The categories screen uses this to skip the share bars, which carry no
-/// information when one bucket holds 100% of the library.
-bool hasSingleCategory(Map<String, int> counts) =>
-    occupiedCategoryCount(counts) == 1;
 
 /// When true, the categories screen lists buckets alphabetically instead of
 /// by usage count. Session-scoped: it is a view preference, not app config.

@@ -133,10 +133,6 @@ class HomeStats {
     };
   }
 
-  /// The processed count as a 0..100 integer, for compact ring labels.
-  /// Alias of [processedPercent] kept for callers that read the longer name.
-  int get processedPercentage => processedPercent;
-
   /// Average spend per category in [expensesByCategory]; 0 when empty.
   ///
   /// Guards a non-finite total like [averageExpense] does: a corrupted legacy

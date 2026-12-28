@@ -587,8 +587,4 @@ extension ScannedAssetBatch on Iterable<ScannedAsset> {
 /// Time-window helpers for the scanner's "since last scan" gate, kept pure
 /// so the window math is testable without photo_manager.
 extension ScannerWindowMath on DateTime {
-  /// The same boundary rounded back to midnight, so a scan started mid-day
-  /// still re-reads the whole day's captures.
-  DateTime get dayFloor => DateTime(year, month, day);
-
 }

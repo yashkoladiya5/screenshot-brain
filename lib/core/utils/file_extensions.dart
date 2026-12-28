@@ -83,22 +83,6 @@ extension ScreenshotPathExtensions on String {
   bool get isAllowedImageExtension =>
       kAllowedImageExtensions.contains(fileExtension);
 
-  /// File name without directories, or '' for an empty path.
-  String get baseFileName {
-    final base = split('/').last.split(r'\').last;
-    return base == '.' || base == '..' ? '' : base;
-  }
-
-  /// Directory portion of the path, or '' when there is none.
-  ///
-  /// Handles both separators so a Windows path pasted from a log still
-  /// resolves: `a/b/c.png` -> `a/b`, `C:\tmp\x.png` -> `C:\tmp`, `x.png` -> ''.
-  String get parentDirectory {
-    final normalized = replaceAll(r'\', '/');
-    final slash = normalized.lastIndexOf('/');
-    return slash <= 0 ? '' : normalized.substring(0, slash);
-  }
-
   /// Makes a path-derived string safe to use as a local file name.
   /// Proven against traversal and separator tricks:
   /// * `../../../etc/passwd` -> `passwd`
