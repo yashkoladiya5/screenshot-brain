@@ -52,7 +52,7 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
     });
   }
 
-  void _onPanUpdate(DragUpdateDetails details, double width) {
+  void _onPanUpdate(DragUpdateDetails details) {
     setState(() {
       // We only allow dragging from right to left for the next page, or left to right for prev page
       _dragOffset -= details.delta.dx;
@@ -172,7 +172,7 @@ class _SbLiquidSwipeState extends State<SbLiquidSwipe> with SingleTickerProvider
 
         return GestureDetector(
           onPanStart: _onPanStart,
-          onPanUpdate: (details) => _onPanUpdate(details, width),
+          onPanUpdate: _onPanUpdate,
           onPanEnd: (details) => _onPanEnd(details, width),
           child: Stack(
             children: [

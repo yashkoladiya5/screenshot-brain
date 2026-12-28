@@ -118,7 +118,7 @@ class _SbExpandingFabState extends State<SbExpandingFab>
             ),
           ),
 
-        ..._buildExpandingActionButtons(theme, colorScheme, distance),
+        ..._buildExpandingActionButtons(colorScheme, distance),
         _buildTapToOpenFab(bg, fg, reduceMotion),
       ],
     );
@@ -149,7 +149,6 @@ class _SbExpandingFabState extends State<SbExpandingFab>
   }
 
   List<Widget> _buildExpandingActionButtons(
-    ThemeData theme,
     ColorScheme colorScheme,
     double distance,
   ) {

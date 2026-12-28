@@ -144,7 +144,7 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
               ),
 
               // Thumb
-              _buildThumb(size, active, radius, strokeWidth),
+              _buildThumb(active, radius, strokeWidth),
 
               // Child (usually text showing percentage)
               if (widget.child != null) widget.child!,
@@ -156,7 +156,6 @@ class _SbCircularSliderState extends State<SbCircularSlider> {
   }
 
   Widget _buildThumb(
-    double size,
     Color activeColor,
     double radius,
     double strokeWidth,

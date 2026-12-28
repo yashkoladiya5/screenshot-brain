@@ -417,7 +417,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             if (categories.length > 1)
               _buildCategoryFilters(
                 theme,
-                sb,
                 categories,
                 selected,
                 categoryCounts,
@@ -548,7 +547,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _buildCategoryFilters(
     ThemeData theme,
-    ScreenshotBrainThemeExtension sb,
     List<String> categories,
     String? selected,
     Map<String, int> counts,
