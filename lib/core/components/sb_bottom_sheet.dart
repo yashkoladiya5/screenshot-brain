@@ -20,7 +20,7 @@ class SbBottomSheet {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return showModalBottomSheet<T>(
+    final sheet = showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
       useRootNavigator: useRootNavigator,
@@ -135,5 +135,11 @@ class SbBottomSheet {
         );
       },
     );
+
+    // The parameter was accepted but never called, so a caller relying on
+    // "refresh after the sheet closes" never heard back. Fire it on every
+    // path that closes the sheet (pop, drag-dismiss, barrier tap).
+    if (onClosed == null) return sheet;
+    return sheet.whenComplete(onClosed.call);
   }
 }
