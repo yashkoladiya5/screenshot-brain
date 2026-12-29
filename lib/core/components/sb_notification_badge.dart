@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A notification badge overlaid on [child]: a pill with the unread count
+/// that pops (scale 1.0 → 1.3 → 1.0) whenever the count increases.
+///
+/// Counts above 99 render as "99+"; a negative count is treated as `0`, and
+/// the badge is hidden at zero unless [showZero] is true. The badge is
+/// announced to screen readers as a live region ("1 notification" /
+/// "N notifications"). A non-finite [offset] component falls back to the
+/// anchored corner instead of asserting inside the layout, and the pop
+/// animation is skipped under reduced motion.
 class SbNotificationBadge extends StatefulWidget {
+  /// The widget the badge overlays (icon, avatar, ...).
   final Widget child;
+
+  /// The unread count to display.
   final int count;
+
+  /// The badge's fill color; defaults to `colorScheme.error`.
   final Color? badgeColor;
+
+  /// The count's text color; defaults to `colorScheme.onError`.
   final Color? textColor;
+
+  /// Whether to show the badge when the count is zero; defaults to false.
   final bool showZero;
+
+  /// The badge's position relative to the child's top-right corner;
+  /// defaults to `Offset(6, -6)`.
   final Offset offset;
 
   const SbNotificationBadge({

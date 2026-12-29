@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 
+/// An iOS-style segmented control: a rounded track with equal-width
+/// segments and a white thumb that slides between them (250 ms, instant
+/// under reduced motion) when a segment is tapped.
+///
+/// Tapping the already-selected segment is a no-op (no callback, no
+/// animation). [initialIndex] is clamped into `0..segments.length - 1` and
+/// re-clamped when the segment list shrinks; an empty list renders an inert
+/// zero-width thumb instead of dividing by zero.
 class SbSlidingSegmentedControl extends StatefulWidget {
+  /// The segment labels, left to right.
   final List<String> segments;
+
+  /// The index selected when the control is first built.
   final int initialIndex;
+
+  /// Called with the new index when a different segment is tapped.
   final ValueChanged<int> onValueChanged;
+
+  /// The control's height; defaults to `40`.
   final double height;
+
+  /// The control's width; defaults to filling the parent.
   final double width;
+
+  /// The track's background color; defaults to iOS light grey.
   final Color backgroundColor;
+
+  /// The sliding thumb's color; defaults to white.
   final Color thumbColor;
 
   const SbSlidingSegmentedControl({

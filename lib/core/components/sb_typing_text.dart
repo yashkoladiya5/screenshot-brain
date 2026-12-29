@@ -1,15 +1,41 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
+/// Text that types itself out one character at a time (by runes, so emoji
+/// are never split), with an optional blinking cursor and an
+/// [onCompleted] callback when the last character lands.
+///
+/// [typingSpeed] is the delay between characters and [cursorBlinkSpeed] the
+/// cursor's blink period; both are bumped to 1 ms when non-positive because
+/// timers and `repeat()` assert on zero-length durations. Under reduced
+/// motion the full text is shown at once and the cursor stops blinking —
+/// typing itself is motion.
 class SbTypingText extends StatefulWidget {
+  /// The full text to type out.
   final String text;
+
+  /// The typed text's style.
   final TextStyle? style;
+
+  /// The delay between characters; defaults to 50 ms.
   final Duration typingSpeed;
+
+  /// The cursor's blink period; defaults to 500 ms.
   final Duration cursorBlinkSpeed;
+
+  /// Whether to show the blinking cursor; defaults to true.
   final bool showCursor;
+
+  /// The cursor glyph; defaults to `|`.
   final String cursorChar;
+
+  /// The cursor's color; defaults to `colorScheme.primary`.
   final Color? cursorColor;
+
+  /// Called once when typing finishes.
   final VoidCallback? onCompleted;
+
+  /// The text's alignment; defaults to start.
   final TextAlign? textAlign;
 
   const SbTypingText(
