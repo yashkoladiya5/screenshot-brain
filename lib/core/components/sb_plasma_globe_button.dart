@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A plasma-globe button: a glass sphere with five fractal lightning bolts
+/// that wander from a central electrode to the inner glass edge. While the
+/// user presses or drags on the globe, every bolt snaps toward the finger
+/// with high-frequency jitter and a bright impact spot; releasing lets them
+/// wander again.
+///
+/// The animation loops on a 2 s controller and parks at a still frame under
+/// reduced motion. A non-positive or non-finite [size] falls back to the
+/// default 150 px (finite values are clamped to `8..2000`).
 class SbPlasmaGlobeButton extends StatefulWidget {
+  /// Called when the globe is tapped.
   final VoidCallback onTap;
+
+  /// The globe's diameter; defaults to `150`.
   final double size;
+
+  /// The bolts', core glow's and outer shadow's color; defaults to a
+  /// purple/pink plasma tone.
   final Color plasmaColor;
+
+  /// Optional overlay centered in the globe, e.g. a label.
   final Widget? child;
 
   const SbPlasmaGlobeButton({

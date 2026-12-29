@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A button that fires a burst of [pieceCount] confetti rectangles with
+/// simple physics — random spread, upward launch, gravity, spin and a fade
+/// out — while the button itself gives a short scale "pop".
+///
+/// [onPressed] always fires first, so the action is reported even when the
+/// burst is skipped: under reduced motion, or when the (clamped) piece count
+/// is zero. The piece count is clamped to `0..400` so a negative value can
+/// never throw before the action runs.
 class SbPhysicsConfettiButton extends StatefulWidget {
+  /// The button's content, which pops during the burst.
   final Widget child;
+
+  /// Called on every tap, before the confetti burst.
   final VoidCallback onPressed;
+
+  /// How many confetti pieces to launch; defaults to `50`, clamped to
+  /// `0..400`.
   final int pieceCount;
 
   /// Screen-reader label for the button.

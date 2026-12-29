@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A 3D tilt card: the whole card rotates in perspective away from the
+/// pointer (mouse hover or drag), while a foreground layer shifts with the
+/// tilt to read as floating above the flat [background] layer.
+///
+/// On pointer exit the tilt eases back to flat with an overshoot curve;
+/// under reduced motion the card simply stays flat. [width], [height] and
+/// [maxTilt] are sanitized: non-finite or non-positive dimensions collapse
+/// to zero (and pointer input is ignored on a zero-sized card), and
+/// non-finite [maxTilt] is treated as zero.
 class SbTiltParallaxCard extends StatefulWidget {
+  /// The flat layer sitting on the card's face.
   final Widget background;
+
+  /// The layer that shifts with the tilt to create depth.
   final Widget foreground;
+
+  /// The card's width; defaults to `300`.
   final double width;
+
+  /// The card's height; defaults to `400`.
   final double height;
+
+  /// The maximum rotation in radians at the card's edges; defaults to
+  /// `0.2` and is clamped to `±pi/2`.
   final double maxTilt;
 
   const SbTiltParallaxCard({
