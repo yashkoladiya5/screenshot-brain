@@ -20,6 +20,8 @@ import 'package:screenshot_brain/core/components/sb_flip_card.dart';
 import 'package:screenshot_brain/core/components/sb_gooey_button.dart';
 import 'package:screenshot_brain/core/components/sb_glitch_text.dart';
 import 'package:screenshot_brain/core/components/sb_interactive_black_hole.dart';
+import 'package:screenshot_brain/core/components/sb_interactive_fluid_mesh.dart';
+import 'package:screenshot_brain/core/components/sb_interactive_magnetic_particles.dart';
 import 'package:screenshot_brain/core/components/sb_interactive_card_stack.dart';
 import 'package:screenshot_brain/core/components/sb_liquid_fill_button.dart';
 import 'package:screenshot_brain/core/components/sb_like_button.dart';
@@ -589,6 +591,36 @@ void main() {
             cards: const [Card(child: Text('a')), Card(child: Text('b'))],
             cardWidth: -5,
             cardHeight: -5,
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbInteractiveFluidMesh degenerate grid dimensions',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SizedBox(
+            width: 200,
+            height: 200,
+            child: SbInteractiveFluidMesh(columns: 1, rows: 0),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SbInteractiveMagneticParticles negative count',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SizedBox(
+            width: 200,
+            height: 200,
+            child: SbInteractiveMagneticParticles(count: -5),
           ),
         ),
       );

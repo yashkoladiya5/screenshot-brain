@@ -28,6 +28,12 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
   bool _reduceMotion = false;
   late List<List<_MeshNode>> _grid;
 
+  // Grid dimensions sanitised: List.generate throws a RangeError on a
+  // negative count and the interpolation divides by (count - 1), so 1
+  // produced 0/0 NaN coordinates.
+  int get _cols => widget.columns.clamp(2, 200);
+  int get _rows => widget.rows.clamp(2, 200);
+
   /// True once the first layout pass has built the node grid. Physics ticks
   /// can arrive before then (the controller starts in didChangeDependencies),
   /// and touching a `late` grid there threw a LateError.
@@ -60,10 +66,10 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
   }
 
   void _initGrid(Size size) {
-    _grid = List.generate(widget.columns, (col) {
-      return List.generate(widget.rows, (row) {
-        final double x = (col / (widget.columns - 1)) * size.width;
-        final double y = (row / (widget.rows - 1)) * size.height;
+    _grid = List.generate(_cols, (col) {
+      return List.generate(_rows, (row) {
+        final double x = (col / (_cols - 1)) * size.width;
+        final double y = (row / (_rows - 1)) * size.height;
         return _MeshNode(
           baseX: x,
           baseY: y,
@@ -79,8 +85,8 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
   void _updatePhysics() {
     if (!mounted || !_gridReady) return;
     setState(() {
-      for (int col = 0; col < widget.columns; col++) {
-        for (int row = 0; row < widget.rows; row++) {
+      for (int col = 0; col < _cols; col++) {
+        for (int row = 0; row < _rows; row++) {
           final node = _grid[col][row];
           
           // 1. Touch repulsion physics
@@ -169,8 +175,8 @@ class _SbInteractiveFluidMeshState extends State<SbInteractiveFluidMesh> with Si
             child: CustomPaint(
               painter: _FluidMeshPainter(
                 grid: _grid,
-                columns: widget.columns,
-                rows: widget.rows,
+                columns: _cols,
+                rows: _rows,
                 nodeColor: widget.nodeColor,
                 meshColor: widget.meshColor,
               ),

@@ -52,7 +52,9 @@ class _SbInteractiveMagneticParticlesState extends State<SbInteractiveMagneticPa
     if (_particles.isNotEmpty) return;
     
     final math.Random random = math.Random();
-    _particles = List.generate(widget.count, (index) {
+    // List.generate throws a RangeError on a negative count.
+    final count = widget.count < 0 ? 0 : widget.count;
+    _particles = List.generate(count, (index) {
       final double x = random.nextDouble() * size.width;
       final double y = random.nextDouble() * size.height;
       return _Particle(
