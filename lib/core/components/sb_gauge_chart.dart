@@ -1,12 +1,35 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A half-circle gauge: an inactive track with an active arc swept from the
+/// left, and the percentage (plus an optional [label]) printed in the
+/// center.
+///
+/// The whole widget is announced to screen readers as "label: N%" (or just
+/// "N%" without a label), with the painted center text excluded so the
+/// value is not announced twice. [value] is clamped to `0..1` (non-finite
+/// falls back to `0`), [strokeWidth] is clamped to the gauge's radius, and
+/// a non-finite or non-positive [size] collapses the gauge.
 class SbGaugeChart extends StatelessWidget {
-  final double value; // 0.0 to 1.0
+  /// The gauge's reading in `0.0..1.0`.
+  final double value;
+
+  /// The gauge's full-circle width; the box is `size` wide and
+  /// `size / 2 + strokeWidth` tall. Defaults to `200`.
   final double size;
+
+  /// The track's stroke width; defaults to `20` and is clamped to at most
+  /// half the gauge's width.
   final double strokeWidth;
+
+  /// The active arc's color; defaults to `colorScheme.primary`.
   final Color? activeColor;
+
+  /// The inactive track's color; defaults to
+  /// `colorScheme.surfaceContainerHighest`.
   final Color? backgroundColor;
+
+  /// Optional caption printed under the percentage.
   final String? label;
 
   const SbGaugeChart({

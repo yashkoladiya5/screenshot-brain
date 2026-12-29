@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A stack of swipeable cards (Tinder-style): the top card tilts as it is
+/// dragged and flies off screen — or snaps back elastically — once the drag
+/// passes 30% of the screen width or a fast flick (800 px/s) commits it.
+///
+/// Each committed swipe reports the card's index and [SwipeDirection] via
+/// [onSwiped] and advances the stack; when the last card leaves,
+/// [onStackEmpty] fires and an "All caught up!" placeholder replaces the
+/// stack. The stack is announced as "Card N of M. Swipe left or right."
+/// Under reduced motion swipes and snap-backs settle instantly with the
+/// same callbacks and bookkeeping.
 class SbSwipeableCards extends StatefulWidget {
+  /// The cards to stack, bottom to top.
   final List<Widget> cards;
+
+  /// Called with the swiped card's index and direction when a swipe
+  /// commits.
   final Function(int, SwipeDirection)? onSwiped;
+
+  /// Called once the last card has been swiped away.
   final VoidCallback? onStackEmpty;
 
   const SbSwipeableCards({
@@ -17,7 +33,14 @@ class SbSwipeableCards extends StatefulWidget {
   State<SbSwipeableCards> createState() => _SbSwipeableCardsState();
 }
 
-enum SwipeDirection { left, right }
+/// The horizontal direction a card was swiped.
+enum SwipeDirection {
+  /// Swiped toward the left edge.
+  left,
+
+  /// Swiped toward the right edge.
+  right,
+}
 
 class _SbSwipeableCardsState extends State<SbSwipeableCards>
     with SingleTickerProviderStateMixin {

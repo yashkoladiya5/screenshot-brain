@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A tiny trend line: [data] is scaled to the widget's box and painted as a
+/// polyline with a fading gradient fill beneath it.
+///
+/// Non-finite samples are dropped before painting and from the semantics
+/// summary, which announces "Sparkline. v1.0, v2.5, ..." (one decimal per
+/// value) or just "Sparkline" when no finite samples remain. Fewer than two
+/// finite samples paints nothing; an empty [data] renders a shrink-wrapped
+/// box. A non-finite or non-positive [lineWidth] paints no stroke.
 class SbSparkline extends StatelessWidget {
+  /// The samples to plot, oldest first.
   final List<double> data;
+
+  /// The line and fill color; defaults to `colorScheme.primary`.
   final Color? color;
+
+  /// The line's stroke width; defaults to `2`.
   final double lineWidth;
 
   const SbSparkline({
