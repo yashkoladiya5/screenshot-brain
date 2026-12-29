@@ -1,9 +1,21 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// The small grab-handle pill shown at the top of a bottom sheet.
+///
+/// The pill is centered in a full-width row so it stays put regardless of
+/// the sheet's padding, and non-finite or non-positive [width]/[height]
+/// collapse to zero instead of asserting inside the container. Without a
+/// [semanticLabel] the handle is treated as decorative and excluded from
+/// the semantics tree.
 class SbBottomSheetHandle extends StatelessWidget {
+  /// The pill's width; defaults to `40`.
   final double width;
+
+  /// The pill's height; defaults to `4`.
   final double height;
+
+  /// The pill's color; defaults to 50% alpha `colorScheme.outlineVariant`.
   final Color? color;
 
   /// Outer padding around the pill; defaults to a small vertical inset.

@@ -1,11 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One entry of a [SbTimelineVertical]: a time, a title, an optional
+/// description and an optional icon.
 class SbTimelineEvent {
+  /// The time label shown in the left column (e.g. `14:32` or `Mar 5`).
   final String time;
+
+  /// The event's headline.
   final String title;
+
+  /// Optional supporting copy under the title.
   final String? description;
+
+  /// Optional icon painted inside the timeline dot; defaults to a plain
+  /// circle when null.
   final IconData? icon;
+
+  /// The dot's tint (border, icon and 10% fill); defaults to
+  /// `colorScheme.primary`.
   final Color? iconColor;
 
   const SbTimelineEvent({
@@ -17,7 +30,15 @@ class SbTimelineEvent {
   });
 }
 
+/// A vertical timeline: each [SbTimelineEvent] renders as a row with the
+/// time on the left, an icon dot joined to the next row by a connector
+/// line, and the title/description on the right.
+///
+/// The list is non-scrollable and shrinks to its content (embed it in an
+/// already scrollable parent), and each row is announced to screen readers
+/// as "time. title. description".
 class SbTimelineVertical extends StatelessWidget {
+  /// The events to render, top to bottom.
   final List<SbTimelineEvent> events;
 
   const SbTimelineVertical({super.key, required this.events});
