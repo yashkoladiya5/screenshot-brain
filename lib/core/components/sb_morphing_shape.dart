@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An organic blob that continuously morphs its outline: a filled shape
+/// clipped by a path whose radius wobbles with layered sine waves over a
+/// 4-second loop, scaled by [speedMultiplier].
+///
+/// An optional [child] is centered inside the blob. Under reduced motion
+/// the morph parks at its midpoint instead of looping. A non-positive or
+/// non-finite [size] falls back to the default `200`, and a zero or
+/// negative [speedMultiplier] is floored so the loop duration can never
+/// become infinite or throw.
 class SbMorphingShape extends StatefulWidget {
+  /// The blob's width and height; defaults to `200`.
   final double size;
+
+  /// The blob's fill color; defaults to `colorScheme.primaryContainer`.
   final Color? color;
+
+  /// How fast the morph loop runs; `1.0` is the default 4 s cycle, larger
+  /// values speed it up.
   final double speedMultiplier;
+
+  /// Optional content centered inside the blob.
   final Widget? child;
 
   const SbMorphingShape({

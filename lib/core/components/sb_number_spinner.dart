@@ -2,13 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A stepper input: a pill-shaped row with decrement/increment buttons
+/// flanking a digits-only text field.
+///
+/// Tapping a button moves the value by [step] (with a haptic tick only when
+/// the value actually changes), typing a number and submitting or blurring
+/// validates and clamps it into `min..max`, and unparseable input reverts to
+/// the last valid value. Both buttons are exposed to screen readers as
+/// enabled/disabled buttons with tap actions. Constructor asserts are
+/// re-derived at runtime (release builds strip them): inverted bounds are
+/// swapped, a non-positive [step] falls back to 1, and a non-finite or
+/// non-positive [width] collapses the row.
 class SbNumberSpinner extends StatefulWidget {
+  /// The value to start at, clamped into `min..max`; defaults to `0`.
   final int initialValue;
+
+  /// The lowest accepted value; defaults to `0`.
   final int min;
+
+  /// The highest accepted value; defaults to `100` and must be above [min].
   final int max;
+
+  /// How much each button tap moves the value; defaults to `1`.
   final int step;
+
+  /// Called with the new value whenever it changes (button tap, submit or
+  /// blur with a valid number).
   final ValueChanged<int> onChanged;
+
+  /// The row's width; defaults to `140`.
   final double width;
+
+  /// Icon color of the enabled buttons; defaults to `colorScheme.primary`.
   final Color? activeColor;
 
   const SbNumberSpinner({

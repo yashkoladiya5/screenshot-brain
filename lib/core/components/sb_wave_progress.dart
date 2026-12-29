@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A circular "water fill" progress indicator: a circle whose fill level
+/// tracks [progress] with an animated wave surface sloshing inside it.
+///
+/// The widget is announced to screen readers as "N% complete". [progress]
+/// is clamped to `0..1` (non-finite falls back to `0` — the constructor
+/// assert alone disappears in release builds) and a non-finite or
+/// non-positive [size] collapses the circle. Under reduced motion the wave
+/// freezes at its midpoint.
 class SbWaveProgress extends StatefulWidget {
+  /// The circle's width and height; defaults to `100`.
   final double size;
-  final double progress; // 0.0 to 1.0
+
+  /// The fill level in `0.0..1.0`.
+  final double progress;
+
+  /// The wave and border color; defaults to `colorScheme.primary`.
   final Color? color;
+
+  /// The empty circle's background; defaults to
+  /// `colorScheme.surfaceContainerHighest`.
   final Color? backgroundColor;
 
   const SbWaveProgress({
