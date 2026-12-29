@@ -1,12 +1,38 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A star-rating display that renders [rating] out of [maxRating] stars,
+/// including a half-star icon for fractional values.
+///
+/// When [onRatingChanged] is provided every star becomes a tappable
+/// `InkWell` that reports the 1-based star count, and each star is announced
+/// as a selected/not-selected button; otherwise the row is read-only and
+/// each star is labelled with its star count for screen readers.
+///
+/// Inputs are clamped at build time (asserts alone disappear in release
+/// builds): a negative [maxRating] renders nothing, a non-finite or
+/// out-of-range [rating] is clamped into `0..maxRating`, and [iconSize] is
+/// constrained to `8..200` so a bad value can never crash the `Icon`.
 class SbRating extends StatelessWidget {
+  /// The current rating, from `0` to [maxRating]; fractional values render a
+  /// half-star for the partially filled star.
   final double rating;
+
+  /// The total number of stars to render; must be non-negative.
   final int maxRating;
+
+  /// The size of each star icon; clamped to `8..200` at build time.
   final double iconSize;
+
+  /// Color of the filled portion of each star; defaults to `Colors.amber`.
   final Color? activeColor;
+
+  /// Color of the empty star outlines; defaults to
+  /// `colorScheme.surfaceContainerHighest`.
   final Color? inactiveColor;
+
+  /// Called with the 1-based star count when a star is tapped. When null the
+  /// rating is display-only and no tap handlers are attached.
   final ValueChanged<int>? onRatingChanged;
 
   const SbRating({

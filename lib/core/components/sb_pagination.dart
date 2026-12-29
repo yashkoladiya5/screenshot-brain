@@ -2,9 +2,22 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import 'sb_icon_button.dart';
 
+/// A compact prev/next pager: two chevron buttons flanking a "Page X of Y"
+/// label, with the label exposed to screen readers as a live region so page
+/// changes are announced.
+///
+/// The edge button is disabled (and announced as disabled) when there is no
+/// page to move to. Invalid inputs are clamped at build time — asserts alone
+/// disappear in release builds — so [currentPage] can never fall outside
+/// `1..totalPages` and a [totalPages] below 1 is treated as a single page.
 class SbPagination extends StatelessWidget {
+  /// The page currently shown, 1-based and within `1..totalPages`.
   final int currentPage;
+
+  /// The total number of pages; must be at least 1.
   final int totalPages;
+
+  /// Called with the new 1-based page number when a chevron is tapped.
   final ValueChanged<int> onPageChanged;
 
   const SbPagination({

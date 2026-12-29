@@ -1,11 +1,38 @@
 import 'package:flutter/material.dart';
 import '../theme/theme_extensions.dart';
 
-enum SbStatusDotState { online, offline, away, busy }
+/// Presence states represented by [SbStatusDot].
+enum SbStatusDotState {
+  /// Reachable and active; painted with the success color and a soft glow.
+  online,
 
+  /// Not connected; painted with a muted outline color and no glow.
+  offline,
+
+  /// Present but idle; painted with the warning color.
+  away,
+
+  /// Occupied or unavailable; painted with the error color.
+  busy,
+}
+
+/// A small colored circle indicating a presence [state], with an optional
+/// border that matches the scaffold background so the dot reads cleanly on
+/// top of avatars or list tiles.
+///
+/// The color animates over 300 ms when [state] changes (instantly when the
+/// platform requests reduced motion), the whole dot is exposed to
+/// screen readers with the state name as its label, and a negative [size]
+/// is treated as `0` rather than crashing the layout.
 class SbStatusDot extends StatelessWidget {
+  /// The presence state that decides the dot's color.
   final SbStatusDotState state;
+
+  /// The diameter of the dot in logical pixels; defaults to `12`.
   final double size;
+
+  /// Whether to paint a border ring in the scaffold background color, which
+  /// separates the dot from the content behind it.
   final bool showBorder;
 
   const SbStatusDot({
