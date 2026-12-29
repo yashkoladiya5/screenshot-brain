@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 class SbAnimatedHamburger extends StatefulWidget {
   final bool isOpen;
@@ -14,7 +15,7 @@ class SbAnimatedHamburger extends StatefulWidget {
     required this.onPressed,
     this.color = Colors.black87,
     this.size = 24.0,
-    this.duration = const Duration(milliseconds: 300),
+    this.duration = SBAnimations.slow,
   });
 
   @override

@@ -48,7 +48,7 @@ class _SbAnimatedToggleState extends State<SbAnimatedToggle>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
+      duration: SBAnimations.slow,
     );
 
     _alignmentAnimation = AlignmentTween(

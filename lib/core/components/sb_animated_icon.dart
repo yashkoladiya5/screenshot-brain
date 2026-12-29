@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design/tokens.dart';
 
 /// An [Icon] that pops — scales back in via an [AnimatedSwitcher] with an
 /// overshoot curve — whenever [isSelected] flips, e.g. to acknowledge a
@@ -39,7 +40,7 @@ class SbAnimatedIcon extends StatelessWidget {
     required this.isSelected,
     this.color,
     this.size,
-    this.duration = const Duration(milliseconds: 300),
+    this.duration = SBAnimations.slow,
     this.curve = Curves.easeInOutBack,
     this.semanticLabel,
   });
