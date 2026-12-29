@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 
+/// Text with a shimmering highlight band that sweeps across it on a loop,
+/// typically used as a loading placeholder for a label whose content is not
+/// known yet.
+///
+/// The sweep is a [ShaderMask] over a moving linear gradient; under reduced
+/// motion the controller parks at the midpoint so the text stays still but
+/// still readable. A non-positive [duration] is bumped to 1 ms because
+/// `repeat()` asserts on zero-length durations.
 class SbShimmerText extends StatefulWidget {
+  /// The text to render and shimmer.
   final String text;
+
+  /// The text's style; the shimmer tints whatever the text paints.
   final TextStyle? style;
+
+  /// The gradient's base color; defaults to `Colors.grey`.
   final Color baseColor;
+
+  /// The moving highlight's color; defaults to `Colors.white`.
   final Color highlightColor;
+
+  /// One sweep cycle's length; defaults to 1500 ms.
   final Duration duration;
 
   /// Optional screen-reader label; the text is announced when omitted.

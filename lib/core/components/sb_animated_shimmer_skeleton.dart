@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 
+/// A rectangular (or [circle]) placeholder block with a diagonal shimmer
+/// gradient sweeping across it, used to skeleton-load content before its
+/// real size and shape are known.
+///
+/// Under reduced motion the sweep parks at the midpoint instead of looping,
+/// and a non-positive [duration] is bumped to 1 ms because `repeat()`
+/// asserts on zero-length durations. Non-finite or non-positive [width] and
+/// [height] collapse the block to zero.
 class SbAnimatedShimmerSkeleton extends StatefulWidget {
+  /// The block's width; non-finite or non-positive values collapse it to
+  /// zero width.
   final double width;
+
+  /// The block's height; also drives the corner radius when [circle] is
+  /// false and the diameter when it is true.
   final double height;
+
+  /// The block's corner radius; defaults to 8. Ignored when [circle] is
+  /// true.
   final BorderRadius? borderRadius;
+
+  /// The gradient's base color; defaults to light grey.
   final Color baseColor;
+
+  /// The moving highlight's color; defaults to near-white.
   final Color highlightColor;
+
+  /// One sweep cycle's length; defaults to 1500 ms.
   final Duration duration;
 
   /// Renders a circle (avatar placeholder) instead of a rounded rectangle.

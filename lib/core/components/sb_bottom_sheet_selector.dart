@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One selectable row of a [SbBottomSheetSelector]: a [label] carrying a
+/// value of type [T], with an optional leading [icon] and [subtitle].
 class SbBottomSheetOption<T> {
+  /// The row's primary text.
   final String label;
+
+  /// The value reported when the row is chosen.
   final T value;
+
+  /// Optional leading icon, tinted with the primary color when selected.
   final IconData? icon;
+
+  /// Optional secondary line under the label; ignored when blank.
   final String? subtitle;
 
   const SbBottomSheetOption({
@@ -15,10 +24,27 @@ class SbBottomSheetOption<T> {
   });
 }
 
+/// A modal-style bottom sheet body for choosing one of several typed
+/// [options]: a drag handle, a bold title with a close button, a divider,
+/// and a list of tiles where the selected option is highlighted with a
+/// check icon.
+///
+/// The sheet is capped at 70% of the screen height and its list scrolls
+/// within that; text scale factors are clamped so large system fonts cannot
+/// overflow the rows. Use [show] to present it as a modal and receive the
+/// chosen value.
 class SbBottomSheetSelector<T> extends StatelessWidget {
+  /// The sheet's title, announced to screen readers as a header.
   final String title;
+
+  /// The selectable rows, in display order.
   final List<SbBottomSheetOption<T>> options;
+
+  /// The value of the option to highlight as selected; may be null when
+  /// nothing is selected yet.
   final T? selectedValue;
+
+  /// Called with the chosen option's value when a row is tapped.
   final ValueChanged<T> onSelected;
 
   /// Copy shown when [options] is empty instead of a blank sheet body.
@@ -37,6 +63,9 @@ class SbBottomSheetSelector<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
+  /// Presents this selector as a transparent-background modal bottom sheet
+  /// and completes with the chosen value, or null when dismissed without
+  /// choosing.
   static Future<T?> show<T>({
     required BuildContext context,
     required String title,
