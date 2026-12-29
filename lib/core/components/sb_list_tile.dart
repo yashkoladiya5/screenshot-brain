@@ -140,8 +140,3 @@ class SbListTile extends StatelessWidget {
     );
   }
 }
-
-/// Convenience constructors for the common tile variants, so callers do not
-/// repeat the same leading-icon and caption wiring.
-extension SbListTileVariants on SbListTile {
-}

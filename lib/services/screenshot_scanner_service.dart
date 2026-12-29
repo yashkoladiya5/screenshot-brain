@@ -583,8 +583,3 @@ extension ScannedAssetBatch on Iterable<ScannedAsset> {
       if (asset.isNewerThan(since)) asset,
   ];
 }
-
-/// Time-window helpers for the scanner's "since last scan" gate, kept pure
-/// so the window math is testable without photo_manager.
-extension ScannerWindowMath on DateTime {
-}
