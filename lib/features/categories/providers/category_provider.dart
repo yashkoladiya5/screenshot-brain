@@ -150,20 +150,6 @@ String displayCategoryOf(String? storedCategory) {
   return isCanonicalCategory(bucket) ? bucket : kUncategorizedBucket;
 }
 
-/// The number of screenshots in [category], defaulting to 0 for a bucket
-/// that is not in [counts] yet.
-int countOf(Map<String, int> counts, String category) => counts[category] ?? 0;
-
-/// The largest bucket's count, or 0 for an empty library. Bars scale against
-/// this so the biggest category always renders full-width.
-int largestBucketCount(Map<String, int> counts) {
-  var largest = 0;
-  for (final value in counts.values) {
-    if (value > largest) largest = value;
-  }
-  return largest;
-}
-
 /// A `label`/`count` pair list for the category grid, most-filled first and
 /// with zero-count buckets dropped. Unknown buckets are folded under `Other`
 /// and their counts summed, matching [displayCategoryOf].
@@ -196,10 +182,6 @@ String? topCategory(Map<String, int> counts) {
   }
   return best;
 }
-
-/// Number of buckets that contain at least one screenshot.
-int occupiedCategoryCount(Map<String, int> counts) =>
-    counts.values.where((value) => value > 0).length;
 
 /// When true, the categories screen lists buckets alphabetically instead of
 /// by usage count. Session-scoped: it is a view preference, not app config.

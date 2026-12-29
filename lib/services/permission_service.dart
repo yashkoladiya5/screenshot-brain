@@ -83,8 +83,6 @@ class GalleryPermissionResult {
 }
 
 class PermissionService {
-  static final _log = <String>[];
-  static const int _maxLogEntries = 200;
 
   /// Gallery permissions only exist on Android and iOS. Desktop and web read
   /// files directly, and touching `Platform` there throws; every entry point
@@ -94,14 +92,7 @@ class PermissionService {
 
   static void _debug(String msg) {
     debugPrint('[PermissionService] $msg');
-    _log.add(msg);
-    // Bound memory: drop oldest entries beyond the cap.
-    if (_log.length > _maxLogEntries) {
-      _log.removeRange(0, _log.length - _maxLogEntries);
-    }
   }
-
-  static List<String> get logs => List.unmodifiable(_log);
 
   /// Pure mapping from a permission_handler status (plus platform context)
   /// onto the app-level state machine. No plugin calls — unit-testable.

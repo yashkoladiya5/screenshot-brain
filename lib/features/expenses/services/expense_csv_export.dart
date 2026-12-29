@@ -110,15 +110,6 @@ String expenseCsvSearchFileName(DateTime now, String query) {
   return 'expenses-$safe-${_isoDate(now)}.csv';
 }
 
-/// True when [expense] falls inside [month] (same `expenseDate ?? createdAt`
-/// fallback the row builder uses). Shared by the monthly export and the
-/// combined month+category filter so the two can never disagree about which
-/// rows a month window contains.
-bool _isInMonth(ExpenseItem expense, DateTime month) {
-  final date = expense.expenseDate ?? expense.createdAt;
-  return date.year == month.year && date.month == month.month;
-}
-
 /// Builds a CSV document containing only expenses dated in [month].
 ///
 
@@ -141,29 +132,7 @@ double expenseCsvTotal(Iterable<ExpenseItem> expenses) {
 /// Number of rows [buildExpenseCsv] would emit, excluding the header.
 int expenseCsvRowCount(Iterable<ExpenseItem> expenses) => expenses.length;
 
-/// A filtered export request for the dashboard's "Export" action.
-///
-/// Combines an optional [month] window with an optional [category] so a user
-/// can export "Food in October" without pre-filtering the list themselves.
-/// Both filters compose; a null filter means "everything".
-String buildExpenseCsvFiltered(
-  Iterable<ExpenseItem> expenses, {
-  DateTime? month,
-  String? category,
-}) {
-  final wantedCategory = category?.trim().toLowerCase();
-  final filtered = expenses.where((expense) {
-    if (month != null && !_isInMonth(expense, month)) return false;
-    if (wantedCategory != null && wantedCategory.isNotEmpty) {
-      final stored = (expense.category ?? '').trim().toLowerCase();
-      if (stored != wantedCategory) return false;
-    }
-    return true;
-  });
-  return buildExpenseCsv(filtered);
-}
-
-/// A descriptive file name matching [buildExpenseCsvFiltered]:
+/// A descriptive file name for a filtered export:
 /// `expenses-food-2026-11.csv` with both filters, `expenses-2026-11.csv`
 /// with only a month, `expenses-food.csv` with only a category.
 String expenseCsvFilteredFileName({DateTime? month, String? category}) {
