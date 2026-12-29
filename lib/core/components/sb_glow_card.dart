@@ -2,12 +2,38 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A card with a continuously rotating sweep-gradient border glow around
+/// [glowColor], plus an interactive radial glow that follows the mouse
+/// cursor while hovering.
+///
+/// The ambient border animation is paused when the platform requests
+/// reduced motion. Dimension inputs are sanitized at build time instead of
+/// crashing the layout: a non-finite [width] expands to fill the parent, a
+/// negative or non-finite [height] collapses to zero, and a negative or
+/// non-finite [borderRadius] squares the corners.
 class SbGlowCard extends StatefulWidget {
+  /// The card's content, layered above the glows.
   final Widget child;
+
+  /// The card's width; defaults to filling the parent. A non-finite width
+  /// (e.g. NaN) is treated as infinite, a negative finite width collapses
+  /// the card to zero width.
   final double width;
+
+  /// The card's height; defaults to `200`. Non-positive or non-finite
+  /// values collapse the card to zero height.
   final double height;
+
+  /// The solid fill painted behind the content; defaults to near-black.
   final Color baseColor;
+
+  /// The glow color used by the rotating border and the hover spotlight;
+  /// defaults to `Colors.cyanAccent`.
   final Color glowColor;
+
+  /// The corner radius of the card; the glow border is drawn 2 px larger so
+  /// the edge stays visible. Non-positive or non-finite values square the
+  /// corners.
   final double borderRadius;
 
   const SbGlowCard({

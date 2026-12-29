@@ -2,14 +2,42 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 import '../design/tokens.dart';
 
+/// A pill-shaped tab bar with a frosted-glass [BackdropFilter] background
+/// and a sliding indicator that animates between tabs (instantly under
+/// reduced motion).
+///
+/// Tab labels are measured after the first frame so the indicator can track
+/// text width; each tab is exposed to screen readers as a selected button.
+/// [selectedIndex] is clamped into `0..tabs.length - 1` at build time and an
+/// empty [tabs] list renders nothing selected, even though the constructor
+/// asserts non-empty (asserts disappear in release builds).
 class SbFrostedGlassTabBar extends StatefulWidget {
+  /// The tab labels, rendered left to right.
   final List<String> tabs;
+
+  /// The index of the selected tab.
   final int selectedIndex;
+
+  /// Called with the new index when a tab is tapped.
   final ValueChanged<int> onTabChanged;
+
+  /// The bar's height; defaults to `60`. Non-positive or non-finite values
+  /// collapse the bar to zero height.
   final double height;
+
+  /// The Gaussian blur strength applied to the background; defaults to
+  /// `15`. Non-positive or non-finite values disable the blur.
   final double blurSigma;
+
+  /// Text color of the selected tab; defaults to `colorScheme.onSurface`.
   final Color? activeTabColor;
+
+  /// Text color of unselected tabs; defaults to 50% alpha
+  /// `colorScheme.onSurface`.
   final Color? inactiveTabColor;
+
+  /// Color of the sliding indicator; defaults to 60% alpha
+  /// `colorScheme.surfaceContainerHighest`.
   final Color? indicatorColor;
 
   const SbFrostedGlassTabBar({

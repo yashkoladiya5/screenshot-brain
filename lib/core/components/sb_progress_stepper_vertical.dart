@@ -2,11 +2,25 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../theme/theme_extensions.dart';
 
+/// One row of a [SbProgressStepperVertical]: a node, a title, an optional
+/// subtitle, and optional expanded content shown only while the step is
+/// [isActive].
 class SbProgressStep {
+  /// The step's headline; limited to two lines with an ellipsis overflow.
   final String title;
+
+  /// Optional secondary line rendered under the title in a muted color.
   final String? subtitle;
+
+  /// Optional body shown below the title, but only when [isActive] is true.
   final Widget? content;
+
+  /// Whether this is the step the user is on; paints the node as a hollow
+  /// ring in [SbProgressStepperVertical.activeColor] and boldens the title.
   final bool isActive;
+
+  /// Whether this step is done; paints a filled node with a check icon and
+  /// colors the connector line below it with the completed color.
   final bool isCompleted;
 
   const SbProgressStep({
@@ -18,10 +32,27 @@ class SbProgressStep {
   });
 }
 
+/// A vertical progress stepper: a column of [SbProgressStep] rows joined by
+/// connector lines, each row announced to screen readers as
+/// "Step N of M, title, completed/current/upcoming".
+///
+/// The list is non-scrollable ([NeverScrollableScrollPhysics]) and shrinks
+/// to its content, so it is meant to be embedded in an already scrollable
+/// parent or a fixed-height layout.
 class SbProgressStepperVertical extends StatelessWidget {
+  /// The rows to render, top to bottom.
   final List<SbProgressStep> steps;
+
+  /// Node and title color for the active step; defaults to
+  /// `colorScheme.primary`.
   final Color? activeColor;
+
+  /// Node and connector color for completed steps; defaults to
+  /// `context.sbSuccess`.
   final Color? completedColor;
+
+  /// Node and connector color for upcoming steps; defaults to
+  /// `colorScheme.surfaceContainerHighest`.
   final Color? inactiveColor;
 
   const SbProgressStepperVertical({
