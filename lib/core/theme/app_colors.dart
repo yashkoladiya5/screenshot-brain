@@ -151,10 +151,3 @@ class AppColors {
   static Color errorFor(Brightness brightness) =>
       brightness == Brightness.light ? lightError : error;
 }
-
-/// Brightness-aware helpers over a surface colour.
-extension SurfaceContrast on Color {
-  /// True when the surface is light enough to warrant dark ink.
-  bool get prefersDarkInk => computeLuminance() > 0.5;
-
-}

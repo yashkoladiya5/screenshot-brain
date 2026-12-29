@@ -52,15 +52,6 @@ extension MapExtensions<K, V> on Map<K, V> {
   /// The value for [key], or [fallback] when the key is absent or null.
   V orElse(K key, V fallback) => this[key] ?? fallback;
 
-  /// How many entries satisfy [test].
-  int countWhere(bool Function(K key, V value) test) {
-    var count = 0;
-    forEach((key, value) {
-      if (test(key, value)) count++;
-    });
-    return count;
-  }
-
   /// Swaps keys and values.
   ///
   /// Duplicate values collapse into one key; the last entry wins unless
