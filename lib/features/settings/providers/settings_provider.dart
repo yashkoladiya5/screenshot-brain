@@ -286,11 +286,3 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     }
   }
 }
-
-/// Validation helpers for a settings document restored from storage.
-extension AppSettingsRestore on AppSettings {
-  /// The settings with any out-of-range field repaired, used after a partial
-  /// restore so a corrupted value never reaches the scheduler.
-  AppSettings get repaired =>
-      copyWith(scanIntervalHours: scanIntervalHours.clamp(1, 168));
-}

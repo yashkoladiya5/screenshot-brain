@@ -36,17 +36,6 @@ extension IntExtensions on int {
   String toIndianRupees({String symbol = '₹', int decimals = 0}) =>
       formatIndianNumber(this, symbol: symbol, decimals: decimals);
 
-  /// Groups every three digits with separators: 1234567 -> `1,234,567`.
-  /// Negative values keep their sign in front.
-  String grouped({String separator = ','}) {
-    final digits = abs().toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(separator);
-      buffer.write(digits[i]);
-    }
-    return this < 0 ? '-$buffer' : buffer.toString();
-  }
 }
 
 /// Percentage and ratio helpers for counts rendered as progress values.

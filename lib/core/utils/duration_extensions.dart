@@ -68,19 +68,6 @@ extension DurationExtensions on Duration {
     return this;
   }
 
-  /// This duration scaled by [factor], clamped at zero so a negative factor
-  /// cannot produce a nonsensical negative delay.
-  Duration scaled(double factor) {
-    if (!factor.isFinite || factor <= 0) return Duration.zero;
-    final scaledMicros = inMicroseconds * factor;
-    // `round()` throws for Infinity and Duration's constructor rejects a
-    // value outside the 64-bit microsecond range, so a huge animation speed
-    // multiplier used to crash instead of clamping.
-    if (!scaledMicros.isFinite || scaledMicros.abs() > 9e18) {
-      return Duration.zero;
-    }
-    return Duration(microseconds: scaledMicros.round());
-  }
 }
 
 /// Delay and countdown helpers for scheduled rescans.

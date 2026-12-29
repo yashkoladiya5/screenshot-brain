@@ -319,17 +319,6 @@ class PermissionService {
 }
 
 /// Badge presentation for the permission status, used by the settings row.
-extension PermissionStatusBadge on GalleryPermissionStatus {
-  /// A short badge text (`Allowed`, `Partial`, `Blocked`, `N/A`).
-  String get badgeText => switch (this) {
-    GalleryPermissionStatus.granted => 'Allowed',
-    GalleryPermissionStatus.limited => 'Partial',
-    GalleryPermissionStatus.denied => 'Blocked',
-    GalleryPermissionStatus.permanentlyDenied => 'Blocked',
-    GalleryPermissionStatus.restricted => 'Restricted',
-    GalleryPermissionStatus.unsupported => 'N/A',
-  };
-}
 
 /// Guidance copy for the permission screen, keyed by the raw enum so the
 /// screen can show it without constructing a [GalleryPermissionResult].

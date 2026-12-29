@@ -476,28 +476,3 @@ class AnalyticsService {
     return (value * 100).roundToDouble() / 100;
   }
 }
-
-/// Aggregation helpers over analytics buckets for dashboard summaries.
-extension AnalyticsBucketSummaries on List<MonthlyBucket> {
-  /// Total amount across every bucket.
-  double get grandTotal {
-    var total = 0.0;
-    for (final bucket in this) {
-      total += bucket.total;
-    }
-    return total;
-  }
-}
-
-/// Chart-axis helpers over monthly buckets.
-extension MonthlyBucketSeries on List<MonthlyBucket> {
-  /// The largest single-bucket total, for scaling bar heights.
-  double get maxTotal {
-    var largest = 0.0;
-    for (final bucket in this) {
-      if (bucket.total > largest) largest = bucket.total;
-    }
-    return largest;
-  }
-
-}

@@ -296,9 +296,3 @@ List<String> filterSuggestions(
   }
   return [...prefix, ...contains].take(safeLimit).toList();
 }
-
-/// Helpers over the current search result list for the results header.
-extension SearchResultStats on List<ScreenshotModel> {
-  /// A short count label (`1 result`, `12 results`).
-  String get countLabel => length == 1 ? '1 result' : '$length results';
-}

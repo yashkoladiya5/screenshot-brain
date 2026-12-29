@@ -573,13 +573,3 @@ class ScreenshotScannerService {
     }
   }
 }
-
-/// Presentation helpers over a scanner batch, kept next to [ScannedAsset] so
-/// callers do not re-derive the same counts per screen.
-extension ScannedAssetBatch on Iterable<ScannedAsset> {
-  /// The batch bounded to assets modified on or after [since].
-  List<ScannedAsset> since(DateTime since) => [
-    for (final asset in this)
-      if (asset.isNewerThan(since)) asset,
-  ];
-}

@@ -96,20 +96,6 @@ extension StringExtensions on String {
     return picked.join(separator);
   }
 
-  /// The substring between [start] and [end] markers, or null when either
-  /// marker is missing or they appear out of order.
-  ///
-  /// Used to pull the amount out of OCR lines such as
-  /// `'Total: ₹1,299 (incl. tax)'` without a bespoke regex per receipt.
-  String? between(String start, String end) {
-    final from = indexOf(start);
-    if (from < 0) return null;
-    final begin = from + start.length;
-    final to = indexOf(end, begin);
-    if (to < 0) return null;
-    return substring(begin, to);
-  }
-
   /// The string repeated [count] times, or '' when [count] is not positive.
   ///
   /// Guards against the negative-count `RangeError` that `List.filled`
