@@ -28,7 +28,7 @@ void main() {
     expect(find.text('30'), findsOneWidget);
     expect(find.text('80'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(RegExp('Bar chart\. Jan 30, Feb 80')),
+      find.bySemanticsLabel(RegExp(r'Bar chart\. Jan 30, Feb 80')),
       findsOneWidget,
     );
     handle.dispose();
