@@ -1,14 +1,38 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An animated circular progress ring: the arc sweeps from the previous
+/// value to [value] over [animationDuration] (easing out), with an optional
+/// percentage label or arbitrary [centerChild] in the middle.
+///
+/// [value] is clamped to `0..1` and non-finite input falls back to `0` (the
+/// constructor assert alone disappears in release builds); a negative
+/// [animationDuration] is treated as zero. Under reduced motion the ring
+/// renders at its final value immediately instead of animating.
 class SbCircularProgress extends StatefulWidget {
-  final double value; // 0.0 to 1.0
+  /// The progress to show, in `0.0..1.0`.
+  final double value;
+
+  /// The ring's outer diameter; defaults to `120`.
   final double size;
+
+  /// The ring's stroke width; defaults to `12`.
   final double strokeWidth;
+
+  /// The arc's color; defaults to `colorScheme.primary`.
   final Color? activeColor;
+
+  /// The track's color; defaults to `colorScheme.surfaceContainerHighest`.
   final Color? backgroundColor;
+
+  /// Optional widget centered in the ring (shown instead of the percentage
+  /// when [showPercent] is false).
   final Widget? centerChild;
+
+  /// Whether to print the percentage in the center; defaults to true.
   final bool showPercent;
+
+  /// How long the sweep animation takes; defaults to 1200 ms.
   final Duration animationDuration;
 
   const SbCircularProgress({

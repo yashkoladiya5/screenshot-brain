@@ -1,14 +1,53 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
-enum SbPasswordStrength { none, weak, fair, good, strong }
+/// Password strength levels scored by [SbPasswordStrengthMeter].
+enum SbPasswordStrength {
+  /// The password is empty; the bar renders with no fill.
+  none,
 
+  /// At most one scoring rule satisfied.
+  weak,
+
+  /// Two or three scoring rules satisfied.
+  fair,
+
+  /// Four scoring rules satisfied.
+  good,
+
+  /// All five scoring rules satisfied.
+  strong,
+}
+
+/// A password strength meter: a segmented bar plus a label that scores the
+/// [password] against [minLength] (with a bonus for extra length),
+/// uppercase letters, digits and the special characters `!@#$&*~%`, each of
+/// which can be toggled off with the `require*` flags.
+///
+/// The bar animates between levels over 300 ms (instantly under reduced
+/// motion) and the whole meter is announced to screen readers as a live
+/// region — "Password strength: Weak/Fair/Good/Strong", or "…: empty" for
+/// an empty password. Strength colors adapt to dark mode and fall back to
+/// the ambient [ColorScheme] so the meter works under a plain MaterialApp
+/// theme without the app's custom extensions.
 class SbPasswordStrengthMeter extends StatefulWidget {
+  /// The password to score.
   final String password;
+
+  /// The meter's width; defaults to filling the parent.
   final double width;
+
+  /// The length at which the password starts scoring; defaults to `8`.
   final int minLength;
+
+  /// Whether uppercase letters count toward the score; defaults to true.
   final bool requireUppercase;
+
+  /// Whether digits count toward the score; defaults to true.
   final bool requireNumbers;
+
+  /// Whether `!@#$&*~%` characters count toward the score; defaults to
+  /// true.
   final bool requireSpecialChars;
 
   const SbPasswordStrengthMeter({

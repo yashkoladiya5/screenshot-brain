@@ -2,13 +2,35 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../theme/app_colors.dart';
 
+/// A statistic tile: a muted label (with optional leading icon), a large
+/// value with optional prefix/suffix (e.g. a currency sign), and an
+/// optional trend line colored by [isPositiveTrend].
+///
+/// The whole tile is announced to screen readers as a live region
+/// "label: prefixValueSuffix. up/down trendValue", with the painted parts
+/// excluded so nothing is announced twice. The label clamps its text scale
+/// factor so large system fonts cannot overflow the row.
 class SbStatistic extends StatelessWidget {
+  /// The metric's name, shown above the value.
   final String label;
+
+  /// The metric's value, rendered verbatim.
   final String value;
+
+  /// Optional text painted before the value in a muted style (e.g. `$`).
   final String? prefix;
+
+  /// Optional text painted after the value in a muted style (e.g. `/mo`).
   final String? suffix;
+
+  /// Optional icon shown before the label.
   final IconData? icon;
+
+  /// Whether the trend is favorable; picks the success or error color.
   final bool isPositiveTrend;
+
+  /// Optional trend magnitude (e.g. `12%`); when null no trend line is
+  /// shown or announced.
   final String? trendValue;
 
   const SbStatistic({
