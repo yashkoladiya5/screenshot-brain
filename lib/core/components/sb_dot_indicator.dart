@@ -55,7 +55,6 @@ class SbDotIndicator extends StatelessWidget {
         children: [
           for (var index = 0; index < itemCount; index++)
             _dot(
-              context,
               index: index,
               isSelected: safeIndex == index,
               active: active,
@@ -67,8 +66,7 @@ class SbDotIndicator extends StatelessWidget {
     );
   }
 
-  Widget _dot(
-    BuildContext context, {
+  Widget _dot({
     required int index,
     required bool isSelected,
     required Color active,

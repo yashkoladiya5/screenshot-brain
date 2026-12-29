@@ -170,12 +170,12 @@ class AppErrorWidget extends StatelessWidget {
                         ),
                       ),
                       children: [
-                        _detailsBlock(context, textTheme, colorScheme),
+                        _detailsBlock(textTheme, colorScheme),
                       ],
                     ),
                   )
                 else
-                  _detailsBlock(context, textTheme, colorScheme),
+                  _detailsBlock(textTheme, colorScheme),
               ],
               if (onRetry != null || secondaryAction != null) ...[
                 SizedBox(height: compact ? SBSpacing.md : SBSpacing.xxl),
@@ -223,7 +223,6 @@ class AppErrorWidget extends StatelessWidget {
   }
 
   Widget _detailsBlock(
-    BuildContext context,
     TextTheme textTheme,
     ColorScheme colorScheme,
   ) {

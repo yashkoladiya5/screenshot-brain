@@ -53,7 +53,6 @@ class SbAlertBanner extends StatelessWidget {
   }
 
   Color _getTextColor(
-    BuildContext context,
     ColorScheme colorScheme,
     Color background,
   ) {
@@ -77,7 +76,7 @@ class SbAlertBanner extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final bgColor = _getBackgroundColor(context, colorScheme);
-    final textColor = _getTextColor(context, colorScheme, bgColor);
+    final textColor = _getTextColor(colorScheme, bgColor);
     final announcement =
         semanticLabel ?? (title == null ? message : '$title. $message');
 

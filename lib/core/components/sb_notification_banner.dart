@@ -40,7 +40,6 @@ class SbNotificationBanner extends StatelessWidget {
   }
 
   Color _getForegroundColor(
-    BuildContext context,
     ColorScheme colorScheme,
     Color background,
   ) {
@@ -77,7 +76,7 @@ class SbNotificationBanner extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final bg = _getBackgroundColor(context, colorScheme);
-    final fg = _getForegroundColor(context, colorScheme, bg);
+    final fg = _getForegroundColor(colorScheme, bg);
 
     return Semantics(
       container: true,

@@ -55,8 +55,7 @@ class ScreenshotViewerScreen extends ConsumerWidget {
   /// `error.toString()` here used to render Isar/Riverpod stack traces with
   /// file paths to the user.
   Widget _errorView(
-    BuildContext context,
-    WidgetRef ref, {
+    BuildContext context, {
     required Object error,
     required StackTrace stack,
     required VoidCallback retry,
@@ -93,7 +92,6 @@ class ScreenshotViewerScreen extends ConsumerWidget {
       loading: () => const LoadingWidget(),
       error: (error, stack) => _errorView(
         context,
-        ref,
         error: error,
         stack: stack,
         retry: () =>
@@ -133,7 +131,6 @@ class ScreenshotViewerScreen extends ConsumerWidget {
       loading: () => const LoadingWidget(),
       error: (error, stack) => _errorView(
         context,
-        ref,
         error: error,
         stack: stack,
         retry: () => ref.invalidate(screenshotDetailProvider(_parsedId)),

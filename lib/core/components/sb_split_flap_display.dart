@@ -205,7 +205,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
             child: Align(
               alignment: Alignment.topCenter,
               heightFactor: 0.5,
-              child: _buildPanel(context, _nextChar, bg, style),
+              child: _buildPanel(_nextChar, bg, style),
             ),
           ),
 
@@ -214,7 +214,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
             child: Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 0.5,
-              child: _buildPanel(context, _currentChar, bg, style),
+              child: _buildPanel(_currentChar, bg, style),
             ),
           ),
 
@@ -243,7 +243,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
                     child: Align(
                       alignment: Alignment.topCenter,
                       heightFactor: 0.5,
-                      child: _buildPanel(context, _currentChar, bg, style),
+                      child: _buildPanel(_currentChar, bg, style),
                     ),
                   ),
                 );
@@ -259,7 +259,7 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       heightFactor: 0.5,
-                      child: _buildPanel(context, _nextChar, bg, style),
+                      child: _buildPanel(_nextChar, bg, style),
                     ),
                   ),
                 );
@@ -281,7 +281,6 @@ class _SplitFlapCharacterState extends State<_SplitFlapCharacter>
   }
 
   Widget _buildPanel(
-    BuildContext context,
     String char,
     Color bg,
     TextStyle style,
