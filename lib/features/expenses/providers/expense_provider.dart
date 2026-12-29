@@ -108,13 +108,6 @@ class ExpenseSnapshot {
     return (monthlyTotal / total).clamp(0.0, 1.0);
   }
 
-  /// Categories with at least one expense, ordered by total spend (the same
-  /// order [byCategory] already carries). Used by the breakdown list.
-  List<MapEntry<String, double>> get categoryRows => [
-    for (final entry in byCategory.entries)
-      if (entry.value > 0) entry,
-  ];
-
   /// The single most expensive expense, or null when nothing is recorded.
   ExpenseItem? get largestExpense {
     ExpenseItem? best;

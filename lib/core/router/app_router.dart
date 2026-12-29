@@ -152,19 +152,6 @@ class AppRouter {
     ],
   );
 
-  /// Pushes [location], ignoring the request when it is already the current
-  /// location — prevents duplicate screens from double taps.
-  static void push(BuildContext context, String location) {
-    if (GoRouterState.of(context).uri.toString() == location) return;
-    context.push(location);
-  }
-
-  /// Replaces the current location, ignoring a no-op replacement.
-  static void replace(BuildContext context, String location) {
-    if (GoRouterState.of(context).uri.toString() == location) return;
-    context.pushReplacement(location);
-  }
-
   /// Pops when possible, otherwise falls back to [fallback] (home by
   /// default) so a deep-linked screen never leaves the user on a blank stack.
   static void popOrGoHome(

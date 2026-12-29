@@ -602,19 +602,3 @@ class ExpenseExtractionService {
     );
   }
 }
-
-/// A lightweight, widget-free view of one extraction result used by the
-/// review UI before the row is saved.
-class ExtractionPreview {
-  const ExtractionPreview({
-    this.amount,
-    this.merchant,
-    this.category,
-    this.date,
-  });
-
-  final double? amount;
-  final String? merchant;
-  final String? category;
-  final DateTime? date;
-}
