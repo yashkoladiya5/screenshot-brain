@@ -596,6 +596,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('SbRippleRingButton negative ripple count', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SbRippleRingButton(
+            onPressed: () {},
+            rippleCount: -3,
+            child: const Text('ripple'),
+          ),
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('SbBouncingJellyMenu selection fires and stays quiet',
         (tester) async {
       var selected = -1;

@@ -59,6 +59,8 @@ class _SbRippleRingButtonState extends State<SbRippleRingButton> with SingleTick
     final double size = widget.size.isFinite && widget.size > 0
         ? widget.size.clamp(8.0, 200.0)
         : 80.0;
+    // List.generate throws a RangeError on a negative count.
+    final int rippleCount = widget.rippleCount < 0 ? 0 : widget.rippleCount;
     return GestureDetector(
       onTap: widget.onPressed,
       child: SizedBox(
@@ -68,12 +70,12 @@ class _SbRippleRingButtonState extends State<SbRippleRingButton> with SingleTick
           alignment: Alignment.center,
           children: [
             // Generate multiple ripple rings
-            ...List.generate(widget.rippleCount, (index) {
+            ...List.generate(rippleCount, (index) {
               return AnimatedBuilder(
                 animation: _controller,
                 builder: (context, child) {
                   // Phase shift each ripple so they don't overlap perfectly
-                  final double delay = index / widget.rippleCount;
+                  final double delay = index / rippleCount;
                   double progress = _controller.value - delay;
                   
                   // Keep progress between 0.0 and 1.0
