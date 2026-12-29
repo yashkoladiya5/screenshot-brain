@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A list row: optional [leading] widget, a bold title with an optional
+/// muted subtitle, an optional [trailing] control (switch, overflow menu),
+/// and an optional tap target with a bottom divider.
+///
+/// The row is announced to screen readers as a button labelled
+/// "title. subtitle" (subtitle ignored when blank), while the painted text
+/// is excluded from semantics so the trailing control stays reachable and
+/// the copy is not announced twice. Both texts clamp their text scale
+/// factors and ellipsis after two lines.
 class SbListItem extends StatelessWidget {
+  /// The row's headline, limited to two lines with an ellipsis overflow.
   final String title;
+
+  /// Optional secondary line under the title; ignored when blank.
   final String? subtitle;
+
+  /// Optional widget painted before the text (icon, avatar, ...).
   final Widget? leading;
+
+  /// Optional widget painted after the text (switch, menu, ...); stays
+  /// tappable even when the row itself has a tap handler.
   final Widget? trailing;
+
+  /// Called when the row is tapped; null makes the row display-only.
   final VoidCallback? onTap;
+
+  /// Whether to paint a divider under the row; defaults to true.
   final bool showDivider;
 
   const SbListItem({

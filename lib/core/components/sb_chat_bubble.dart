@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A chat message bubble: the sender's messages align right in the primary
+/// color, incoming messages align left in a neutral surface color with the
+/// corner nearest the avatar squared off.
+///
+/// An optional [time] renders as a small caption under the message, and an
+/// optional [avatar] sits beside the bubble (left for incoming, right for
+/// outgoing). The bubble wraps long messages instead of overflowing.
 class SbChatBubble extends StatelessWidget {
+  /// The message text.
   final String message;
+
+  /// Whether this message was sent by the current user.
   final bool isSender;
+
+  /// Optional timestamp caption under the message.
   final String? time;
+
+  /// Optional avatar shown beside the bubble on the sender's side.
   final Widget? avatar;
 
   const SbChatBubble({

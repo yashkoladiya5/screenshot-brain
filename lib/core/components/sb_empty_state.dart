@@ -1,12 +1,36 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A centered empty-state placeholder: an icon in a rounded tinted tile, a
+/// headline, optional supporting copy and an optional call to action.
+///
+/// The action renders as a custom [action] widget when given, otherwise as a
+/// filled button built from [actionLabel] + [onAction] (both required for
+/// the button to appear). The text block is announced to screen readers as
+/// a single live region "title. subtitle" with the title as a header — the
+/// action announces its own label, so it is deliberately left out of the
+/// region — and the content is wrapped in a scroll view so it degrades
+/// gracefully in short viewports.
 class SbEmptyState extends StatelessWidget {
+  /// The icon shown in the tinted tile above the text.
   final IconData icon;
+
+  /// The headline, announced to screen readers as a header.
   final String title;
+
+  /// Optional supporting copy under the headline.
   final String? subtitle;
+
+  /// Label of the fallback filled button; only used when [action] is null
+  /// and [onAction] is set.
   final String? actionLabel;
+
+  /// Callback of the fallback filled button; only used when [action] is
+  /// null and [actionLabel] is set.
   final VoidCallback? onAction;
+
+  /// Optional custom action widget; takes precedence over
+  /// [actionLabel]/[onAction].
   final Widget? action;
 
   const SbEmptyState({
