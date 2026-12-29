@@ -36,16 +36,6 @@ extension IntExtensions on int {
   String toIndianRupees({String symbol = '₹', int decimals = 0}) =>
       formatIndianNumber(this, symbol: symbol, decimals: decimals);
 
-  /// Rounds this value up to the next multiple of [step].
-  ///
-  /// `7.roundUpTo(5)` -> `10`, `10.roundUpTo(5)` -> `10`. A non-positive
-  /// [step] returns the value unchanged rather than looping forever.
-  int roundUpTo(int step) {
-    if (step <= 0) return this;
-    final remainder = this % step;
-    return remainder == 0 ? this : this + (step - remainder);
-  }
-
   /// Groups every three digits with separators: 1234567 -> `1,234,567`.
   /// Negative values keep their sign in front.
   String grouped({String separator = ','}) {

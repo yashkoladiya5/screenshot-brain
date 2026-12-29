@@ -131,19 +131,6 @@ class ScrollUtils {
     return remaining < 0 ? 0 : remaining;
   }
 
-  /// Scrolls so that the child at [index] sits near the top of the viewport,
-  /// assuming a uniform [itemExtent] (true for the library list rows). For
-  /// variable-height children prefer `Scrollable.ensureVisible` on a key.
-  static Future<void> scrollToIndex(
-    ScrollController controller,
-    int index, {
-    double itemExtent = 72,
-    Duration duration = const Duration(milliseconds: 300),
-  }) async {
-    if (index < 0) return;
-    await scrollTo(controller, index * itemExtent, duration: duration);
-  }
-
   /// A [SliverGridDelegate] that keeps tile width inside [minTile]..[maxTile]
   /// by choosing the column count for [width], so grids stop stretching on
   /// tablets and stop crushing tiles on phones.
@@ -187,6 +174,5 @@ class ScrollUtils {
     );
   }
 }
-
 
 /// Grid delegate convenience for the library's adaptive grid.

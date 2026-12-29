@@ -159,16 +159,6 @@ extension NumListExtensions<T extends num> on List<T> {
     return [for (final value in this) (value - low) / span];
   }
 
-  /// The arithmetic median; `0` when empty. An even-length list averages the
-  /// two middle values, so it matches what a reader expects from the label.
-  double get median {
-    if (isEmpty) return 0;
-    final sorted = <num>[...this]..sort();
-    final mid = sorted.length ~/ 2;
-    if (sorted.length.isOdd) return sorted[mid].toDouble();
-    return (sorted[mid - 1] + sorted[mid]) / 2;
-  }
-
   /// Every value as a share of [total] (0..1); an all-zero list returns
   /// all zeros instead of dividing by zero.
   ///

@@ -28,15 +28,6 @@ extension IterableExtensions<T> on Iterable<T> {
     return null;
   }
 
-  /// The last element matching [test], or null when none matches.
-  T? lastWhereOrNull(bool Function(T element) test) {
-    T? found;
-    for (final element in this) {
-      if (test(element)) found = element;
-    }
-    return found;
-  }
-
   /// The element with the largest [keySelector] value, or null when empty.
   /// Ties keep the first element, so the result is stable.
   T? maxBy<K extends Comparable<K>>(K Function(T element) keySelector) {
@@ -76,15 +67,6 @@ extension IterableExtensions<T> on Iterable<T> {
     return (yes, no);
   }
 
-  /// Sum of [selector] over all elements; `0` when empty.
-  num sumBy(num Function(T element) selector) {
-    num total = 0;
-    for (final element in this) {
-      total += selector(element);
-    }
-    return total;
-  }
-
   /// Groups by [keySelector] and sums [valueSelector] per group.
   ///
   /// Int sums stay `int`, mixed int/double sums widen to `double` via
@@ -101,21 +83,6 @@ extension IterableExtensions<T> on Iterable<T> {
     return result;
   }
 
-  /// Number of elements matching [test]; `0` when empty.
-  int countWhere(bool Function(T element) test) {
-    var count = 0;
-    for (final element in this) {
-      if (test(element)) count++;
-    }
-    return count;
-  }
-
-  /// `true` when at least one element matches [test].
-  ///
-  /// Unlike `any`, this never short-circuits on a lazy iterable that has
-  /// already been partially consumed by a previous operation.
-  bool anyMatch(bool Function(T element) test) => countWhere(test) > 0;
-
   /// Groups by [keySelector] and keeps the first element per group.
   ///
   /// Useful for de-duplicating a feed while preserving its original order.
@@ -125,17 +92,6 @@ extension IterableExtensions<T> on Iterable<T> {
       result.putIfAbsent(keySelector(element), () => element);
     }
     return result;
-  }
-
-  /// Average of [selector] over all elements; `0` when empty.
-  double averageBy(num Function(T element) selector) {
-    var total = 0.0;
-    var count = 0;
-    for (final element in this) {
-      total += selector(element);
-      count++;
-    }
-    return count == 0 ? 0 : total / count;
   }
 
   /// The top [count] elements by [keySelector], descending; fewer when the
@@ -150,18 +106,6 @@ extension IterableExtensions<T> on Iterable<T> {
     return sorted.length > count ? sorted.sublist(0, count) : sorted;
   }
 
-  /// Running totals after each element, useful for cumulative charts.
-  /// `[1, 2, 3].accumulate()` -> `[1, 3, 6]`.
-  List<num> accumulate([num Function(T element)? selector]) {
-    final sum = <num>[];
-    num running = 0;
-    for (final element in this) {
-      running += selector == null ? (element as num) : selector(element);
-      sum.add(running);
-    }
-    return sum;
-  }
-
   /// Groups by [keySelector] and sorts each group's items by [compare].
   Map<K, List<T>> groupBySorted<K>(
     K Function(T element) keySelector,
@@ -172,19 +116,6 @@ extension IterableExtensions<T> on Iterable<T> {
       entry.value.sort(compare);
     }
     return grouped;
-  }
-
-  /// A lazy iterable that drops repeated consecutive duplicates, e.g.
-  /// `[1,1,2,2,1].distinctConsecutive()` -> `[1,2,1]`.
-  Iterable<T> distinctConsecutive() sync* {
-    T? previous;
-    var hasPrevious = false;
-    for (final element in this) {
-      if (hasPrevious && element == previous) continue;
-      previous = element;
-      hasPrevious = true;
-      yield element;
-    }
   }
 
 }

@@ -49,38 +49,8 @@ extension MapExtensions<K, V> on Map<K, V> {
     return result;
   }
 
-  /// Entries whose value satisfies [test].
-  Map<K, V> filterValues(bool Function(K key, V value) test) {
-    final result = <K, V>{};
-    forEach((key, value) {
-      if (test(key, value)) result[key] = value;
-    });
-    return result;
-  }
-
-  /// Entries whose key satisfies [test].
-  Map<K, V> filterKeys(bool Function(K key) test) {
-    final result = <K, V>{};
-    forEach((key, value) {
-      if (test(key)) result[key] = value;
-    });
-    return result;
-  }
-
   /// The value for [key], or [fallback] when the key is absent or null.
   V orElse(K key, V fallback) => this[key] ?? fallback;
-
-  /// Entries whose value satisfies [test].
-  ///
-  /// Unlike [filterValues] this keeps the original value type, so it can be
-  /// chained into `sortByValue` or `invert` without a cast.
-  Map<K, V> entriesWhere(bool Function(K key, V value) test) {
-    final result = <K, V>{};
-    forEach((key, value) {
-      if (test(key, value)) result[key] = value;
-    });
-    return result;
-  }
 
   /// How many entries satisfy [test].
   int countWhere(bool Function(K key, V value) test) {
@@ -89,16 +59,6 @@ extension MapExtensions<K, V> on Map<K, V> {
       if (test(key, value)) count++;
     });
     return count;
-  }
-
-  /// The first key whose value satisfies [test], or null when none does.
-  ///
-  /// Useful for reverse lookups such as "which category owns this colour".
-  K? keyForValue(bool Function(V value) test) {
-    for (final entry in entries) {
-      if (test(entry.value)) return entry.key;
-    }
-    return null;
   }
 
   /// Swaps keys and values.
