@@ -109,7 +109,7 @@ class _SbAnimatedBorderState extends State<SbAnimatedBorder>
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(
-                math.max(0, widget.borderRadius - widget.borderWidth),
+                math.max(0, radius - borderWidth),
               ),
             ),
             child: widget.child,
