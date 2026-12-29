@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A full-width action row for a bottom sheet: a leading icon, a two-line
+/// label and an optional [trailing] widget on a tinted rounded surface.
+///
+/// Tapping pops the enclosing route (via `maybePop`, which is safe when the
+/// action is reused outside a sheet) and then calls [onTap]. When
+/// [isDestructive] is true the row is tinted with the error colors; when
+/// [enabled] is false it is dimmed and refuses taps.
 class SbBottomSheetAction extends StatelessWidget {
+  /// The action's visible label, limited to two lines with an ellipsis.
   final String label;
+
+  /// The leading icon.
   final IconData icon;
+
+  /// Called after the enclosing route is popped.
   final VoidCallback onTap;
+
+  /// Whether to paint the row with error colors (delete, sign out, ...);
+  /// defaults to false.
   final bool isDestructive;
 
   /// Disables the action without removing it from the sheet.

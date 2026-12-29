@@ -1,13 +1,34 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A visual credit-card mock: a gradient card with an EMV chip, a
+/// (optionally masked) card number, the holder name and the expiry date.
+///
+/// The card is announced to screen readers as "Card ending NNNN, holder,
+/// expires ..." so the raw number never reaches the semantics tree. When
+/// [isMasked] is true and at least four digits are present the number
+/// renders as `**** **** **** NNNN`; otherwise visible digits are grouped
+/// in blocks of four with the remaining blocks padded with bullets.
 class SbCreditCardDisplay extends StatelessWidget {
+  /// The card number; non-digit characters are ignored.
   final String cardNumber;
+
+  /// The name printed on the card, rendered uppercased.
   final String cardHolderName;
+
+  /// The expiry string, e.g. `12/28`, shown verbatim.
   final String expiryDate;
+
+  /// Whether to hide all but the last four digits; defaults to true.
   final bool isMasked;
+
+  /// The gradient's top-left color; defaults to `colorScheme.primary`.
   final Color? startColor;
+
+  /// The gradient's bottom-right color; defaults to `colorScheme.tertiary`.
   final Color? endColor;
+
+  /// Optional top-right logo widget; defaults to a credit-card glyph.
   final Widget? customLogo;
 
   /// Height of the card; defaults to a standard 220 logical pixels.

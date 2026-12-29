@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A full-width drop-zone style button for picking a file: an icon (or a
+/// progress spinner while uploading), a label and an optional description.
+///
+/// While [isUploading] is true the button refuses taps and announces
+/// progress to screen readers as a live region ("Uploading, N percent" when
+/// [uploadProgress] is set, plain "Uploading" otherwise); non-finite
+/// progress falls back to the indeterminate spinner.
 class SbFilePickerButton extends StatelessWidget {
+  /// The button's label; defaults to "Select a file".
   final String label;
+
+  /// Optional helper copy under the label; defaults to "Tap to browse your
+  /// device" and is hidden while uploading.
   final String? description;
+
+  /// The icon shown in the circle while idle; defaults to a cloud-upload
+  /// glyph.
   final IconData icon;
+
+  /// Called when the button is tapped while idle.
   final VoidCallback onTap;
+
+  /// Whether an upload is in progress; hides the label behind "Uploading..."
+  /// and swaps the icon for a spinner.
   final bool isUploading;
 
   /// Optional determinate upload progress (0..1); null keeps the spinner.
