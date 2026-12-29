@@ -61,7 +61,9 @@ class SbStatusDot extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     final color = _getColor(context, colorScheme);
-    final dotSize = size < 0 ? 0.0 : size;
+    // The < 0 guard let NaN through (NaN < 0 is false) into the dot box and
+    // its border width; require a finite, positive value.
+    final dotSize = size.isFinite && size > 0 ? size : 0.0;
     final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
         ? Duration.zero
         : const Duration(milliseconds: 300);
