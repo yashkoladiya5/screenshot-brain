@@ -2,12 +2,32 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// A scratch-to-reveal card: a [cover] painted over [child] that the user
+/// erases by dragging, with the erased area cut out via a `dstOut` mask so
+/// the hidden content shows through.
+///
+/// Once the estimated scratched area passes [scratchThreshold] of the card,
+/// the cover is removed entirely and [onScratchCompleted] fires. The
+/// surface is announced to screen readers as "Scratch to reveal" with a
+/// drag hint; the area estimate is a rough approximation (stroke discs,
+/// halved for overlap) rather than exact pixel coverage.
 class SbScratchCard extends StatefulWidget {
-  final Widget child; // The content to be revealed
-  final Widget cover; // The scratchable cover
+  /// The content hidden under the cover.
+  final Widget child;
+
+  /// The scratchable cover painted on top of [child].
+  final Widget cover;
+
+  /// The diameter of the eraser stroke; defaults to `35`.
   final double strokeWidth;
+
+  /// The fraction of the card (`0.0..1.0`) that must be scratched before it
+  /// auto-reveals; defaults to `0.5`.
   final double
-  scratchThreshold; // 0.0 to 1.0, what percentage of the card needs to be scratched to auto-reveal
+  scratchThreshold;
+
+  /// Called once when the card auto-reveals; fired outside the state update
+  /// so listeners that navigate or rebuild cannot re-enter it.
   final VoidCallback? onScratchCompleted;
 
   const SbScratchCard({

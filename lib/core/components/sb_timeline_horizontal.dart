@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A horizontal step timeline: evenly spaced numbered nodes joined by
+/// connector lines, with labels underneath. Steps before [currentStep] are
+/// completed (filled node with a check), the step at [currentStep] is
+/// current (ringed node), and the rest are upcoming.
+///
+/// Each column is announced to screen readers as
+/// "label, step N of M, completed/current/upcoming" and labels clamp their
+/// text scale factor so large system fonts cannot overflow.
 class SbTimelineHorizontal extends StatelessWidget {
+  /// The step labels, left to right; must not be empty.
   final List<String> steps;
+
+  /// The index of the current step; `0` means the first step is current and
+  /// `steps.length` means all steps are completed.
   final int currentStep;
+
+  /// Node and connector color for completed and current steps; defaults to
+  /// `colorScheme.primary`.
   final Color? activeColor;
+
+  /// Node and connector color for upcoming steps; defaults to
+  /// `colorScheme.surfaceContainerHighest`.
   final Color? inactiveColor;
 
   const SbTimelineHorizontal({

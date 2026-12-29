@@ -1,12 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A checkbox with a bouncy scale animation (squash to 0.8x, overshoot to
+/// 1.2x, settle) and a checkmark that draws itself stroke by stroke.
+///
+/// Tapping calls [onChanged] with the negated [value]; the animation itself
+/// is driven by [value] changes from the parent, so the widget is fully
+/// controlled. Under reduced motion the state snaps instead of animating,
+/// and a non-positive or non-finite [size] falls back to the default 28 px
+/// (finite values are clamped to `8..200`).
 class SbBouncyCheckbox extends StatefulWidget {
+  /// Whether the checkbox is checked.
   final bool value;
+
+  /// Called with the negated [value] when the checkbox is tapped.
   final ValueChanged<bool> onChanged;
+
+  /// The checkbox's side length; defaults to `28`.
   final double size;
+
+  /// Fill, border and glow color when checked; defaults to `Colors.blueAccent`.
   final Color activeColor;
+
+  /// The checkmark's stroke color; defaults to white.
   final Color checkColor;
+
+  /// The border color when unchecked and not hovered; defaults to grey.
   final Color inactiveColor;
 
   /// Screen-reader label; falls back to 'Checkbox'.
