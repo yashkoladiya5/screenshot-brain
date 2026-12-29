@@ -1,12 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A touch signature pad: drag across the surface to draw ink strokes, with
+/// a "Sign here" hint while empty.
+///
+/// [onSigned] fires once when the first stroke starts moving and
+/// [onCleared] fires when [SbSignaturePadState.clear] empties the pad.
+/// A non-finite or non-positive [height] falls back to the default `200`,
+/// and [strokeWidth] is clamped to `1..20` so bad input can never render
+/// hairline ink.
 class SbSignaturePad extends StatefulWidget {
+  /// The pad's height; defaults to `200`.
   final double height;
+
+  /// The ink color; defaults to black.
   final Color strokeColor;
+
+  /// The ink's stroke width; defaults to `4`.
   final double strokeWidth;
+
+  /// The pad's background; defaults to near-white.
   final Color backgroundColor;
+
+  /// Called once when the user starts drawing.
   final VoidCallback? onSigned;
+
+  /// Called when the pad is cleared.
   final VoidCallback? onCleared;
 
   const SbSignaturePad({
@@ -23,6 +42,8 @@ class SbSignaturePad extends StatefulWidget {
   State<SbSignaturePad> createState() => SbSignaturePadState();
 }
 
+/// State for [SbSignaturePad], exposed so hosts can [clear] the pad
+/// programmatically (e.g. from a "Clear" button outside the pad).
 class SbSignaturePadState extends State<SbSignaturePad> {
   final List<List<Offset>> _strokes = [];
   List<Offset> _currentStroke = [];
@@ -45,6 +66,8 @@ class SbSignaturePadState extends State<SbSignaturePad> {
     });
   }
 
+  /// Empties all strokes and resets the signed state, then fires
+  /// [SbSignaturePad.onCleared].
   void clear() {
     setState(() {
       _strokes.clear();

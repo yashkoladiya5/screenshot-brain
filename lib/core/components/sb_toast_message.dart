@@ -1,12 +1,41 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
-enum SbToastType { success, error, warning, info }
+/// Toast kinds for [SbToastMessage].
+enum SbToastType {
+  /// Confirmation; green surface with a check icon.
+  success,
 
+  /// Failure; error-colored surface with an error icon.
+  error,
+
+  /// Caution; orange surface with a warning icon.
+  warning,
+
+  /// Neutral notice; primary-colored surface with an info icon.
+  info,
+}
+
+/// A toast banner: a colored pill with a type icon, the message and an
+/// optional close button.
+///
+/// The banner is announced to screen readers as a live region carrying the
+/// message, with the visual row excluded so the copy is not announced
+/// twice. [customIcon] replaces the type's default glyph; the message
+/// expands to fill the available width and ellipses rather than overflowing.
 class SbToastMessage extends StatelessWidget {
+  /// The toast's message.
   final String message;
+
+  /// The toast's kind, which picks the surface color and default icon;
+  /// defaults to [SbToastType.info].
   final SbToastType type;
+
+  /// Called when the close button is tapped; when null no close button is
+  /// shown.
   final VoidCallback? onClose;
+
+  /// Optional icon replacing the type's default glyph.
   final Widget? customIcon;
 
   const SbToastMessage({
