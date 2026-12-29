@@ -10,8 +10,8 @@ Widget _host({bool disableAnimations = false}) => MaterialApp(
       ),
       child: const Scaffold(
         body: SbLiquidSwipePage(
-          child: Center(child: Text('First')),
           nextChild: Center(child: Text('Next')),
+          child: Center(child: Text('First')),
         ),
       ),
     ),

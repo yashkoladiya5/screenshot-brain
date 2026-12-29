@@ -55,8 +55,24 @@ class _SbAnimatedLiquidRefreshState extends State<SbAnimatedLiquidRefresh>
   bool _handleScrollNotification(ScrollNotification notification) {
     if (_isRefreshing) return false;
 
-    if (notification is ScrollUpdateNotification) {
-      if (notification.metrics.pixels < 0) {
+    if (notification is OverscrollNotification) {
+      // Clamping physics (Android) never reports negative pixels — the pull
+      // arrives as an overscroll delta instead.
+      if (notification.overscroll < 0) {
+        setState(() {
+          _dragOffset = (_dragOffset - notification.overscroll).clamp(
+            0.0,
+            _maxDrag,
+          );
+        });
+      }
+    } else if (notification is ScrollUpdateNotification) {
+      // Bouncing physics (iOS) drives pixels negative during the drag. Only
+      // the user's drag phase counts: the release ballistic returns pixels
+      // to 0 before ScrollEnd fires, so tracking those updates reset
+      // _dragOffset under the threshold and pull-to-refresh never triggered.
+      if (notification.dragDetails != null &&
+          notification.metrics.pixels < 0) {
         setState(() {
           _dragOffset = (-notification.metrics.pixels).clamp(0.0, _maxDrag);
         });
@@ -85,6 +101,10 @@ class _SbAnimatedLiquidRefreshState extends State<SbAnimatedLiquidRefresh>
 
     try {
       await widget.onRefresh();
+    } catch (error, stack) {
+      // A throwing refresh future must be reported and still reset the UI;
+      // it used to escape as an unhandled async error.
+      debugPrint('[SbAnimatedLiquidRefresh] refresh failed: $error\n$stack');
     } finally {
       // A throwing refresh future used to leave the spinner and the shifted
       // content stuck forever.
