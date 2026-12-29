@@ -2,13 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A card with a spotlight that follows the pointer: a radial highlight in
+/// [spotlightColor] tracks mouse hover (or touch drag), fading in on enter
+/// and out on exit over 300 ms, while [child] stays drawn on top.
+///
+/// Under reduced motion the spotlight never appears. Dimension inputs are
+/// sanitized: a non-finite [width] expands to fill the parent, a negative
+/// finite width or a non-positive/non-finite [height] collapses that side,
+/// and a bad [borderRadius] squares the corners.
 class SbSpotlightCard extends StatefulWidget {
+  /// The card's content, drawn above the spotlight.
   final Widget child;
+
+  /// The card's width; defaults to filling the parent. A non-finite width
+  /// expands to fill the parent, a negative finite width collapses to
+  /// zero.
   final double width;
+
+  /// The card's height; defaults to `200`.
   final double height;
+
+  /// The spotlight's color; defaults to 20% alpha white.
   final Color spotlightColor;
+
+  /// The corner radius; defaults to [SBRadius.lg].
   final double borderRadius;
+
+  /// The card's background; defaults to 50% alpha
+  /// `colorScheme.surfaceContainerHighest`.
   final Color? backgroundColor;
+
+  /// The card's border; defaults to 20% alpha `colorScheme.outlineVariant`.
   final Color? borderColor;
 
   const SbSpotlightCard({

@@ -3,11 +3,30 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A paging carousel: a [PageView] of [items] with optional dot indicators
+/// (the current page's dot is elongated) and optional auto-play that loops
+/// through the pages.
+///
+/// Auto-play is disabled for a single item and its interval is bumped to at
+/// least 1 s (a zero/negative interval would fire continuously); under
+/// reduced motion pages jump instead of animating. Shrinking the item list
+/// clamps the current page and re-evaluates the timer. A non-finite or
+/// non-positive [height] collapses the carousel to zero height.
 class SbCarousel extends StatefulWidget {
+  /// The pages to display; must not be empty.
   final List<Widget> items;
+
+  /// The carousel's height; defaults to `200`.
   final double height;
+
+  /// Whether to advance pages automatically; defaults to false.
   final bool autoPlay;
+
+  /// The delay between auto-play advances; defaults to 4 s.
   final Duration autoPlayInterval;
+
+  /// Whether to show the dot indicators; defaults to true (and only when
+  /// there is more than one item).
   final bool showIndicators;
 
   const SbCarousel({

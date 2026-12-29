@@ -1,7 +1,18 @@
 import 'package:flutter/material.dart';
 
+/// Wraps [child] with a loading shimmer: a translucent highlight band that
+/// sweeps diagonally across the content on a loop, tinting whatever the
+/// child paints (skeleton boxes, text placeholders, images).
+///
+/// The sweep runs on a repeating controller parked at the midpoint under
+/// reduced motion, and a non-positive [duration] is bumped to 1 ms because
+/// `repeat()` asserts on zero-length durations. Changing [duration] later
+/// updates the running controller's rate.
 class SbShimmer extends StatefulWidget {
+  /// The content to shimmer over.
   final Widget child;
+
+  /// One sweep cycle's length; defaults to 1500 ms.
   final Duration duration;
 
   const SbShimmer({
