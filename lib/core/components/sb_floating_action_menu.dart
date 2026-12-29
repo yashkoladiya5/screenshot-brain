@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One row of a [SbFloatingActionMenu]: a label chip beside a small
+/// FloatingActionButton.
 class SbFloatingActionMenuItem {
+  /// The icon painted inside the small FAB.
   final IconData icon;
+
+  /// The row's visible label, tooltip and screen-reader label.
   final String label;
+
+  /// Called when the row is tapped; the menu closes first.
   final VoidCallback onTap;
+
+  /// Fill color of the small FAB; defaults to `colorScheme.primary`.
   final Color? color;
 
   const SbFloatingActionMenuItem({
@@ -15,9 +24,25 @@ class SbFloatingActionMenuItem {
   });
 }
 
+/// A vertical speed-dial menu: a column of labeled [items] stacked above a
+/// main FloatingActionButton that toggles them with a scale-and-rotate
+/// animation.
+///
+/// Rows collapse their layout height while closed (no invisible gaps) and
+/// are removed from semantics and hit testing until the menu opens. When the
+/// platform requests reduced motion the open/close state snaps instead of
+/// animating. Hero tags are unique per menu instance so two menus on one
+/// screen cannot collide during route transitions.
 class SbFloatingActionMenu extends StatefulWidget {
+  /// The rows to render, top to bottom, above the main button.
   final List<SbFloatingActionMenuItem> items;
+
+  /// The icon shown on the main button while closed; defaults to
+  /// `Icons.add_rounded`.
   final IconData mainIcon;
+
+  /// The icon shown on the main button while open; defaults to
+  /// `Icons.close_rounded`.
   final IconData activeIcon;
 
   const SbFloatingActionMenu({

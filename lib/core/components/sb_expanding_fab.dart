@@ -2,10 +2,21 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import 'dart:math' as math;
 
+/// One action in a [SbExpandingFab]: a small circular button that fans out
+/// from the main FAB when it opens.
 class SbExpandingFabItem {
+  /// The icon painted inside the action button.
   final IconData icon;
+
+  /// The action's screen-reader label and tooltip.
   final String label;
+
+  /// Called when the action is tapped; the menu closes first.
   final VoidCallback onTap;
+
+  /// Optional fill color for the button; when null the button uses
+  /// `colorScheme.surface` with a primary-colored icon, and when set the
+  /// icon is painted white.
   final Color? color;
 
   const SbExpandingFabItem({
@@ -16,11 +27,29 @@ class SbExpandingFabItem {
   });
 }
 
+/// A floating action button that, when tapped, fans its [items] out along a
+/// quarter arc from directly right of itself to directly above it, over a
+/// dimmed backdrop.
+///
+/// The main icon rotates 45 degrees while open, the backdrop closes the menu
+/// on tap, and every animation is skipped (state snapped) when the platform
+/// requests reduced motion. A non-positive or non-finite [distance] keeps
+/// the actions stacked on the main button.
 class SbExpandingFab extends StatefulWidget {
+  /// The icon shown on the main button; defaults to `Icons.add_rounded`.
   final IconData mainIcon;
+
+  /// The actions to fan out, ordered along the arc.
   final List<SbExpandingFabItem> items;
+
+  /// The maximum travel distance of each action from the main button;
+  /// defaults to `70`.
   final double distance;
+
+  /// Fill color of the main button; defaults to `colorScheme.primary`.
   final Color? backgroundColor;
+
+  /// Icon color of the main button; defaults to `colorScheme.onPrimary`.
   final Color? iconColor;
 
   const SbExpandingFab({
