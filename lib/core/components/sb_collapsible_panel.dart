@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A collapsible panel: a tappable [header] row with a chevron that turns
+/// as the [body] expands or collapses over 300 ms (instantly under reduced
+/// motion).
+///
+/// [initiallyExpanded] sets the starting state and is re-applied (without
+/// animation) when the widget is rebuilt with a different value; every tap
+/// reports the new expanded state via [onExpansionChanged].
 class SbCollapsiblePanel extends StatefulWidget {
+  /// The always-visible tappable row at the top.
   final Widget header;
+
+  /// The content revealed when expanded.
   final Widget body;
+
+  /// Whether the panel starts expanded; defaults to false.
   final bool initiallyExpanded;
+
+  /// Called with the new expanded state after each tap.
   final ValueChanged<bool>? onExpansionChanged;
 
   const SbCollapsiblePanel({

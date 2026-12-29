@@ -2,12 +2,32 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A card whose border is a gradient that continuously rotates around the
+/// edge, over a solid [backgroundColor] surface.
+///
+/// [gradientColors] should repeat its first color at the end for a seamless
+/// loop (the default does). The rotation loops on [animationDuration] (a
+/// negative value is bumped to 1 ms because the controller asserts) and
+/// parks at a still frame under reduced motion; changing the duration later
+/// updates the running controller's rate.
 class SbRotatingBorder extends StatefulWidget {
+  /// The card's content.
   final Widget child;
+
+  /// The border's thickness; defaults to `3`.
   final double borderWidth;
+
+  /// The card's corner radius; defaults to [SBRadius.md].
   final double borderRadius;
+
+  /// The gradient's color stops, swept around the border; the first color
+  /// should repeat last for a seamless loop.
   final List<Color> gradientColors;
+
+  /// One full rotation's length; defaults to 4 s.
   final Duration animationDuration;
+
+  /// The surface behind the gradient border; defaults to `Colors.black87`.
   final Color backgroundColor;
 
   const SbRotatingBorder({

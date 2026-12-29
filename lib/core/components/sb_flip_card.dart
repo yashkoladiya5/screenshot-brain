@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
-enum SbFlipDirection { horizontal, vertical }
+/// Which axis [SbFlipCard] rotates around.
+enum SbFlipDirection {
+  /// Flip left-to-right (rotate around the vertical axis).
+  horizontal,
 
+  /// Flip top-to-bottom (rotate around the horizontal axis).
+  vertical,
+}
+
+/// A two-sided card that flips between [front] and [back] with a 3D
+/// rotation over [duration] (a negative value is bumped to 1 ms because the
+/// controller asserts).
+///
+/// The starting face is [initialIsFront]; tapping the card (announced to
+/// screen readers as a "Flip card" button) flips it, and hosts can also
+/// flip programmatically through [SbFlipCardState.flip] via a GlobalKey.
+/// The flip snaps instead of animating under reduced motion.
 class SbFlipCard extends StatefulWidget {
+  /// The face shown when the card is "front".
   final Widget front;
+
+  /// The face shown when the card is "back".
   final Widget back;
+
+  /// One flip's length; defaults to 600 ms.
   final Duration duration;
+
+  /// The rotation axis; defaults to [SbFlipDirection.horizontal].
   final SbFlipDirection direction;
+
+  /// Whether the card starts showing [front]; defaults to true.
   final bool initialIsFront;
 
   const SbFlipCard({
@@ -58,6 +82,8 @@ class _SbFlipCardState extends State<SbFlipCard>
     super.dispose();
   }
 
+  /// Flips the card to the other face, animating over the configured
+  /// [SbFlipCard.duration] (snapping under reduced motion).
   void flip() {
     setState(() {
       _isFront = !_isFront;
