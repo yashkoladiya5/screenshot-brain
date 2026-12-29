@@ -226,10 +226,7 @@ class ExpenseItem {
     return date.monthYear;
   }
 
-  /// When the row was extracted, relative to now ('Today at 4:30 PM').
-  String get createdDisplay => createdAt.toRelativeString();
-
-  /// [createdDisplay] pinned to [reference] for deterministic rendering.
+  /// Creation time pinned to [reference] for deterministic rendering.
   String createdDisplayAgainst(DateTime reference) =>
       createdAt.toRelativeString(reference: reference);
 

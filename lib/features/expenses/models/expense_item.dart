@@ -93,10 +93,6 @@ class ExpenseItem {
     return value != null && value.isFinite && value > 0;
   }
 
-  /// Amount rounded to whole currency units, or null when absent. Used by
-  /// chart labels that must not show paise.
-  int? get roundedAmount => hasAmount ? amount!.round() : null;
-
   /// The date the expense should be bucketed under: the extracted expense
   /// date when present, otherwise the row's creation date. Never null, so
   /// grouping code does not need a fallback branch.

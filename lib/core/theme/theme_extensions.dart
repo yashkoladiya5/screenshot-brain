@@ -156,13 +156,6 @@ class ScreenshotBrainThemeExtension
     );
   }
 
-  /// A tinted translucent surface built from [tint], e.g. for category
-  /// chips and soft badges, at [alpha] opacity over the card colour.
-  Color tinted(Color tint, {double alpha = 0.14}) => Color.alphaBlend(
-    tint.withValues(alpha: alpha.isFinite ? alpha.clamp(0.0, 1.0) : 0.0),
-    card,
-  );
-
   /// True when [other] carries the same palette. Used by tests and by
   /// widgets that cache a palette across rebuilds.
   @override

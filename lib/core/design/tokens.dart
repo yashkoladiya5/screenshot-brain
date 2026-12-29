@@ -203,9 +203,6 @@ class SBAnimations {
   static const Curve easeOut = Curves.easeOut;
   static const Curve easeInOut = Curves.easeInOut;
 
-  /// Material 3 emphasized easing for shared-axis style transitions.
-  static const Curve emphasized = Curves.fastOutSlowIn;
-
   /// Springy overshoot for playful confirmations (checkmarks, counters).
   static const Curve spring = Curves.easeOutBack;
 
