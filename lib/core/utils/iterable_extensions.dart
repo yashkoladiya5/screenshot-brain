@@ -83,17 +83,6 @@ extension IterableExtensions<T> on Iterable<T> {
     return result;
   }
 
-  /// Groups by [keySelector] and keeps the first element per group.
-  ///
-  /// Useful for de-duplicating a feed while preserving its original order.
-  Map<K, T> associateBy<K>(K Function(T element) keySelector) {
-    final result = <K, T>{};
-    for (final element in this) {
-      result.putIfAbsent(keySelector(element), () => element);
-    }
-    return result;
-  }
-
   /// The top [count] elements by [keySelector], descending; fewer when the
   /// source is smaller. Never mutates the receiver.
   List<T> topBy<K extends Comparable<K>>(
@@ -104,18 +93,6 @@ extension IterableExtensions<T> on Iterable<T> {
     final sorted = toList()
       ..sort((a, b) => keySelector(b).compareTo(keySelector(a)));
     return sorted.length > count ? sorted.sublist(0, count) : sorted;
-  }
-
-  /// Groups by [keySelector] and sorts each group's items by [compare].
-  Map<K, List<T>> groupBySorted<K>(
-    K Function(T element) keySelector,
-    int Function(T a, T b) compare,
-  ) {
-    final grouped = groupBy(keySelector);
-    for (final entry in grouped.entries) {
-      entry.value.sort(compare);
-    }
-    return grouped;
   }
 
 }
