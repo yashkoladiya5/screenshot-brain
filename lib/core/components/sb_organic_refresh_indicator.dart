@@ -100,18 +100,32 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
   bool _handleScrollNotification(ScrollNotification notification) {
     if (_isRefreshing) return false;
 
-    if (notification is ScrollUpdateNotification) {
-      if (notification.metrics.pixels < 0) {
+    if (notification is OverscrollNotification) {
+      // Clamping physics (Android) reports the pull as an overscroll delta
+      // rather than negative scroll pixels.
+      if (notification.overscroll < 0) {
         setState(() {
-          _pullDistance = (notification.metrics.pixels.abs() * 0.5).clamp(
-            0.0,
-            _height,
-          );
+          _pullDistance = (_pullDistance - notification.overscroll * 0.5)
+              .clamp(0.0, _height);
         });
-      } else if (_pullDistance > 0) {
-        setState(() {
-          _pullDistance = 0.0;
-        });
+      }
+    } else if (notification is ScrollUpdateNotification) {
+      // Only the user's drag phase counts: the release ballistic returns
+      // pixels to 0 before ScrollEnd, which shrank _pullDistance under the
+      // threshold and made pull-to-refresh never trigger.
+      if (notification.dragDetails != null) {
+        if (notification.metrics.pixels < 0) {
+          setState(() {
+            _pullDistance = (notification.metrics.pixels.abs() * 0.5).clamp(
+              0.0,
+              _height,
+            );
+          });
+        } else if (_pullDistance > 0) {
+          setState(() {
+            _pullDistance = 0.0;
+          });
+        }
       }
     } else if (notification is ScrollEndNotification) {
       final targetHeight = _height;
@@ -140,6 +154,10 @@ class _SbOrganicRefreshIndicatorState extends State<SbOrganicRefreshIndicator>
 
     try {
       await widget.onRefresh();
+    } catch (error, stack) {
+      // A throwing refresh callback must still reset the indicator and
+      // must not escape as an unhandled async error.
+      debugPrint('[SbOrganicRefreshIndicator] refresh failed: $error\n$stack');
     } finally {
       if (mounted) {
         await _snapBack();
