@@ -1,12 +1,26 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One drifting dot of a [SbParticlesBackground]: a position, a velocity
+/// and a paint. [update] advances the position and bounces it off the
+/// field's walls, clamping it inside so a resize cannot let it escape.
 class SbParticle {
+  /// The particle's horizontal position in logical pixels.
   double x;
+
+  /// The particle's vertical position in logical pixels.
   double y;
+
+  /// Horizontal velocity in pixels per update tick.
   double vx;
+
+  /// Vertical velocity in pixels per update tick.
   double vy;
+
+  /// The particle's radius in logical pixels.
   double radius;
+
+  /// The particle's fill color.
   Color color;
 
   SbParticle({
@@ -32,13 +46,36 @@ class SbParticle {
   }
 }
 
+/// An animated "constellation" background: [particleCount] drifting dots
+/// that bounce off the field's walls, with connecting lines drawn between
+/// pairs closer than [connectionDistance] (fading with distance).
+///
+/// An optional [child] renders above the field. Particles are seeded once
+/// and re-seeded only when the field's size changes by more than 100 px
+/// (e.g. an orientation change); under reduced motion the field freezes
+/// with the particles still drawn but no longer drifting.
 class SbParticlesBackground extends StatefulWidget {
+  /// Optional content rendered above the particle field.
   final Widget? child;
+
+  /// How many dots to seed; defaults to `50`.
   final int particleCount;
+
+  /// The maximum initial speed of each dot's x/y velocity; defaults to
+  /// `1.0` pixels per tick.
   final double maxSpeed;
+
+  /// The distance in pixels below which two dots are connected by a line;
+  /// defaults to `100`.
   final double connectionDistance;
+
+  /// The dots' color; defaults to 40% alpha white.
   final Color particleColor;
+
+  /// The connecting lines' color; defaults to 20% alpha white.
   final Color lineColor;
+
+  /// The field's background; defaults to the scaffold background color.
   final Color? backgroundColor;
 
   const SbParticlesBackground({

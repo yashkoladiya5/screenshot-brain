@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// A "kinetic" list: while the user scrolls fast, each item stretches
+/// vertically and tilts with the scroll velocity, then eases back to its
+/// normal shape when scrolling stops.
+///
+/// Velocity is measured in pixels per millisecond from consecutive scroll
+/// offsets and clamped to `±3` so a fling cannot distort the items wildly.
+/// Under reduced motion the shape changes snap instead of animating.
+/// Non-finite or non-positive [itemHeight] and [stretchFactor] disable the
+/// effect (zero height / no stretch).
 class SbKineticScrollView extends StatefulWidget {
+  /// The list's items, rendered one per row.
   final List<Widget> children;
+
+  /// Each row's resting height; defaults to `100`.
   final double itemHeight;
+
+  /// How strongly scroll velocity stretches the rows; defaults to `0.3`,
+  /// where `0` disables stretching entirely.
   final double stretchFactor;
 
   const SbKineticScrollView({

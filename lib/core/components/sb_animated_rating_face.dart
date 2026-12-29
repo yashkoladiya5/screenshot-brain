@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An emotive rating face: a painted smiley whose mouth, eyes and eyebrows
+/// interpolate from sad (`0.0`) through neutral (`0.5`) to happy (`1.0`),
+/// with the face color lerping red → amber → green when the default amber
+/// [baseColor] is kept.
+///
+/// Without [onRatingChanged] the face is display-only and follows
+/// [rating]; with it, horizontal drags (scaled to the face's width) and
+/// screen-reader increase/decrease actions (10% steps) report the new
+/// rating. [rating] is clamped to `0..1` and non-finite values fall back
+/// to neutral; a non-positive or non-finite [size] collapses the face.
 class SbAnimatedRatingFace extends StatefulWidget {
-  final double rating; // 0.0 to 1.0 (0 = sad, 0.5 = neutral, 1.0 = happy)
+  /// The rating in `0.0..1.0` (sad → neutral → happy).
+  final double rating;
+
+  /// The face's width and height; defaults to `100`.
   final double size;
+
+  /// The face's fill color; the red → amber → green lerp only applies when
+  /// this is the default amber.
   final Color baseColor;
+
+  /// Called with the new rating while dragging; when null the face is
+  /// display-only and tracks [rating] instead.
   final ValueChanged<double>? onRatingChanged;
 
   /// Optional accessibility label; defaults to `Rating`.
