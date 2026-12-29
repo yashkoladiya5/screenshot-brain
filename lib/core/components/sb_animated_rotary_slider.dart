@@ -1,14 +1,43 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A rotary (knob-style) slider: a full circle from [min] to [max] that the
+/// user sets by tapping or dragging around the ring, with the current value
+/// printed in the center and a thumb dot riding the active arc.
+///
+/// The control is exposed to screen readers as a slider with 40 increase/
+/// decrease steps across the range, and values are formatted with one
+/// decimal when fractional so `0.5` ranges do not announce as `0`. All
+/// inputs are sanitized at build time (asserts disappear in release
+/// builds): [value] is clamped into `min..max`, non-finite bounds fall back
+/// to sane values, and [strokeWidth] is clamped to the ring's [radius].
 class SbAnimatedRotarySlider extends StatefulWidget {
+  /// The current value, within `min..max`.
   final double value;
+
+  /// Called with the new value while dragging, tapping or stepping.
   final ValueChanged<double> onChanged;
+
+  /// The value at the top of the ring (0% sweep); defaults to `0`.
   final double min;
+
+  /// The value at a full clockwise sweep back to the top (100%); defaults
+  /// to `100` and must be greater than [min].
   final double max;
+
+  /// The ring's radius; the widget's box is `radius * 2 + strokeWidth * 2`
+  /// square. Defaults to `100` and must be positive.
   final double radius;
+
+  /// The track's stroke width; defaults to `15` and is clamped to at most
+  /// the ring's radius.
   final double strokeWidth;
+
+  /// The active arc, thumb border and center text color; defaults to
+  /// `Colors.deepPurpleAccent`.
   final Color activeColor;
+
+  /// The inactive track color; defaults to light grey.
   final Color inactiveColor;
 
   const SbAnimatedRotarySlider({

@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A compact empty-state placeholder: an icon in a tinted circle, a bold
+/// title, supporting copy and an optional action button, all centered.
+///
+/// The whole column is exposed to screen readers as a single live region
+/// labelled "title. description" with the title announced as a header, and
+/// the content is wrapped in a scroll view so it degrades gracefully in
+/// short viewports.
 class SbEmptyStateAlt extends StatelessWidget {
+  /// The icon shown in the tinted circle above the text.
   final IconData icon;
+
+  /// The headline, announced to screen readers as a header.
   final String title;
+
+  /// Supporting copy under the title.
   final String description;
+
+  /// Optional widget (typically a button) shown below the text.
   final Widget? action;
 
   const SbEmptyStateAlt({
