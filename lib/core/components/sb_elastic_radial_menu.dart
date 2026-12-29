@@ -1,13 +1,36 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A radial menu: [menuItems] fly out from a central [centerButton] along
+/// evenly spaced angles with an elastic-out curve, scaling and fading in as
+/// they travel. Tapping the center button (or anywhere in the field while
+/// open) toggles the menu; the center button rotates 45 degrees as it opens
+/// and is announced as an expanded/collapsed button.
+///
+/// Items are removed from hit testing and semantics while closed. A
+/// negative [animationDuration] is treated as zero; non-finite or
+/// non-positive [radius], [menuItemSize] and [centerButtonSize] collapse to
+/// zero. Under reduced motion the open/close state snaps.
 class SbElasticRadialMenu extends StatefulWidget {
+  /// The items to arrange around the center button, in order.
   final List<Widget> menuItems;
+
+  /// The toggle button at the center of the ring.
   final Widget centerButton;
+
+  /// The distance items travel from the center; defaults to `120`.
   final double radius;
+
+  /// The open/close animation length; defaults to 400 ms.
   final Duration animationDuration;
+
+  /// The center button's width and height; defaults to `70`.
   final double centerButtonSize;
+
+  /// Each menu item's width and height; defaults to `50`.
   final double menuItemSize;
+
+  /// The field's background fill; defaults to transparent.
   final Color backgroundColor;
 
   const SbElasticRadialMenu({

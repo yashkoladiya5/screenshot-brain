@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// A vertical list of parallax cards: each row is a rounded image tile
+/// whose network image drifts against the scroll (rendered 50% taller than
+/// the tile and shifted by its viewport position), with a gradient scrim
+/// and a bold title overlaid at the bottom.
+///
+/// Images that fail to load show a broken-image placeholder, and under
+/// reduced motion the parallax drift is replaced by a plain static cover
+/// image. [titles] may be shorter than [imageUrls]; missing titles render
+/// as empty strings. A non-finite or non-positive [itemHeight] collapses
+/// each tile to zero height.
 class SbParallaxScrollList extends StatefulWidget {
+  /// The network image URLs, one per row.
   final List<String> imageUrls;
+
+  /// The per-row titles; entries beyond this list's length render empty.
   final List<String> titles;
+
+  /// Each tile's height; defaults to `250`.
   final double itemHeight;
 
   const SbParallaxScrollList({

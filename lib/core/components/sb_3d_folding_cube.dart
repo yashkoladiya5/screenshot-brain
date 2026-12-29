@@ -3,9 +3,23 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// A 3D cube that folds itself up from a flat cross-shaped net: it
+/// auto-folds 500 ms after first build over a 2-second animation, then can
+/// be double-tapped to fold/unfold and dragged to spin it in perspective.
+///
+/// Face 0 anchors the cube as its bottom; faces 1-4 fold up from its edges
+/// and face 5 chains off the front face at double the fold angle. Each face
+/// gets a hardcoded shading overlay to suggest lighting. Under reduced
+/// motion the cube starts folded (dragging still spins it, since that
+/// gesture is user-driven) and double-tap snaps instead of animating. A
+/// non-finite or non-positive [size] collapses the cube to zero.
 class Sb3dFoldingCube extends StatefulWidget {
+  /// The cube's edge length in logical pixels; defaults to `200`.
   final double size;
-  final List<Widget> faces; // Exactly 6 faces required
+
+  /// Exactly six face widgets, ordered bottom, front, back, left, right,
+  /// top.
+  final List<Widget> faces;
   
   const Sb3dFoldingCube({
     super.key,
