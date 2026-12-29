@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design/tokens.dart';
 
 class SbAnimatedRating extends StatefulWidget {
   final int maxRating;
@@ -52,7 +53,7 @@ class _SbAnimatedRatingState extends State<SbAnimatedRating>
       widget.maxRating <= 0 ? 0 : widget.maxRating,
       (index) => AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 300),
+        duration: SBAnimations.slow,
       ),
     );
 

@@ -46,7 +46,7 @@ class _SbCollapsiblePanelState extends State<SbCollapsiblePanel>
     super.initState();
     _isExpanded = widget.initiallyExpanded;
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: SBAnimations.slow,
       vsync: this,
     );
     _heightFactor = _controller.drive(CurveTween(curve: Curves.easeOutCubic));

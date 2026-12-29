@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 /// An emotive rating face: a painted smiley whose mouth, eyes and eyebrows
 /// interpolate from sad (`0.0`) through neutral (`0.5`) to happy (`1.0`),
@@ -118,7 +119,7 @@ class _SbAnimatedRatingFaceState extends State<SbAnimatedRatingFace> {
           height: size,
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: _currentRating, end: _currentRating),
-            duration: _reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+            duration: _reduceMotion ? Duration.zero : SBAnimations.slow,
             curve: _reduceMotion ? Curves.linear : Curves.easeOutBack,
             builder: (context, ratingVal, child) {
               // Interpolate color from Red (0) -> Yellow (0.5) -> Green (1)
