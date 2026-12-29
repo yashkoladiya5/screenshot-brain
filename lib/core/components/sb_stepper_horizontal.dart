@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A horizontal stepper: numbered circles joined by divider lines, with the
+/// step label under each node. Steps before [currentStep] are completed
+/// (filled node with a check), the step at [currentStep] is current, and
+/// the rest are upcoming.
+///
+/// When [onStepTapped] is provided every node becomes a tappable button
+/// announced as selected/current; otherwise the stepper is display-only.
+/// Each node is announced as "Step N of M: label". An empty [steps] list
+/// renders nothing, and [currentStep] is clamped into `0..steps.length - 1`
+/// at build time.
 class SbStepperHorizontal extends StatelessWidget {
+  /// The step labels, left to right.
   final List<String> steps;
+
+  /// The index of the current step.
   final int currentStep;
+
+  /// Called with the tapped step's index when a node is tapped; null makes
+  /// the stepper display-only.
   final ValueChanged<int>? onStepTapped;
 
   const SbStepperHorizontal({

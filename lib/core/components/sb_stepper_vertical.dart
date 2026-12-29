@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A vertical stepper: a column of numbered circles joined by connector
+/// lines, with the step label beside each node. Steps before [currentStep]
+/// are completed (filled node with a check), the step at [currentStep] is
+/// current, and the rest are upcoming.
+///
+/// When [onStepTapped] is provided every node becomes a tappable button
+/// announced as selected/current; otherwise the stepper is display-only.
+/// Each node is announced as "Step N of M: label". The list is
+/// non-scrollable and shrinks to its content, and [currentStep] is clamped
+/// into `0..steps.length - 1` at build time (an empty list renders nothing).
 class SbStepperVertical extends StatelessWidget {
+  /// The step labels, top to bottom.
   final List<String> steps;
+
+  /// The index of the current step.
   final int currentStep;
+
+  /// Called with the tapped step's index when a node is tapped; null makes
+  /// the stepper display-only.
   final ValueChanged<int>? onStepTapped;
 
   const SbStepperVertical({

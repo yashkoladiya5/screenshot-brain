@@ -2,12 +2,37 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../theme/theme_extensions.dart';
 
-enum SbInfoCardType { info, warning, success }
+/// Callout kinds for [SbInfoCard].
+enum SbInfoCardType {
+  /// Neutral guidance; primary colors.
+  info,
 
+  /// Caution; warning colors.
+  warning,
+
+  /// Confirmation; success colors.
+  success,
+}
+
+/// An inline callout card: a type-colored icon beside a bold title and a
+/// description on a tinted, bordered surface.
+///
+/// The whole card is announced to screen readers as one label
+/// "title. description" (description omitted when blank) with the painted
+/// icon and text excluded, so nothing is announced twice. The icon and
+/// palette follow [type] unless [iconOverride] replaces the glyph.
 class SbInfoCard extends StatelessWidget {
+  /// The callout's headline.
   final String title;
+
+  /// The callout's supporting copy.
   final String description;
+
+  /// The callout's kind, which picks the icon and color palette; defaults
+  /// to [SbInfoCardType.info].
   final SbInfoCardType type;
+
+  /// Optional icon replacing the type's default glyph.
   final IconData? iconOverride;
 
   const SbInfoCard({
