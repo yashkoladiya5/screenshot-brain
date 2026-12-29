@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design/tokens.dart';
 
 class SbAnimatedTimeline extends StatefulWidget {
   final List<TimelineItem> items;
@@ -97,7 +98,7 @@ class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTick
         : 30.0;
     final iconDuration = _reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 300);
+        : SBAnimations.slow;
     final contentDuration = _reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 400);

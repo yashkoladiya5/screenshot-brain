@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design/tokens.dart';
 
 class SbAnimatedPillNavBar extends StatefulWidget {
   final List<SbNavBarItem> items;
@@ -37,7 +38,7 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
         : widget.currentIndex.clamp(0, widget.items.length - 1);
     final duration = MediaQuery.maybeDisableAnimationsOf(context) ?? false
         ? Duration.zero
-        : const Duration(milliseconds: 300);
+        : SBAnimations.slow;
     return Container(
       height: 70,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),

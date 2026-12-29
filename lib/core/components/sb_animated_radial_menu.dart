@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
+import '../design/tokens.dart';
 
 class SbRadialMenuItem {
   final IconData icon;
@@ -48,7 +49,7 @@ class _SbAnimatedRadialMenuState extends State<SbAnimatedRadialMenu>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
+      duration: SBAnimations.slow,
     );
   }
 
