@@ -80,10 +80,6 @@ class HomeStats {
     return entries;
   }
 
-  /// The single largest category spend, or null when there is no data.
-  MapEntry<String, double>? get topCategory =>
-      topCategories.isEmpty ? null : topCategories.first;
-
   /// Number of screenshots already processed (never negative).
   int get processedCount {
     final processed = screenshotCount - unprocessedCount;
@@ -92,9 +88,6 @@ class HomeStats {
 
   /// True when every stored screenshot has been processed.
   bool get isFullyProcessed => screenshotCount > 0 && unprocessedCount == 0;
-
-  /// True when there is spend recorded for the current month.
-  bool get hasMonthlySpend => monthlyExpenses > 0;
 
   /// True when at least one expense row is available for the recent list.
   bool get hasRecentExpenses => recentExpenses.isNotEmpty;
@@ -111,12 +104,6 @@ class HomeStats {
         entry.key: (entry.value / totalExpenses) * 100,
     };
   }
-
-  /// Number of screenshots still waiting for OCR.
-  int get pendingCount => unprocessedCount < 0 ? 0 : unprocessedCount;
-
-  /// True when a scan is worth offering: there is work left to do.
-  bool get hasPendingWork => pendingCount > 0;
 
   /// Spend per category as a fraction of the all-time total (`0..1`).
   ///
@@ -140,17 +127,6 @@ class HomeStats {
     return totalExpenses / categories.length;
   }
 
-  /// A short status line for the dashboard header.
-  ///
-  /// Keeps the copy logic out of the widget so it can be unit tested and
-  /// reused by the home screen's semantics label.
-  String get statusLine {
-    if (isEmpty) return 'No screenshots indexed yet';
-    if (hasPendingWork) {
-      return '$pendingCount of $screenshotCount screenshots still processing';
-    }
-    return '$screenshotCount screenshots indexed';
-  }
 }
 
 /// Number of stored screenshots without pulling every row into memory.

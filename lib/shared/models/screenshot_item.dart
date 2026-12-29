@@ -183,21 +183,6 @@ class ScreenshotItem {
   bool get hasExtractedText =>
       (extractedText ?? '').replaceAll(RegExp(r'\s+'), '').isNotEmpty;
 
-  /// Aspect ratio of the capture, or null when unmeasured. Guards against
-  /// zero/negative dimensions that would make `AspectRatio` throw.
-  double? get aspectRatio {
-    final w = width;
-    final h = height;
-    if (w == null || h == null || w <= 0 || h <= 0) return null;
-    return w / h;
-  }
-
-  /// True when the capture is taller than it is wide (phone screenshot).
-  bool get isPortrait {
-    final ratio = aspectRatio;
-    return ratio != null && ratio < 1;
-  }
-
   /// Search haystack for this row: OCR text, file name and category joined,
   /// whitespace-collapsed and lowercased once, so callers do not rebuild it
   /// per keystroke. Collapsing is what lets a two-word query match text that

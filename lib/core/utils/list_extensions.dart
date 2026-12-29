@@ -143,9 +143,6 @@ extension NumListExtensions<T extends num> on List<T> {
     return sum;
   }
 
-  /// Average of all values; `0` when empty.
-  double get average => isEmpty ? 0 : total / length;
-
   /// Normalises every value into `0..1` relative to the list's own range.
   ///
   /// Returns all zeros when every value is identical, which keeps chart

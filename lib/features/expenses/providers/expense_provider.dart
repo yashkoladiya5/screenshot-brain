@@ -108,19 +108,6 @@ class ExpenseSnapshot {
     return (monthlyTotal / total).clamp(0.0, 1.0);
   }
 
-  /// True when the current month has any spend recorded.
-  bool get hasMonthlySpend => monthlyTotal > 0;
-
-  /// The largest single category total, or null when nothing is recorded.
-  ///
-  /// Uses [categoryRows] so a category whose spend nets to zero (or a refund
-  /// that went negative) is not presented as the top category.
-  MapEntry<String, double>? get topCategory =>
-      categoryRows.isEmpty ? null : categoryRows.first;
-
-  /// The most recent expense, or null when the list is empty.
-  ExpenseItem? get latest => recent.isEmpty ? null : recent.first;
-
   /// Categories with at least one expense, ordered by total spend (the same
   /// order [byCategory] already carries). Used by the breakdown list.
   List<MapEntry<String, double>> get categoryRows => [
@@ -139,15 +126,6 @@ class ExpenseSnapshot {
       }
     }
     return best;
-  }
-
-  /// A compact summary line for the dashboard hero: `₹4,320.00 across
-  /// 6 expenses`. Uses the app's rupee formatting so it matches every other
-  /// amount on the screen.
-  String get summaryLine {
-    if (expenses.isEmpty) return 'No expenses recorded yet';
-    final noun = expenses.length == 1 ? 'expense' : 'expenses';
-    return '${total.toIndianRupees()} across ${expenses.length} $noun';
   }
 
   /// Case-insensitive substring search over merchant / category / description.

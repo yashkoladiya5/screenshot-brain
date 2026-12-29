@@ -16,19 +16,8 @@ class ScreenshotModel {
   bool isProcessed = false;
   bool isExpense = false;
 
-  /// True when OCR produced non-blank text for this screenshot.
-  bool get hasText => (extractedText ?? '').trim().isNotEmpty;
-
   /// True when the row still needs an OCR pass.
   bool get needsProcessing => !isProcessed;
-
-  /// True when the capture is taller than it is wide.
-  bool get isPortrait {
-    final w = width;
-    final h = height;
-    if (w == null || h == null || w <= 0 || h <= 0) return false;
-    return h > w;
-  }
 
   /// Category trimmed, or `'Uncategorized'` when unset.
   ///

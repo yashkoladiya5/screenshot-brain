@@ -166,23 +166,6 @@ List<({String label, int count})> displayCategoryRows(Map<String, int> counts) {
   ];
 }
 
-/// The bucket with the most screenshots, or null when the library is empty.
-///
-/// Ties resolve to the earlier entry in [counts], which is already in
-/// canonical display order, so the "top category" chip never flickers between
-/// equally sized buckets.
-String? topCategory(Map<String, int> counts) {
-  String? best;
-  var bestCount = 0;
-  for (final entry in counts.entries) {
-    if (entry.value > bestCount) {
-      best = entry.key;
-      bestCount = entry.value;
-    }
-  }
-  return best;
-}
-
 /// When true, the categories screen lists buckets alphabetically instead of
 /// by usage count. Session-scoped: it is a view preference, not app config.
 final categorySortByNameProvider = StateProvider<bool>((ref) => false);

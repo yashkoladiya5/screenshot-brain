@@ -158,17 +158,6 @@ class ExpenseItem {
   /// row to be useful in the expense dashboard.
   bool get isComplete => hasAmount && hasMerchant;
 
-  /// A one-line row subtitle: `Merchant · Category · Mar 3`, skipping any
-  /// part that is missing so a blank merchant does not leave a stray dot.
-  String get rowSubtitle {
-    final parts = <String>[
-      if (hasMerchant) merchantDisplay,
-      categoryDisplay,
-      dateDisplay,
-    ];
-    return parts.join(' · ');
-  }
-
   /// True when the expense was recorded in the same month as [reference]
   /// (defaults to now), matching the dashboard's month buckets.
   bool isInMonthOf(DateTime reference) {

@@ -104,19 +104,6 @@ class ExpenseItem {
     return date.year == reference.year && date.month == reference.month;
   }
 
-  /// Short one-line summary for list tiles: merchant plus amount.
-  String get summaryLine =>
-      hasAmount ? '$merchantDisplay · $amountDisplay' : merchantDisplay;
-
-  /// Description with surrounding whitespace removed, or null when blank.
-  ///
-  /// The extractor writes `description: ''` for receipts it could not read,
-  /// which rendered as an empty subtitle line under the merchant.
-  String? get trimmedDescription {
-    final trimmed = (description ?? '').trim();
-    return trimmed.isEmpty ? null : trimmed;
-  }
-
   /// Copy with selected fields replaced; used by optimistic list updates.
   ///
   /// Nullable fields keep their current value when omitted. Use the matching

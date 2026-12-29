@@ -35,22 +35,6 @@ class ExpenseRepository {
     return models.map(_toItem).toList();
   }
 
-  Future<List<ExpenseItem>> searchExpenses(String query) async {
-    // A padded query matched nothing but its own spaces, and a whitespace-only
-    // one ("   ", from a cleared field that never fired onChanged) skipped the
-    // early return and searched for a literal space - which drops every
-    // merchant without one. Normalise before deciding.
-    final normalized = query.trim().toLowerCase().replaceAll(
-      RegExp(r'\s+'),
-      ' ',
-    );
-    if (normalized.isEmpty) return getAllExpenses();
-    final all = await getAllExpenses();
-    return all
-        .where((expense) => expense.searchHaystack.contains(normalized))
-        .toList();
-  }
-
   Future<void> deleteExpense(int id) async {
     await db.writeTxn(() => db.expenseModels.delete(id));
   }

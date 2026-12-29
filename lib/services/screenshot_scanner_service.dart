@@ -26,9 +26,6 @@ class ScannedAsset {
   /// File name of [path] without directories.
   String get fileName => path.split(RegExp(r'[/\\]')).last;
 
-  /// True when the asset was modified at or after [instant].
-  bool isNewerThan(DateTime instant) => !modified.isBefore(instant);
-
   @override
   String toString() =>
       'ScannedAsset(id: $id, path: $path, modified: $modified)';

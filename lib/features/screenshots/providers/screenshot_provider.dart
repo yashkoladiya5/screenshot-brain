@@ -221,18 +221,6 @@ class ScanOutcome {
   /// retry candidates. Lets the UI skip a "nothing to do" snackbar.
   bool get isEmpty => discovered == 0 && reprocessed == 0 && pending == 0;
 
-  /// True when at least one file failed and the user should be told.
-  bool get hasFailures => failures > 0;
-
-  /// Short status line for the scan button's subtitle.
-  String get statusLine {
-    if (wasAborted) return 'Database not ready';
-    if (discovered == 0 && reprocessed == 0) return 'Up to date';
-    if (hasFailures) return '$failures could not be read';
-    if (deferred > 0) return '$deferred waiting for Wi-Fi';
-    return 'Last scan added ${persisted + reprocessed}';
-  }
-
   /// A copy with [extraFailures] more failures recorded.
   ///
   /// Used by the top-level catch so a batch failure is counted without

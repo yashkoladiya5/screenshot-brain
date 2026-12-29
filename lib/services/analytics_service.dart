@@ -21,12 +21,6 @@ class MonthlyBucket {
   /// True when the bucket has no expenses/screenshots.
   bool get isEmpty => count == 0 && total == 0;
 
-  /// Average amount per entry in this month (0.0 when empty).
-  double get average {
-    if (count <= 0 || !total.isFinite) return 0.0;
-    return total / count;
-  }
-
   String get monthKey =>
       '${month.year.toString().padLeft(4, '0')}-'
       '${month.month.toString().padLeft(2, '0')}';
@@ -53,12 +47,6 @@ class CategoryBucket {
     required this.percentage,
   });
 
-  /// Average amount per expense in this category (0.0 when empty).
-  double get average {
-    if (count <= 0 || !total.isFinite) return 0.0;
-    return total / count;
-  }
-
   @override
   String toString() =>
       'CategoryBucket(category: $category, total: $total, count: $count, '
@@ -76,18 +64,6 @@ class MerchantBucket {
     required this.total,
     required this.count,
   });
-
-  /// Average ticket size at this merchant (0.0 when empty).
-  double get average {
-    if (count <= 0 || !total.isFinite) return 0.0;
-    return total / count;
-  }
-
-  /// A one-line merchant row subtitle: `4 visits · avg ₹320.00`.
-  String get rowSubtitle {
-    final visits = count == 1 ? '1 visit' : '$count visits';
-    return '$visits · avg ₹${average.toStringAsFixed(2)}';
-  }
 
   @override
   String toString() =>
