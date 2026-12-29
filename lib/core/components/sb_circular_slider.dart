@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A circular (ring) slider: dragging around the ring sets a value from
+/// `0.0` (top) to `1.0` (a full clockwise sweep back to the top), with an
+/// active arc, a thumb dot and an optional centered [child].
+///
+/// The control is exposed to screen readers as a slider announcing its
+/// percentage, with increase/decrease actions that step by 5%. Values are
+/// clamped into `0..1` and non-finite input is treated as `0` or ignored;
+/// [strokeWidth] is clamped to the ring's radius so the thumb can never be
+/// pushed outside the widget's box.
 class SbCircularSlider extends StatefulWidget {
-  final double value; // 0.0 to 1.0
+  /// The current value in `0.0..1.0`; clamped and sanitized at build time.
+  final double value;
+
+  /// Called with the new value while dragging or stepping.
   final ValueChanged<double> onChanged;
+
+  /// The ring's radius; the widget's box is `radius * 2` square. Defaults
+  /// to `100`.
   final double radius;
+
+  /// The track's stroke width; defaults to `15` and is clamped to at most
+  /// the ring's radius.
   final double strokeWidth;
+
+  /// The active arc and thumb-glow color; defaults to `colorScheme.primary`.
   final Color? activeColor;
+
+  /// The inactive track color; defaults to `colorScheme.surfaceContainerHighest`.
   final Color? inactiveColor;
+
+  /// Optional widget centered in the ring, e.g. a percentage label.
   final Widget? child;
 
   /// Accessibility label; defaults to `Circular slider`.

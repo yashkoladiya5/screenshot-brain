@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 import 'sb_circular_avatar.dart';
 
+/// An [SbCircularAvatar] with an optional pulsing halo behind it: a circle
+/// in [pulseColor] that scales from 1.0x to 1.4x while fading out, looping
+/// every [duration].
+///
+/// The pulse stops (and resets) when [isPulsing] is false or the platform
+/// requests reduced motion, and a non-positive or non-finite [size] collapses
+/// the avatar to zero. A non-positive [duration] is bumped to 1 ms because
+/// `repeat()` asserts on zero-length durations.
 class SbPulsingAvatar extends StatefulWidget {
+  /// The avatar image's network URL.
   final String imageUrl;
+
+  /// The avatar's diameter; defaults to `56`.
   final double size;
+
+  /// The halo's color; defaults to `Colors.blue`.
   final Color pulseColor;
+
+  /// One pulse cycle's length; defaults to 1500 ms.
   final Duration duration;
+
+  /// Whether the halo pulses; defaults to true.
   final bool isPulsing;
 
   /// Optional screen-reader label; defaults to `Avatar`.

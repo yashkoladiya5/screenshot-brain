@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A container that paints a soft [BoxShadow] glow around its rounded
+/// surface, tweening between glowing and plain states when [isGlowing] or
+/// [intensity] changes.
+///
+/// The tween honours the platform's reduced-motion setting (via
+/// [SBAnimations.respectReducedMotion]) and can be switched off entirely
+/// with [animate] for lists where many simultaneous animations would cost
+/// frames. Geometry inputs are sanitized: a non-finite [intensity] falls
+/// back to the default, and non-positive or non-finite [blurRadius] /
+/// [spreadRadius] collapse to zero.
 class SbGlowContainer extends StatelessWidget {
+  /// The container's content.
   final Widget child;
+
+  /// The glow's color; defaults to `colorScheme.primary`.
   final Color? glowColor;
+
+  /// The shadow's blur radius; defaults to `20`.
   final double blurRadius;
+
+  /// The shadow's spread radius; defaults to `4`.
   final double spreadRadius;
+
+  /// The container's corner radius; defaults to [SBRadius.lg].
   final BorderRadiusGeometry? borderRadius;
+
+  /// Whether the glow shadow is painted; when false the container is plain.
   final bool isGlowing;
 
   /// Glow strength multiplier, 0..1. Defaults to 0.6 like the original.
