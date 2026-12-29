@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A horizontal progress stepper: numbered circles joined by connector
+/// lines, with optional labels under each circle. Steps before
+/// [currentStep] are completed (check icon), the step at [currentStep] is
+/// current, and the rest are upcoming.
+///
+/// The widget is announced to screen readers as a live region "Step N of
+/// M". Inputs are clamped at build time (asserts disappear in release
+/// builds): [totalSteps] below 1 is treated as a single step and
+/// [currentStep] is clamped into `0..totalSteps`.
 class SbStepper extends StatelessWidget {
+  /// How many steps to render; must be positive.
   final int totalSteps;
+
+  /// The index of the current step, `0..totalSteps`.
   final int currentStep;
+
+  /// Optional labels rendered under each circle; entries beyond this
+  /// list's length render no label.
   final List<String>? stepLabels;
 
   const SbStepper({

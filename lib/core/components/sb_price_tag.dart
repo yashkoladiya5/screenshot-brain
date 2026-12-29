@@ -3,10 +3,28 @@ import 'package:intl/intl.dart';
 import '../design/tokens.dart';
 import '../theme/app_colors.dart';
 
+/// A price label: the current [price] formatted as currency, with an
+/// optional struck-through [originalPrice] shown beside it when the
+/// original is higher (a discount).
+///
+/// Amounts are formatted with a pinned `en_US` locale so grouping and
+/// decimal separators never change per device, whole numbers drop the
+/// decimals, and non-finite input is treated as `0` (a null or non-finite
+/// [originalPrice] simply shows no discount). The row is announced to
+/// screen readers as "Price X, originally Y" when discounted. [compact]
+/// shrinks both texts for tight layouts.
 class SbPriceTag extends StatelessWidget {
+  /// The current price.
   final double price;
+
+  /// The pre-discount price; the discount row only appears when this is
+  /// higher than [price].
   final double? originalPrice;
+
+  /// The currency symbol painted before the amount; defaults to `$`.
   final String currencySymbol;
+
+  /// Whether to use smaller text sizes; defaults to false.
   final bool compact;
 
   const SbPriceTag({

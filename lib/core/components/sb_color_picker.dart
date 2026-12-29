@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A horizontal row of circular color swatches for choosing one [Color]:
+/// the selected swatch grows slightly, gains a white ring, a colored glow
+/// and a contrast-aware check mark, and tapping any swatch reports it via
+/// [onColorSelected].
+///
+/// Each swatch is announced to screen readers as a selected button labelled
+/// with its hex value ("Color #RRGGBB"); selection is compared by ARGB so
+/// equal colors in different color spaces still match. The row scrolls
+/// horizontally when it overflows, selection animations are 200 ms (instant
+/// under reduced motion), and non-finite or non-positive [itemSize] and
+/// [spacing] collapse to zero.
 class SbColorPicker extends StatelessWidget {
+  /// The swatches to render, left to right.
   final List<Color> colors;
+
+  /// The swatch to highlight as selected.
   final Color selectedColor;
+
+  /// Called with the tapped color.
   final ValueChanged<Color> onColorSelected;
+
+  /// Each swatch's diameter; defaults to `36` (the selected swatch grows
+  /// by 8).
   final double itemSize;
+
+  /// The gap between swatches; defaults to [SBSpacing.sm].
   final double spacing;
 
   const SbColorPicker({
