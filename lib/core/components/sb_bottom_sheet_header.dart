@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// The standard header for a bottom sheet: an optional drag handle, a bold
+/// title with an optional muted subtitle, optional trailing [actions], an
+/// optional close button, and a divider underneath.
+///
+/// The title is announced to screen readers as a header (with [semanticLabel]
+/// override available), both texts clamp their text scale factor so large
+/// system fonts cannot overflow the row, and a whitespace-only [subtitle]
+/// renders nothing instead of an empty line.
 class SbBottomSheetHeader extends StatelessWidget {
+  /// The header's title, limited to two lines with an ellipsis overflow.
   final String title;
+
+  /// Optional secondary line under the title; ignored when null or blank.
   final String? subtitle;
+
+  /// Whether to paint the grab-handle pill above the title; defaults to
+  /// true.
   final bool showDragHandle;
+
+  /// Whether to show the trailing close button; defaults to true.
   final bool showCloseButton;
+
+  /// Called when the close button is tapped; defaults to popping the
+  /// nearest route when null.
   final VoidCallback? onClose;
 
   /// Extra controls rendered before the close button, e.g. a share action.

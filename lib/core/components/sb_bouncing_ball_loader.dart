@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A looping "bouncing ball on a flexible platform" loader: the ball follows
+/// a gravity arc with squash-and-stretch physics, the platform bends under
+/// impact, and the ground shadow shrinks and fades as the ball rises.
+///
+/// When the platform requests reduced motion the animation stops on a still
+/// mid-bounce frame instead of looping. Non-finite or non-positive [size]
+/// and [bounceHeight] collapse to zero rather than breaking the layout.
 class SbBouncingBallLoader extends StatefulWidget {
+  /// The overall scale of the loader; the ball's diameter is 40% of it.
+  /// Defaults to `100`.
   final double size;
+
+  /// The ball's fill color; defaults to a deep orange.
   final Color ballColor;
+
+  /// The platform's fill color; defaults to dark blue-grey.
   final Color platformColor;
+
+  /// How high the ball travels above the platform; defaults to `80`.
   final double bounceHeight;
 
   /// Accessibility label announced while the ball bounces.

@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// Wraps [child] with a full-cover loading card: a translucent barrier over
+/// the page plus a centered card holding a determinate or indeterminate
+/// progress indicator
+/// and optional [loadingText].
+///
+/// The overlay is announced to screen readers as a live region — either
+/// [semanticsLabel], or a generated "Loading… N%" announcement built from
+/// [loadingText] and [progress]. Non-finite [progress] falls back to the
+/// indeterminate spinner instead of asserting inside `CircularProgressIndicator`.
 class SbLoadingOverlay extends StatelessWidget {
+  /// The page content the overlay covers.
   final Widget child;
+
+  /// Whether the overlay and its barrier are shown.
   final bool isLoading;
+
+  /// Optional copy shown under the indicator, limited to two lines.
   final String? loadingText;
 
   /// Blocks interaction behind the overlay; off lets the user keep tapping
