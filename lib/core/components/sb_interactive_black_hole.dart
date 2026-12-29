@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 class SbInteractiveBlackHole extends StatefulWidget {
-  final double size;
   final Color accentColor;
   final int particleCount;
 
   const SbInteractiveBlackHole({
     super.key,
-    this.size = double.infinity,
     this.accentColor = const Color(0xFFFF0055), // Accretion disk color
     this.particleCount = 150,
   });

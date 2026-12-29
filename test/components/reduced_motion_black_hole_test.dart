@@ -16,7 +16,7 @@ void main() {
   testWidgets('SbInteractiveBlackHole freezes with motion off', (tester) async {
     await tester.pumpWidget(
       _host(
-        const SbInteractiveBlackHole(size: 160, particleCount: 20),
+        const SbInteractiveBlackHole(particleCount: 20),
         disableAnimations: true,
       ),
     );
@@ -27,7 +27,7 @@ void main() {
   testWidgets('SbInteractiveBlackHole swirls with motion on', (tester) async {
     await tester.pumpWidget(
       _host(
-        const SbInteractiveBlackHole(size: 160, particleCount: 20),
+        const SbInteractiveBlackHole(particleCount: 20),
         disableAnimations: false,
       ),
     );
