@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An interactive fluid mesh: a [columns] x [rows] grid of glowing nodes
+/// (each dimension clamped to 2-200) joined by curved horizontal and
+/// vertical lines, simulated at ~60 fps.
+///
+/// Dragging repels nearby nodes within a radius that grows with drag speed
+/// (100-250 px), while spring forces pull every node back to its base
+/// position, damped by friction; stretched nodes swell slightly. Node and
+/// line colors are [nodeColor] and [meshColor]. Under reduced motion the
+/// simulation loop stops, leaving the grid static. A fill layout expands to
+/// [width] x [height].
 class SbInteractiveFluidMesh extends StatefulWidget {
+  /// Number of node rows; clamped to 2-200, defaults to 15.
   final int rows;
+
+  /// Number of node columns; clamped to 2-200, defaults to 10.
   final int columns;
+
+  /// Color of the glowing nodes and their halos; defaults to teal.
   final Color nodeColor;
+
+  /// Color of the connecting mesh lines; defaults to translucent teal.
   final Color meshColor;
+
+  /// Width of the mesh; defaults to filling the parent.
   final double width;
+
+  /// Height of the mesh; defaults to filling the parent.
   final double height;
 
   const SbInteractiveFluidMesh({

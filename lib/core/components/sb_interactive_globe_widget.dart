@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An interactive spinning globe: a [radius]-sized ocean sphere with a
+/// soft inner shadow and atmosphere glow, covered in [landColor] dots
+/// projected orthographically from the lat/long [points] (x longitude -1 to
+/// 1, y latitude -1 to 1) with a faint equator line.
+///
+/// The globe auto-spins gently every frame (about 0.005 rad); dragging sets
+/// the spin velocity, friction slows it, and it settles back to its base
+/// spin in the same direction. When [points] is empty a fixed-seed set of
+/// five continent-like clusters (40 dots each) is generated. Under reduced
+/// motion the physics loop stops and the globe holds still. A non-finite or
+/// non-positive [radius] falls back to 150.
 class SbInteractiveGlobeWidget extends StatefulWidget {
+  /// Radius of the globe; defaults to 150.
   final double radius;
+
+  /// Fill color of the ocean sphere and its glow; defaults to blue.
   final Color oceanColor;
+
+  /// Color of the landmass dots; defaults to soft green.
   final Color landColor;
-  final List<Offset> points; // Lat/Long mapped to -1 to 1
+
+  /// Landmass dots as (longitude, latitude) pairs each mapped from -1 to 1;
+  /// generated automatically when empty.
+  final List<Offset> points;
 
   const SbInteractiveGlobeWidget({
     super.key,

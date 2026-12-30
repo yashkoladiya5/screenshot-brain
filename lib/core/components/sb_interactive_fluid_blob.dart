@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An interactive fluid blob: [vertexCount] vertices (clamped to 3-64)
+/// trace a circle of 0.4x [size] radius, each displaced by two travelling
+/// sine waves for an organic breathing shape, joined with smooth quadratic
+/// curves and given a blurred white highlight; the wobble loops every 2 s.
+///
+/// Dragging repels nearby vertices inward (within the base radius), so the
+/// surface dimples away from the finger. Under reduced motion the loop
+/// freezes mid-shape. Non-finite or non-positive [size] renders as zero, and
+/// the blob is painted in [color].
 class SbInteractiveFluidBlob extends StatefulWidget {
+  /// Side length of the square canvas; defaults to 200.
   final double size;
+
+  /// Fill color of the blob; defaults to indigo.
   final Color color;
+
+  /// Number of control vertices; clamped to 3-64, defaults to 8.
   final int vertexCount;
   
   const SbInteractiveFluidBlob({
