@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// The app's standard list row: a bold one-line [title], optional
+/// [subtitle] (two lines) and [caption] (one line), optional [leading] and
+/// [trailing] widgets, all inside a tappable InkWell row.
+///
+/// [isDestructive] paints the title, subtitle and leading icon in the error
+/// palette; [enabled] false dims every element to 40% and drops the row's
+/// button semantics along with its taps. [dense] tightens the vertical
+/// padding for closely stacked rows. Leading icons inherit the row's color
+/// and size, and trailing icons are muted; title and subtitle clamp their
+/// text scales to 1.3 / 1.2.
 class SbListTile extends StatelessWidget {
+  /// Bold headline, clamped to one line with ellipsis.
   final String title;
+
+  /// Optional supporting line under the title, clamped to two lines.
   final String? subtitle;
+
+  /// Optional leading widget (icons inherit the row's color and size).
   final Widget? leading;
+
+  /// Optional trailing widget (icons are muted and smaller).
   final Widget? trailing;
+
+  /// Invoked when the row is tapped; null keeps the row non-interactive.
   final VoidCallback? onTap;
+
+  /// Renders the copy in the error palette for destructive actions.
   final bool isDestructive;
 
   /// Secondary trailing line under the subtitle (e.g. a timestamp).

@@ -1,7 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A liquid swipe deck of [cards]: dragging peels the top card away with a
+/// liquid clip anchored at the touch point, revealing the next or previous
+/// card on its [colors] backdrop.
+///
+/// Releasing past 40% of the drag or at 500 px/s completes the swipe over
+/// 600 ms with an ease-out-cubic curve and wraps the deck; shorter drags
+/// spring back elastically. The first horizontal direction seen locks the
+/// swipe direction. Under reduced motion the card swaps instantly. Empty
+/// cards render nothing; an index out of range after the deck shrinks is
+/// clamped, and mismatched [colors] fall back to blueGrey backdrops. Screen
+/// readers hear "Card N of M. Swipe left or right."
 class SbLiquidSwipeCards extends StatefulWidget {
+  /// The cards, front to back; must not be empty to render.
   final List<Widget> cards;
+
+  /// Backdrop color behind each card, one per card.
   final List<Color> colors;
 
   const SbLiquidSwipeCards({

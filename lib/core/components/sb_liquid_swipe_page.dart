@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
 
+/// An edge-swipe page transition: dragging left from a 30 px strip on the
+/// right edge pulls [nextChild] in over [child] through a liquid droplet
+/// clip whose peak follows the touch point, bordered by [liquidColor] with
+/// the incoming content inset 2 px so the border reads as a membrane.
+///
+/// Releasing past 40% of the screen width or flicking faster than 500 px/s
+/// completes the swipe over 600 ms with an ease-out-cubic curve; shorter
+/// drags snap back. Under reduced motion the transition lands directly on
+/// the target offset. The drag offset is clamped to the screen width.
 class SbLiquidSwipePage extends StatefulWidget {
+  /// The base page shown underneath.
   final Widget child;
+
+  /// The page revealed by the edge swipe.
   final Widget nextChild;
+
+  /// Color of the liquid membrane border; defaults to deep purple.
   final Color liquidColor;
 
   const SbLiquidSwipePage({
