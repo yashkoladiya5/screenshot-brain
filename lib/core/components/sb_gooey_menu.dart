@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One action of an [SbGooeyMenu]: an [icon], the [onTap] invoked after the
+/// menu closes, an optional blob [color] (defaults to the theme's secondary)
+/// and an optional accessibility [label] for the icon-only button.
 class SbGooeyMenuItem {
+  /// Icon painted in white over the item blob.
   final IconData icon;
+
+  /// Invoked when the item is tapped; the menu closes first.
   final VoidCallback onTap;
+
+  /// Fill color of the item blob; defaults to the theme's secondary.
   final Color? color;
 
   /// Accessibility label for the icon-only action.
@@ -17,11 +25,31 @@ class SbGooeyMenuItem {
   });
 }
 
+/// A gooey radial menu: a central [mainIcon] button (which rotates 45
+/// degrees into an X while open) that fans [items] out on a circle of
+/// [radius] with a staggered elastic bounce over 600 ms, while an alpha-
+/// thresholded color filter merges the blobs into a liquid shape.
+///
+/// Items start at 12 o'clock and are spaced evenly; tapping an item closes
+/// the menu and invokes it. Closed items ignore pointers and are hidden from
+/// screen readers; the toggle is announced as "Open menu"/"Close menu" with
+/// its expanded state. Under reduced motion the fan-out snaps. The box is
+/// sized radius*2 + buttonSize, and non-finite or non-positive [radius] or
+/// [buttonSize] render as zero. Requires at least one item.
 class SbGooeyMenu extends StatefulWidget {
+  /// Actions distributed around the circle; must not be empty.
   final List<SbGooeyMenuItem> items;
+
+  /// Icon of the central toggle button; defaults to a plus.
   final IconData mainIcon;
+
+  /// Fill color of the central blob; defaults to the theme's primary.
   final Color? mainColor;
+
+  /// Distance from the centre to each item; defaults to 80.
   final double radius;
+
+  /// Diameter of the central button; items are 80% of this. Defaults to 56.
   final double buttonSize;
 
   const SbGooeyMenu({

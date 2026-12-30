@@ -1,13 +1,36 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A holographic trading-card effect: dragging tilts [child] in 3D up to 20
+/// degrees, shifting a [foilColor1]/[foilColor2]/[foilColor3] iridescent
+/// gradient (color-burn blend) and a diagonal white glare band across the
+/// card while the drop shadow moves opposite the tilt.
+///
+/// Releasing springs the card back over 600 ms with an elastic curve; under
+/// reduced motion the card never tilts and snaps flat on release. Geometry
+/// sanitises non-finite or non-positive values to zero. The card is
+/// announced to screen readers as "Holographic card" and its child content
+/// is still read.
 class SbHolographicCard extends StatefulWidget {
+  /// The content shown on the card under the foil layers.
   final Widget child;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 420.
   final double height;
+
+  /// Corner radius; defaults to 20.
   final double borderRadius;
+
+  /// First foil color; defaults to magenta.
   final Color foilColor1;
+
+  /// Second foil color; defaults to cyan.
   final Color foilColor2;
+
+  /// Third foil color; defaults to yellow.
   final Color foilColor3;
 
   const SbHolographicCard({
@@ -226,9 +249,15 @@ class _SbHolographicCardState extends State<SbHolographicCard>
   }
 }
 
-// Helper widget to apply advanced blend modes to children in Flutter
+//// Helper widget to apply advanced blend modes to children in Flutter: it
+/// paints [child] through a white [ShaderMask] using [blendMode], so the
+/// child's pixels are composited with the chosen blend mode against what's
+/// underneath.
 class BlendModeOverlay extends StatelessWidget {
+  /// The widget whose pixels are composited.
   final Widget child;
+
+  /// Blend mode applied over the child.
   final BlendMode blendMode;
 
   const BlendModeOverlay({

@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 
+/// Text painted with a [gradient] through a [ShaderMask]: the shader is
+/// created over the text's own bounds and applied with [blendMode] (default
+/// [BlendMode.srcIn], which keeps the glyph shapes).
+///
+/// [style] falls back to the theme's headline medium when
+/// [useHeadlineDefault] is true, so the gradient never washes out against
+/// the body color. A [maxLines] of zero or less is treated as unlimited, and
+/// [softWrap] passes through to the [Text]. Screen readers hear
+/// [semanticLabel] (default the visible [text]); a blank label is silent and
+/// the painted text is excluded from semantics.
 class SbGradientText extends StatelessWidget {
+  /// The text to paint with the gradient.
   final String text;
+
+  /// Style of the glyphs; null falls back to headline medium when
+  /// [useHeadlineDefault] is true, otherwise the inherited style.
   final TextStyle? style;
+
+  /// Gradient used as the text's shader.
   final Gradient gradient;
+
+  /// Horizontal alignment of the text.
   final TextAlign? textAlign;
+
+  /// How to clip overflowing text.
   final TextOverflow? overflow;
+
+  /// Maximum number of lines; zero or less means unlimited.
   final int? maxLines;
 
   /// Defaults the base style to the headline large when none is given, so the
