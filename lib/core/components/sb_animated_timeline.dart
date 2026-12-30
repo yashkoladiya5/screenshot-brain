@@ -1,10 +1,51 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One milestone of an [SbAnimatedTimeline]: a [title] and [subtitle] with
+/// an [icon], marked [isCompleted] once the milestone is done.
+class TimelineItem {
+  /// Milestone headline.
+  final String title;
+
+  /// Supporting copy under the headline.
+  final String subtitle;
+
+  /// Whether the milestone is done; completed nodes light up once the
+  /// drawing animation reaches them.
+  final bool isCompleted;
+
+  /// Icon painted inside the node; defaults to a check circle.
+  final IconData icon;
+
+  TimelineItem({
+    required this.title,
+    required this.subtitle,
+    this.isCompleted = false,
+    this.icon = Icons.check_circle,
+  });
+}
+
+/// A vertical timeline whose connecting line draws itself downwards over 2
+/// seconds on load: each node pops in with an elastic scale as the line
+/// reaches it, and completed-and-reached nodes light up in [activeColor]
+/// with a glow while their content fades and slides in over 400 ms.
+///
+/// Changing the [items] length replays the drawing animation. Under reduced
+/// motion the finished timeline is shown immediately. Each milestone is
+/// announced with its title, subtitle and a "Completed"/"Pending" value.
+/// Non-finite [iconSize] values fall back to 30 and are clamped to 8-200.
 class SbAnimatedTimeline extends StatefulWidget {
+  /// The milestones, top to bottom.
   final List<TimelineItem> items;
+
+  /// Color of completed nodes, their glow and drawn line; defaults to blue
+  /// accent.
   final Color activeColor;
+
+  /// Color of pending nodes and the undrawn line; defaults to grey.
   final Color inactiveColor;
+
+  /// Diameter of each node; defaults to 30.
   final double iconSize;
 
   const SbAnimatedTimeline({
@@ -17,20 +58,6 @@ class SbAnimatedTimeline extends StatefulWidget {
 
   @override
   State<SbAnimatedTimeline> createState() => _SbAnimatedTimelineState();
-}
-
-class TimelineItem {
-  final String title;
-  final String subtitle;
-  final bool isCompleted;
-  final IconData icon;
-
-  TimelineItem({
-    required this.title,
-    required this.subtitle,
-    this.isCompleted = false,
-    this.icon = Icons.check_circle,
-  });
 }
 
 class _SbAnimatedTimelineState extends State<SbAnimatedTimeline> with SingleTickerProviderStateMixin {

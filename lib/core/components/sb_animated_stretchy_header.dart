@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 
+/// A scroll-driven stretchy header: [header] sits behind a [CustomScrollView]
+/// of [body] content, shrinking from [expandedHeight] down to
+/// [collapsedHeight] as the user scrolls, and stretching (with a bottom-
+/// anchored scale) when overscrolled with bouncing physics.
+///
+/// Only the header rebuilds per scroll frame; the body subtree is untouched.
+/// [collapsedHeight] is clamped into [0, expandedHeight] so reversed bounds
+/// cannot throw, and non-finite values fall back to zero.
 class SbAnimatedStretchyHeader extends StatefulWidget {
+  /// The header shown behind the scrolling body.
   final Widget header;
+
+  /// The scrollable content below the header.
   final Widget body;
+
+  /// Height of the header when fully expanded; defaults to 300.
   final double expandedHeight;
+
+  /// Smallest height the header shrinks to; defaults to the toolbar height
+  /// and is clamped into [0, expandedHeight].
   final double collapsedHeight;
 
   const SbAnimatedStretchyHeader({

@@ -2,12 +2,34 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+/// A pill-shaped toast: it bounces in from the top with a scale-up, holds
+/// for [displayDuration], then fades and slides away before calling
+/// [onDismissed] exactly once.
+///
+/// Tapping the toast dismisses it early (240 ms fade-out) so users are never
+/// stuck waiting out the hold; a negative [displayDuration] is treated as 1
+/// second. Under reduced motion the entrance and exit are skipped. The
+/// message is announced to screen readers as a live region. Use [show] to
+/// present the toast in an overlay near the top of the screen.
 class SbAnimatedToastMessage extends StatefulWidget {
+  /// The toast copy.
   final String message;
+
+  /// Icon shown before the message; defaults to an info outline.
   final IconData icon;
+
+  /// Background color of the pill; defaults to dark grey.
   final Color backgroundColor;
+
+  /// Color of the icon and message; defaults to white.
   final Color textColor;
+
+  /// How long the toast stays visible after entering; defaults to 3
+  /// seconds.
   final Duration displayDuration;
+
+  /// Called once, after the exit animation finishes or an early tap-dismiss
+  /// completes.
   final VoidCallback onDismissed;
 
   const SbAnimatedToastMessage({
