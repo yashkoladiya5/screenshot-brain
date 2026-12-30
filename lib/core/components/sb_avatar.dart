@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A circular avatar showing an [imageUrl] (via [NetworkImage]) or, when no
+/// image is given, up to two grapheme clusters of [initials] uppercased —
+/// empty initials fall back to '?'.
+///
+/// [statusColor] paints an online dot at the bottom-right, optionally
+/// described to screen readers by [statusSemanticLabel]. [onTap] makes the
+/// avatar an announced button. Colors default to the theme's primary
+/// container; a non-finite [radius] renders as zero. Requires either
+/// [imageUrl] or [initials].
 class SbAvatar extends StatelessWidget {
+  /// URL of the avatar image; takes precedence over [initials] when set.
   final String? imageUrl;
+
+  /// Fallback text shown when [imageUrl] is null or empty.
   final String? initials;
+
+  /// Radius of the circle; defaults to [SBRadius.xl].
   final double radius;
+
+  /// Background color; defaults to the theme's primary container.
   final Color? backgroundColor;
+
+  /// Color of the initials text; defaults to on-primary-container.
   final Color? foregroundColor;
 
   /// Optional online/status dot drawn at the bottom-right of the avatar.

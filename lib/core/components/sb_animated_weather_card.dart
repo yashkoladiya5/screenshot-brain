@@ -1,13 +1,42 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
-enum SbWeatherType { sunny, rainy, cloudy, stormy }
+/// Conditions an [SbAnimatedWeatherCard] can render.
+enum SbWeatherType {
+  /// Clear skies with a rotating sun.
+  sunny,
 
+  /// Falling rain streaks.
+  rainy,
+
+  /// Drifting clouds.
+  cloudy,
+
+  /// Dark sky with lightning flashes.
+  stormy,
+}
+
+/// A weather card showing [location] and [temperature] over a gradient
+/// backdrop that changes with [weatherType], plus animated effects painted
+/// on a 4 s loop: a rotating sun, rain, clouds or lightning per condition.
+///
+/// Under reduced motion the effects freeze at their mid-cycle phase. The
+/// card is announced to screen readers as "location, temperature, condition"
+/// and non-finite [width]/[height] values render as zero.
 class SbAnimatedWeatherCard extends StatefulWidget {
+  /// Condition driving the gradient and animated effects.
   final SbWeatherType weatherType;
+
+  /// Large temperature text; defaults to '72°'.
   final String temperature;
+
+  /// Location name at the top; defaults to 'San Francisco'.
   final String location;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 180.
   final double height;
 
   const SbAnimatedWeatherCard({

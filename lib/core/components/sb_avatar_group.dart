@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A row of overlapping circular avatars built from [imageUrls], capped at
+/// [maxAvatars] with a "+N" bubble for the rest.
+///
+/// Each avatar is a tappable button (when [onAvatarTapped] is set) reporting
+/// its URL, and the cluster is announced with its total count ("N people, M
+/// more", or [semanticLabel]). An empty list renders nothing; a non-finite
+/// [size] collapses the cluster.
 class SbAvatarGroup extends StatelessWidget {
+  /// Avatar image URLs, shown left to right.
   final List<String> imageUrls;
+
+  /// Maximum avatars shown before the "+N" bubble; defaults to 4 and is
+  /// treated as 1 when non-positive.
   final int maxAvatars;
+
+  /// Diameter of each avatar; defaults to 40.
   final double size;
 
   /// Accessibility label for the whole cluster (e.g. "3 shared with").
