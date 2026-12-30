@@ -1,11 +1,34 @@
 import 'package:flutter/material.dart';
 
+/// An elastic toggle switch: tapping flips [value] through [onChanged],
+/// while dragging moves the thumb after the finger and snaps to the nearest
+/// side on release — a flick past 500 px/s decides the direction, otherwise
+/// the 50% position does. The thumb squishes past the track edges (up to
+/// half its width) and stretches slightly while animating, all over 350 ms
+/// with an elastic curve.
+///
+/// [enabled] false dims the switch to 50% and ignores taps and drags; the
+/// track color lerps between [inactiveColor] and [activeColor] with the
+/// thumb. Under reduced motion state changes snap. Non-finite or
+/// non-positive [width]/[height] values render as zero. Screen readers hear
+/// a toggled/untoggled button labelled [semanticLabel] (default "Toggle").
 class SbElasticToggle extends StatefulWidget {
+  /// The current on/off state, owned by the host.
   final bool value;
+
+  /// Called with the new state after a tap or a completed drag.
   final ValueChanged<bool> onChanged;
+
+  /// Track color when on; defaults to green accent.
   final Color activeColor;
+
+  /// Track color when off; defaults to grey.
   final Color inactiveColor;
+
+  /// Width of the track; defaults to 60.
   final double width;
+
+  /// Height of the track and thumb; defaults to 32.
   final double height;
 
   /// Accessibility label; defaults to `Toggle`.

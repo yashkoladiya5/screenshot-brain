@@ -1,11 +1,35 @@
 import 'package:flutter/material.dart';
 
+/// An elastic slider: dragging horizontally moves the thumb and updates
+/// [value] proportionally to the track width, while dragging vertically
+/// stretches the connecting line like a rubber band (damped by half and
+/// clamped to ±40 px). On release the line springs back over 500 ms with an
+/// elastic curve, or snaps instantly under reduced motion.
+///
+/// [min] must be less than [max] (asserted); the value is clamped into range
+/// and a NaN value is treated as [min]. The track is a fixed 100 px tall hit
+/// area; [activeColor] fills the left side and [inactiveColor] the right.
+/// Announced as a slider with the value as a percentage of the range, and
+/// adjustable through semantic increase/decrease actions in 5% steps
+/// (range/20), each rounded to a whole percent.
 class SbElasticSlider extends StatefulWidget {
+  /// Current value; clamped into [min, max] and reported on drag.
   final double value;
+
+  /// Called with the new clamped value as the thumb is dragged or nudged.
   final ValueChanged<double> onChanged;
+
+  /// Lower bound of the range; defaults to 0.
   final double min;
+
+  /// Upper bound of the range; defaults to 100 and must exceed [min].
   final double max;
+
+  /// Color of the filled left track and thumb border; defaults to blue
+  /// accent.
   final Color activeColor;
+
+  /// Color of the unfilled right track; defaults to black12.
   final Color inactiveColor;
 
   /// Accessibility label; defaults to `Slider`.

@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 
+/// A pressable wrapper that squashes [child] to [scaleFactor] while held
+/// (ease-out-cubic) and springs back with an elastic overshoot on release,
+/// invoking [onPressed] on a completed tap.
+///
+/// [enabled] false dims the button to 50% and ignores taps. Under reduced
+/// motion the scale stays at 1. [scaleFactor] is clamped to 0.5-1.5
+/// (non-finite falls back to 0.85) and a negative [duration] is clamped to
+/// zero; changing either later re-targets the animation. Announced as a
+/// button whose enabled state tracks [enabled] and labelled [semanticLabel]
+/// (or the child's text when omitted).
 class SbElasticBounceButton extends StatefulWidget {
+  /// The content that scales on press.
   final Widget child;
+
+  /// Invoked when the button is released after a press.
   final VoidCallback onPressed;
+
+  /// Scale the child shrinks to while pressed; defaults to 0.85.
   final double scaleFactor;
+
+  /// Length of the press-down animation; defaults to 150 ms.
   final Duration duration;
 
   /// Accessibility label; child text is read when omitted.
