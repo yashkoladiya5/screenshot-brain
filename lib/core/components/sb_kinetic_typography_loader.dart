@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A kinetic "LOADING" loader: each character of [text] (split by rune, so
+/// emoji stay whole) bounces on a 1.5 s loop with squash-and-stretch —
+/// squashing wide-and-short near the floor, stretching tall-and-thin at the
+/// peak by up to [stretchFactor] — while its color lerps toward light grey
+/// with the wave.
+///
+/// [waveAmplitude] is the bounce height in pixels (non-finite or non-positive
+/// renders as still) and [stretchFactor] is clamped to 1-3. Under reduced
+/// motion the loop freezes mid-cycle. Announced to screen readers as one
+/// label holding the whole [text].
 class SbKineticTypographyLoader extends StatefulWidget {
+  /// The text to bounce; defaults to "LOADING...".
   final String text;
+
+  /// Style of the characters; defaults to black 48 px heavy with letterspacing.
   final TextStyle style;
+
+  /// Peak bounce height in pixels; defaults to 20.
   final double waveAmplitude;
+
+  /// Maximum vertical stretch at the jump peak; defaults to 1.5, clamped
+  /// to 1-3.
   final double stretchFactor;
 
   const SbKineticTypographyLoader({

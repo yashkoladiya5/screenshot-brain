@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A like button: tapping toggles the heart and reports through
+/// [onLikeChanged], playing a 300 ms squash-and-pop bounce (1 -> 0.5 -> 1.2
+/// -> 1) plus a 500 ms burst of six seeded particle sprays with trailing
+/// sparks that fade as they fly outward.
+///
+/// The heart renders filled in [activeColor] (default red accent) when
+/// liked, outlined in [inactiveColor] (default muted on-surface) otherwise,
+/// inside a 2x-[size] box reserved for the burst. A [size] outside 8-200 or
+/// non-finite falls back to 32. Under reduced motion the bounce and burst
+/// are skipped. Screen readers hear a like/unlike button ("Like" / "Remove
+/// like") whose toggled state tracks [isLiked].
 class SbLikeButton extends StatefulWidget {
+  /// Whether the heart is currently liked; seeding and re-syncing state.
   final bool isLiked;
+
+  /// Called with the new like state after each tap.
   final ValueChanged<bool>? onLikeChanged;
+
+  /// Size of the heart icon; defaults to 32 and is clamped to 8-200.
   final double size;
+
+  /// Fill color of the liked heart and its burst; defaults to red accent.
   final Color? activeColor;
+
+  /// Color of the unliked heart outline; defaults to muted on-surface.
   final Color? inactiveColor;
 
   const SbLikeButton({

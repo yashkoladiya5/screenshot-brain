@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// Kinetic typography: each character of [text] rides a sine wave,
+/// oscillating vertically by up to [waveAmplitude] pixels while the phase
+/// sweeps across the string by [waveFrequency] per character, looping every
+/// [animationDuration].
+///
+/// Spaces render as static text so they never animate. A negative
+/// [animationDuration] is clamped to 1 ms because the controller asserts.
+/// Under reduced motion the wave freezes at its mid-cycle shape. [style]
+/// defaults to bold display small; the text is announced character by
+/// character as a Row.
 class SbKineticTypography extends StatefulWidget {
+  /// The text to wave; split per character (spaces stay still).
   final String text;
+
+  /// Style applied to every character; null uses bold display small.
   final TextStyle? style;
+
+  /// Peak vertical displacement in pixels; defaults to 15.
   final double waveAmplitude;
+
+  /// Phase added per character, controlling wave tightness; defaults to
+  /// 0.5 radians.
   final double waveFrequency;
+
+  /// Length of one full wave cycle; defaults to 2 seconds.
   final Duration animationDuration;
 
   const SbKineticTypography({
