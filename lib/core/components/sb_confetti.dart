@@ -1,21 +1,34 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// Play/stop signal for an [SbConfetti] burst. Call [play] to emit a burst
+/// and [stop] to clear it; [isPlaying] tracks the current state. Listeners
+/// are notified on every change.
 class SbConfettiController extends ChangeNotifier {
   bool _isPlaying = false;
+
+  /// Whether a burst is currently playing.
   bool get isPlaying => _isPlaying;
 
+  /// Starts (or restarts) the confetti burst.
   void play() {
     _isPlaying = true;
     notifyListeners();
   }
 
+  /// Clears any particles and stops the burst.
   void stop() {
     _isPlaying = false;
     notifyListeners();
   }
 }
 
+/// One physics-driven confetti rectangle: position ([x], [y] as fractions of
+/// the painter's size), [velocityX]/[velocityY], spin ([angle] and
+/// [angularVelocity]), [color] and [size].
+///
+/// [update] advances the particle one step, applying [gravity] to the
+/// vertical velocity and damping both velocities by [drag].
 class SbConfettiParticle {
   double x;
   double y;
@@ -49,11 +62,30 @@ class SbConfettiParticle {
   }
 }
 
+/// A confetti burst overlay driven by an [SbConfettiController]: while the
+/// controller plays, [particleCount] rectangles are emitted from the bottom
+/// centre, shot upwards and outwards, then fall under [gravity] while
+/// damped by [drag], tinted from [colors].
+///
+/// The overlay ignores pointers and stops the controller once every
+/// particle has fallen off screen; calling [SbConfettiController.stop] (or
+/// reduced motion) clears the particles. An idle controller renders nothing.
 class SbConfetti extends StatefulWidget {
+  /// Signals when to play or stop the burst.
   final SbConfettiController controller;
+
+  /// Number of particles per burst; defaults to 50.
   final int particleCount;
+
+  /// Downward acceleration added to each particle per step; defaults to
+  /// 0.5.
   final double gravity;
+
+  /// Per-step velocity damping factor (0-1); defaults to 0.98.
   final double drag;
+
+  /// Colors sampled randomly per particle; defaults to a seven-color
+  /// palette.
   final List<Color> colors;
 
   const SbConfetti({

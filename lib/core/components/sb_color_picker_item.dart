@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 
+/// One swatch in a color picker: a circle of [color] that calls [onTap]
+/// when tapped.
+///
+/// [isSelected] draws a 3 px on-surface ring, a colored glow and a checkmark
+/// inked for contrast against the swatch (black on light colors, white on
+/// dark); the selection state animates over 200 ms (instantly under reduced
+/// motion). A negative [size] renders as zero. Screen readers hear it as a
+/// selected/unselected button labelled "Color #RRGGBB".
 class SbColorPickerItem extends StatelessWidget {
+  /// Fill color of the swatch.
   final Color color;
+
+  /// Whether this swatch is the selected one.
   final bool isSelected;
+
+  /// Invoked when the swatch is tapped.
   final VoidCallback onTap;
+
+  /// Diameter of the swatch; defaults to 40.
   final double size;
 
   const SbColorPickerItem({

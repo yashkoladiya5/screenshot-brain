@@ -2,8 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A dark code panel: a header strip showing the [language] (or "CODE")
+/// with a Copy button, over horizontally scrollable, selectable monospace
+/// [code].
+///
+/// The Copy button puts [code] on the clipboard and confirms with a floating
+/// snackbar ("Code copied to clipboard"), or reports failure when the
+/// clipboard write throws; outside a Scaffold the confirmation is skipped
+/// instead of throwing. [maxHeight] caps the code area and adds vertical
+/// scrolling. The copy action is announced as "Copy code" (or
+/// [copySemanticsLabel]).
 class SbCodeBlock extends StatelessWidget {
+  /// The code text, shown selectable in a monospace font.
   final String code;
+
+  /// Language name shown uppercased in the header; defaults to "CODE".
   final String? language;
 
   /// Optional maximum height before the code scrolls vertically.
