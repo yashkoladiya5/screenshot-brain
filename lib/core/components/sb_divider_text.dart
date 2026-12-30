@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A section separator: [text] centred between two rules that stretch to
+/// the edges, with [padding] of vertical breathing room.
+///
+/// The text is uppercased by default ([preserveCase] keeps names and codes
+/// as typed), clamped to one line with an ellipsis and a 1.2 text scale.
+/// Rule color defaults to the theme's divider color (or a half-alpha
+/// outline variant), and the label is announced to screen readers as a
+/// header using [semanticLabel] or the visible text.
 class SbDividerText extends StatelessWidget {
+  /// The separator label shown between the rules.
   final String text;
+
+  /// Vertical padding around the whole row; defaults to [SBSpacing.md].
   final double padding;
 
   /// Skips the uppercase transform for copy that is already cased (names,

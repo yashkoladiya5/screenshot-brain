@@ -1,13 +1,36 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A row of page dots: one per [itemCount], the current one stretched to
+/// [activeDotWidth] and tinted [activeColor], the rest [dotSize] circles in
+/// [inactiveColor], morphing over [SBAnimations.slow] (instantly under
+/// reduced motion).
+///
+/// [currentIndex] is clamped into range so a stale index after the page
+/// count shrinks still highlights the right dot. With [onDotTapped] each dot
+/// gets a full-height touch target and jumps straight to its page. The row
+/// is announced as "Page N of M" (or [semanticLabel]). Requires at least one
+/// item.
 class SbDotIndicator extends StatelessWidget {
+  /// Number of pages/dots to draw.
   final int itemCount;
+
+  /// Index of the current page; clamped into the items range.
   final int currentIndex;
+
+  /// Color of the active dot; defaults to the theme's primary.
   final Color? activeColor;
+
+  /// Color of the inactive dots; defaults to a half-alpha outline variant.
   final Color? inactiveColor;
+
+  /// Diameter of an inactive dot; defaults to 8.
   final double dotSize;
+
+  /// Width of the active dot; defaults to 24.
   final double activeDotWidth;
+
+  /// Horizontal gap between dots; defaults to 6.
   final double spacing;
 
   /// Accessibility label; defaults to `Page N of M`.

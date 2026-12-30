@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
 
+/// A row of pagination dots: one per [totalPages], the current one widened
+/// by [activeWidthMultiplier] (default 3x), tinted [activeColor] with a soft
+/// glow, the rest [dotSize] circles in [inactiveColor], morphing over 300 ms
+/// (instantly under reduced motion).
+///
+/// [currentPage] is asserted in range and clamped again at build time, and
+/// negative [dotSize]/[activeWidthMultiplier] values render as zero. The row
+/// is announced as a live region "Page N of M" (or [semanticLabel]). Requires
+/// at least one page.
 class SbDotPagination extends StatelessWidget {
+  /// Total number of pages/dots to draw.
   final int totalPages;
+
+  /// Index of the current page; must be in [0, totalPages).
   final int currentPage;
+
+  /// Color of the active dot; defaults to the theme's primary.
   final Color? activeColor;
+
+  /// Color of the inactive dots; defaults to a half-alpha surface
+  /// container.
   final Color? inactiveColor;
+
+  /// Diameter of an inactive dot; defaults to 8.
   final double dotSize;
+
+  /// Width multiplier applied to the active dot; defaults to 3.
   final double activeWidthMultiplier;
 
   /// Accessibility label; defaults to `Page N of M`.
