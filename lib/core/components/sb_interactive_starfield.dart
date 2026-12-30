@@ -2,10 +2,29 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 
+/// A 3D warp-drive starfield: [starCount] stars (clamped to 0-1000) fly
+/// toward the camera from a vanishing point, projected with perspective,
+/// growing brighter and larger as they approach and regenerating at the far
+/// plane when they pass the viewer.
+///
+/// Touching or dragging accelerates the warp tenfold — stars stretch into
+/// motion-blur trails — and dragging shifts the vanishing point opposite the
+/// drag, both easing back after release. Stars dot in [starColor] over
+/// [backgroundColor], and a non-finite or negative [baseSpeed] falls back to
+/// 1. Under reduced motion the loop stops at the initial frame. Announced to
+/// screen readers as an image labelled [semanticLabel] (default "Animated
+/// starfield").
 class SbInteractiveStarfield extends StatefulWidget {
+  /// Number of stars; clamped to 0-1000, defaults to 200.
   final int starCount;
+
+  /// Color of the stars; defaults to white.
   final Color starColor;
+
+  /// Backdrop fill; defaults to black.
   final Color backgroundColor;
+
+  /// Base travel speed of the stars; defaults to 1.0.
   final double baseSpeed;
 
   /// Accessibility label; defaults to `Animated starfield`.

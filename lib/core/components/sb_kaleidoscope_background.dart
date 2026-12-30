@@ -1,12 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An animated kaleidoscope backdrop: [child] is layered over a full-screen
+/// pattern of [segmentCount] mirrored, rotating slices, each containing two
+/// blurred, drifting blobs in [baseColor1] and [baseColor2] plus a white
+/// geometric line, swept around the centre once per rotation.
+///
+/// One full rotation takes 20 seconds divided by [animationSpeed] (speeds
+/// under 0.01 are treated as 0.01 so the duration can never divide by
+/// zero), looping seamlessly. Under reduced motion the rotation freezes.
 class SbKaleidoscopeBackground extends StatefulWidget {
+  /// The foreground content drawn over the pattern.
   final Widget child;
+
+  /// Number of mirrored pattern slices; defaults to 8.
   final int segmentCount;
+
+  /// Color of the first set of blobs; defaults to magenta.
   final Color baseColor1;
+
+  /// Color of the second set of blobs; defaults to cyan.
   final Color baseColor2;
-  final double animationSpeed; // Higher is faster
+
+  /// Speed multiplier for the rotation; defaults to 1.0 and is floored at
+  /// 0.01.
+  final double animationSpeed;
 
   const SbKaleidoscopeBackground({
     super.key,
