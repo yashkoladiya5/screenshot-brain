@@ -1,14 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A filter-style chip: an outlined pill with [label], optional leading
+/// [icon] and an optional muted [count] pill.
+///
+/// [selected] tints the background, border and text with [color] (default
+/// primary) and can show a leading checkmark via [showCheckWhenSelected];
+/// the change animates over [SBAnimations.fast] (instantly under reduced
+/// motion). [onTap] makes the chip a button announced as selected/unselected
+/// with "label, count" (or [semanticLabel]).
 class SbChip extends StatelessWidget {
+  /// The chip text.
   final String label;
+
+  /// Optional leading icon tinted by the selection state.
   final IconData? icon;
+
+  /// Accent color for the selected state; defaults to the theme's primary.
   final Color? color;
+
+  /// Tap handler; null makes the chip static.
   final VoidCallback? onTap;
+
+  /// Whether the chip renders in its selected state.
   final bool selected;
 
-  /// Optional trailing count rendered in a muted pill (e.g. `Bills 12`).
+  /// Optional count drawn in a muted pill after the label.
   final int? count;
 
   /// Shows a selected checkmark before the label.
@@ -133,7 +150,8 @@ class SbChip extends StatelessWidget {
   }
 }
 
-/// Row layout helper for wrapping a set of chips with consistent gaps.
+/// Lays [chips] out in a [Wrap] with consistent gaps; an empty list renders
+/// nothing.
 class SbChipWrap extends StatelessWidget {
   const SbChipWrap({
     super.key,

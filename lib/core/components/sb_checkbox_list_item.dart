@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A list row pairing a 24 px checkbox with a [title], optional
+/// [subtitle] and optional [trailing] widget: tapping the row toggles the
+/// box through [onChanged].
+///
+/// [isDense] tightens the row padding; [enabled] false dims the row to 50%
+/// and ignores taps. Title and subtitle clamp to two lines with ellipsis and
+/// their text scale is capped (1.3 / 1.2). The row is announced to screen
+/// readers as one checked/unchecked toggle labelled "title. subtitle" (or
+/// just the title).
 class SbCheckboxListItem extends StatelessWidget {
+  /// Row headline, clamped to two lines.
   final String title;
+
+  /// Optional supporting copy under [title], clamped to two lines; blank
+  /// values are treated as absent.
   final String? subtitle;
+
+  /// Whether the checkbox is checked.
   final bool value;
+
+  /// Called with the new state when the row or box is toggled.
   final ValueChanged<bool?> onChanged;
+
+  /// Uses tighter vertical padding; defaults to false.
   final bool isDense;
 
   /// Optional trailing widget (badge, count) after the title block.

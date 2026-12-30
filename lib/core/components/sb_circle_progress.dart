@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 
+/// A determinate circular progress indicator ([progress] from 0.0 to 1.0,
+/// asserted in range) drawn over a faint track, with [centerChild] — or the
+/// percentage text when [showPercentage] — in the middle.
+///
+/// [color] defaults to the theme's primary; [strokeWidth] is clamped to the
+/// ring's half-diameter and non-finite [size]/[strokeWidth] values render as
+/// zero. NaN progress is normalised to 0 before both drawing and labelling.
+/// Screen readers hear "NN% complete" (or [semanticLabel]).
 class SbCircleProgress extends StatelessWidget {
-  final double progress; // 0.0 to 1.0
+  /// Completion fraction from 0.0 to 1.0; must be in range.
+  final double progress;
+
+  /// Diameter of the ring; defaults to 48.
   final double size;
+
+  /// Thickness of the ring; defaults to 4.
   final double strokeWidth;
+
+  /// Progress color; defaults to the theme's primary.
   final Color? color;
+
+  /// Widget drawn in the centre; takes precedence over [showPercentage].
   final Widget? centerChild;
 
   /// Accessibility label; defaults to `NN% complete`.
