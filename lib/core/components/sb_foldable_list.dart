@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A fold-out list: tapping [header] unfolds [items] one by one in 3D —
+/// each item rotates down from -90 degrees around its top edge over a
+/// staggered slice of a 600 ms ease-out-cubic animation, its height
+/// expanding as it flattens.
+///
+/// Each item is forced to [itemHeight] with a [backgroundColor] fill and a
+/// bottom-edge shadow that fades as it unfolds. While collapsed the items
+/// are out of the focus and semantics trees. Under reduced motion the fold
+/// snaps, and a non-finite or non-positive [itemHeight] renders as zero. The
+/// header is announced as a button with its expanded state.
 class SbFoldableList extends StatefulWidget {
+  /// The rows revealed when the list unfolds.
   final List<Widget> items;
+
+  /// The always-visible tappable header that toggles the fold.
   final Widget header;
+
+  /// Height of each row; defaults to 60.
   final double itemHeight;
 
   /// Theme-resolved when null; a hardcoded white bar stayed white in the

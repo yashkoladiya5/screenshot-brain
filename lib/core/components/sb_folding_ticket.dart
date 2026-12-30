@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A two-panel ticket that folds open: tapping flips the bottom cover
+/// ([bottomHalf]) upward around the middle edge over 600 ms — a 0 to 180
+/// degree rotation — hiding the cover past 90 degrees to reveal the
+/// stationary interior.
+///
+/// The top cover ([topHalf]) stays put, while [innerTop] and [innerBottom]
+/// are always painted in the upper and lower halves beneath the covers.
+/// Under reduced motion the flip snaps, and non-finite or non-positive
+/// [width]/[height] values render as zero. The whole ticket is announced to
+/// screen readers as a button labelled "Folding ticket" with its expanded
+/// state.
 class SbFoldingTicket extends StatefulWidget {
+  /// Cover of the top half; stays stationary.
   final Widget topHalf;
+
+  /// Cover of the bottom half; folds upward when tapped.
   final Widget bottomHalf;
+
+  /// Content revealed in the top half once the ticket opens.
   final Widget innerTop;
+
+  /// Content revealed in the bottom half once the ticket opens.
   final Widget innerBottom;
+
+  /// Ticket width; defaults to 300.
   final double width;
+
+  /// Total ticket height; each half gets half of it. Defaults to 400.
   final double height;
 
   const SbFoldingTicket({

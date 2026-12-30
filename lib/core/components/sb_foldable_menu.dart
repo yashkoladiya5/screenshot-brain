@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A fold-out menu: tapping [header] cascades [children] down in 3D, each
+/// row rotating open from -90 degrees around its top edge over a staggered
+/// slice of a 600 ms ease-out-cubic animation while its height and opacity
+/// grow.
+///
+/// The header is a [baseColor] panel with rounded top corners that square
+/// its bottom corners while open and carries a drop shadow; each child row
+/// uses a 95%-alpha [baseColor] with a faint top border and rounds only the
+/// last row's bottom corners. Collapsed rows stay out of the focus and
+/// semantics trees. Under reduced motion the fold snaps, and a non-finite or
+/// non-positive [itemHeight] renders as zero. The header is announced as a
+/// button with its expanded state and optional [semanticLabel].
 class SbFoldableMenu extends StatefulWidget {
+  /// The always-visible tappable header that toggles the menu.
   final Widget header;
+
+  /// The rows revealed when the menu opens.
   final List<Widget> children;
+
+  /// Height of the header and each row; defaults to 60.
   final double itemHeight;
+
+  /// Base fill color of the header and rows; defaults to dark charcoal.
   final Color baseColor;
 
   /// Optional accessibility label for the header.
