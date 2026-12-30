@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A black-hole scene: [particleCount] particles (negatives render none)
+/// drift through deep space under an inverse-square gravitational pull with
+/// a perpendicular force that orbits them into an [accentColor] accretion
+/// disk.
+///
+/// The hole's mass pulses 8-12 on a slow sine; dragging it to a new
+/// position triples its mass while held (deeper pull, faster orbits) and
+/// restores it on release. Particles crossing the event horizon (mass x 4)
+/// respawn at a random screen edge, and the singularity is drawn as a black
+/// disc of 7x the mass. The physics loop runs at ~60 fps and stops entirely
+/// under reduced motion, freezing the scene.
 class SbInteractiveBlackHole extends StatefulWidget {
+  /// Color of the accretion-disk particles; defaults to hot pink.
   final Color accentColor;
+
+  /// Number of space particles; defaults to 150 and clamps negatives to 0.
   final int particleCount;
 
   const SbInteractiveBlackHole({

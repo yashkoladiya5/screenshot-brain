@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 
+/// An interactive grid backdrop: [gridSize]-px lines in [gridColor] fill
+/// the box, and wherever the pointer hovers or drags, the lines within four
+/// grid cells glow in [highlightColor] with a radial falloff, snapping a
+/// bright white node onto the nearest intersection.
+///
+/// [child] is drawn on top of the grid (and is kept in the semantics tree
+/// unless it is null). Under reduced motion the pointer highlight is
+/// disabled entirely, leaving the static grid. A non-positive [gridSize]
+/// draws no grid at all — the painter bails before its loops. [width] and
+/// [height] default to filling the parent.
 class SbInteractiveGrid extends StatefulWidget {
+  /// Width of the grid box; defaults to filling the parent.
   final double width;
+
+  /// Height of the grid box; defaults to filling the parent.
   final double height;
+
+  /// Spacing between grid lines; defaults to 40, and zero or less draws
+  /// nothing.
   final double gridSize;
+
+  /// Color of the static grid lines; defaults to dark charcoal.
   final Color gridColor;
+
+  /// Color of the pointer-following highlight; defaults to blue.
   final Color highlightColor;
+
+  /// Optional content drawn on top of the grid.
   final Widget? child;
 
   const SbInteractiveGrid({

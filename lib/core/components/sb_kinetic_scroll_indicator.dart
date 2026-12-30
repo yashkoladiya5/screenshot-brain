@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
 
+/// A kinetic scrollbar: a right-edge indicator pinned to [scrollController]
+/// whose height grows from [minHeight] toward [maxHeight] the faster the
+/// list scrolls while its width squishes by up to 40% and its glow
+/// intensifies, tracking scroll progress top-to-bottom.
+///
+/// Scroll velocity is measured per event, smoothed with a 0.7/0.3 blend, and
+/// when scrolling stops an elastic 500 ms spring relaxes the stretch back to
+/// the resting bar. Under reduced motion the stretch stays at zero, leaving
+/// a calm fixed-size indicator. A [maxHeight] below [minHeight] is raised to
+/// [minHeight], and non-finite or non-positive geometry renders as zero.
 class SbKineticScrollIndicator extends StatefulWidget {
+  /// The scrollable list's controller; re-attached when swapped.
   final ScrollController scrollController;
+
+  /// Color of the indicator and its glow; defaults to vivid orange.
   final Color color;
+
+  /// Resting width of the indicator; defaults to 6.
   final double width;
+
+  /// Height of the resting indicator; defaults to 40.
   final double minHeight;
+
+  /// Height at maximum stretch; defaults to 120 and never drops below
+  /// [minHeight].
   final double maxHeight;
 
   const SbKineticScrollIndicator({
