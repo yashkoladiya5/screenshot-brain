@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A number that animates from 0 up to [value] over [duration] with an
+/// ease-out curve, wrapped in optional [prefix] and [suffix] text.
+///
+/// [formatter] customises how each intermediate integer is rendered (e.g.
+/// grouped thousands). Under reduced motion the final value appears
+/// instantly. The per-frame digits are excluded from the semantics tree; the
+/// whole counter is announced once as "prefix + formatted value + suffix"
+/// (or [semanticLabel] when given).
 class SbAnimatedCounter extends StatelessWidget {
+  /// The number to count up to.
   final int value;
+
+  /// Text style for the digits; defaults to bold headline medium.
   final TextStyle? style;
+
+  /// Length of the count-up; defaults to 500 ms.
   final Duration duration;
 
   /// Optional formatter applied to the animated integer, e.g. grouped

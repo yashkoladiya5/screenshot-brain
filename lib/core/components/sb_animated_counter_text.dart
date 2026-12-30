@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A number that eases from its previous [value] to the new one whenever
+/// [value] changes, over [duration] with an ease-out curve.
+///
+/// Retargeting mid-flight restarts from the value currently on screen so it
+/// never snaps backwards; a negative [duration] is clamped to 1 ms because
+/// the controller asserts. Under reduced motion the value jumps straight to
+/// the target. The final value is announced to screen readers as a live
+/// region.
 class SbAnimatedCounterText extends StatefulWidget {
+  /// The number to display and animate toward.
   final int value;
+
+  /// Text style for the digits; defaults to headline medium.
   final TextStyle? textStyle;
+
+  /// Length of one transition; defaults to 500 ms.
   final Duration duration;
 
   const SbAnimatedCounterText({

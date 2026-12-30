@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
 
+/// A list of tappable [items] rendered as animated checkboxes: ticking a
+/// row fills its box with [activeColor], springs the check mark in with an
+/// elastic curve, and strikes the label through in the same color.
+///
+/// [onChanged] reports the selected items in [items] order after every tap;
+/// the widget is uncontrolled, seeded from [initialSelection] (entries that
+/// are not in [items] are dropped, and selections for removed rows are
+/// cleared). [enabled] false dims nothing here but ignores taps. All
+/// animations run instantly under reduced motion. Each row is exposed to
+/// screen readers as a checked/unchecked toggle labelled with the item.
 class SbAnimatedCheckboxList extends StatefulWidget {
+  /// The row labels; also the order [onChanged] reports in.
   final List<String> items;
+
+  /// Called with the selected items (in [items] order) after each tap.
   final ValueChanged<List<String>>? onChanged;
+
+  /// Color of the checked box, check mark and struck-through label;
+  /// defaults to blue accent.
   final Color activeColor;
 
   /// Items ticked when the list is first built (uncontrolled initial state).
