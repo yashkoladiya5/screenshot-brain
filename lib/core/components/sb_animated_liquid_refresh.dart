@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A pull-to-refresh wrapper: dragging the [child] downward stretches a
+/// blob of [liquidColor] down from the top edge (with a fading arrow), and
+/// releasing past 70% of the 150 px maximum runs [onRefresh] while the blob
+/// turns into an animated wave with a spinner.
+///
+/// The pull is tracked from scroll notifications, so it works with both
+/// clamping and bouncing physics. A throwing [onRefresh] future is logged
+/// and still resets the UI. Under reduced motion the refresh still runs but
+/// the wave animation is skipped. [backgroundColor] defaults to the theme's
+/// surface.
 class SbAnimatedLiquidRefresh extends StatefulWidget {
+  /// The scrollable content being pulled.
   final Widget child;
+
+  /// The refresh task; runs once the pull passes the threshold.
   final Future<void> Function() onRefresh;
+
+  /// Color of the liquid blob and wave; defaults to a flat blue.
   final Color liquidColor;
 
   /// Theme-resolved when null; a hardcoded white backdrop flashed in the

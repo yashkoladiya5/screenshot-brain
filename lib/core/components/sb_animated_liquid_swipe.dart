@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A swipe-to-reveal pair: dragging [foregroundPage] leftward peels it away
+/// with a liquid clip whose peak follows the touch point, exposing
+/// [backgroundPage] underneath.
+///
+/// Releasing past [revealThreshold] of the width flies the foreground off
+/// screen (600 ms ease-out) and keeps it revealed; releasing short springs
+/// it back with an elastic curve. Under reduced motion the spring is skipped
+/// and the drag distance alone decides the outcome.
 class SbAnimatedLiquidSwipe extends StatefulWidget {
+  /// The page revealed underneath the foreground.
   final Widget backgroundPage;
+
+  /// The page dragged away to reveal the background.
   final Widget foregroundPage;
+
+  /// Fraction of the width the drag must pass to reveal; defaults to 0.5.
   final double revealThreshold;
 
   const SbAnimatedLiquidSwipe({

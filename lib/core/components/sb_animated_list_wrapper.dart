@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 
+/// A list that staggers its [children] in: each row fades and slides up
+/// from [startOffset] over [itemDuration], starting [staggerDuration] after
+/// the previous row.
+///
+/// Staggering is capped at [maxStaggerSteps] rows so long lists do not take
+/// minutes to appear; the rest animate together. The animation replays when
+/// the child count changes, negative durations are clamped to zero, and
+/// under reduced motion every row renders in place. The inner list never
+/// scrolls by default so the wrapper can sit inside an existing scroll view.
 class SbAnimatedListWrapper extends StatefulWidget {
+  /// The rows to stagger in; an empty list renders nothing.
   final List<Widget> children;
+
+  /// Delay between consecutive rows; defaults to 100 ms.
   final Duration staggerDuration;
+
+  /// Length of one row's fade-and-slide; defaults to 400 ms.
   final Duration itemDuration;
+
+  /// Offset rows slide in from; defaults to 50 px below.
   final Offset startOffset;
 
   /// The scroll physics of the inner list; defaults to never-scroll so the
