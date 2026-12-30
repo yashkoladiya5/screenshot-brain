@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A page-curl turner: dragging the bottom-right corner of [frontPage]
+/// folds it across the sheet with classic perpendicular-bisector fold
+/// geometry — the folded strip reveals the mirrored [backPage] underneath
+/// with a shadow that sells the 3D crease — exposing [underlyingPage] below.
+///
+/// Releasing past the halfway point completes the turn over 500 ms with an
+/// ease-out-cubic curve; a shorter drag snaps the corner back. Under reduced
+/// motion the page settles instantly at its destination. The drag offset is
+/// clamped to the page bounds so the fold math stays finite.
 class SbPageCurl extends StatefulWidget {
+  /// The page on top, folded away by the drag.
   final Widget frontPage;
+
+  /// The mirrored page shown on the back of the curling sheet.
   final Widget backPage;
+
+  /// The page revealed underneath the front page.
   final Widget underlyingPage;
   
   const SbPageCurl({

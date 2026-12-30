@@ -1,12 +1,51 @@
 import 'package:flutter/material.dart';
 
-enum SbTransitionType { fade, slideRight, slideLeft, slideUp, slideDown, scale, size }
+/// Route transition effect applied between the previous route and [child].
+enum SbTransitionType {
+  /// Fade the incoming route in.
+  fade,
 
+  /// Slide the route in from the left edge.
+  slideRight,
+
+  /// Slide the route in from the right edge.
+  slideLeft,
+
+  /// Slide the route in from the bottom edge.
+  slideUp,
+
+  /// Slide the route in from the top edge.
+  slideDown,
+
+  /// Scale the route up from zero.
+  scale,
+
+  /// Grow the route's box from zero height.
+  size,
+}
+
+/// A [PageRouteBuilder] route that enters (and reverses) [child] with the
+/// chosen [SbTransitionType] over [duration] (default 300 ms) using [curve]
+/// (default ease-in-out).
+///
+/// The transition is decorative, so under reduced motion the destination
+/// route appears instantly with no slide or scale. [scale] and [size]
+/// respect [alignment] (default centered); the slide directions are fixed.
 class SbPageTransition<T> extends PageRouteBuilder<T> {
+  /// The route's page content.
   final Widget child;
+
+  /// Transition effect; defaults to a fade.
   final SbTransitionType type;
+
+  /// Length of the transition in both directions; defaults to 300 ms.
   final Duration duration;
+
+  /// Easing curve applied to the transition; defaults to ease-in-out.
   final Curve curve;
+
+  /// Alignment used by [SbTransitionType.scale] and [SbTransitionType.size];
+  /// defaults to centered.
   final Alignment? alignment;
 
   SbPageTransition({
