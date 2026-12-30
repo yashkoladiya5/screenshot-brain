@@ -1,11 +1,34 @@
 import 'package:flutter/material.dart';
 
+/// A magnetic slider: dragging horizontally sets [value] (0.0-1.0, clamped)
+/// and reports it through [onChanged], while the active track stretches to
+/// meet the thumb along a bezier whose pull scales with drag velocity
+/// (clamped to ±3 px/ms).
+///
+/// On release the rubber band settles over a 500 ms elastic spring — or
+/// instantly under reduced motion, which also disables the velocity stretch
+/// while dragging. A zero-width or NaN-position slider ignores input instead
+/// of emitting NaN. The track draws in [inactiveColor] with the fill in
+/// [activeColor] (default pink). Screen readers hear a slider with the
+/// rounded percentage, adjustable in 5% steps, labelled [semanticLabel]
+/// (default "Slider").
 class SbMagneticSlider extends StatefulWidget {
+  /// Current value; clamped into 0.0-1.0 for display and dragging.
   final double value;
+
+  /// Called with the new value while dragging and on semantic nudges.
   final ValueChanged<double> onChanged;
+
+  /// Width of the track; defaults to filling the parent.
   final double width;
+
+  /// Height of the track (thumb diameter); defaults to 60.
   final double height;
+
+  /// Color of the filled left track; defaults to pink.
   final Color activeColor;
+
+  /// Color of the unfilled right track; defaults to pale pink.
   final Color inactiveColor;
 
   /// Accessibility label; defaults to `Slider`.

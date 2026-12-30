@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 
+/// A magnifying-glass lens over [child]: dragging inside the widget shows a
+/// circular lens of [radius] that magnifies the content beneath it by
+/// [magnificationScale] through a backdrop image filter, ringed by
+/// [borderColor] and cast with a soft shadow.
+///
+/// The lens follows the touch, hides outside the widget bounds, and
+/// disappears on release or cancel. Non-finite or non-positive [radius] or
+/// [borderWidth] render as zero. The lens is purely visual and ignores
+/// pointers, leaving the child's own gestures untouched.
 class SbMagnifyingGlass extends StatefulWidget {
+  /// The content being magnified.
   final Widget child;
+
+  /// Radius of the circular lens; defaults to 60.
   final double radius;
+
+  /// Magnification factor applied inside the lens; defaults to 2.0.
   final double magnificationScale;
+
+  /// Color of the lens rim; defaults to white.
   final Color borderColor;
+
+  /// Thickness of the lens rim; defaults to 3.
   final double borderWidth;
 
   const SbMagnifyingGlass({

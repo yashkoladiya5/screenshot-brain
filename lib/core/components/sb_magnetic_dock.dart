@@ -1,13 +1,38 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A macOS-style magnetic dock: a row of [icons] in a translucent pill
+/// where the tile nearest the pointer grows from [baseSize] toward
+/// [magnifiedSize] on a cosine bell curve within [influenceRadius], lifts
+/// to keep its bottom edge aligned and gains a glow.
+///
+/// Sizes snap back elastically over 300 ms on release (50 ms while
+/// dragging), and tiles are squircle-rounded with [iconColor] at 10% fill
+/// and a 20% border. Each tile is announced to screen readers as "Dock
+/// item N" and reports its index through [onIconTapped]. Requires at least
+/// one icon; non-finite or non-positive sizes fall back to 50/base and the
+/// magnified size clamps to the base. Under reduced motion tiles snap
+/// instantly.
 class SbMagneticDock extends StatefulWidget {
+  /// The dock tiles, left to right; must not be empty.
   final List<IconData> icons;
+
+  /// Called with the tapped tile's index.
   final ValueChanged<int> onIconTapped;
+
+  /// Size of an un-magnified tile; defaults to 50.
   final double baseSize;
+
+  /// Size a tile reaches directly under the pointer; defaults to 100.
   final double magnifiedSize;
+
+  /// Distance over which magnification falls off; defaults to 150.
   final double influenceRadius;
+
+  /// Fill of the dock pill; defaults to 50% black.
   final Color backgroundColor;
+
+  /// Color of the icons and tile tints; defaults to white.
   final Color iconColor;
 
   const SbMagneticDock({
