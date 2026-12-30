@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A menu row: an optional small [icon], a [label] (two lines max),
+/// optional [subtitle], and an optional [trailing] widget, all inside a
+/// tappable InkWell.
+///
+/// [isDestructive] paints the icon and label in the error palette; [enabled]
+/// false dims everything to 45% and drops the row's button semantics along
+/// with its taps. The row is announced to screen readers as a button with
+/// "label. subtitle" (or just the label), with the visible text and icon
+/// excluded to avoid a double read.
 class SbMenuItem extends StatelessWidget {
+  /// Row headline, clamped to two lines with ellipsis.
   final String label;
+
+  /// Optional small icon before the label, tinted with the row color.
   final IconData? icon;
+
+  /// Invoked when the row is tapped; null keeps it non-interactive.
   final VoidCallback? onTap;
+
+  /// Renders the icon and label in the error palette for destructive
+  /// actions.
   final bool isDestructive;
 
   /// Optional muted description under the label.

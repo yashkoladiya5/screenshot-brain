@@ -1,9 +1,27 @@
 import 'package:flutter/material.dart';
 
+/// A continuous marquee: when [text] overflows its container it scrolls
+/// left at [velocity] pixels per second across a loop of text width plus
+/// [blankSpace], repeating forever; text that fits renders once, clipped.
+///
+/// Overflow is measured with the ambient text direction and scale, so RTL
+/// or large-font labels scroll the right distance. Under reduced motion the
+/// text stays still and clips with an ellipsis instead of a mid-word cut.
+/// Changing [text], [velocity], [blankSpace] or [style] restarts the
+/// measurement; a non-finite or non-positive [velocity] falls back to 30
+/// px/s and a non-positive [blankSpace] renders as no gap. Screen readers
+/// hear [text] once.
 class SbMarqueeText extends StatefulWidget {
+  /// The text to display and scroll.
   final String text;
+
+  /// Style of the text; null uses the inherited style.
   final TextStyle? style;
-  final double velocity; // Pixels per second
+
+  /// Scroll speed in pixels per second; defaults to 30.
+  final double velocity;
+
+  /// Gap between the text and its repeated copy; defaults to 50.
   final double blankSpace;
 
   const SbMarqueeText({

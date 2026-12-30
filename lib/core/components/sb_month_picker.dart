@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A month picker: a year header with previous/next arrows above a 4x3 grid
+/// of month tiles, selecting one through [onMonthSelected] with the first
+/// of its month.
+///
+/// [firstDate] and [lastDate] bound the selectable months — tiles outside
+/// render disabled and the year arrows clamp into range, and
+/// [initialDate] is snapped to the first of its month inside the bounds (and
+/// re-clamped when it changes). The selected tile fills with the primary
+/// color; each tile is announced to screen readers as a selected/unselected,
+/// enabled/disabled button labelled "Mon YYYY". Tile aspect ratio adapts to
+/// the system text scale so large fonts cannot wrap "September".
 class SbMonthPicker extends StatefulWidget {
+  /// The month the picker opens on; clamped into the range and snapped to
+  /// its first day.
   final DateTime initialDate;
+
+  /// Called with the first day of the chosen month.
   final ValueChanged<DateTime> onMonthSelected;
+
+  /// Earliest selectable month; null means unbounded.
   final DateTime? firstDate;
+
+  /// Latest selectable month; null means unbounded.
   final DateTime? lastDate;
 
   const SbMonthPicker({
