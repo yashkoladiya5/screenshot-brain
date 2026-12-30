@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 
+/// A frosted-glass bottom sheet: a top-rounded sheet of [height] with a
+/// backdrop blurred by [blurSigma], a [backgroundColor] tint and a 1.5 px
+/// [borderColor] edge, plus a decorative drag handle above the scrollable
+/// [child].
+///
+/// Use [show] to present it in a transparent, scroll-controlled modal bottom
+/// sheet with zero elevation (required for the backdrop blur to show the
+/// content behind). A non-finite or non-positive [height] renders as zero
+/// and a non-positive [blurSigma] disables the blur layer.
 class SbGlassmorphicBottomSheet extends StatelessWidget {
+  /// The sheet content, expanded under the drag handle.
   final Widget child;
+
+  /// Height of the sheet; defaults to 400.
   final double height;
+
+  /// Fill tint over the blur; defaults to 20% white.
   final Color backgroundColor;
+
+  /// Backdrop blur strength in sigma; defaults to 15.
   final double blurSigma;
+
+  /// Color of the top, left and right edges; defaults to 40% white.
   final Color borderColor;
 
   const SbGlassmorphicBottomSheet({

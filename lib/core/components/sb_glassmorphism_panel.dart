@@ -1,12 +1,31 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
 
+/// A glassmorphism panel: [child] centered over a backdrop blurred by
+/// [blur], a white tint at [opacity] with a 1.5 px white border, and a
+/// diagonal white shine gradient for glass depth, all clipped to
+/// [borderRadius] (default 16 px).
+///
+/// [opacity] is clamped to 0-1 (non-finite falls back to 0.2) and [blur] is
+/// sanitised to zero when non-finite or non-positive. A negative [width] or
+/// [height] renders as zero while non-finite values expand.
 class SbGlassmorphismPanel extends StatelessWidget {
+  /// The content shown centered on the panel.
   final Widget child;
+
+  /// Panel width; defaults to the incoming width constraint.
   final double width;
+
+  /// Panel height; defaults to the incoming height constraint.
   final double height;
+
+  /// Backdrop blur strength in sigma; defaults to 10.
   final double blur;
+
+  /// White tint opacity from 0 to 1; defaults to 0.2.
   final double opacity;
+
+  /// Corner radius; defaults to a 16 px circular radius.
   final BorderRadius? borderRadius;
 
   const SbGlassmorphismPanel({

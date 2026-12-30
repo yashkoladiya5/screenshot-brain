@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An image with a RGB-split glitch effect: while [isGlitching] is true the
+/// [imageProvider] is painted as shifted cyan and red channels plus the
+/// main image with a random horizontal slice (up to 20% tall) cut out and
+/// displaced, re-randomised every [glitchFrequency] (a non-positive value
+/// clamps to 1 ms so the controller can tick).
+///
+/// With [isGlitching] false — or under reduced motion — the clean image is
+/// shown. Load failures fall back to a broken-image placeholder on the
+/// surface container, and non-finite or non-positive [width]/[height]
+/// render as zero. Announced to screen readers as an image labelled
+/// [semanticLabel] (default "Glitch image"; a blank label is silent).
 class SbGlitchImage extends StatefulWidget {
+  /// The image to render and glitch.
   final ImageProvider imageProvider;
+
+  /// Width of the image box; defaults to the incoming width constraint.
   final double width;
+
+  /// Height of the image box; defaults to 300.
   final double height;
+
+  /// Whether the glitch effect is active; defaults to true.
   final bool isGlitching;
+
+  /// How often the glitch parameters re-randomise; defaults to 200 ms.
   final Duration glitchFrequency;
 
   /// Optional accessibility label; defaults to `Glitch image`.
