@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 
+/// A scratch-off card: [overlay] covers [child], and dragging across it
+/// erases a round stroke of [brushSize] to reveal the prize underneath.
+///
+/// Strokes are capped at 2000 points and NaN positions are ignored; when
+/// [overlay] or [child] changes the card resets to a fresh cover. The brush
+/// is clamped to 5-120 px so a huge value cannot erase the whole card on the
+/// first touch. Screen readers hear "Scratch card" with a drag hint.
 class SbAnimatedScratchCard extends StatefulWidget {
+  /// The content revealed underneath the overlay.
   final Widget child;
+
+  /// The cover that gets scratched away.
   final Widget overlay;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 150.
   final double height;
+
+  /// Diameter of the erased stroke; defaults to 30 and is clamped to
+  /// 5-120.
   final double brushSize;
 
   const SbAnimatedScratchCard({

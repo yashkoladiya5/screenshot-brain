@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A row of [maxRating] stars you can tap to rate: filling a star pops it
+/// (scale 1 -> 1.5 -> 1) and gives it a slight elastic rotation over
+/// [SBAnimations.slow], while emptying stars play the sequence in reverse.
+///
+/// Tapping star N sets the rating to N; tapping the current rating again
+/// clears it to 0. [initialRating] seeds the widget and is re-applied without
+/// animation when it changes; both it and [maxRating] changes are clamped.
+/// [readOnly] makes the stars display-only. Under reduced motion the pop is
+/// skipped. The widget is announced as "N of M stars" (or [semanticLabel]).
+/// Non-finite [iconSize] values fall back to 40 and are clamped to 8-200.
 class SbAnimatedRating extends StatefulWidget {
+  /// Number of stars; must be positive to show anything.
   final int maxRating;
+
+  /// Rating the widget starts at (and re-seeds to when changed); clamped to
+  /// [0, maxRating].
   final int initialRating;
+
+  /// Called with the new rating after each tap (0 when toggled off).
   final ValueChanged<int>? onRatingChanged;
+
+  /// Diameter of each star icon; defaults to 40.
   final double iconSize;
+
+  /// Color of filled stars; defaults to amber.
   final Color activeColor;
+
+  /// Color of empty stars; defaults to grey.
   final Color inactiveColor;
 
   /// When false the stars are display-only and ignore taps.

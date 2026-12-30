@@ -1,12 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// A dark card with a radial [spotlightColor] glow that follows the
+/// pointer: hovering (or dragging on touch) fades the spotlight in over
+/// 200 ms and moves it with the cursor, and it fades out when the pointer
+/// leaves.
+///
+/// Under reduced motion the spotlight never appears. [baseColor] fills the
+/// card (default near-black), [spotlightRadius] sets the glow size (default
+/// 150), and non-finite [width]/[height]/[spotlightRadius] values are
+/// clamped to zero.
 class SbAnimatedSpotlightCard extends StatefulWidget {
+  /// The content centered on the card.
   final Widget child;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 200.
   final double height;
+
+  /// Card fill color; defaults to near-black.
   final Color baseColor;
+
+  /// Color of the spotlight glow; defaults to semi-transparent white.
   final Color spotlightColor;
+
+  /// Radius of the spotlight glow; defaults to 150.
   final double spotlightRadius;
 
   const SbAnimatedSpotlightCard({
