@@ -1,11 +1,34 @@
 import 'package:flutter/material.dart';
 
+/// A neomorphic toggle: an inset-style track with a raised, shadowed thumb
+/// (white top-left shadow, dark bottom-right) whose center dot slides
+/// left-to-right over 300 ms with an ease-in-out-cubic curve while its color
+/// lerps from grey to [activeColor] and gains a glow when on.
+///
+/// Tapping calls [onChanged] with the inverted [value] — the host owns the
+/// state — and an external [value] change animates the thumb (or snaps under
+/// reduced motion). [enabled] false dims the control to 50% and ignores
+/// taps. Changing [activeColor] re-targets the color tween so theme changes
+/// apply on the next toggle. Non-finite or non-positive [width]/[height]
+/// fall back to 80x40. Screen readers hear a toggled/untoggled button
+/// labelled [semanticLabel] (default "Toggle").
 class SbNeuSwitch extends StatefulWidget {
+  /// The current on/off state, owned by the host.
   final bool value;
+
+  /// Called with the new state when the switch is tapped.
   final ValueChanged<bool> onChanged;
+
+  /// Color of the thumb's center dot when on; defaults to green.
   final Color activeColor;
+
+  /// Fill color of the track and thumb; defaults to the classic light grey.
   final Color backgroundColor;
+
+  /// Width of the track; defaults to 80.
   final double width;
+
+  /// Height of the track; defaults to 40 and sets the thumb diameter.
   final double height;
 
   /// Accessibility label; defaults to `Toggle`.

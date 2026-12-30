@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A pill button that bursts particles on press: tapping it fires
+/// [onPressed] and launches [particleCount] dots of [particleColor] from
+/// the button's centre outward over 600 ms with an ease-out-cubic curve,
+/// shrinking and fading as they travel, while the button itself does a
+/// 10% bump-scale.
+///
+/// Re-pressing while a burst is running is ignored. Under reduced motion the
+/// burst and bump are skipped but [onPressed] still fires exactly once, so
+/// callers never lose the event. Non-finite or non-positive [width]/[height]
+/// fall back to 200x60; the box reserves 150 px of slack so particles never
+/// clip. Screen readers see a button.
 class SbParticleExplosionButton extends StatefulWidget {
+  /// The button label/content shown on the pill.
   final Widget child;
+
+  /// Invoked on tap, once per press.
   final VoidCallback onPressed;
+
+  /// Color of the particles and the pill fill; defaults to pink.
   final Color particleColor;
+
+  /// Number of particles per burst; defaults to 30.
   final int particleCount;
+
+  /// Width of the pill; defaults to 200.
   final double width;
+
+  /// Height of the pill; defaults to 60.
   final double height;
 
   const SbParticleExplosionButton({

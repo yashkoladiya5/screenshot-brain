@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A tap-to-celebrate wrapper: tapping [child] fires [onTap] and bursts
+/// [particleCount] colored dots (random angles, 50-150 px distance, 4-10 px
+/// size, sampled from [particleColors]) radially outward over 800 ms with an
+/// ease-out-circular curve, fading out in the second half while [child]
+/// itself does a 10% bump-scale.
+///
+/// An empty palette, a non-positive [particleCount] or reduced motion skip
+/// the burst (the action still fires), so a misconfigured caller cannot
+/// crash. The whole widget is announced to screen readers as a button.
 class SbParticleExplosion extends StatefulWidget {
+  /// The tappable content that bumps and explodes.
   final Widget child;
+
+  /// Invoked on tap, before the particle burst.
   final VoidCallback onTap;
+
+  /// Number of particles per burst; defaults to 40, and 0 or less skips the
+  /// burst.
   final int particleCount;
+
+  /// Colors sampled per particle; defaults to a six-color palette. An empty
+  /// list skips the burst.
   final List<Color> particleColors;
 
   const SbParticleExplosion({
