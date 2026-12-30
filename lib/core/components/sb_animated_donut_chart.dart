@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One slice of an [SbAnimatedDonutChart]: a [value] proportional to its
+/// sweep angle, painted in [color] and described by [label].
 class SbDonutChartItem {
+  /// Relative size of the slice; non-finite or non-positive values are
+  /// treated as zero.
   final double value;
+
+  /// Fill color of the slice.
   final Color color;
+
+  /// Name used in the chart's screen-reader summary.
   final String label;
 
   const SbDonutChartItem({
@@ -13,10 +21,28 @@ class SbDonutChartItem {
   });
 }
 
+/// A donut chart whose slices sweep in from the top over
+/// [animationDuration] with an ease-out curve, restarting whenever [items]
+/// changes.
+///
+/// Dragging across the ring highlights the slice under the pointer (it
+/// expands and gains a shadow); the highlight clears when the drag ends.
+/// Under reduced motion the completed chart is drawn immediately. The whole
+/// chart is announced to screen readers as "Donut chart. label NN%, ...".
+/// Non-positive [radius] or [holeRadius] values are clamped, and the hole
+/// never exceeds the radius.
 class SbAnimatedDonutChart extends StatefulWidget {
+  /// The slices of the chart, drawn in order from the top.
   final List<SbDonutChartItem> items;
+
+  /// Outer radius of the ring; defaults to 120.
   final double radius;
+
+  /// Radius of the centre hole; defaults to 60 and is capped at [radius].
   final double holeRadius;
+
+  /// Length of the sweep-in animation; defaults to 1200 ms. Non-positive
+  /// values are bumped to 1 ms because the controller asserts.
   final Duration animationDuration;
 
   const SbAnimatedDonutChart({

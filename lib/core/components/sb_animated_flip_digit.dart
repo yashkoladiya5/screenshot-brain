@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A split-flap style digit tile that flips from [initialValue] to
+/// [newValue] over [duration]: the top half of the old value folds down
+/// while the new value is revealed underneath, like an airport departure
+/// board.
+///
+/// Changing [newValue] replays the flip from the previous target. A negative
+/// [duration] is clamped to 1 ms because the controller asserts, and under
+/// reduced motion the tile lands on the new value instantly. Non-finite
+/// [width] or [height] fall back to 40x60. The tile is announced to screen
+/// readers with the new value.
 class SbAnimatedFlipDigit extends StatefulWidget {
+  /// The value shown before the first flip.
   final String initialValue;
+
+  /// The value the tile flips to; changing it replays the animation.
   final String newValue;
+
+  /// Tile width; defaults to 60.
   final double width;
+
+  /// Tile height, which also scales the digit font; defaults to 80.
   final double height;
+
+  /// Length of one flip; defaults to 600 ms.
   final Duration duration;
 
   const SbAnimatedFlipDigit({

@@ -2,11 +2,31 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// An animated hamburger button: its three bars converge into an X as
+/// [isOpen] turns true, and back again when it turns false, over [duration]
+/// with an ease-in-out curve.
+///
+/// Tapping the button invokes [onPressed]; the host drives [isOpen]. Under
+/// reduced motion the state snaps instead of animating. A negative
+/// [duration] is clamped to 1 ms because the controller asserts, and
+/// non-finite or extreme [size] values are clamped to 8-200 (default 24).
+/// Screen readers see a button labelled "Open menu"/"Close menu" whose
+/// expanded state tracks [isOpen].
 class SbAnimatedHamburger extends StatefulWidget {
+  /// Whether the icon shows the X (menu open) state.
   final bool isOpen;
+
+  /// Invoked when the icon is tapped.
   final VoidCallback onPressed;
+
+  /// Color of the bars; defaults to black87.
   final Color color;
+
+  /// Side length of the icon box; defaults to 24 and is clamped to
+  /// 8-200.
   final double size;
+
+  /// Length of the open/close transition; defaults to [SBAnimations.slow].
   final Duration duration;
 
   const SbAnimatedHamburger({
