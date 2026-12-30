@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An animated blueprint-style backdrop: [child] is drawn over a
+/// [blueprintColor] canvas covered with a drifting grid of [lineColor]
+/// lines (every fifth line thicker) plus rotating technical circles and
+/// crosshairs.
+///
+/// The grid pans one [gridSpacing] over a seamless 20 s loop; under reduced
+/// motion the pan is suppressed and the blueprint stays still. A non-positive
+/// [gridSpacing] falls back to 40.
 class SbAnimatedBlueprintBackground extends StatefulWidget {
+  /// The content drawn on top of the blueprint.
   final Widget child;
+
+  /// Backdrop fill; defaults to dark navy.
   final Color blueprintColor;
+
+  /// Color of the grid and technical lines; defaults to a lighter blue.
   final Color lineColor;
+
+  /// Distance between grid lines; defaults to 40.
   final double gridSpacing;
 
   const SbAnimatedBlueprintBackground({

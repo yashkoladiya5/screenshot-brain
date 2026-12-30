@@ -1,13 +1,35 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A 3D flip card that toggles between [front] and [back] when tapped,
+/// rotating around the Y axis (or X axis when [isHorizontal] is false) over
+/// [duration] with an ease-in-out-back curve.
+///
+/// The rotation is clamped so the overshooting curve never paints a face
+/// upside-down, and the face swaps on the eased value to avoid a flicker at
+/// the midpoint. A non-positive [duration] is bumped to 1 ms because the
+/// controller asserts. Under reduced motion the card lands on the requested
+/// side instantly. Exposed to screen readers as a "Flip card" button whose
+/// checked state tracks which face is up.
 class SbAnimated3DFlipCard extends StatefulWidget {
+  /// The face shown while the front is up.
   final Widget front;
+
+  /// The face shown while the back is up; re-rotated so it reads correctly.
   final Widget back;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 400.
   final double height;
+
+  /// Length of one flip; defaults to 600 ms.
   final Duration duration;
-  final bool isHorizontal; 
+
+  /// When true (default) the card flips left-to-right around the Y axis;
+  /// when false it flips top-to-bottom around the X axis.
+  final bool isHorizontal;
 
   const SbAnimated3DFlipCard({
     super.key,

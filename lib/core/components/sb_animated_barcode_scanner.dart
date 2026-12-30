@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 
+/// A barcode-scanning viewfinder: an optional [backgroundCameraView] (or a
+/// black placeholder with a camera icon) behind a darkened [overlayColor]
+/// mask with a rounded cutout, white corner brackets and a laser line in
+/// [scannerColor] that sweeps the cutout top-to-bottom every 2 s while
+/// [isScanning] is true.
+///
+/// Under reduced motion the laser parks in the middle of the cutout instead
+/// of sweeping.
 class SbAnimatedBarcodeScanner extends StatefulWidget {
+  /// The camera preview shown behind the overlay; a black placeholder with
+  /// a camera icon is used when null.
   final Widget? backgroundCameraView;
+
+  /// Side length of the square cutout; defaults to 250.
   final double scannerSize;
+
+  /// Color of the sweeping laser line; defaults to green.
   final Color scannerColor;
+
+  /// Color of the darkened mask around the cutout; defaults to
+  /// semi-transparent black.
   final Color overlayColor;
+
+  /// Whether the laser sweeps; defaults to true.
   final bool isScanning;
 
   const SbAnimatedBarcodeScanner({
