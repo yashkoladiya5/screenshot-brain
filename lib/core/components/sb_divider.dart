@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A horizontal rule between content, honouring the app's [DividerTheme]
+/// for color and thickness when those are unset, and falling back to the
+/// theme's outline variant.
+///
+/// [indent] and [endIndent] inset the rule (e.g. to align with list text
+/// after an avatar), [padding] wraps it, and non-finite or non-positive
+/// [height]/[thickness]/inset values fall back to safe defaults. The rule is
+/// excluded from the semantics tree — it carries no information for
+/// assistive tech.
 class SbDivider extends StatelessWidget {
+  /// Total height occupied by the divider including spacing; defaults to
+  /// [SBSpacing.lg].
   final double height;
+
+  /// Thickness of the rule; the theme's value is used while this stays at
+  /// the 1.0 default.
   final double thickness;
+
+  /// Rule color; defaults to the theme's divider color or outline variant.
   final Color? color;
+
+  /// Optional padding wrapped around the rule.
   final EdgeInsetsGeometry? padding;
 
   /// Leading inset of the rule, useful for aligning with list text that

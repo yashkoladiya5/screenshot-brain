@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// Cyberpunk glitch text: while [isGlitching] is true, [text] is drawn with
+/// a cyan copy shifted left and a pink copy shifted right (each jittering up
+/// to 3 px plus a small vertical drift), plus the main text randomly kicked
+/// sideways or down, re-randomised every 300 ms.
+///
+/// With [isGlitching] false (or under reduced motion) the plain text is
+/// drawn instead. [style] defaults to bold 40 px white. Screen readers hear
+/// [text] once, not the glitch layers.
 class SbCyberpunkGlitchText extends StatefulWidget {
+  /// The text to display and glitch.
   final String text;
+
+  /// Style applied to the main text layers; defaults to bold 40 px white.
   final TextStyle? style;
+
+  /// Whether the glitch effect is active; defaults to true.
   final bool isGlitching;
 
   const SbCyberpunkGlitchText({

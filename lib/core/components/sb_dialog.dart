@@ -1,6 +1,17 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// Helper for showing the app's unified dialog: a rounded surface dialog
+/// with a bold [title] (text scale clamped to 1.3), scrollable [content],
+/// and optional cancel/confirm buttons.
+///
+/// [onConfirm] runs while the dialog is still mounted; set [closeOnConfirm]
+/// false when the callback performs an async operation and wants to dismiss
+/// the dialog itself. [isDestructiveConfirm] paints the confirm button in
+/// the error palette. [showCloseButton] and [titleTrailing] add header
+/// affordances, and [insetPadding] overrides the platform inset. A
+/// non-dismissible dialog must offer at least one way out (cancel, close or
+/// confirm), asserted in debug builds.
 class SbDialog {
   /// Shows a unified styled dialog for the app.
   ///
