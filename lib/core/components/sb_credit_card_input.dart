@@ -2,9 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A card-number text field: digits only, grouped in fours as you type (the
+/// caret stays next to the digit it followed), limited to [maxDigits] and
+/// advertised to password managers via the creditCardNumber autofill hint.
+///
+/// [onChanged] reports the formatted text on every edit; [validator] runs on
+/// form validation; [enabled] false disables the field. The field is
+/// announced with [semanticLabel] (default the [hintText]). Use
+/// [detectBrand] to name the card brand from the first digits.
 class SbCreditCardInput extends StatelessWidget {
+  /// Optional external controller for the field's text.
   final TextEditingController? controller;
+
+  /// Placeholder shown while empty; defaults to four bullet groups.
   final String hintText;
+
+  /// Validation run on the entered text.
   final String? Function(String?)? validator;
 
   /// Number of digits accepted; 16 for most cards, 19 for some premium ones.

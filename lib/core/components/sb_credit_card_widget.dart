@@ -1,12 +1,32 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A full-width credit-card visual: a [color]-based gradient (fading through
+/// lighter shades) with a [customLogo] (default a card icon), a contactless
+/// glyph, the formatted [cardNumber], [cardHolder] and [expiryDate].
+///
+/// With [isObscured] (default) the number is shown as "•••• •••• •••• NNNN"
+/// for any length — including 15-digit Amex numbers — so the full PAN is
+/// never exposed; unobscured, digits are grouped in fours (capped at 16) and
+/// padded with bullet groups. The card is announced to screen readers as
+/// "Card ending NNNN, holder, expires date".
 class SbCreditCardWidget extends StatelessWidget {
+  /// The card number; non-digits are stripped before formatting.
   final String cardNumber;
+
+  /// Cardholder name printed on the card.
   final String cardHolder;
+
+  /// Expiry date printed on the card.
   final String expiryDate;
+
+  /// Base color of the gradient; defaults to the theme's primary.
   final Color? color;
+
+  /// Optional logo in the top-left corner; defaults to a card icon.
   final Widget? customLogo;
+
+  /// Whether to hide all but the last four digits; defaults to true.
   final bool isObscured;
 
   const SbCreditCardWidget({

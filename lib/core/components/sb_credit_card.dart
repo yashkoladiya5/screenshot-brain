@@ -1,13 +1,36 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A credit-card visual at the standard 1.586 aspect ratio: a gradient
+/// ([colorStart] to [colorEnd], default primary to tertiary) with decorative
+/// circles, an EMV chip, an optional [logo], the formatted [cardNumber],
+/// [cardHolder] and [expiryDate].
+///
+/// [cardNumber] is stripped to digits, capped at 16, grouped in fours, and —
+/// with [isMasked] (default) — shown as bullets except the last four; an
+/// empty number renders as four bullet groups. The card is announced to
+/// screen readers as "Card ending NNNN, holder, expires date".
 class SbCreditCard extends StatelessWidget {
+  /// The card number; non-digits are stripped and the result capped at 16
+  /// digits.
   final String cardNumber;
+
+  /// Cardholder name printed on the card.
   final String cardHolder;
+
+  /// Expiry date printed on the card.
   final String expiryDate;
+
+  /// Gradient start color; defaults to the theme's primary.
   final Color? colorStart;
+
+  /// Gradient end color; defaults to the theme's tertiary.
   final Color? colorEnd;
+
+  /// Whether to mask all but the last four digits; defaults to true.
   final bool isMasked;
+
+  /// Optional logo drawn in the top-right corner.
   final Widget? logo;
 
   const SbCreditCard({
