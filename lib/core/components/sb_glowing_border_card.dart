@@ -1,13 +1,38 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A card with a glowing rainbow border: [child] sits on a
+/// [backgroundColor] panel inset by [borderWidth], over a [glowColors]
+/// sweep gradient that rotates once every 3 s behind it.
+///
+/// The gradient square is sized max(width, height) x 1.5 so its corners
+/// never expose unpainted edges while rotating (a width-only square left
+/// tall cards bare at top and bottom), and the whole stack is clipped to
+/// [borderRadius]. Fewer than two [glowColors] fall back to red and blue.
+/// Under reduced motion the rotation freezes at its start, and non-finite
+/// or non-positive geometry renders as zero. The card carries [semanticLabel]
+/// and still announces its child content.
 class SbGlowingBorderCard extends StatefulWidget {
+  /// The content shown on the inner card.
   final Widget child;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 400.
   final double height;
+
+  /// Thickness of the gradient ring; defaults to 3.
   final double borderWidth;
+
+  /// Outer corner radius; defaults to 16.
   final double borderRadius;
+
+  /// Colors of the rotating sweep gradient (repeat the first at the end
+  /// for a seamless loop).
   final List<Color> glowColors;
+
+  /// Fill color of the inner card; defaults to near-black.
   final Color backgroundColor;
 
   /// Optional screen-reader label; child content is still announced.

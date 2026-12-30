@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A gooey button: [child] sits on an organic blob shape whose four edges
+/// wobble with layered sine waves (3 px and 2 px amplitudes) on a 1.5 s
+/// loop, all filled in [color].
+///
+/// Under reduced motion the blob freezes mid-wobble. Tapping anywhere on
+/// the [width] x [height] box invokes [onPressed]; non-finite or
+/// non-positive dimensions render as zero. Screen readers see a button with
+/// the child's content.
 class SbGooeyButton extends StatefulWidget {
+  /// The button label/content drawn over the blob.
   final Widget child;
+
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Fill color of the blob; defaults to deep purple accent.
   final Color color;
+
+  /// Width of the button box; defaults to 160.
   final double width;
+
+  /// Height of the button box; defaults to 60.
   final double height;
 
   const SbGooeyButton({

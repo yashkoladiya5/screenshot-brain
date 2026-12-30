@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
 
+/// Text with a neon glow: [text] renders in [style] (or the inherited
+/// style) with two [glowColor] shadows — a wide halo at [blurRadius] and a
+/// tighter 50%-alpha core at half the blur — appended to any shadows the
+/// style already carries.
+///
+/// A non-finite or non-positive [blurRadius] renders as zero and a
+/// non-finite [offset] falls back to zero. [textAlign], [overflow] and
+/// [maxLines] pass through to the [Text]; screen readers hear [semanticLabel]
+/// or the text itself, with a blank label announced as nothing.
 class SbGlowText extends StatelessWidget {
+  /// The text to display.
   final String text;
+
+  /// Style of the glyphs; null uses the inherited style.
   final TextStyle? style;
+
+  /// Color of both glow shadows.
   final Color glowColor;
+
+  /// Blur radius of the wide halo; defaults to 8.
   final double blurRadius;
+
+  /// Offset of the glow shadows; defaults to zero.
   final Offset offset;
+
+  /// Horizontal alignment of the text when it wraps.
   final TextAlign? textAlign;
+
+  /// How to clip overflowing text.
   final TextOverflow? overflow;
+
+  /// Maximum number of lines to render.
   final int? maxLines;
 
   /// Optional screen-reader label; defaults to [text].
