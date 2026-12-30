@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 
+/// A cyberpunk pulse button: [text] (uppercase, letterspaced, sized to a
+/// third of the height) sits inside a glowing [neonColor] wireframe whose
+/// outer flare and glow breathe on a 1.5 s loop.
+///
+/// Pressing scales the button to 95%, flares the glow from 10 to 50 and
+/// flips the text to white over a 100 ms press animation, then releases and
+/// invokes [onTap]. Under reduced motion the idle pulse freezes at its
+/// midpoint and presses snap instantly. Non-finite or non-positive
+/// [width]/[height] render as zero. Screen readers hear a button labelled
+/// [semanticLabel] (default the visible text).
 class SbNeonPulseButton extends StatefulWidget {
+  /// Invoked when the button is released after a press.
   final VoidCallback onTap;
+
+  /// The button label; defaults to "ACTIVATE".
   final String text;
+
+  /// Color of the wireframe, glow and text; defaults to cyberpunk cyan.
   final Color neonColor;
+
+  /// Width of the button; defaults to 200.
   final double width;
+
+  /// Height of the button; defaults to 60 and sets the corner radius.
   final double height;
 
   /// Screen-reader label; defaults to [text].

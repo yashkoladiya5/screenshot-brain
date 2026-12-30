@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A neomorphic button: [child] sits on a [backgroundColor] tile whose
+/// light/dark shadows (derived from the base color's HSL lightness) extrude
+/// it out of the surface, with a subtle gradient bulge on top.
+///
+/// Pressing drops the shadows to a soft inset-like state, translates the
+/// tile by a quarter of the depth and flips the gradient, animating over
+/// 150 ms with an ease-out-cubic curve (instantly under reduced motion);
+/// tapping invokes [onPressed]. [depth] is clamped to 0-40 and the corner
+/// radius to half the [size] (non-finite geometry collapses to zero).
+/// Screen readers see a button labelled "Button".
 class SbNeomorphismButton extends StatefulWidget {
+  /// The content centered on the tile.
   final Widget child;
+
+  /// Invoked when the button is released after a press.
   final VoidCallback onPressed;
+
+  /// Side length of the square tile; defaults to 80.
   final double size;
+
+  /// Corner radius; defaults to [SBRadius.xl] and clamps to half [size].
   final double borderRadius;
+
+  /// Base color of the tile, from which both shadows are derived; defaults
+  /// to the classic light grey.
   final Color backgroundColor;
+
+  /// Shadow depth in pixels; defaults to 10 and is clamped to 0-40.
   final double depth;
 
   const SbNeomorphismButton({

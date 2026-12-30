@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A neon-outline button: a transparent, hollow tile with a 2 px
+/// [neonColor] border, a pulsing outer glow and an inner glow, wrapping
+/// [child] whose text defaults to the neon color with a matching shadow.
+///
+/// The glow breathes between 0.6 and 1.0 on a 1.5 s loop while
+/// [isPulsing] and enabled (instantly frozen at its midpoint under reduced
+/// motion); hovering boosts the glow to 1.2 and pressing to 1.5 over 150 ms.
+/// Tapping invokes [onPressed]; [enabled] false dims the button to 50% and
+/// ignores taps, stopping the pulse. A non-finite or non-positive
+/// [borderRadius] renders as zero. Screen readers see a button whose enabled
+/// state tracks [enabled].
 class SbNeonButton extends StatefulWidget {
+  /// The button content; its text defaults to the neon color.
   final Widget child;
+
+  /// Invoked when the button is released after a press.
   final VoidCallback onPressed;
+
+  /// Color of the border, glows and default text; defaults to cyan accent.
   final Color neonColor;
+
+  /// Corner radius of the tile; defaults to [SBRadius.md].
   final double borderRadius;
+
+  /// Padding around the content; defaults to xl horizontal, md vertical.
   final EdgeInsetsGeometry padding;
+
+  /// Whether the glow pulses on a loop; defaults to true.
   final bool isPulsing;
 
   /// Disables the button and stops the pulse animation.
