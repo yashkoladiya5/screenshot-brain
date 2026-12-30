@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// A Material [NavigationBar] wrapper for app navigation: [items] become
+/// destinations, the selected one is highlighted, and tapping calls [onTap]
+/// with the destination index.
+///
+/// [currentIndex] is clamped into range so a stale index after the list
+/// shrinks cannot assert, and fewer than two items renders nothing (the
+/// underlying bar requires at least two destinations). Colors default to the
+/// theme's surface and primary container; [height] and [elevation] overrides
+/// are ignored when non-finite or negative. The whole bar can be labelled
+/// for screen readers with [semanticsLabel].
 class SbBottomNav extends StatelessWidget {
+  /// Index of the selected destination; clamped into the items range.
   final int currentIndex;
+
+  /// Called with the tapped destination's index.
   final ValueChanged<int> onTap;
+
+  /// The navigation destinations; at least two are required to render.
   final List<BottomNavigationBarItem> items;
 
   /// Whether destination labels are always shown, never, or only for the

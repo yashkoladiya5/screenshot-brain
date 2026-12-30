@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// A custom tab definition for a Material [NavigationBar]: an [icon]/
+/// [activeIcon] pair, a [label] and an optional [badgeCount].
+///
+/// [toNavigationDestination] converts it into a standard destination,
+/// wrapping the icons in an error-colored Material badge (capped at "99+")
+/// when the count is positive and speaking the same capped count in the
+/// destination tooltip as "label, N unread".
 class SbBottomNavBarItem {
+  /// Tab title, used as the destination label.
   final String label;
+
+  /// Icon shown when the tab is not selected.
   final IconData icon;
+
+  /// Icon shown when the tab is selected; falls back to [icon] when null.
   final IconData? activeIcon;
+
+  /// Unread count drawn as a badge; hidden when null or non-positive.
   final int? badgeCount;
 
   const SbBottomNavBarItem({

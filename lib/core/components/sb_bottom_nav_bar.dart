@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One tab of an [SbBottomNavBar]: an [icon]/[activeIcon] pair, a [label]
+/// and an optional [badgeCount] shown as a Material badge over the icon
+/// (capped at "99+").
 class SbBottomNavBarItem {
+  /// Icon shown when the tab is not selected.
   final IconData icon;
+
+  /// Icon shown when the tab is selected.
   final IconData activeIcon;
+
+  /// Tab title; shown next to the icon when selected and used in the
+  /// screen-reader label.
   final String label;
 
-  /// Optional unread count rendered as a small badge over the icon.
+  /// Unread count drawn as a badge; hidden when null or non-positive.
   final int? badgeCount;
 
   const SbBottomNavBarItem({
@@ -17,9 +26,24 @@ class SbBottomNavBarItem {
   });
 }
 
+/// A custom bottom navigation bar: tabs spread across a surface-colored bar
+/// with a soft top shadow, and the selected tab grows a translucent
+/// primary-container pill, swaps to its [SbBottomNavBarItem.activeIcon] and
+/// reveals its label, animated over [SBAnimations.fast] (respecting reduced
+/// motion).
+///
+/// Tapping a tab calls [onTap] with its index; [currentIndex] is clamped
+/// into range. Positive [SbBottomNavBarItem.badgeCount] values draw a
+/// "99+"-capped error badge and join the tab's screen-reader label as
+/// "label, N unread".
 class SbBottomNavBar extends StatelessWidget {
+  /// The tabs, laid out edge to edge.
   final List<SbBottomNavBarItem> items;
+
+  /// Index of the selected tab; clamped into the items range.
   final int currentIndex;
+
+  /// Called with the tapped tab's index.
   final ValueChanged<int> onTap;
 
   const SbBottomNavBar({
