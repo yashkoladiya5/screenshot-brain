@@ -1,14 +1,39 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A hold-to-fill button: pressing it fills the pill from the bottom with
+/// sloshing [liquidColor] waves over [fillDuration] (a negative duration is
+/// clamped to zero); releasing early drains the liquid back.
+///
+/// When the fill completes the button pops to 105%, glows, swaps the label
+/// to "COMPLETE!" and fires [onFilled]. A glow shadow tracks the fill level,
+/// and the wave animation (1.5 s loop) keeps running while idle; under
+/// reduced motion only the sloshing stops — the fill itself still animates
+/// because it is user-initiated progress. Screen readers see a button
+/// labelled [text]; non-finite or non-positive geometry renders as zero.
 class SbLiquidFillButton extends StatefulWidget {
+  /// Label shown while filling; becomes "COMPLETE!" once filled.
   final String text;
+
+  /// Called when the liquid level reaches the top.
   final VoidCallback onFilled;
+
+  /// Time from empty to full; defaults to 2 seconds.
   final Duration fillDuration;
+
+  /// Color of the liquid and its glow; defaults to cyan.
   final Color liquidColor;
+
+  /// Fill of the unfilled pill; defaults to dark slate.
   final Color backgroundColor;
+
+  /// Color of the label text; defaults to white.
   final Color textColor;
+
+  /// Width of the button; defaults to 240.
   final double width;
+
+  /// Height of the button; defaults to 70 and sets the corner radius.
   final double height;
 
   const SbLiquidFillButton({

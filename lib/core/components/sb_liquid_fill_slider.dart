@@ -2,12 +2,36 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A liquid-in-glass slider: tapping or dragging horizontally sets the fill
+/// level (0.0-1.0) and reports it through [onChanged], while the liquid
+/// surface ripples on a 2 s loop and "sloshes" — rising with drag speed —
+/// settling back after release.
+///
+/// The rounded tube is painted in [emptyColor] with a glossy reflection and
+/// a soft inner shadow, with the percentage (rounded) centered in bold white.
+/// [initialValue] seeds the level (clamped 0-1; NaN falls back to 0.5) and
+/// re-applies when changed; a non-positive width divides by 1 instead of 0.
+/// Under reduced motion the surface wave freezes while the fill still tracks
+/// the finger. Screen readers hear a "Fill level" slider with the rounded
+/// percentage, adjustable in 5% steps.
 class SbLiquidFillSlider extends StatefulWidget {
+  /// Width of the tube; defaults to 300.
   final double width;
+
+  /// Height of the tube; defaults to 60 and sets the corner radius.
   final double height;
+
+  /// Color of the liquid fill; defaults to blue.
   final Color liquidColor;
+
+  /// Color of the empty tube; defaults to dark blue-grey.
   final Color emptyColor;
+
+  /// Called with the new 0.0-1.0 level while dragging and on semantic
+  /// nudges.
   final ValueChanged<double>? onChanged;
+
+  /// Initial fill level from 0.0 to 1.0; defaults to 0.5.
   final double initialValue;
 
   const SbLiquidFillSlider({

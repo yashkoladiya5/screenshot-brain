@@ -2,13 +2,36 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A horizontal liquid progress bar: the fill eases toward [value] (clamped
+/// 0-1, NaN renders as 0) over 800 ms while its leading edge ripples with
+/// two layered waves on a 2 s loop, settling to a flat rectangle at 100%.
+///
+/// The bar is clipped to [borderRadius] (default fully rounded), fills
+/// [backgroundColor] behind the liquid ([color], default the theme's
+/// primary), and shows the rounded percentage in shadowed white when
+/// [showPercentage] is true. Under reduced motion the fill level stays
+/// accurate while the wave freezes. Non-finite [height] or [borderRadius]
+/// render as zero; an unlimited width falls back to the screen width.
 class SbLiquidProgress extends StatefulWidget {
-  final double value; // 0.0 to 1.0
+  /// Fill fraction from 0.0 to 1.0; clamped, NaN renders as 0.
+  final double value;
+
+  /// Width of the bar; defaults to the screen width.
   final double width;
+
+  /// Height of the bar; defaults to 40.
   final double height;
+
+  /// Color of the liquid fill; defaults to the theme's primary.
   final Color? color;
+
+  /// Color behind the liquid; defaults to the theme's surface container.
   final Color? backgroundColor;
+
+  /// Corner radius of the bar; defaults to fully rounded.
   final double borderRadius;
+
+  /// Whether to print the percentage over the fill; defaults to true.
   final bool showPercentage;
 
   const SbLiquidProgress({
