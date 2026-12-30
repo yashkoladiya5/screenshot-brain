@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A determinate progress bar: a fully rounded track of [height] filled by
+/// a [color] bar whose width tracks [progress] (asserted 0-1; NaN degrades
+/// to 0 since the assert lets NaN through).
+///
+/// With [animated] (default true) width changes glide over
+/// [SBAnimations.normal] with an ease-out curve, frozen under reduced motion
+/// so progress still reads without motion; false snaps instantly. Colors
+/// default to the theme's primary and surface container. Screen readers hear
+/// [semanticLabel] (default "NN% complete") with the percentage as the
+/// value. A non-finite or non-positive [height] renders as zero.
 class SbProgressBar extends StatelessWidget {
-  final double progress; // 0.0 to 1.0
+  /// Completion fraction from 0.0 to 1.0; must be in range.
+  final double progress;
+
+  /// Height of the bar; defaults to 8.
   final double height;
+
+  /// Color of the filled bar; defaults to the theme's primary.
   final Color? color;
+
+  /// Color of the track; defaults to the theme's surface container.
   final Color? backgroundColor;
 
   /// Animates width changes instead of snapping.

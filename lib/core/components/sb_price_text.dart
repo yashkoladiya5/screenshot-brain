@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+/// A formatted price: [amount] rendered with [NumberFormat.currency] for
+/// [currencyCode] (default USD), with the symbol mapped per currency (INR ->
+/// ₹, EUR -> €, GBP -> £, JPY -> ¥; anything else $) unless overridden by
+/// [symbol].
+///
+/// JPY gets zero decimal digits (it has no minor unit) and every other
+/// currency two. [locale] (default en_IN) pins the grouping so the same
+/// price renders identically on every device. With [isDiscounted] the price
+/// is drawn struck-through in the muted variant color; [style] merges over
+/// the default. Screen readers hear [semanticLabel] or the formatted price.
 class SbPriceText extends StatelessWidget {
+  /// The numeric amount to format.
   final double amount;
+
+  /// ISO currency code driving the default symbol and decimals; defaults to
+  /// USD.
   final String currencyCode;
+
+  /// Draws the price struck-through and muted, for crossed-out old prices.
   final bool isDiscounted;
+
+  /// Extra style merged over the default title-medium styling.
   final TextStyle? style;
 
   /// Optional symbol override; when omitted the code is mapped to a symbol

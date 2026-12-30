@@ -1,14 +1,38 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A pricing plan card: a bold [title] (announced as a header), optional
+/// [description], a large [price] with its [billingPeriod] beside it, a
+/// divider followed by one [features] row per item with a check icon, and a
+/// full-width filled button labelled [actionText] that invokes [onActionTap].
+///
+/// [isPopular] elevates the card: a primary border with glow, a raised
+/// "MOST POPULAR" pill straddling its top edge (announced "Most popular
+/// plan"), primary-tinted title, check icons and button. The price and
+/// billing period clamp their text scales to 1.2 and ellipsize on one line.
 class SbPricingCard extends StatelessWidget {
+  /// Plan name, shown as a bold header.
   final String title;
+
+  /// Large price text, e.g. '\$19'.
   final String price;
+
+  /// Period suffix beside the price; defaults to '/mo'.
   final String billingPeriod;
+
+  /// Optional one-line summary under the title.
   final String? description;
+
+  /// Feature rows, each with a check icon; hidden divider when empty.
   final List<String> features;
+
+  /// Whether this is the highlighted popular plan.
   final bool isPopular;
+
+  /// Invoked when the action button is tapped.
   final VoidCallback onActionTap;
+
+  /// Action button label; defaults to "Get Started".
   final String actionText;
 
   const SbPricingCard({
