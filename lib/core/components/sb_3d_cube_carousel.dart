@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A cube-style [PageView] carousel: each page rotates up to 90 degrees
+/// around a vertical edge as it moves away from center, darkening as it
+/// turns away to fake cube faces.
+///
+/// With [autoPlay] enabled the carousel advances every [autoPlayInterval]
+/// (floored at 1 second) with an 800 ms animated page turn, or an instant
+/// jump under reduced motion. The active face is announced to screen
+/// readers as "Cube carousel. Item N of M". If [children] changes length the
+/// carousel resets to the first page.
 class Sb3DCubeCarousel extends StatefulWidget {
+  /// The pages to carousel through; ignored while empty.
   final List<Widget> children;
+
+  /// Height of the carousel; defaults to 300.
   final double height;
+
+  /// Whether the carousel advances on a timer; defaults to false.
   final bool autoPlay;
+
+  /// Delay between auto-play advances; values under 1 second are raised to
+  /// 1 second. Defaults to 3 seconds.
   final Duration autoPlayInterval;
 
   const Sb3DCubeCarousel({

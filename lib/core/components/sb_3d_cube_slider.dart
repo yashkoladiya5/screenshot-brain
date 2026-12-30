@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A horizontal cube-face slider: [children] rotate up to 90 degrees around
+/// a vertical edge as they move away from center, each darkened by an
+/// overlay that grows as the face turns away.
+///
+/// Requires at least two children. The active face is announced to screen
+/// readers as "Cube slider. Item N of M"; under reduced motion the current
+/// page is shown flat and fully opaque instead of mid-rotation.
 class Sb3DCubeSlider extends StatefulWidget {
+  /// The faces of the slider; must contain more than one child.
   final List<Widget> children;
+
+  /// Height of the slider, which also sets the cube edge length; defaults to
+  /// 200.
   final double height;
+
+  /// Backdrop color behind the faces; defaults to black.
   final Color backgroundColor;
 
   const Sb3DCubeSlider({

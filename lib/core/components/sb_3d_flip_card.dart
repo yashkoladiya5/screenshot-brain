@@ -2,11 +2,28 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A two-sided card that flips between [front] and [back] with a 3D
+/// rotation over [duration] (a negative duration is clamped to zero
+/// because the controller asserts).
+///
+/// Tapping the card — announced to screen readers as a "Flip card" button —
+/// flips it; past the halfway point the back face is shown un-mirrored.
+/// Under reduced motion the flip happens instantly.
 class Sb3DFlipCard extends StatefulWidget {
+  /// The face shown while the front is up.
   final Widget front;
+
+  /// The face shown while the back is up; re-flipped horizontally so it
+  /// reads correctly.
   final Widget back;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 200.
   final double height;
+
+  /// Length of one flip; defaults to 600 ms.
   final Duration duration;
 
   const Sb3DFlipCard({
