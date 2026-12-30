@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An expanding search pill: a 56 px circular button that grows to fill its
+/// parent (or 300 px when unconstrained, never below 56) over 300 ms with an
+/// ease-in-out-cubic curve, fading and sliding in a text field while the
+/// border and shadow lerp from [inactiveColor] to [activeColor].
+///
+/// Tapping the magnifier opens and focuses the field; the close button (or
+/// losing focus while empty) collapses it, clears the text and reports an
+/// empty string through [onChanged]. [onSubmitted] fires from the keyboard's
+/// search action, and [onChanged] reports edits. Under reduced motion the
+/// expand/collapse snaps.
 class SbExpandingSearch extends StatefulWidget {
+  /// Called when the keyboard search action is used.
   final ValueChanged<String>? onSubmitted;
+
+  /// Called with the current text on every edit and with '' when closed.
   final ValueChanged<String>? onChanged;
+
+  /// Placeholder shown in the field; defaults to "Search...".
   final String hintText;
+
+  /// Accent color when open; defaults to blue accent.
   final Color activeColor;
+
+  /// Muted color when closed; defaults to grey.
   final Color inactiveColor;
 
   const SbExpandingSearch({

@@ -1,12 +1,35 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A controller-driven expanding search bar: a circular button of
+/// [collapsedWidth] that widens to [maxWidth] over 300 ms with an
+/// ease-out-cubic curve, revealing a themed text field and, once text is
+/// entered, a clear button that empties [controller], calls [onClear] and
+/// collapses the bar.
+///
+/// Tapping the search icon expands and focuses the field; losing focus while
+/// the field is empty collapses it. The border and shadow only draw once
+/// there is room, and the clear affordance appears as soon as the
+/// controller changes. Non-finite or non-positive widths fall back to 48 and
+/// 300, and [maxWidth] below [collapsedWidth] clamps up. Under reduced motion
+/// the width snaps.
 class SbExpandingSearchBar extends StatefulWidget {
+  /// The text controller driving the field (and the clear-button state).
   final TextEditingController controller;
+
+  /// Placeholder shown in the field; defaults to "Search...".
   final String hintText;
+
+  /// Called with the current text on every edit.
   final ValueChanged<String>? onChanged;
+
+  /// Called after the clear button empties [controller].
   final VoidCallback? onClear;
+
+  /// Width of the expanded bar; defaults to 300.
   final double maxWidth;
+
+  /// Width of the collapsed circle; defaults to 48.
   final double collapsedWidth;
 
   const SbExpandingSearchBar({

@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One card of an [SbExpandingCards] row: a background [image] with a
+/// [title], optional [subtitle] and optional [content] widget shown when
+/// the card is expanded.
 class SbExpandingCardItem {
+  /// Card headline, shown horizontally when active and rotated vertically
+  /// when collapsed.
   final String title;
+
+  /// Optional supporting line under the title.
   final String? subtitle;
+
+  /// Background image, covering the card and darkened when inactive.
   final ImageProvider image;
+
+  /// Optional extra widget shown beneath the copy while expanded.
   final Widget? content;
 
   const SbExpandingCardItem({
@@ -15,11 +26,31 @@ class SbExpandingCardItem {
   });
 }
 
+/// A row of expanding image cards: tapping a card makes it the active one,
+/// widening it (flex [expandedFlex] vs [collapsedFlex], scaled by ten and
+/// clamped to 1-1000) over 500 ms with an ease-out-quint curve while its
+/// gradient overlay, title, subtitle and content fade in over 400 ms.
+///
+/// Inactive cards are darkened and show their title rotated vertically;
+/// their content is excluded from the semantics tree, with each card
+/// announced as a selected/unselected button "title. subtitle". Under
+/// reduced motion all transitions are instant. Non-negative geometry only:
+/// negative [height] or [borderRadius] render as zero. Requires at least
+/// one item.
 class SbExpandingCards extends StatefulWidget {
+  /// The cards, left to right; must not be empty.
   final List<SbExpandingCardItem> items;
+
+  /// Height of the row; defaults to 400.
   final double height;
+
+  /// Flex weight of the active card; defaults to 5.
   final double expandedFlex;
+
+  /// Flex weight of each collapsed card; defaults to 1.
   final double collapsedFlex;
+
+  /// Corner radius of the cards; defaults to [SBRadius.lg].
   final double borderRadius;
 
   const SbExpandingCards({
