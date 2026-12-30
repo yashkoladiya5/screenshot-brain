@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One action around the ring of an [SbCircularMenu].
 class SbCircularMenuItem {
+  /// Icon painted in the item circle.
   final IconData icon;
+
+  /// Invoked when the item is tapped; the menu closes first.
   final VoidCallback onTap;
+
+  /// Item circle fill; defaults to the theme's surface.
   final Color? color;
+
+  /// Icon color; defaults to the theme's primary.
   final Color? iconColor;
 
   /// Accessibility label for the icon-only action.
@@ -19,12 +27,33 @@ class SbCircularMenuItem {
   });
 }
 
+/// A circular menu: a central toggle button (a plus that rotates 135
+/// degrees into an X) that, when tapped, fans [items] out around it on a
+/// circle of [radius] over 300 ms with an ease-out-back bounce and a
+/// staggered scale/fade per item.
+///
+/// Items start at 12 o'clock and are evenly spaced; tapping an item closes
+/// the menu and invokes it. Closed items are inert and hidden from screen
+/// readers. Under reduced motion the fan-out is instant. Requires at least
+/// one item; non-finite [radius], [itemSize] or [toggleSize] values clamp to
+/// zero.
 class SbCircularMenu extends StatefulWidget {
+  /// Actions distributed around the circle; must not be empty.
   final List<SbCircularMenuItem> items;
+
+  /// Distance from the centre to each item; defaults to 100.
   final double radius;
+
+  /// Fill color of the central toggle; defaults to the theme's primary.
   final Color? toggleButtonColor;
+
+  /// Icon color of the central toggle; defaults to on-primary.
   final Color? toggleButtonIconColor;
+
+  /// Diameter of each item circle; defaults to 48.
   final double itemSize;
+
+  /// Diameter of the central toggle; defaults to 56.
   final double toggleSize;
 
   const SbCircularMenu({

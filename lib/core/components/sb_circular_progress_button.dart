@@ -1,12 +1,32 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A floating action button that doubles as a loading state: while
+/// [isLoading] the [icon] is replaced by a spinner, the button's diameter
+/// shrinks by 12 px and its elevation drops to zero, and a faint ring pulses
+/// behind it (the shrink animates over 200 ms, instantly under reduced
+/// motion).
+///
+/// Taps and the screen-reader tap action are ignored while loading, and the
+/// announcement switches to "Loading". Colors default to the theme's primary
+/// and on-primary; [semanticLabel] names the otherwise icon-only button.
 class SbCircularProgressButton extends StatelessWidget {
+  /// Invoked when the button is tapped; ignored while [isLoading].
   final VoidCallback? onPressed;
+
+  /// Whether the button shows its loading state; defaults to false.
   final bool isLoading;
+
+  /// Icon shown when not loading; defaults to a forward arrow.
   final IconData icon;
+
+  /// Diameter of the button; defaults to 56.
   final double size;
+
+  /// Button fill color; defaults to the theme's primary.
   final Color? color;
+
+  /// Icon and spinner color; defaults to on-primary.
   final Color? iconColor;
 
   /// Screen-reader label for the icon-only button.
