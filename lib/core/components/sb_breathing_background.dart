@@ -2,9 +2,24 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+/// An ambient backdrop: [child] sits over a [colors] sweep gradient that
+/// slowly rotates a full turn per [cycleDuration] while "breathing" — its
+/// scale swells and shrinks by 20% on a sine wave — then gets an 80 px blur
+/// and a dark tint so it reads as soft ambience rather than sharp shapes.
+///
+/// Under reduced motion the gradient stays still (blur and colours intact).
+/// A negative [cycleDuration] is clamped to 1 ms because the controller
+/// asserts; a single colour is duplicated so the sweep gradient renders, and
+/// an empty list paints transparent.
 class SbBreathingBackground extends StatefulWidget {
+  /// The content drawn on top of the ambience, inside a SafeArea.
   final Widget child;
+
+  /// Colours of the rotating sweep gradient; defaults to navy, blue and
+  /// purple.
   final List<Color> colors;
+
+  /// Length of one full rotation/breath cycle; defaults to 10 seconds.
   final Duration cycleDuration;
 
   const SbBreathingBackground({

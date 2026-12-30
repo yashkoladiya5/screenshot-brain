@@ -1,13 +1,35 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// The app's standard content card: a rounded [SBRadius.xl] container with
+/// [SBSpacing.lg] padding, an optional faint [outlined] border (on by
+/// default) and an optional soft [elevated] shadow.
+///
+/// Wiring [onTap] or [onLongPress] makes the card an InkWell button;
+/// [semanticLabel] then replaces the card's text in the announcement (the
+/// text subtree is excluded), and [semanticButton] can force or suppress
+/// the button role. [minHeight] is clamped to zero when negative or
+/// non-finite. Colors default to the theme's surface container.
 class SbCard extends StatelessWidget {
+  /// The card content.
   final Widget child;
+
+  /// Tap handler; makes the card an interactive button.
   final VoidCallback? onTap;
+
+  /// Long-press handler; also makes the card interactive.
   final VoidCallback? onLongPress;
+
+  /// Inner padding; defaults to [SBSpacing.lg] all round.
   final EdgeInsetsGeometry? padding;
+
+  /// Space around the card; defaults to zero.
   final EdgeInsetsGeometry? margin;
+
+  /// Minimum height of the card; negative or non-finite values are ignored.
   final double? minHeight;
+
+  /// Fill color; defaults to the theme's surface container.
   final Color? color;
 
   /// Draws a faint 1px outline. On by default for surface cards; turn it off

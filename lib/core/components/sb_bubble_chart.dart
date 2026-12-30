@@ -1,11 +1,27 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One bubble of an [SbBubbleChart]: positioned at ([x], [y]) as fractions
+/// of the chart's width and height (y measured from the bottom), drawn as a
+/// 3D-shaded sphere of [size] radius in [color], with an optional [label]
+/// painted inside when the bubble is big enough.
 class SbBubbleData {
-  final double x; // 0.0 to 1.0 (relative to width)
-  final double y; // 0.0 to 1.0 (relative to height)
-  final double size; // Base radius
+  /// Horizontal position as a fraction of the chart width (0.0-1.0,
+  /// clamped); non-finite bubbles are skipped.
+  final double x;
+
+  /// Vertical position as a fraction of the chart height (0.0-1.0 from the
+  /// bottom, clamped); non-finite bubbles are skipped.
+  final double y;
+
+  /// Base radius of the sphere; negative values render as zero.
+  final double size;
+
+  /// Fill color of the sphere; also tints its shadow and picks the label
+  /// ink by luminance.
   final Color color;
+
+  /// Optional text drawn inside the bubble once its radius exceeds 15.
   final String? label;
 
   const SbBubbleData({
@@ -17,10 +33,26 @@ class SbBubbleData {
   });
 }
 
+/// A bubble chart plotting [data] as gradient-shaded spheres that spring in
+/// from zero radius over 1.2 s with an elastic curve when [animated] is
+/// true, replaying whenever [data] changes.
+///
+/// Under reduced motion — or with [animated] false — the finished bubbles
+/// are drawn immediately. Non-finite [height]/[width] values fall back to
+/// zero. The chart is announced to screen readers as "Bubble chart." plus
+/// each bubble's label (or size when unlabeled).
 class SbBubbleChart extends StatefulWidget {
+  /// The bubbles to plot.
   final List<SbBubbleData> data;
+
+  /// Height of the chart; defaults to 300.
   final double height;
+
+  /// Width of the chart; defaults to the incoming width constraint.
   final double width;
+
+  /// Whether bubbles spring in on load and on data change; defaults to
+  /// true.
   final bool animated;
 
   const SbBubbleChart({
