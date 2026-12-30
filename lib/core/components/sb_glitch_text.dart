@@ -2,10 +2,28 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'dart:async';
 
+/// Glitching text that periodically bursts: every [glitchInterval] it runs
+/// a 400 ms glitch during which the base text dims to 20% opacity while
+/// cyan, pink and yellow slices of the [text] (with glow shadows) and a
+/// flashing white ghost jump sideways by up to ±3 px, re-randomised each
+/// frame.
+///
+/// [glitchInterval] values under 250 ms are raised to 250 ms so the timer
+/// cannot pin the isolate. With [isAnimated] false — or under reduced
+/// motion — the text stays still with no bursts. [style] defaults to bold
+/// headline medium in on-surface. Screen readers hear [text] once.
 class SbGlitchText extends StatefulWidget {
+  /// The text to render and glitch.
   final String text;
+
+  /// Style of the glyphs; null uses bold headline medium on-surface.
   final TextStyle? style;
+
+  /// Whether bursts run on the timer; defaults to true.
   final bool isAnimated;
+
+  /// Delay between glitch bursts; defaults to 3 seconds and is floored at
+  /// 250 ms.
   final Duration glitchInterval;
 
   const SbGlitchText({

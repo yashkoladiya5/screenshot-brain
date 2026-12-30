@@ -2,11 +2,34 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'dart:async';
 
+/// A continuously randomised glitch effect: while [isGlitching] is true,
+/// [text] is drawn with a [secondaryColor] copy and a [primaryColor] copy
+/// jittering on two timers — an RGB split every 50 ms that bursts to ±5 px
+/// (20% chance), jitters ±1.5 px (20% chance) or settles, and a 150 ms
+/// "tear" that every so often cuts a 10-30% horizontal slice and shifts it
+/// up to ±10 px for 50 ms.
+///
+/// The slice itself repeats the RGB split for extra tearing. With
+/// [isGlitching] false or under reduced motion the timers stop and the
+/// plain [style] text is drawn. [style] defaults to bold 48 px white;
+/// colored copies default to cyan and magenta. The text is sized with 40 px
+/// width and 20 px height padding for the shifts, and screen readers hear
+/// [text] once.
 class SbGlitchTextEffect extends StatefulWidget {
+  /// The text to display and glitch.
   final String text;
+
+  /// Style of the main glyph layer (and size source); defaults to bold
+  /// 48 px white.
   final TextStyle style;
-  final Color primaryColor; // Usually Cyan for glitch
-  final Color secondaryColor; // Usually Red/Magenta for glitch
+
+  /// Color of the first shifted copy; defaults to cyan.
+  final Color primaryColor;
+
+  /// Color of the second shifted copy; defaults to magenta.
+  final Color secondaryColor;
+
+  /// Whether the glitch timers run; defaults to true.
   final bool isGlitching;
 
   const SbGlitchTextEffect({

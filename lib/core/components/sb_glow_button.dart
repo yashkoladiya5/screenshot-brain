@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 
+/// A button with a pulsing neon glow: the [child] sits inside a 30 px-rounded
+/// box whose [glowColor] shadow breathes between 0.5 and 1.0 over a 2 s
+/// ease-in-out-sine loop (alpha 0.5x, blur and spread scaled by the same
+/// curve).
+///
+/// The pulse stops at its dimmest point when [enabled] is false (which also
+/// dims the button to 50% and ignores taps) or under reduced motion.
+/// Negative [blurRadius] or [spreadRadius] clamp to zero. Announced as a
+/// button whose enabled state tracks [enabled] and labelled [semanticLabel]
+/// (the child's text is read when omitted).
 class SbGlowButton extends StatefulWidget {
+  /// The button content drawn over the glow.
   final Widget child;
+
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Color of the pulsing glow; defaults to cyan accent.
   final Color glowColor;
+
+  /// Maximum glow blur radius; defaults to 20.
   final double blurRadius;
+
+  /// Maximum glow spread radius; defaults to 2.
   final double spreadRadius;
 
   /// Accessibility label; child text is read when omitted.
