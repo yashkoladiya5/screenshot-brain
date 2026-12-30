@@ -1,15 +1,43 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A labelled text field: a bold caption above a filled, rounded field
+/// (focused primary border, error border when invalid) with optional
+/// prefix/suffix widgets, error or helper text, and an optional hard length
+/// limit.
+///
+/// The caption is excluded from semantics so screen readers announce the
+/// field once, labelled [semanticLabel] or the label (with ", required"
+/// appended when [isRequired], which also marks the caption with a red
+/// asterisk). [errorText] replaces [helperText]; helper lines are clamped to
+/// 1-6. A disabled field dims its caption to 50%. [textInputAction]
+/// defaults to the next-field action.
 class SbInputField extends StatelessWidget {
+  /// Caption shown above the field and used as its screen-reader label.
   final String label;
+
+  /// Placeholder shown while the field is empty.
   final String? hintText;
+
+  /// External controller for the field's text.
   final TextEditingController? controller;
+
+  /// Masks the entered characters for passwords; defaults to false.
   final bool obscureText;
+
+  /// Keyboard layout; defaults to [TextInputType.text].
   final TextInputType keyboardType;
+
+  /// Optional leading widget inside the field.
   final Widget? prefixIcon;
+
+  /// Optional trailing widget inside the field.
   final Widget? suffixIcon;
+
+  /// Error message shown under the field; replaces [helperText] when set.
   final String? errorText;
+
+  /// Called with the current text on every edit.
   final ValueChanged<String>? onChanged;
 
   /// Hidden helper text shown under the field even without an error, e.g.

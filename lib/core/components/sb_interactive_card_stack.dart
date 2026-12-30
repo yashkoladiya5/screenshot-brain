@@ -2,11 +2,32 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A swipeable card stack: [cards] are stacked with the first on top, and
+/// dragging the top card tilts it by drag distance relative to the width.
+///
+/// A release past 40% of the width or 1000 px/s flies the card off screen
+/// over 300 ms (ease-out) and calls [onSwipe] with the removed card's
+/// original index and whether the swipe went right; clearing the stack calls
+/// [onStackEmpty]. Shorter drags spring the card back with an elastic curve.
+/// Background cards sit 5% smaller and 15 px lower per level and rise toward
+/// the top as it is dragged. Under reduced motion swipes dismiss instantly
+/// and snaps are instant. An empty stack shows "No more cards". Changing
+/// [cards] rebuilds the stack, and non-finite or non-positive dimensions
+/// fall back to 300x400.
 class SbInteractiveCardStack extends StatefulWidget {
+  /// The cards, front to back; must not be empty.
   final List<Widget> cards;
-  final Function(int, bool)? onSwipe; // int index, bool isRightSwipe
+
+  /// Called with the swiped card's index and whether the swipe went right.
+  final Function(int, bool)? onSwipe;
+
+  /// Called once the last card has been swiped away.
   final VoidCallback? onStackEmpty;
+
+  /// Width of each card; defaults to 300.
   final double cardWidth;
+
+  /// Height of each card; defaults to 400.
   final double cardHeight;
 
   const SbInteractiveCardStack({

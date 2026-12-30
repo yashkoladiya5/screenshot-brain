@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A label/value detail row: the muted [label] (two lines max) on the left
+/// and the end-aligned, medium-weight [value] on the right, with an
+/// optional copy button.
+///
+/// [isDestructiveValue] paints the value in the error color; [maxValueLines]
+/// (default 3, values below 1 treated as 1) caps the value's lines with an
+/// ellipsis. With [onCopy] set, a compact copy icon (tooltip "Copy label",
+/// keeping a full touch target) appears after the value. Text scales are
+/// clamped to 1.2. [labelStyle] and [valueStyle] override the default
+/// typography.
 class SbInfoRow extends StatelessWidget {
+  /// The muted key text on the left, clamped to two lines.
   final String label;
+
+  /// The value text on the right.
   final String value;
+
+  /// Style of the label; defaults to body medium in on-surface-variant.
   final TextStyle? labelStyle;
+
+  /// Style of the value; defaults to medium-weight body medium in
+  /// on-surface (or error when destructive).
   final TextStyle? valueStyle;
+
+  /// Renders the value in the error color; defaults to false.
   final bool isDestructiveValue;
 
   /// Maximum lines for the value before ellipsis; label wraps freely.
