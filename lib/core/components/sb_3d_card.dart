@@ -4,13 +4,36 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A perspective-tilted card that follows the pointer (or drag) with a
+/// rotation of up to [maxTiltAngle] radians, plus a radial gloss highlight
+/// and a drop shadow whose offset tracks the tilt.
+///
+/// While hovering the card tilts toward the pointer; on exit it eases back
+/// flat over 400 ms. Under reduced motion the tilt is skipped entirely and
+/// the card stays flat. Non-finite [maxTiltAngle], [borderRadius], [depth],
+/// [width] or [height] values are sanitised before use.
 class Sb3DCard extends StatefulWidget {
+  /// The card content, clipped to [borderRadius].
   final Widget child;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 400.
   final double height;
+
+  /// Maximum tilt in radians when the pointer is at a corner; defaults to
+  /// 0.2 and is clamped to [0, pi/2].
   final double maxTiltAngle;
+
+  /// Card fill; defaults to the theme's surface color.
   final Color? backgroundColor;
+
+  /// Corner radius of the card and its clipped content.
   final double borderRadius;
+
+  /// Shadow blur and how far the shadow offset tracks the tilt; defaults to
+  /// 20.
   final double depth;
 
   const Sb3DCard({

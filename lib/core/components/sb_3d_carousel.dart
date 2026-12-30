@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A 3D page carousel: [items] are laid out on a [PageView] with a 0.6
+/// viewport fraction, and each item scales, rotates toward the center and
+/// fades with its distance from the current page.
+///
+/// The current item is announced to screen readers as "Carousel. Item N of
+/// M". Under reduced motion items stay flat and opaque (non-current items
+/// drop to 35% opacity) so the active page is still obvious. If [items]
+/// shrinks below the current page, the carousel jumps back into range.
 class Sb3DCarousel extends StatefulWidget {
+  /// The pages to carousel through; must not be empty.
   final List<Widget> items;
+
+  /// Height of the carousel; defaults to 300.
   final double height;
+
+  /// Width given to each item; defaults to 200.
   final double itemWidth;
+
+  /// Perspective strength for the 3D transform; defaults to 0.002.
   final double perspective;
 
   const Sb3DCarousel({
