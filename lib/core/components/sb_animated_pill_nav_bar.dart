@@ -1,9 +1,43 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One tab of an [SbAnimatedPillNavBar]: an [icon] (or [activeIcon] when
+/// selected) plus a [title] revealed on the selected tab.
+class SbNavBarItem {
+  /// Icon shown when the tab is not selected.
+  final IconData icon;
+
+  /// Optional icon shown instead when the tab is selected.
+  final IconData? activeIcon;
+
+  /// Tab title; shown next to the icon when selected and used as the
+  /// screen-reader label.
+  final String title;
+
+  const SbNavBarItem({
+    required this.icon,
+    this.activeIcon,
+    required this.title,
+  });
+}
+
+/// A bottom navigation bar of pill-shaped tabs: the selected tab grows a
+/// translucent [activeColor] wash, swaps to its [SbNavBarItem.activeIcon]
+/// and reveals its title, all animated over [SBAnimations.slow] (instantly
+/// under reduced motion).
+///
+/// Tapping a tab calls [onItemSelected] with its index; [currentIndex] is
+/// clamped into range. Colors default to theme surface/primary/onSurfaceVariant
+/// so dark mode works out of the box. Each tab is exposed to screen readers
+/// as a selected/unselected button labelled with its title.
 class SbAnimatedPillNavBar extends StatefulWidget {
+  /// The tabs, laid out edge to edge.
   final List<SbNavBarItem> items;
+
+  /// Index of the selected tab; clamped into the items range.
   final int currentIndex;
+
+  /// Called with the tapped tab's index.
   final ValueChanged<int> onItemSelected;
 
   /// Theme-resolved when null; hardcoded white/purple ignored dark mode.
@@ -118,16 +152,4 @@ class _SbAnimatedPillNavBarState extends State<SbAnimatedPillNavBar> {
       ),
     );
   }
-}
-
-class SbNavBarItem {
-  final IconData icon;
-  final IconData? activeIcon;
-  final String title;
-
-  const SbNavBarItem({
-    required this.icon,
-    this.activeIcon,
-    required this.title,
-  });
 }

@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A floating action button that morphs into a panel: tapping it grows the
+/// [fabSize] circle into an [expandedWidth] x [expandedHeight] rounded
+/// rectangle over 400 ms while [icon] rotates and fades out and
+/// [expandedContent] fades in with a close button.
+///
+/// Tapping the FAB again (or the close button) morphs it back. Under
+/// reduced motion the morph is instant. Non-finite sizes fall back to 56
+/// (FAB) or the FAB size (expanded). Screen readers see a button labelled
+/// "Open quick actions"/"Close quick actions" whose expanded state tracks
+/// the panel.
 class SbAnimatedMorphingFab extends StatefulWidget {
+  /// Icon shown while collapsed; rotates and fades out as it expands.
   final IconData icon;
+
+  /// Content shown inside the expanded panel, with a close button overlaid
+  /// on its top-right corner.
   final Widget expandedContent;
+
+  /// Fill color of the FAB and panel; defaults to deep purple.
   final Color backgroundColor;
+
+  /// Color of the icon and close button; defaults to white.
   final Color foregroundColor;
+
+  /// Diameter of the collapsed circle; defaults to 64.
   final double fabSize;
+
+  /// Width of the expanded panel; defaults to 300.
   final double expandedWidth;
+
+  /// Height of the expanded panel; defaults to 250.
   final double expandedHeight;
 
   const SbAnimatedMorphingFab({

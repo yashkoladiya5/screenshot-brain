@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// One action around the ring of an [SbAnimatedRadialMenu].
 class SbRadialMenuItem {
+  /// Icon painted on the small floating action button.
   final IconData icon;
+
+  /// Invoked when the item is tapped; the menu closes first.
   final VoidCallback onTap;
+
+  /// Button fill color; defaults to the theme's secondary color.
   final Color? color;
 
   /// Accessibility label for the icon-only action.
@@ -18,11 +24,28 @@ class SbRadialMenuItem {
   });
 }
 
+/// A radial menu: a central [FloatingActionButton] with [mainIcon] that,
+/// when tapped, fans [items] out around it on a circle of [radius] with an
+/// ease-out-back bounce over [SBAnimations.slow].
+///
+/// Tapping an item closes the menu and invokes it; the main button rotates
+/// 45 degrees while open. Under reduced motion the fan-out is instant.
+/// Requires at least one item. Non-finite [radius] or [buttonSize] values
+/// are clamped to zero.
 class SbAnimatedRadialMenu extends StatefulWidget {
+  /// Actions distributed evenly around the circle, starting at the top.
   final List<SbRadialMenuItem> items;
+
+  /// Icon of the central toggle button; defaults to a plus.
   final IconData mainIcon;
+
+  /// Fill color of the central button; defaults to the theme's primary.
   final Color? mainColor;
+
+  /// Distance from the centre to each item; defaults to 100.
   final double radius;
+
+  /// Diameter of the item buttons; defaults to 56.
   final double buttonSize;
 
   const SbAnimatedRadialMenu({
