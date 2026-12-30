@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A password text field: an obscured [TextFormField] with a visibility
+/// toggle in its suffix that flips between hidden and visible text, with an
+/// optional floating [labelText].
+///
+/// The field uses the visible-password keyboard and disables autocorrect and
+/// suggestions so the secret never leaks into the keyboard's learned words.
+/// [enabled] false disables the field and its toggle; [onChanged],
+/// [onFieldSubmitted], [textInputAction] (default done) and [autofillHints]
+/// pass through to the form field, and [validator] runs on validation. The
+/// toggle's tooltip and screen-reader label come from
+/// [visibilitySemanticsLabel], defaulting to "Show password"/"Hide password".
 class SbPasswordField extends StatefulWidget {
+  /// External controller for the field's text.
   final TextEditingController? controller;
+
+  /// Placeholder shown while empty; defaults to "Password".
   final String hintText;
+
+  /// Validation run on the entered text.
   final String? Function(String?)? validator;
 
   /// Optional floating label; the hint is used when omitted.

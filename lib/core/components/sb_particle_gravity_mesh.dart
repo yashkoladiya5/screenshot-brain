@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A gravity-mesh backdrop: [particleCount] glowing dots (radii 2-5 px)
+/// drift across a [backgroundColor] field at random velocities, bouncing off
+/// the screen edges, with faint [lineColor] threads drawn between particles
+/// closer than [connectionDistance] and fading with distance.
+///
+/// Touching or dragging the field pulls every particle within 300 px toward
+/// the finger (stronger when closer, speed-capped at 8 px per tick) and draws
+/// brighter threads to it. The physics loop runs at ~60 fps and stops under
+/// reduced motion, freezing the mesh. Dots are painted in [particleColor]
+/// with a soft glow.
 class SbParticleGravityMesh extends StatefulWidget {
+  /// Number of drifting particles; defaults to 40.
   final int particleCount;
+
+  /// Color of the dots, their glow and the finger threads; defaults to
+  /// teal.
   final Color particleColor;
+
+  /// Color of the threads between nearby particles; defaults to translucent
+  /// teal.
   final Color lineColor;
+
+  /// Distance under which two dots are connected; defaults to 120.
   final double connectionDistance;
+
+  /// Backdrop fill; defaults to dark navy.
   final Color backgroundColor;
 
   const SbParticleGravityMesh({

@@ -1,13 +1,32 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One particle of an [SbParticleText] glyph: drawn at ([x], [y]) and
+/// spring-pulled toward ([targetX], [targetY]) in [color].
+///
+/// [update] applies a spring force (0.05) toward the target plus a mouse
+/// repulsion within 50 px (scaled by proximity, up to 10 px per tick), damps
+/// both velocities by 0.85 friction and integrates the motion.
 class SbTextParticle {
+  /// Current horizontal position.
   double x;
+
+  /// Current vertical position.
   double y;
+
+  /// Target horizontal position on the glyph.
   final double targetX;
+
+  /// Target vertical position on the glyph.
   final double targetY;
+
+  /// Horizontal velocity, reset each tick.
   double vx = 0;
+
+  /// Vertical velocity, reset each tick.
   double vy = 0;
+
+  /// Color of the 2 px particle square.
   final Color color;
 
   SbTextParticle({
@@ -56,11 +75,32 @@ class SbTextParticle {
   }
 }
 
+/// Procedural particle text: [text] is mapped to simple line-based glyph
+/// shapes (H, I and O are drawn as strokes; any other letter falls back to a
+/// box outline), with a 2 px particle spawned along each glyph line spaced by
+/// [particleDensity] (lower means denser) — particles start scattered across
+/// the [width] x [height] canvas and spring toward their glyph targets while
+/// a hovering pointer repels them within 50 px.
+///
+/// The whole widget sits on a near-black canvas and is announced to screen
+/// readers as a single label holding [text]. Changing [text], [color],
+/// [particleDensity] or the size regenerates the particles. Under reduced
+/// motion the loop stops, leaving the particles in their initial scattered
+/// layout. Non-finite or non-positive [width]/[height] render as zero.
 class SbParticleText extends StatefulWidget {
+  /// The text to form; uppercased, with procedural glyphs.
   final String text;
-  final double particleDensity; // Lower is more particles
+
+  /// Spacing between particles along each glyph line; defaults to 2.
+  final double particleDensity;
+
+  /// Color of every particle; defaults to cyan accent.
   final Color color;
+
+  /// Width of the canvas; defaults to 300.
   final double width;
+
+  /// Height of the canvas; defaults to 100.
   final double height;
 
   const SbParticleText({
