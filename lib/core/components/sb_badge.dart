@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A small rounded pill showing [label], optionally with a leading [icon].
+///
+/// By default the pill is a solid [color] fill (default primary) with ink
+/// resolved for contrast against it; [soft] instead paints a 14% tint of
+/// [color] with [color] as the text/icon tone. The label is clamped to one
+/// line with an ellipsis and its text scale to 1.2 so it fits the pill.
+/// Screen readers hear [label] (or [semanticLabel] when given).
 class SbBadge extends StatelessWidget {
+  /// The badge text, clamped to one line.
   final String label;
+
+  /// Accent color; solid fill by default, text/icon tone when [soft].
+  /// Defaults to the theme's primary.
   final Color? color;
+
+  /// Overrides the resolved text/icon color.
   final Color? textColor;
 
   /// Optional leading glyph, e.g. a status icon next to "Processed".

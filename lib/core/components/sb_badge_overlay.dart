@@ -1,12 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// Wraps [child] with a corner badge: a [label] pill (or a bare dot when
+/// [label] is null/blank) positioned at [offset] from the top-right corner.
+///
+/// [showBadge] false renders the child alone. The badge defaults to the
+/// theme's error color with an on-error text, outlined in the surface color
+/// so it reads over any child. The pair is announced to screen readers as a
+/// live region using [semanticLabel] or the label.
 class SbBadgeOverlay extends StatelessWidget {
+  /// The widget the badge sits on top of.
   final Widget child;
+
+  /// Badge text; null or blank renders a small dot instead of a pill.
   final String? label;
+
+  /// Whether the badge is drawn at all; defaults to true.
   final bool showBadge;
+
+  /// Badge fill color; defaults to the theme's error color.
   final Color? badgeColor;
+
+  /// Badge text color; defaults to on-error.
   final Color? textColor;
+
+  /// Position of the badge relative to the child's top-right corner;
+  /// defaults to (4, -4).
   final Offset offset;
 
   /// Accessibility announcement for the badge, e.g. "3 unread". Screen

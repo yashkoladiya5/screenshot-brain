@@ -2,11 +2,36 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../theme/theme_extensions.dart';
 
-enum SbBadgeAltType { standard, success, warning, error }
+/// Semantic tone of an [SbBadgeAlt]: which foreground and border colors its
+/// outline pill uses.
+enum SbBadgeAltType {
+  /// Neutral tone using on-surface text and an outline-variant border.
+  standard,
 
+  /// Success tone using the app's success color.
+  success,
+
+  /// Warning tone using the app's warning color.
+  warning,
+
+  /// Error tone using the error color.
+  error,
+}
+
+/// An outlined variant of the status pill: a surface-filled, rounded badge
+/// with a 1.5 px border tinted by [type], showing [label] uppercased with
+/// letterspacing and an optional leading [icon].
+///
+/// Screen readers hear [label] (or [semanticLabel] when given).
 class SbBadgeAlt extends StatelessWidget {
+  /// The badge text, rendered uppercased.
   final String label;
+
+  /// Tone controlling text and border colors; defaults to
+  /// [SbBadgeAltType.standard].
   final SbBadgeAltType type;
+
+  /// Optional leading icon tinted with the tone's foreground color.
   final IconData? icon;
 
   /// Optional screen-reader label; defaults to [label].
