@@ -2,11 +2,33 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 
+/// A full-screen field of drifting soap bubbles with simple physics: each
+/// bubble moves at a gentle random velocity, is damped by friction, gets a
+/// nudge of random drift when it slows down and bounces off the screen
+/// edges, updated on a ~60 fps loop (16 ms).
+///
+/// Dragging across the field repels bubbles within 150 px in proportion to
+/// the pointer's speed. When [bubbleChildren] is given, each bubble hosts
+/// the matching child and the count follows the list; otherwise [bubbleCount]
+/// bubbles are generated, each sized randomly between [minBubbleSize] and
+/// [maxBubbleSize] and tinted [baseColor]. Under reduced motion the physics
+/// loop is suspended, leaving the bubbles frozen in place.
 class SbFloatingPhysicsBubbles extends StatefulWidget {
+  /// Optional widgets to host inside the bubbles, one per bubble; overrides
+  /// [bubbleCount] when non-empty.
   final List<Widget> bubbleChildren;
+
+  /// Number of bubbles generated when [bubbleChildren] is empty; defaults
+  /// to 15.
   final int bubbleCount;
+
+  /// Largest bubble diameter; defaults to 80.
   final double maxBubbleSize;
+
+  /// Smallest bubble diameter; defaults to 30.
   final double minBubbleSize;
+
+  /// Fill color of the bubbles; defaults to translucent light blue.
   final Color baseColor;
 
   const SbFloatingPhysicsBubbles({

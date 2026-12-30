@@ -1,15 +1,41 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A floating music player card: a spinning record avatar (the
+/// [imageUrl], falling back to a music-note placeholder on load error),
+/// the track [title] and [artist], previous/play-pause/next controls and a
+/// thin bottom [progress] bar (0.0-1.0, asserted; NaN renders as 0).
+///
+/// The disc rotates once every 10 s while playing and freezes under reduced
+/// motion. Tapping play/pause toggles the internal state — animated over
+/// 200 ms, instantly under reduced motion — and invokes
+/// [onPlayPauseToggle]; changing [initialPlayingState] re-syncs the state.
+/// The card is announced to screen readers as "title by artist, playing/
+/// paused".
 class SbFloatingMusicPlayer extends StatefulWidget {
+  /// Track title shown in bold, clamped to one line.
   final String title;
+
+  /// Artist name shown under the title, clamped to one line.
   final String artist;
+
+  /// URL of the album art shown in the rotating disc.
   final String imageUrl;
+
+  /// Whether the player starts in the playing state; defaults to false.
   final bool initialPlayingState;
+
+  /// Called after the play/pause button toggles the internal state.
   final VoidCallback onPlayPauseToggle;
+
+  /// Called when the next-track button is tapped.
   final VoidCallback onNext;
+
+  /// Called when the previous-track button is tapped.
   final VoidCallback onPrevious;
-  final double progress; // 0.0 to 1.0
+
+  /// Playback progress from 0.0 to 1.0 driving the bottom bar.
+  final double progress;
 
   const SbFloatingMusicPlayer({
     super.key,

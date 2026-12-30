@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 
+/// A fluid slider: dragging horizontally moves the thumb and reports the
+/// value as [min] + fraction of the range, while dragging vertically
+/// stretches the fluid thumb up to ±50 px; on release the stretch springs
+/// back over 500 ms with an elastic curve (instantly under reduced motion).
+///
+/// [enabled] false disables the drag gestures and the semantic actions.
+/// Non-finite [min]/[max] are sanitised and an empty range (max <= min)
+/// positions the thumb at 0 without dividing by zero. [trackColor] draws the
+/// rail and [thumbColor] the fill and thumb. Announced as a slider with the
+/// value as a percentage of the range, adjustable through semantic actions
+/// in 5% steps (range/20), each rounded to a whole percent.
 class SbFluidSlider extends StatefulWidget {
+  /// Current value; clamped into [min, max] for display and dragging.
   final double value;
+
+  /// Called with the new value as the thumb is dragged or nudged.
   final ValueChanged<double> onChanged;
+
+  /// Lower bound of the range; defaults to 0.
   final double min;
+
+  /// Upper bound of the range; defaults to 1.
   final double max;
+
+  /// Color of the unfilled track; defaults to grey.
   final Color trackColor;
+
+  /// Color of the filled track and thumb; defaults to blue accent.
   final Color thumbColor;
 
   /// Accessibility label; defaults to `Slider`.
