@@ -1,12 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A liquid-filled button: [text] in bold white sits inside a
+/// [baseColor]-filled, fully rounded pill while two translucent
+/// [liquidColor] sine waves slosh behind it, drifting on a 4 s loop.
+///
+/// Tapping invokes [onPressed]; the pill clips its waves to the shape and
+/// negative [width]/[height] values clamp to zero. Under reduced motion the
+/// waves freeze mid-cycle. Screen readers see a button labelled [text].
 class SbLiquidButton extends StatefulWidget {
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Bold white label centered in the pill.
   final String text;
+
+  /// Fill color behind the waves; defaults to blue.
   final Color baseColor;
+
+  /// Color of the sloshing waves; defaults to light blue accent.
   final Color liquidColor;
+
+  /// Width of the button; defaults to 200.
   final double width;
+
+  /// Height of the button; defaults to 60 and sets the corner radius.
   final double height;
 
   const SbLiquidButton({

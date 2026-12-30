@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A circular liquid-fill progress indicator: [progress] (clamped 0-1, NaN
+/// renders as 0) fills a circle of [size] with [liquidColor] whose surface
+/// ripples on a 2 s loop, with the percentage (rounded, not truncated)
+/// printed in the centre over a shadowed white text.
+///
+/// The circle is drawn in [backgroundColor] with a [borderColor] ring of
+/// [borderWidth] (clamped to half the size and to zero when non-finite or
+/// non-positive). Under reduced motion the ripples freeze mid-cycle.
+/// Screen readers hear "Progress" with the rounded percentage as its value.
 class SbLiquidCircularProgress extends StatefulWidget {
-  final double progress; // 0.0 to 1.0
+  /// Fill fraction from 0.0 to 1.0; clamped, NaN renders as 0.
+  final double progress;
+
+  /// Diameter of the circle; defaults to 150.
   final double size;
+
+  /// Fill of the empty circle; defaults to light grey.
   final Color backgroundColor;
+
+  /// Color of the liquid fill; defaults to blue.
   final Color liquidColor;
+
+  /// Color of the outer ring; defaults to a deeper blue.
   final Color borderColor;
+
+  /// Thickness of the outer ring; defaults to 4 and is clamped to half the
+  /// diameter.
   final double borderWidth;
 
   const SbLiquidCircularProgress({

@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A bottom navigation bar with a liquid dip: the selected tab lifts a
+/// floating circle of [activeColor] (50 px, pushed 20 px above the bar,
+/// squashing 20% mid-transition) above a background whose top edge dips
+/// beneath it, morphing between tabs over 600 ms with an ease-in-out-back
+/// curve.
+///
+/// Unselected icons render in [inactiveColor] and vanish while their tab is
+/// selected. [selectedIndex] is clamped into the icons range, [backgroundColor]
+/// and [inactiveColor] default to the theme, and each tab is announced to
+/// screen readers as a selected/unselected button labelled from
+/// [semanticLabels] (default "Tab N"). An empty [icons] list renders nothing;
+/// under reduced motion the morph jumps to the new tab.
 class SbLiquidBottomNav extends StatefulWidget {
+  /// Index of the selected tab; clamped into the icons range.
   final int selectedIndex;
+
+  /// Called with the newly tapped tab's index (never the current one).
   final ValueChanged<int> onItemSelected;
+
+  /// The tab icons, one per tab; must not be empty to render.
   final List<IconData> icons;
 
   /// Theme-resolved when null; hardcoded white stayed white in dark mode.
