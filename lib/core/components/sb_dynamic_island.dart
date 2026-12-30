@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 
+/// A Dynamic-Island-style black pill that morphs between its collapsed and
+/// expanded states over 600 ms with an elastic overshoot: width grows 120 ->
+/// 340, height 35 -> 160 and corner radius 20 -> 40.
+///
+/// [collapsedChild] fades out quickly as the expansion starts while
+/// [expandedChild] fades in after the first 30%; the hidden child ignores
+/// pointers. The host drives [isExpanded], and [onTap] makes the pill an
+/// announced button whose expanded state tracks it. Under reduced motion the
+/// morph jumps straight between states.
 class SbDynamicIsland extends StatefulWidget {
+  /// Whether the island is in its expanded state.
   final bool isExpanded;
+
+  /// Content shown in the small pill while collapsed.
   final Widget collapsedChild;
+
+  /// Content shown in the large card while expanded.
   final Widget expandedChild;
+
+  /// Optional tap handler; makes the island an announced button.
   final VoidCallback? onTap;
 
   const SbDynamicIsland({

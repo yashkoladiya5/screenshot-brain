@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One bar of an [SbBarChart3D]: a [label] under the bar, a [value] shown
+/// above it and determining its height, and an optional [color] (defaults
+/// to the theme's primary).
 class SbBarChart3DData {
+  /// Caption shown beneath the bar.
   final String label;
+
+  /// Numeric value; non-finite values are treated as zero.
   final double value;
+
+  /// Base color of the bar; the top and side faces are lightened and
+  /// darkened from it.
   final Color? color;
 
   const SbBarChart3DData({
@@ -13,11 +22,30 @@ class SbBarChart3DData {
   });
 }
 
+/// A 3D bar chart: each [SbBarChart3DData] bar grows in over 1 s with an
+/// elastic overshoot while keeping its base anchored, painted as a cuboid
+/// with lighter top and darker side faces, a rounded value label above and
+/// its caption below.
+///
+/// Bar heights are [value] / [maxValue] clamped to 0-1 (a non-positive or
+/// non-finite [maxValue] falls back to 1; non-finite [height], [barWidth] or
+/// [depth] render as zero). The grow-in is instant under reduced motion. The
+/// chart is announced to screen readers as "Bar chart." plus "label value"
+/// pairs.
 class SbBarChart3D extends StatelessWidget {
+  /// The bars, laid out evenly from left to right.
   final List<SbBarChart3DData> data;
+
+  /// Height of the whole chart including labels; defaults to 250.
   final double height;
+
+  /// Value mapped to a full-height bar; must be positive to scale properly.
   final double maxValue;
+
+  /// Width of each bar's front face; defaults to 40.
   final double barWidth;
+
+  /// Depth of the 3D extrusion; defaults to 15.
   final double depth;
 
   const SbBarChart3D({
