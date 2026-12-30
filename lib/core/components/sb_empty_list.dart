@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// An empty-list placeholder: an optional circular [icon] badge above a
+/// [title], optional [message] and optional [action] widget, centered in
+/// the available space.
+///
+/// [accentColor] tints the badge circle and icon (defaults to the muted
+/// surface tone), and [compact] shrinks the badge and copy for an inline
+/// empty section inside an otherwise populated screen. The copy is announced
+/// to screen readers as a live region "title. message" while the action is
+/// left reachable.
 class SbEmptyList extends StatelessWidget {
+  /// Headline explaining the empty state.
   final String title;
+
+  /// Optional supporting copy under [title].
   final String? message;
+
+  /// Optional icon shown in the circular badge above the copy.
   final IconData? icon;
+
+  /// Optional widget (e.g. a button) shown below the copy.
   final Widget? action;
 
   /// Icon badge tint; defaults to the muted surface tone.

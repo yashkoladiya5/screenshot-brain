@@ -1,11 +1,27 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A full empty-state with a call to action: a large muted [icon] above a
+/// bold [title] and [description], followed by a pill-shaped filled button
+/// labelled [actionLabel] that invokes [onAction].
+///
+/// The column scrolls when the viewport is too short. The copy is announced
+/// to screen readers as a live region "title. description" while the action
+/// button stays reachable.
 class SbEmptyStateAction extends StatelessWidget {
+  /// Icon drawn large and muted above the copy.
   final IconData icon;
+
+  /// Bold headline of the empty state.
   final String title;
+
+  /// Supporting copy under the title.
   final String description;
+
+  /// Text of the call-to-action button.
   final String actionLabel;
+
+  /// Invoked when the action button is tapped.
   final VoidCallback onAction;
 
   const SbEmptyStateAction({

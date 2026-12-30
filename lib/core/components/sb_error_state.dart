@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// An error placeholder: a tinted badge with [icon] above an optional
+/// [title] heading and [message], with a retry button when [onRetry] is
+/// given.
+///
+/// The retry button is hidden when [retryLabel] is blank (so an unlabelled
+/// button is never announced), and the whole column scrolls if space is
+/// tight. Copy is announced to screen readers as a live region "title.
+/// message" (or just the message when no title is set).
 class SbErrorState extends StatelessWidget {
+  /// The error message under the badge.
   final String message;
+
+  /// Invoked by the retry button; null hides the button.
   final VoidCallback? onRetry;
 
   /// Optional heading above the message ("Could not load screenshots").
