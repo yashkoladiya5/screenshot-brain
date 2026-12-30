@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A drag-to-spin 3D carousel: [items] are arranged on a cylinder of the
+/// given [radius], and dragging horizontally rotates the ring. Items scale,
+/// fade and dip as they move toward the back, and are z-sorted so front
+/// items render on top.
+///
+/// On release the ring snaps to the nearest item with a 600 ms ease-out,
+/// factoring in drag velocity; under reduced motion the snap is instant.
+/// Exposed to screen readers as "Rotating carousel, N items. Swipe to
+/// spin.". Requires at least one item.
 class Sb3dPerspectiveCarousel extends StatefulWidget {
+  /// The items around the ring; must not be empty.
   final List<Widget> items;
+
+  /// Radius of the cylinder in logical pixels; defaults to 160.
   final double radius;
+
+  /// Width of each item; defaults to 140.
   final double itemWidth;
+
+  /// Height of each item; defaults to 200.
   final double itemHeight;
 
   const Sb3dPerspectiveCarousel({

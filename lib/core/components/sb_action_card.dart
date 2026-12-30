@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A tappable settings-style card: a circular [icon], [title] and
+/// [description], plus a [trailing] widget (defaulting to a chevron).
+///
+/// With [isDestructive] the icon and title render in the error palette.
+/// [enabled] false dims the card to 50% and makes it inert. The whole card
+/// is announced to screen readers as a button labelled "title. description"
+/// (the description is skipped when blank), and the copy subtree is excluded
+/// from semantics so a [trailing] control stays reachable without reading
+/// the text twice.
 class SbActionCard extends StatelessWidget {
+  /// Headline shown on the card, clamped to two lines.
   final String title;
+
+  /// Supporting copy under the title, clamped to three lines; hidden when
+  /// blank.
   final String description;
+
+  /// Icon shown in the circular badge on the left.
   final IconData icon;
+
+  /// Invoked when the card is tapped.
   final VoidCallback onTap;
+
+  /// Renders the icon and title in the error palette for destructive
+  /// actions.
   final bool isDestructive;
 
   /// Optional trailing chevron/action widget on the right.

@@ -3,10 +3,24 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+/// A card that tilts in 3D toward the hovering pointer, with the tilt
+/// easing back to flat over 300 ms when the pointer leaves.
+///
+/// The pointer position is normalised against the rendered box and scaled
+/// by [maxTilt] (clamped to [0, pi/2]; a non-finite value falls back to
+/// 0.2). Under reduced motion the tilt is skipped and the card stays flat.
+/// A drop shadow follows the tilt.
 class Sb3DHoverTilt extends StatefulWidget {
+  /// The card content, clipped to a 16 px radius.
   final Widget child;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 400.
   final double height;
+
+  /// Maximum tilt in radians at the card edges; defaults to 0.2.
   final double maxTilt;
 
   const Sb3DHoverTilt({
