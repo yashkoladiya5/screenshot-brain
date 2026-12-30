@@ -2,14 +2,35 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// One confetti rectangle of an [SbConfettiButton] burst, in global screen
+/// coordinates: position ([x], [y]), velocity ([vx], [vy]), spin ([angle],
+/// [spinSpeed]), [color] and [size].
+///
+/// [update] advances the particle one step, adding a fixed gravity of 0.5
+/// to the vertical velocity.
 class SbConfettiParticle {
+  /// Global x position of the particle.
   double x;
+
+  /// Global y position of the particle.
   double y;
+
+  /// Horizontal velocity in pixels per step.
   double vx;
+
+  /// Vertical velocity in pixels per step.
   double vy;
+
+  /// Current rotation in radians.
   double angle;
+
+  /// Rotation added per step.
   double spinSpeed;
+
+  /// Fill color of the rectangle.
   Color color;
+
+  /// Width of the rectangle; its height is 60% of this.
   double size;
 
   SbConfettiParticle({
@@ -31,11 +52,29 @@ class SbConfettiParticle {
   }
 }
 
+/// An elevated button that celebrates its own press: tapping it fires
+/// [onPressed] immediately and explodes 40 confetti rectangles radially from
+/// the button's centre, spinning and falling under gravity while fading out
+/// over a 2 s loop.
+///
+/// The confetti layer ignores pointers and may fly outside the button's
+/// bounds. Under reduced motion the press passes straight through with no
+/// particles. Colors default to the theme's primary; a non-finite
+/// [borderRadius] renders as zero.
 class SbConfettiButton extends StatefulWidget {
+  /// The button label/content.
   final Widget child;
+
+  /// Invoked on press, before the confetti burst.
   final VoidCallback onPressed;
+
+  /// Button fill color; defaults to the theme's primary.
   final Color? backgroundColor;
+
+  /// Corner radius of the button; defaults to [SBRadius.md].
   final double borderRadius;
+
+  /// Inner padding of the button; defaults to xl horizontal, md vertical.
   final EdgeInsetsGeometry padding;
 
   const SbConfettiButton({

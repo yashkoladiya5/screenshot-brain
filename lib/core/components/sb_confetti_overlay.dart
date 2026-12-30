@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A confetti rain overlay on [child]: while [isPlaying] is true, [count]
+/// particles (clamped to 0-500) are spawned just above the top edge and fall
+/// with horizontal drift and spin over a 3 s cycle, colored from [colors]
+/// (default six-color palette; an empty list falls back to the theme's
+/// primary).
+///
+/// Toggling [isPlaying] false stops the animation; under reduced motion no
+/// particles are generated at all.
 class SbConfettiOverlay extends StatefulWidget {
+  /// The content the confetti rains over.
   final Widget child;
+
+  /// Whether the confetti is currently falling.
   final bool isPlaying;
+
+  /// Number of particles per burst; clamped to 0-500, defaults to 50.
   final int count;
+
+  /// Colors sampled per particle; defaults to a six-color palette.
   final List<Color>? colors;
 
   const SbConfettiOverlay({

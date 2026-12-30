@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A button wrapper that pops confetti: tapping [child] fires [onPressed]
+/// and bursts [particleCount] particles (clamped to 0-400) mostly upwards
+/// from the centre, arcing under gravity, spinning and fading out over
+/// 1.5 s, while [child] itself does a decaying bump-scale.
+///
+/// Under reduced motion the burst and bump are skipped but [onPressed] still
+/// fires, so callers never lose the event. Particle colors are sampled from
+/// [Colors.primaries].
 class SbConfettiPopper extends StatefulWidget {
+  /// The tappable content.
   final Widget child;
+
+  /// Invoked on tap, before the confetti burst.
   final VoidCallback onPressed;
+
+  /// Number of particles per burst; clamped to 0-400, defaults to 50.
   final int particleCount;
 
   const SbConfettiPopper({
