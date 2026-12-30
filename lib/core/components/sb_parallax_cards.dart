@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One card of an [SbParallaxCards] page: a [title] and [subtitle] over a
+/// network [imageUrl], with a transparent-to-[overlayColor] gradient at the
+/// bottom for legibility.
 class SbParallaxCardData {
+  /// Bold white headline at the bottom of the card.
   final String title;
+
+  /// Lighter supporting line under the title.
   final String subtitle;
+
+  /// URL of the background image; failures show a placeholder.
   final String imageUrl;
+
+  /// Bottom gradient color behind the text; defaults to black54.
   final Color overlayColor;
 
   const SbParallaxCardData({
@@ -15,9 +25,24 @@ class SbParallaxCardData {
   });
 }
 
+/// A parallax card carousel: a [PageView] of [cards] where each page's
+/// image shifts horizontally against the swipe (alignment follows the page
+/// offset, halved) inside a rounded, shadowed card with a gradient overlay
+/// and bottom-aligned copy.
+///
+/// [viewportFraction] controls how much of the viewport each page fills
+/// (clamped 0.1-1.0, default 0.85); [height] sets the carousel height (never
+/// negative). Under reduced motion the image stays pinned while the page
+/// swipe itself still works. An empty list renders nothing; changing the
+/// card count jumps back to the first page.
 class SbParallaxCards extends StatefulWidget {
+  /// The cards, one per page; must not be empty to render.
   final List<SbParallaxCardData> cards;
+
+  /// Height of the carousel; defaults to 350.
   final double height;
+
+  /// Fraction of the viewport each page fills; defaults to 0.85.
   final double viewportFraction;
 
   const SbParallaxCards({

@@ -1,13 +1,33 @@
 import 'package:flutter/material.dart';
 
+/// A three-layer parallax backdrop: [background], [middleground] and
+/// [foreground] all slide against the pointer (normalised to -1..1 across
+/// the screen) by up to 50 px scaled by their own [bgParallaxFactor] (default
+/// 0.2), [mgParallaxFactor] (0.5) and [fgParallaxFactor] (1.0), so distant
+/// layers drift slowest.
+///
+/// Every layer is scaled up slightly so panning never exposes the edges.
+/// Leaving the pointer springs all layers back to centre over 300 ms; under
+/// reduced motion the layers never move. Hovering and touch drags both drive
+/// the effect.
 class SbParallaxBackground extends StatefulWidget {
-  final Widget background; // The distant layer (moves slowest)
-  final Widget middleground; // The mid layer
-  final Widget foreground; // The close layer (moves fastest, usually where content goes)
-  
-  // How much each layer should move in response to a pointer pan
+  /// The distant layer that moves slowest.
+  final Widget background;
+
+  /// The middle layer.
+  final Widget middleground;
+
+  /// The closest layer, usually where content goes; moves most.
+  final Widget foreground;
+
+  /// How far the background layer drifts relative to the pointer; defaults
+  /// to 0.2.
   final double bgParallaxFactor;
+
+  /// How far the middleground layer drifts; defaults to 0.5.
   final double mgParallaxFactor;
+
+  /// How far the foreground layer drifts; defaults to 1.0.
   final double fgParallaxFactor;
 
   const SbParallaxBackground({

@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// A scroll-linked parallax image: [imageUrl] fills a [height]-tall box and
+/// drifts vertically against the enclosing scrollable's position, scaled by
+/// [parallaxFactor] (asserted 0-1; non-finite falls back to 0) — the image
+/// is rendered taller than the box so it can slide without exposing edges.
+///
+/// The offset tracks the list item's position within the viewport (0 at the
+/// top edge through 0.5 at the centre to 1 at the bottom). Failed loads show
+/// a broken-image placeholder on the surface container, and a negative
+/// [height] renders as zero. Screen readers hear an image labelled
+/// "Parallax image".
 class SbParallaxImage extends StatelessWidget {
+  /// URL of the image to load and parallax.
   final String imageUrl;
+
+  /// Height of the visible box; defaults to 250.
   final double height;
+
+  /// Strength of the parallax drift from 0 (pinned) to 1; defaults to 0.2.
   final double parallaxFactor;
 
   const SbParallaxImage({
