@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
 
+/// A typing indicator: three [dotColor] dots inside a rounded bubble that
+/// hop up and down in sequence, each dot's hop starting a fifth of
+/// [animationDuration] after the previous one so the wave rolls forever.
+///
+/// Under reduced motion the dots freeze mid-hop. A non-positive
+/// [animationDuration] is clamped to 1 ms because the controller asserts,
+/// and non-finite [dotSize] values render as zero. The bubble is announced
+/// to screen readers as a live region labelled [semanticLabel] (default
+/// "Typing"); a blank label is announced as nothing.
 class SbAnimatedTypingDots extends StatefulWidget {
+  /// Color of the dots; defaults to grey.
   final Color dotColor;
+
+  /// Diameter of each dot; defaults to 8.
   final double dotSize;
+
+  /// Length of one full wave cycle; defaults to 1 second.
   final Duration animationDuration;
 
   /// Accessibility announcement for the otherwise decorative animation.

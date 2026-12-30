@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A backdrop of layered rolling waves: [child] sits over [backgroundColor]
+/// with one wave per [waveColors] entry anchored to the bottom edge, each
+/// layer 20 px taller than the last and rolling through a seamless loop of
+/// [animationDuration].
+///
+/// Under reduced motion the waves freeze at their starting phase. A negative
+/// [animationDuration] is clamped to 1 ms because the controller asserts,
+/// and a negative [waveHeight] renders as zero.
 class SbAnimatedWaveBackground extends StatefulWidget {
+  /// The content drawn over the waves.
   final Widget child;
+
+  /// Fill color of each wave layer, bottom-most first.
   final List<Color> waveColors;
+
+  /// Height of the lowest wave layer; defaults to 100.
   final double waveHeight;
+
+  /// Length of one full wave cycle; defaults to 4 seconds.
   final Duration animationDuration;
+
+  /// Backdrop fill behind the waves; defaults to white.
   final Color backgroundColor;
 
   const SbAnimatedWaveBackground({

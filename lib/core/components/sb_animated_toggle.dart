@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A pill toggle: a white knob slides left-to-right over
+/// [SBAnimations.slow] while the track tweens between [inactiveColor] and
+/// [activeColor], and the knob's [inactiveIcon]/[activeIcon] cross-fade and
+/// scale with the slide.
+///
+/// Tapping calls [onChanged] with the inverted [value]; the host owns the
+/// state. [enabled] false dims the pill to 50% and ignores taps. [expanded]
+/// stretches the pill across its parent instead of the fixed 64x36 size.
+/// Under reduced motion the slide snaps. Screen readers hear it as a
+/// toggled/untoggled button labelled [semanticLabel] (default "Toggle").
 class SbAnimatedToggle extends StatefulWidget {
+  /// The current on/off state, owned by the host.
   final bool value;
+
+  /// Called with the inverted state when the toggle is tapped.
   final ValueChanged<bool> onChanged;
+
+  /// Track color when on; defaults to the theme's primary.
   final Color? activeColor;
+
+  /// Track color when off; defaults to the theme's surface container.
   final Color? inactiveColor;
+
+  /// Icon shown on the knob when on; defaults to a check. Set null to hide.
   final IconData? activeIcon;
+
+  /// Icon shown on the knob when off; defaults to a close. Set null to hide.
   final IconData? inactiveIcon;
 
   /// Accessible label announced by screen readers.
