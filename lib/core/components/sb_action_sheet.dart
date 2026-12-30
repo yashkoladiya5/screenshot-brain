@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One row in an [SbActionSheet]: a [title], optional [icon] and
+/// [subtitle], and the [onTap] invoked after the sheet closes.
+///
+/// [isDestructive] paints the row in the error palette; [enabled] false
+/// dims the row to 45% and ignores taps.
 class SbActionSheetItem {
+  /// Row headline; announced together with [subtitle].
   final String title;
+
+  /// Optional leading icon, tinted like the row title.
   final IconData? icon;
+
+  /// Invoked after the sheet has been popped.
   final VoidCallback onTap;
+
+  /// Renders the row in the error palette for destructive actions.
   final bool isDestructive;
 
   /// Optional one-line explanation under the title (e.g. "Cannot be undone").
@@ -23,10 +35,24 @@ class SbActionSheetItem {
   });
 }
 
+/// An iOS-style action sheet: a rounded card of [actions] with an optional
+/// [title]/[message] header, plus a separate Cancel button below.
+///
+/// Tapping an action pops the sheet before invoking it; Cancel pops and
+/// calls [onCancel]. The content scrolls when the action list is taller than
+/// the screen, and every row and the Cancel button are exposed to screen
+/// readers as buttons. Use [show] to present it as a modal bottom sheet.
 class SbActionSheet extends StatelessWidget {
+  /// Optional header shown above the actions.
   final String? title;
+
+  /// Optional secondary copy under [title].
   final String? message;
+
+  /// The action rows, separated by dividers.
   final List<SbActionSheetItem> actions;
+
+  /// Invoked when Cancel is tapped, after the sheet is popped.
   final VoidCallback? onCancel;
 
   const SbActionSheet({

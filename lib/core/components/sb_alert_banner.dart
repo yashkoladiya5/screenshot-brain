@@ -2,12 +2,40 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../theme/theme_extensions.dart';
 
-enum SbAlertBannerType { info, success, warning, error }
+/// Semantic tone of an [SbAlertBanner]: which container color and status
+/// icon it uses.
+enum SbAlertBannerType {
+  /// Informational tone using the primary container.
+  info,
 
+  /// Success tone using the app's success container.
+  success,
+
+  /// Warning tone using the app's warning container.
+  warning,
+
+  /// Error tone using the error container.
+  error,
+}
+
+/// A full-width banner announcing [message] in one of four [type] tones,
+/// with an optional [title], status icon, trailing [action] and close
+/// button.
+///
+/// The banner is announced to screen readers as a live region labelled
+/// "title. message" (or [semanticLabel] when given), and its text color is
+/// resolved for contrast against the painted container in both themes.
 class SbAlertBanner extends StatelessWidget {
+  /// The banner body copy.
   final String message;
+
+  /// Tone controlling colors and icon; defaults to [SbAlertBannerType.info].
   final SbAlertBannerType type;
+
+  /// Shows a dismiss button that invokes this callback; hidden when null.
   final VoidCallback? onClose;
+
+  /// Optional widget (e.g. a retry button) shown at the trailing edge.
   final Widget? action;
 
   /// Optional stronger heading above [message].
