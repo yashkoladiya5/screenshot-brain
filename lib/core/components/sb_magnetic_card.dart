@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 
+/// A magnetic card: [child] on a rounded [backgroundColor] panel slides up
+/// to [magneticStrength] pixels toward the hovering pointer, tracking the
+/// cursor's normalized position within the card, and springs back
+/// elastically over 500 ms on exit.
+///
+/// The shadow deepens while hovering and shifts opposite the movement to
+/// sell the depth, and the box reserves strength*2 px of slack so the card
+/// never clips while sliding. Non-finite or non-positive [width]/[height]
+/// render as zero and a non-positive [magneticStrength] disables the pull.
+/// Under reduced motion the card never moves.
 class SbMagneticCard extends StatefulWidget {
+  /// The content shown on the card, clipped to its corners.
   final Widget child;
+
+  /// Width of the card; defaults to 300.
   final double width;
+
+  /// Height of the card; defaults to 200.
   final double height;
-  final double magneticStrength; // Max pixels it can move towards the cursor
+
+  /// Maximum pixels the card slides toward the pointer; defaults to 20.
+  final double magneticStrength;
+
+  /// Fill color of the card; defaults to near-black.
   final Color backgroundColor;
 
   const SbMagneticCard({

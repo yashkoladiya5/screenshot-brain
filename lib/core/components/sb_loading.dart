@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A centered loading indicator: a circular spinner of [size] and
+/// [strokeWidth] with an optional [message] below it.
+///
+/// With [progress] set (non-finite values degrade to the indeterminate
+/// spinner) it shows determinate progress; [compact] tightens the message
+/// gap and clamps it to one line, otherwise the message gets up to three
+/// lines and both clamp their text scale to 1.2. [color] overrides the
+/// theme's primary. Screen readers hear a live region with the message,
+/// the percentage when determinate, or "Loading".
 class SbLoading extends StatelessWidget {
+  /// Optional message shown under the spinner.
   final String? message;
 
   /// Spinner diameter; defaults to 32.

@@ -2,13 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A magnetic button: its pill is pulled up to 24 px toward the hovering
+/// cursor (scaled by [magnetStrength], clamped to 0-1) from a hover area 40
+/// px larger than the button itself, and springs back elastically over 600
+/// ms on exit.
+///
+/// Tapping invokes [onPressed]; the shadow deepens and leans against the
+/// pull while hovering. Under reduced motion the pull is skipped entirely.
+/// Colors default to the theme's primary, and non-finite or non-positive
+/// [width]/[height] fall back to 150x50 with a zero radius. Screen readers
+/// see a button labelled [semanticLabel].
 class SbMagneticButton extends StatefulWidget {
+  /// The button content, centered in the pill.
   final Widget child;
+
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Width of the pill; defaults to 150.
   final double width;
+
+  /// Height of the pill; defaults to 50.
   final double height;
+
+  /// Fraction of the 24 px maximum pull; 0.0-1.0, defaults to 0.5.
   final double magnetStrength;
+
+  /// Fill color of the pill; defaults to the theme's primary.
   final Color? backgroundColor;
+
+  /// Corner radius; defaults to fully rounded.
   final double borderRadius;
 
   /// Screen-reader label for the button.
