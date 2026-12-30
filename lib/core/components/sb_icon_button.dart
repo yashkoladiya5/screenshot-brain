@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A square icon button: [icon] inside a rounded Material fill with an
+/// InkWell ripple, keeping at least a 44 px touch target regardless of
+/// padding.
+///
+/// Colors default to the theme's primary and a 10% primary wash; [padding]
+/// defaults to [SBSpacing.sm]. [enabled] false dims the button to 40% and
+/// ignores taps. The button is announced with [semanticLabel], falling back
+/// to [tooltip] and then "Button" so it is never unlabelled, and keeps its
+/// own tap action in the semantics tree. A non-finite or non-positive [size]
+/// renders the icon at zero.
 class SbIconButton extends StatelessWidget {
+  /// Glyph drawn in the button.
   final IconData icon;
+
+  /// Invoked when the button is tapped; ignored while disabled.
   final VoidCallback onPressed;
+
+  /// Icon color; defaults to the theme's primary.
   final Color? color;
+
+  /// Button fill color; defaults to a 10% primary wash.
   final Color? backgroundColor;
+
+  /// Icon size; defaults to [SBSizes.iconMd].
   final double size;
+
+  /// Padding around the icon; defaults to [SBSpacing.sm] all round.
   final EdgeInsetsGeometry? padding;
 
   /// Tooltip and accessibility label. When null the button falls back to a

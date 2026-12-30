@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A network image with built-in loading and error states: [url] is
+/// rendered with [fit] (default cover) and clipped to [borderRadius]
+/// (negative values clamp to zero).
+///
+/// While loading it shows a spinner on the surface container (determinate
+/// when the total byte count is known), and a failed load falls back to a
+/// broken-image icon. Announced to screen readers as an image labelled
+/// [semanticLabel] (default "Image").
 class SbImageView extends StatelessWidget {
+  /// URL of the image to load.
   final String url;
+
+  /// Width of the image box; unconstrained when null.
   final double? width;
+
+  /// Height of the image box; unconstrained when null.
   final double? height;
+
+  /// How the image fills its box; defaults to [BoxFit.cover].
   final BoxFit fit;
+
+  /// Corner radius of the clip; defaults to [SBRadius.md].
   final double borderRadius;
 
   /// Optional screen-reader label; defaults to `Image`.

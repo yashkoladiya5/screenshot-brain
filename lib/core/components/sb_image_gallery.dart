@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A horizontal strip of square image thumbnails: [imageUrls] scroll left
+/// to right in a fixed-[height] list with [spacing] between items and
+/// rounded [borderRadius] corners, showing a loading spinner while each
+/// image downloads and a broken-image placeholder on failure.
+///
+/// With [onImageTap] each thumbnail becomes a button reporting its index and
+/// is announced as "Image N of M". An empty list renders nothing. A negative
+/// [borderRadius] clamps to zero.
 class SbImageGallery extends StatelessWidget {
+  /// URLs of the images to show; an empty list renders nothing.
   final List<String> imageUrls;
+
+  /// Height of the strip (and side of each square thumbnail); defaults to
+  /// 120.
   final double height;
+
+  /// Gap between thumbnails; defaults to [SBSpacing.sm].
   final double spacing;
+
+  /// Corner radius of each thumbnail; defaults to [SBRadius.md].
   final double borderRadius;
+
+  /// Called with the tapped thumbnail's index; null makes items static.
   final ValueChanged<int>? onImageTap;
 
   const SbImageGallery({
