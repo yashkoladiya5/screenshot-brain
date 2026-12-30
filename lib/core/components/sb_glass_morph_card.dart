@@ -2,15 +2,43 @@ import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import '../design/tokens.dart';
 
+/// A glassmorphism card: [child] sits on a [backgroundColor]-derived
+/// diagonal gradient with a [borderColor] stroke at [borderWidth], over a
+/// backdrop blurred by [blurSigma] and inside a soft rounded shadow when
+/// [enableShadow] is true.
+///
+/// The gradient's leading stop is [backgroundColor] at 1.8x alpha (clamped)
+/// so the fill actually paints (a hardcoded white glow would override the
+/// color), and the card clips its blur to [borderRadius]. Non-finite or
+/// non-positive geometry sanitises safely: [width] becomes 0 (or infinity
+/// when non-finite), while [height], [borderRadius], [blurSigma] and
+/// [borderWidth] render as zero.
 class SbGlassMorphCard extends StatelessWidget {
+  /// The content shown on the card.
   final Widget child;
+
+  /// Card width; defaults to the incoming width constraint.
   final double width;
+
+  /// Card height; defaults to 200.
   final double height;
+
+  /// Corner radius of the card and its clip; defaults to [SBRadius.lg].
   final double borderRadius;
+
+  /// Backdrop blur strength in sigma; defaults to 15.
   final double blurSigma;
+
+  /// Base fill of the gradient; defaults to 20% white.
   final Color backgroundColor;
+
+  /// Color of the 1 px border; defaults to 40% white.
   final Color borderColor;
+
+  /// Thickness of the border; defaults to 1.
   final double borderWidth;
+
+  /// Whether to draw the soft drop shadow; defaults to true.
   final bool enableShadow;
 
   const SbGlassMorphCard({

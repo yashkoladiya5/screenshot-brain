@@ -2,11 +2,30 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A glassmorphism container: [child] sits on a surface tint at [opacity]
+/// with an outline border, over a backdrop blurred by [blur] sigma.
+///
+/// When [respectAccessibility] is true (default) and reduced motion is on,
+/// the blur is skipped in favour of a solid surface with an outline-variant
+/// border (honouring transparency-reduction settings); a zero or non-finite
+/// [blur] likewise skips the backdrop filter for a plain tinted container.
+/// [opacity] is clamped to 0-1 (non-finite falls back to 0.2), the border
+/// uses opacity plus 0.1, and padding defaults to [SBSpacing.md] all round.
+/// [borderRadius] defaults to [SBRadius.lg].
 class SbGlassContainer extends StatelessWidget {
+  /// The content shown inside the glass.
   final Widget child;
+
+  /// Backdrop blur strength in sigma; defaults to 10, zero disables it.
   final double blur;
+
+  /// Tint opacity from 0 to 1; defaults to 0.2.
   final double opacity;
+
+  /// Corner radius; defaults to [SBRadius.lg] circular.
   final BorderRadiusGeometry? borderRadius;
+
+  /// Inner padding; defaults to [SBSpacing.md] all round.
   final EdgeInsetsGeometry? padding;
 
   /// Skips the expensive blur when the platform disables animations or the

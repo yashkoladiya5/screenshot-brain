@@ -2,9 +2,16 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 import '../design/tokens.dart';
 
+/// One choice of an [SbGlassDropdown]: a typed [value], a [label] and an
+/// optional leading [icon].
 class SbGlassDropdownItem<T> {
+  /// Value reported through the dropdown's onChanged when selected.
   final T value;
+
+  /// Text shown in the trigger and the menu row.
   final String label;
+
+  /// Optional leading icon.
   final IconData? icon;
 
   const SbGlassDropdownItem({
@@ -14,13 +21,38 @@ class SbGlassDropdownItem<T> {
   });
 }
 
+/// A glassmorphism dropdown: a 50 px frosted trigger showing the selected
+/// item (or [hint]), its icon and a chevron that rotates half a turn while
+/// open, expanding a blurred overlay list beneath it over 300 ms with an
+/// ease-out-cubic curve (instantly under reduced motion).
+///
+/// The menu opens upward when there is not enough room below (estimated
+/// from the item count, 50 px each clamped to 50-250, plus padding) and more
+/// room above, closes on selection or by tapping the invisible backdrop,
+/// and ignores rapid re-opens. The selected row is tinted and bold in the
+/// primary color. Announced to screen readers as a button labelled with the
+/// current selection or hint, with the hint "Open dropdown".
 class SbGlassDropdown<T> extends StatefulWidget {
+  /// The choices; laid out top to bottom, 50 px rows.
   final List<SbGlassDropdownItem<T>> items;
+
+  /// The currently selected value; may be null (nothing selected).
   final T? value;
+
+  /// Called with the chosen item's value.
   final ValueChanged<T?>? onChanged;
+
+  /// Placeholder shown when nothing is selected; defaults to "Select an
+  /// option".
   final String hint;
+
+  /// Width of the trigger and menu; defaults to 250.
   final double width;
+
+  /// Backdrop blur strength in sigma; defaults to 10.
   final double blurSigma;
+
+  /// Tint of the trigger and menu; defaults to 40% surface.
   final Color? tintColor;
 
   const SbGlassDropdown({
