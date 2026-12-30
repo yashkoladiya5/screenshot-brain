@@ -1,11 +1,27 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+/// A button whose [child] is magnetically pulled toward the hovering
+/// cursor: while the pointer is over the widget, the child translates up to
+/// [attractionStrength] pixels toward it (smoothed over 150 ms), and springs
+/// back over 300 ms when the pointer leaves.
+///
+/// The pull is scaled by the cursor's distance within [detectionRadius]
+/// (a non-positive radius is treated as 1 px so the maths stays finite).
+/// Under reduced motion the child never moves. Tapping invokes [onPressed]
+/// and the widget is announced as a button.
 class SbCursorMagnet extends StatefulWidget {
+  /// The content that follows the cursor.
   final Widget child;
+
+  /// Invoked when the widget is tapped.
   final VoidCallback onPressed;
-  final double attractionStrength; // How far it moves toward the cursor
-  final double detectionRadius; // How far away it senses the cursor
+
+  /// Maximum pixels the child moves toward the cursor; defaults to 20.
+  final double attractionStrength;
+
+  /// Distance over which cursor proximity is scaled; defaults to 100.
+  final double detectionRadius;
 
   const SbCursorMagnet({
     super.key,

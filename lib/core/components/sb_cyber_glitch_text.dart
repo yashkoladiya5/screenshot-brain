@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// Glitching text: while [isGlitching] is true, [text] is drawn with a
+/// chromatic-aberration split — a cyan copy shifted left and a red copy
+/// shifted right by a random intensity — plus a random horizontal slice of
+/// the main text displaced by up to 4 px, re-randomised every 150 ms.
+///
+/// With [isGlitching] false (or under reduced motion) the plain [style] text
+/// is drawn instead. Screen readers hear [text] once, not the glitch
+/// layers.
 class SbCyberGlitchText extends StatefulWidget {
+  /// The text to display and glitch.
   final String text;
+
+  /// Style applied to the main text layers.
   final TextStyle style;
+
+  /// Whether the glitch effect is active; defaults to true.
   final bool isGlitching;
 
   const SbCyberGlitchText({

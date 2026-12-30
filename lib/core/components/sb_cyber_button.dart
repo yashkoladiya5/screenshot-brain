@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 
+/// A cyberpunk button: chamfered-corner outline in [primaryColor] around
+/// [text] (uppercased, letterspaced, glowing), with a [secondaryColor]
+/// scanline sweeping the outline on a 1.5 s loop.
+///
+/// Hovering fills the shape with [primaryColor] and flips the text to black
+/// (the scanline stops); pressing scales the button to 95% (instantly under
+/// reduced motion, where the scanline also freezes mid-sweep). Tapping
+/// invokes [onPressed]; screen readers hear the button labelled with [text].
 class SbCyberButton extends StatefulWidget {
+  /// The button label, rendered uppercased.
   final String text;
+
+  /// Invoked when the button is released after a press.
   final VoidCallback onPressed;
+
+  /// Color of the outline, scanline-off text and hover fill; defaults to
+  /// cyan accent.
   final Color primaryColor;
+
+  /// Color of the sweeping scanline; defaults to pink accent.
   final Color secondaryColor;
 
   const SbCyberButton({
