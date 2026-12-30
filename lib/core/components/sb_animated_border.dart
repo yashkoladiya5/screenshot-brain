@@ -2,12 +2,33 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A container whose border is a [gradientColors] sweep gradient that
+/// rotates around the box once per [duration], masking the centre with
+/// [backgroundColor] so only the ring shows.
+///
+/// A negative [duration] is bumped to 1 ms because the controller asserts.
+/// With [animated] false — or under reduced motion — the gradient freezes at
+/// its first angle. Fewer than two gradient colors falls back to the
+/// theme's primary and secondary. Non-finite [borderWidth] or [borderRadius]
+/// values are clamped to zero.
 class SbAnimatedBorder extends StatefulWidget {
+  /// The content inside the border.
   final Widget child;
+
+  /// Thickness of the visible border ring; defaults to 3.
   final double borderWidth;
+
+  /// Corner radius of the outer and inner edges; defaults to [SBRadius.md].
   final double borderRadius;
+
+  /// Colors of the rotating sweep gradient; the last color should repeat the
+  /// first for a seamless loop.
   final List<Color> gradientColors;
+
+  /// Time for one full rotation; defaults to 3 seconds.
   final Duration duration;
+
+  /// Fill painted over the gradient centre; defaults to the theme's surface.
   final Color? backgroundColor;
 
   /// Stops the rotating gradient and shows the first colour as a plain

@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// A deck of [cards] stacked with depth: the current card sits on top while
+/// the next cards peek out below it, scaled, offset by [spacing] and faded.
+///
+/// A horizontal drag with velocity advances or rewinds the deck (wrapping
+/// around), animating position, scale and opacity over 400 ms — instantly
+/// under reduced motion. Only the top card receives taps and screen-reader
+/// focus; the cards behind it are decoration.
 class SbAnimatedCardStack extends StatefulWidget {
+  /// The cards in the deck; the first is shown on top.
   final List<Widget> cards;
+
+  /// Width of each card; defaults to 300.
   final double cardWidth;
+
+  /// Height of each card; defaults to 400.
   final double cardHeight;
+
+  /// Vertical offset between stacked cards; defaults to 15.
   final double spacing;
 
   const SbAnimatedCardStack({

@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A 3D book that flips between [pages] with a swipe: dragging left
+/// (velocity below -300) turns to the next page, dragging right turns back,
+/// each flip anchored at the spine and animating over 800 ms.
+///
+/// The flipping page casts a shadow that grows as it lifts, and its reverse
+/// side shows a blank "Page N" paper face. Under reduced motion pages change
+/// instantly. The book is announced to screen readers with its page number,
+/// and if the caller shrinks [pages] the index is clamped back into range.
+/// Requires at least two pages.
 class SbAnimatedBookFlip extends StatefulWidget {
+  /// The pages of the book; must contain more than one page.
   final List<Widget> pages;
+
+  /// Book width; defaults to 300.
   final double width;
+
+  /// Book height; defaults to 400.
   final double height;
+
+  /// Color of the book cover and spine; defaults to saddle brown.
   final Color coverColor;
+
+  /// Color of the page paper; defaults to old paper white.
   final Color pageColor;
 
   const SbAnimatedBookFlip({
