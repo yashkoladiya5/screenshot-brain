@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An origami loading loader: a square of four triangular paper quadrants
+/// (top-left, top-right, bottom-right, bottom-left) that fold inward across
+/// their inner hinges on staggered sine phases over a 2.4 s loop, revealing
+/// [backColor] past 90 degrees and deepening their shadow with the fold,
+/// with a light 3D perspective.
+///
+/// Under reduced motion the loader holds a recognisable half-folded still
+/// frame. A non-finite or non-positive [size] renders as zero. Screen readers
+/// hear a live region labelled [semanticLabel] (default "Loading"; a blank
+/// label is silent).
 class SbOrigamiLoader extends StatefulWidget {
+  /// Side length of the paper square; defaults to 100.
   final double size;
+
+  /// Color of the paper's front face; defaults to bright red.
   final Color frontColor;
+
+  /// Color revealed on the paper's back past 90 degrees; defaults to dark
+  /// red.
   final Color backColor;
 
   /// Accessibility label announced while the paper folds.

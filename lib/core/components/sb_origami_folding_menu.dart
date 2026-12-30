@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An origami-style folding menu: tapping [closedWidget] (the header)
+/// unfolds [menuItems] one after another over [animationDuration] — each
+/// panel rotating open from a flat 90-degree fold around its top edge with
+/// a 3D perspective, a height that grows as it flattens, an easing-in fade
+/// and a darkening shadow, in a staggered cascade.
+///
+/// Even and odd panels fold to opposite sides so the stack reads like
+/// creased paper. A negative [animationDuration] is clamped to zero, and
+/// non-finite or non-positive [width]/[itemHeight] render as zero. Closed
+/// panels ignore pointers and stay out of the semantics tree; the header is
+/// announced as a "Toggle menu" button with its expanded state. Under reduced
+/// motion the fold jumps between states.
 class SbOrigamiFoldingMenu extends StatefulWidget {
+  /// The panels revealed when the menu opens, in fold order.
   final List<Widget> menuItems;
+
+  /// The always-visible header/toggle button.
   final Widget closedWidget;
+
+  /// Height of the header and of each panel when fully open; defaults to 60.
   final double itemHeight;
+
+  /// Width of the header and panels; defaults to 250.
   final double width;
+
+  /// Length of one full open/close cycle; defaults to 800 ms.
   final Duration animationDuration;
 
   const SbOrigamiFoldingMenu({

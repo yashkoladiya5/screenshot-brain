@@ -2,10 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A one-time-code input: a row of digit-only boxes of [length] that
+/// auto-advance as each digit is entered, stepping focus back (and clearing
+/// the previous digit) on backspace over an empty box.
+///
+/// [onChanged] reports the joined code on every edit; [onCompleted] fires
+/// once per distinct full code (editing a middle digit of a completed code
+/// does not re-fire it) and unfocuses the field. [obscure] masks each box,
+/// [autofocus] (default true) focuses the first box, and [enabled] false
+/// disables every box without changing the layout. A length below 1 is
+/// treated as 1; changing [length] rebuilds the boxes. Screen readers hear a
+/// container labelled [semanticLabel] (default "One-time code, N digits").
 class SbOtpInput extends StatefulWidget {
+  /// Number of digit boxes; values below 1 are treated as 1. Defaults to 6.
   final int length;
+
+  /// Called with the full code once per distinct completed entry.
   final ValueChanged<String>? onCompleted;
+
+  /// Called with the joined code on every edit.
   final ValueChanged<String>? onChanged;
+
+  /// Whether the first box is focused on mount; defaults to true.
   final bool autofocus;
 
   /// Masks each entered digit (uses [obscureText]), for codes that should not
