@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 
+/// An icon that bounces up and down by [bounceHeight] on a loop, each
+/// one-way hop taking [duration] with an ease-in-out-sine curve.
+///
+/// Under reduced motion the icon stays still. A negative [duration] falls
+/// back to 1 s, non-finite [bounceHeight] renders as zero bounce, and a
+/// non-finite [size] falls back to 24. [color] defaults to the theme's
+/// primary; [semanticLabel] gives the otherwise-silent icon a screen-reader
+/// name.
 class SbBouncingIcon extends StatefulWidget {
+  /// The glyph to bounce.
   final IconData icon;
+
+  /// Icon size; defaults to 24.
   final double size;
+
+  /// Icon color; defaults to the theme's primary.
   final Color? color;
+
+  /// How high the icon hops; defaults to 8.
   final double bounceHeight;
+
+  /// Length of one up-down cycle; defaults to 1 second.
   final Duration duration;
 
   /// Accessibility label; the icon is otherwise silent to screen readers.

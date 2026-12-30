@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 
+/// A row of [dotCount] dots (clamped to 1-8) that bounce in sequence: each
+/// dot leaps up by [size], falls back, and pauses, with the next dot
+/// starting partway through the previous one's arc, looping every
+/// [duration].
+///
+/// Dots default to the theme's primary color and grow their shadow as they
+/// jump. Under reduced motion they freeze at a still mid-bounce frame. A
+/// non-positive [duration] is clamped to 1 ms and a non-finite [size]
+/// renders as zero. The loader is announced to screen readers as a live
+/// region labelled [semanticLabel] (default "Loading"; blank is silent).
 class SbBouncingLoader extends StatefulWidget {
+  /// Dot color; defaults to the theme's primary.
   final Color? color;
+
+  /// Diameter of each dot and height of its leap; defaults to 12.
   final double size;
+
+  /// Number of dots; clamped to 1-8, defaults to 3.
   final int dotCount;
+
+  /// Length of one full loop; defaults to 1200 ms.
   final Duration duration;
 
   /// Accessibility label announced while the loader spins.

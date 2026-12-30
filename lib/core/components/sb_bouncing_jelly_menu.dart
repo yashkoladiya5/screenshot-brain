@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 
+/// A jelly tab bar: a row of [icons] on a [baseColor] pill where the
+/// selected icon gets a glowing [activeColor] circle that slides across
+/// with an overshoot (400 ms) while squashing wide-then-tall with an elastic
+/// wobble (600 ms), and the selected icon itself pops up 8 px over 300 ms.
+///
+/// Tapping an icon calls [onItemSelected] with its index; the first icon is
+/// selected initially. Under reduced motion the icon pop is skipped (the
+/// indicator still slides). Each icon is exposed to screen readers as a
+/// selected/unselected button labelled from [semanticLabels] (default
+/// "Tab N"). Requires at least one icon.
 class SbBouncingJellyMenu extends StatefulWidget {
+  /// The tab icons, evenly spaced across the bar.
   final List<IconData> icons;
+
+  /// Called with the tapped icon's index.
   final ValueChanged<int> onItemSelected;
+
+  /// Color of the pill bar; defaults to light grey.
   final Color baseColor;
+
+  /// Color of the sliding indicator and selected icon; defaults to pink.
   final Color activeColor;
 
   /// Optional accessibility labels, one per icon.
