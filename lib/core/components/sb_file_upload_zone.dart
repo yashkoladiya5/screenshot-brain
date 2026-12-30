@@ -2,12 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A file-upload drop zone: a rounded box with an icon badge, [title] and
+/// [subtitle] that invokes [onTap] (with a light haptic) when tapped.
+///
+/// While [isUploading] the box tints, pulses (1 -> 1.02 over 1.5 s, frozen
+/// under reduced motion), swaps to an upload icon with a determinate
+/// [uploadProgress] ring (clamped to 0-1) and reports "Uploading... / NN%
+/// complete"; taps are ignored. Idle, it invites the tap and shows the
+/// folder icon. Screen readers hear a button labelled "title. subtitle" or
+/// "Uploading, NN% complete", disabled while uploading.
 class SbFileUploadZone extends StatefulWidget {
+  /// Headline shown when idle; defaults to "Upload File".
   final String title;
+
+  /// Instruction shown when idle; defaults to a tap-to-select hint.
   final String subtitle;
+
+  /// Invoked when the idle zone is tapped.
   final VoidCallback onTap;
+
+  /// Whether an upload is in flight; defaults to false.
   final bool isUploading;
-  final double uploadProgress; // 0.0 to 1.0
+
+  /// Upload fraction from 0.0 to 1.0; clamped, defaults to 0.0.
+  final double uploadProgress;
 
   const SbFileUploadZone({
     super.key,

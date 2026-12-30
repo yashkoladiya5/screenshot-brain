@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A custom expansion tile: a tappable header row with a two-line [title],
+/// optional [subtitle] and [leading], and a chevron that rotates half a turn
+/// when expanded, revealing [children] through an [AnimatedCrossFade].
+///
+/// The title turns primary and the chevron rotates over
+/// [SBAnimations.normal] (instant under reduced motion). Changing
+/// [initiallyExpanded] re-applies the state so a parent can collapse all
+/// sections. The row is announced to screen readers as a button with its
+/// expanded state and label "title. subtitle". Title and subtitle clamp to
+/// two lines with ellipsis and capped text scales (1.3 / 1.2).
 class SbExpansionTile extends StatefulWidget {
+  /// The section headline.
   final String title;
+
+  /// Optional supporting line under the title; blank values are ignored.
   final String? subtitle;
+
+  /// Optional widget shown before the title.
   final Widget? leading;
+
+  /// The content revealed when expanded.
   final List<Widget> children;
+
+  /// Whether the tile starts expanded; defaults to false.
   final bool initiallyExpanded;
 
   /// Notifies the owner when the tile is expanded or collapsed.

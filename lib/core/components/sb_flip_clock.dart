@@ -2,9 +2,23 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// One split-flap clock digit (0-9, asserted and clamped): when [value]
+/// changes, the top half shows the previous digit and the bottom half the
+/// new one while a 3D flap rotates over 600 ms with an ease-in-out curve,
+/// switching its face halfway through and flipping from the bottom edge.
+///
+/// The digit renders on a rounded [backgroundColor] (default surface
+/// container) with a faint border, shadow and centre split line. Under
+/// reduced motion the flap lands on the new value instantly. [textStyle]
+/// defaults to bold display medium; screen readers hear "Digit N".
 class SbFlipClockDigit extends StatefulWidget {
+  /// The digit to display; must be between 0 and 9.
   final int value;
+
+  /// Style of the digit text; null uses bold display medium.
   final TextStyle? textStyle;
+
+  /// Tile fill color; defaults to the theme's surface container.
   final Color? backgroundColor;
 
   const SbFlipClockDigit({
