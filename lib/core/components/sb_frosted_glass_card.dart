@@ -1,14 +1,39 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
 
+/// A frosted-glass panel: [child] sits on a [baseColor] tint with a
+/// diagonal light-to-dark gradient and a 1.5 px border, over a backdrop
+/// blurred by [blur] sigma.
+///
+/// When [respectAccessibility] is true (default) and reduced motion is on,
+/// or when [blur] is zero/non-finite, the backdrop blur is skipped for a
+/// plain tinted container (a zero-sigma blur would still allocate an
+/// expensive save layer). [opacity] is clamped to 0-1 (non-finite falls back
+/// to 0.2); [width] defaults to infinity and a non-finite or non-positive
+/// size collapses to zero. [borderRadius] defaults to a 16 px radius.
 class SbFrostedGlassCard extends StatelessWidget {
+  /// The content shown on the glass.
   final Widget child;
+
+  /// Panel width; defaults to the incoming width constraint.
   final double width;
+
+  /// Panel height; defaults to 200.
   final double height;
+
+  /// Backdrop blur strength in sigma; defaults to 15, zero disables it.
   final double blur;
+
+  /// Tint opacity from 0 to 1; defaults to 0.2.
   final double opacity;
+
+  /// Corner radius; defaults to a 16 px circular radius.
   final BorderRadius? borderRadius;
+
+  /// Border drawn around the panel; defaults to a 1.5 px white border.
   final Border? border;
+
+  /// Tint color of the glass; defaults to white.
   final Color baseColor;
 
   /// Falls back to a solid tint when the platform asks for reduced motion

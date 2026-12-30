@@ -1,13 +1,41 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A procedurally drawn fractal tree: [maxDepth] levels of branches sprout
+/// from the bottom centre over a 2 s grow-in, each level splitting by
+/// [branchAngle] and shrinking by [lengthDecay], with thickness and color
+/// interpolating from [trunkColor] to [leafColor] and 3 px leaves at the
+/// tips.
+///
+/// Dragging horizontally bends the tree like wind (clamped to ±60 degrees);
+/// on release it springs back over 1 s with an elastic curve. Under reduced
+/// motion the finished tree appears immediately, there is no grow-in, and
+/// released bends settle without springing. A negative [maxDepth] is clamped
+/// to zero to stop runaway recursion.
 class SbFractalTreeGenerator extends StatefulWidget {
+  /// Recursion depth of the tree; defaults to 9 and is clamped to at least
+  /// zero.
   final int maxDepth;
+
+  /// Length of the trunk in logical pixels; defaults to 120.
   final double trunkLength;
+
+  /// Angle each pair of child branches fans out by, in radians; defaults to
+  /// pi/5 (36 degrees).
   final double branchAngle;
+
+  /// Fraction of the parent length each child branch keeps; defaults to
+  /// 0.67.
   final double lengthDecay;
+
+  /// Color of the trunk; blends toward the leaf color with height. Defaults
+  /// to brown.
   final Color trunkColor;
+
+  /// Color of the tips and leaves; defaults to green.
   final Color leafColor;
+
+  /// Backdrop fill; defaults to near-white.
   final Color backgroundColor;
 
   const SbFractalTreeGenerator({

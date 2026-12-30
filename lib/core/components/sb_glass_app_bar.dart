@@ -1,12 +1,35 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+/// A frosted-glass app bar sized through [PreferredSizeWidget]: a centered
+/// [title] (styled titleLarge, w600, on-surface, announced as a header),
+/// optional [leading] and [actions], sitting on a surface tint at [opacity]
+/// with a bottom hairline border over a [blur]-sigma backdrop blur.
+///
+/// The bar adds the top status-bar padding automatically and skips the
+/// backdrop blur when [blur] is zero or non-finite. A default leading
+/// appears when the route can pop — a [BackButton], or a [CloseButton] for
+/// full-screen dialogs. [height] defaults to the toolbar height and a
+/// non-finite or non-positive value renders as zero.
 class SbGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
+  /// Widget shown centered in the bar; null leaves it empty.
   final Widget? title;
+
+  /// Widget shown at the leading edge; defaults to a back/close button when
+  /// the route can pop.
   final Widget? leading;
+
+  /// Widgets laid out at the trailing edge.
   final List<Widget>? actions;
+
+  /// Backdrop blur strength in sigma; defaults to 15, zero disables it.
   final double blur;
+
+  /// Tint opacity from 0 to 1; defaults to 0.6.
   final double opacity;
+
+  /// Toolbar height excluding the status bar; defaults to the toolbar
+  /// height.
   final double height;
 
   const SbGlassAppBar({
