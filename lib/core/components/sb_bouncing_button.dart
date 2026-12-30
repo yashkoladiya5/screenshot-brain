@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// A button that scales down to [scaleFactor] while pressed and springs
+/// back on release, over [duration], with an optional haptic click on press.
+///
+/// [enabled] false ignores taps and dims the child to 50%. Under reduced
+/// motion the scale is skipped entirely. A negative [duration] is clamped to
+/// zero, and [scaleFactor] is clamped to 0.5-1.5 (non-finite falls back to
+/// 0.95). Changing [duration] or [scaleFactor] later re-targets the bounce.
+/// Exposed to screen readers as a button whose enabled state tracks
+/// [enabled].
 class SbBouncingButton extends StatefulWidget {
+  /// The button content that scales on press.
   final Widget child;
+
+  /// Invoked when the button is released after a press.
   final VoidCallback onPressed;
+
+  /// Scale the child shrinks to while pressed; defaults to 0.95.
   final double scaleFactor;
+
+  /// Length of one press/release transition; defaults to 150 ms.
   final Duration duration;
 
   /// When false the button ignores taps and dims its child.

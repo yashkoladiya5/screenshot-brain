@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// Helper for showing the app's unified bottom sheet: a surface-colored
+/// sheet with rounded top corners, an optional drag handle, [title] header
+/// and close button, wrapping [child].
+///
+/// The sheet pads itself above the keyboard, keeps a minimum touch target
+/// on the close button, and clamps the title's text scale to 1.3. Without a
+/// title the close button still renders (top-right) when [showCloseButton]
+/// is set. [onClosed] fires on every close path — pop, drag-dismiss or
+/// barrier tap — so callers can refresh afterwards.
 class SbBottomSheet {
   /// Shows a unified styled bottom sheet for the app.
   static Future<T?> show<T>({

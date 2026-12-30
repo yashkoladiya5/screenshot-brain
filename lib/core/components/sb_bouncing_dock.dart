@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One icon in an [SbBouncingDock]: an [icon] with a [label] tooltip and
+/// the [onTap] invoked when clicked.
 class SbBouncingDockItem {
+  /// Icon painted in the tile.
   final IconData icon;
+
+  /// Tooltip and screen-reader label for the tile.
   final String label;
+
+  /// Invoked when the tile is tapped.
   final VoidCallback onTap;
+
+  /// Tile fill color; defaults to the theme's primary container, and forces
+  /// a white icon when set.
   final Color? color;
 
   const SbBouncingDockItem({
@@ -15,10 +25,25 @@ class SbBouncingDockItem {
   });
 }
 
+/// A macOS-style dock: a row of [items] in a translucent pill where icons
+/// near the pointer grow from [baseSize] toward [expandedSize] (150 ms
+/// ease-out), show a tooltip label and gain a glow, while distant icons stay
+/// at base size.
+///
+/// The magnification follows mouse proximity only — under reduced motion the
+/// dock stays static. Each tile is exposed to screen readers as a button
+/// labelled with its [SbBouncingDockItem.label]. Requires at least one item.
 class SbBouncingDock extends StatefulWidget {
+  /// The dock tiles, left to right; must not be empty.
   final List<SbBouncingDockItem> items;
+
+  /// Size of an un-magnified tile; defaults to 50.
   final double baseSize;
+
+  /// Size a tile reaches at the pointer's center; defaults to 80.
   final double expandedSize;
+
+  /// Pill background color; defaults to 80% surface.
   final Color? backgroundColor;
 
   const SbBouncingDock({
