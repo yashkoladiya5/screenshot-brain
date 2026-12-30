@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 
+/// Text where each grapheme bounces in sequence: letters hop up 15 px,
+/// overshoot down 5 px and settle with an elastic curve, each starting
+/// [letterDelay] after the previous one (total length 600 ms plus the
+/// stagger).
+///
+/// With [autoPlay] the sequence plays on load and replays whenever [text],
+/// [letterDelay] or [autoPlay] changes; tapping the text replays it too.
+/// A negative [letterDelay] is clamped to zero. Under reduced motion the
+/// text renders settled and taps do nothing. Screen readers hear the whole
+/// [text] once, not per letter.
 class SbBouncyText extends StatefulWidget {
+  /// The text to bounce; split into grapheme clusters.
   final String text;
+
+  /// Style applied to every letter; null uses the inherited style.
   final TextStyle? style;
+
+  /// Delay between consecutive letters; defaults to 50 ms.
   final Duration letterDelay;
+
+  /// Whether the sequence plays on load; defaults to true.
   final bool autoPlay;
 
   const SbBouncyText({

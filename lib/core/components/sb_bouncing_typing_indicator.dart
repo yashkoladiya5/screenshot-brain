@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An iMessage-style typing bubble: a rounded [bubbleColor] pill holding
+/// [dotCount] dots (clamped to 1-5) that bob up and down 4 px and pulse
+/// between 40% and 100% opacity on a 1.2 s loop, each dot phase-shifted by
+/// pi/4 radians so the wave rolls.
+///
+/// Under reduced motion the dots freeze at their mid-loop positions.
+/// Non-finite [bubbleWidth]/[bubbleHeight] render as zero. The bubble is
+/// announced to screen readers as a live region labelled [semanticLabel]
+/// (default "Processing"; blank is silent).
 class SbBouncingTypingIndicator extends StatefulWidget {
+  /// Fill color of the bubble; defaults to iOS-style light grey.
   final Color bubbleColor;
+
+  /// Color of the dots; defaults to iOS-style grey.
   final Color dotColor;
+
+  /// Width of the bubble; defaults to 70.
   final double bubbleWidth;
+
+  /// Height of the bubble; defaults to 40.
   final double bubbleHeight;
 
   /// Accessibility label announced instead of the bare animation.

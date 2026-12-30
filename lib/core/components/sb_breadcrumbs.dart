@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A horizontal breadcrumb trail of [paths] separated by chevrons: the last
+/// crumb renders in on-surface text, the others in primary, and the row
+/// scrolls horizontally when it overflows.
+///
+/// With [onPathTapped] set, every crumb except the last becomes a button
+/// labelled `Go to <crumb>` reporting its original index; without it the
+/// whole trail is announced as one static "Breadcrumb: a, b, c" label.
+/// [maxVisible] greater than 2 collapses the middle crumbs into "Root …
+/// Leaf" (0 disables collapsing). Requires at least one path; an empty list
+/// renders nothing.
 class SbBreadcrumbs extends StatelessWidget {
+  /// The trail from root to leaf, displayed left to right.
   final List<String> paths;
+
+  /// Called with the tapped crumb's index; null makes the trail static.
   final ValueChanged<int>? onPathTapped;
 
   /// Maximum number of crumbs to render before collapsing the middle into an
