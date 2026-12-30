@@ -2,9 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A PIN entry field: a row of digit-only boxes of [length] (default 4, at
+/// least 1) that auto-advance on each digit, step focus back (and clear the
+/// previous digit) on backspace over an empty box, and unfocus on the last.
+///
+/// [onChanged] reports the joined PIN on every edit; [onCompleted] fires once
+/// per distinct full PIN (editing a middle digit of a completed code does not
+/// re-fire it). Box widths size themselves to the available width (clamped
+/// 24-50 px) so six boxes still fit a narrow phone. [enabled] false disables
+/// every box without changing the layout, and changing [length] rebuilds the
+/// boxes. Screen readers hear a container labelled [semanticLabel] (default
+/// "N-digit PIN").
 class SbPinCodeField extends StatefulWidget {
+  /// Number of digit boxes; values below 1 are treated as 1. Defaults to 4.
   final int length;
+
+  /// Called with the joined PIN on every edit.
   final ValueChanged<String> onChanged;
+
+  /// Called once per distinct completed PIN entry.
   final ValueChanged<String>? onCompleted;
 
   /// Accessibility label for the group; defaults to `N-digit PIN`.

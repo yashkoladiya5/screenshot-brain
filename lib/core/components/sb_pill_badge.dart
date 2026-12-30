@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 
+/// A small status pill: [text] in 10 px bold [textColor] on a
+/// [backgroundColor] rounded fill, optionally pulsing.
+///
+/// With [isPulsing] (and motion enabled) the badge breathes between 0.8 and
+/// 1.0 scale on a 1 s loop; the ticker stops the moment reduced motion turns
+/// on, even mid-session. The badge is wrapped in a repaint boundary and
+/// announced to screen readers with [semanticLabel] (default the visible
+/// text), with its own text excluded.
 class SbPillBadge extends StatelessWidget {
+  /// The badge text, rendered in small bold type.
   final String text;
+
+  /// Fill color of the pill; defaults to red.
   final Color backgroundColor;
+
+  /// Color of the text; defaults to white.
   final Color textColor;
+
+  /// Whether the badge pulses on a loop; defaults to false.
   final bool isPulsing;
 
   /// Accessibility label; defaults to [text].

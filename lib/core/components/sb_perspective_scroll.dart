@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A perspective card stack: a [ListView] of fixed-[itemHeight] rows where
+/// each row rotates around the X axis (up to 60 degrees) based on its
+/// distance from the screen's vertical centre, scaling down to 80% and
+/// fading to 50% at the edges, so the list reads like a curved carousel
+/// wheel while scrolling.
+///
+/// Rows near the centre are flat, full-size and opaque; the rotation uses a
+/// light perspective projection and the distance is clamped so off-screen
+/// rows never spin wildly. A negative [itemHeight] renders as zero. Each row
+/// is padded horizontally by 16 px and vertically by 8 px.
 class SbPerspectiveScroll extends StatefulWidget {
+  /// The rows, one per list item.
   final List<Widget> children;
+
+  /// Height of each row; defaults to 200.
   final double itemHeight;
 
   const SbPerspectiveScroll({
