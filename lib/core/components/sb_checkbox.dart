@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A Material checkbox, optionally paired with a [label] (and [subtitle])
+/// inside a tappable row: tapping anywhere on the row toggles the box.
+///
+/// [onChanged] null makes the checkbox display-only (the row dims and
+/// ignores taps). [activeColor] defaults to the theme's primary. Without a
+/// label the bare box keeps a padded 44 px tap target and [semanticLabel]
+/// names it; with a label the whole row is announced as one checked/unchecked
+/// toggle ("label. subtitle", or [semanticLabel] when given).
 class SbCheckbox extends StatelessWidget {
+  /// Whether the box is checked.
   final bool value;
+
+  /// Called with the new state on toggle; null disables interaction.
   final ValueChanged<bool?>? onChanged;
+
+  /// Text shown beside the box; the row is tappable when set.
   final String? label;
+
+  /// Check color; defaults to the theme's primary.
   final Color? activeColor;
 
   /// Optional trailing description under the label.

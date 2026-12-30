@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A selectable card: tapping it toggles [value] through [onChanged], and
+/// the selected state paints a primary-tinted background, a 2 px primary
+/// border and a filled check box, all cross-fading over 200 ms (instantly
+/// under reduced motion).
+///
+/// [title] and optional [subtitle] render as bold body text, [icon] (when
+/// given) tints with the selection, and [enabled] false dims the card to 60%
+/// and ignores taps. Screen readers hear it as a checked/unchecked button
+/// labelled [semanticLabel] — the visible text is read instead when omitted.
 class SbCheckboxCard extends StatelessWidget {
+  /// Whether the card is selected.
   final bool value;
+
+  /// Called with the inverted state when the card is tapped.
   final ValueChanged<bool?> onChanged;
+
+  /// Bold headline of the card.
   final Widget title;
+
+  /// Optional supporting copy under [title].
   final Widget? subtitle;
+
+  /// Optional leading icon tinted by the selection state.
   final Widget? icon;
 
   /// Optional screen-reader label; child text is read when omitted.

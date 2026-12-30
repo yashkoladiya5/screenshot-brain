@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A paged carousel of [items]: each page is a rounded, padded tile, and
+/// with [showIndicators] (and more than one item) a bottom pill shows one
+/// dot per item, the active one stretched to 16 px.
+///
+/// With [autoPlay] the carousel advances every [autoPlayInterval] (floored
+/// at 1 second) with a 600 ms animated turn, or an instant jump under
+/// reduced motion; enabling autoplay later, or swapping the item list, also
+/// (re)starts the loop. If [items] shrinks past the current page the
+/// carousel jumps back to the first. The indicator is announced as "Page N
+/// of M"; an empty list renders an empty box of [height].
 class SbCarouselSlider extends StatefulWidget {
+  /// The pages to carousel through.
   final List<Widget> items;
+
+  /// Height of the carousel; defaults to 200.
   final double height;
+
+  /// Whether the carousel advances on a timer; defaults to false.
   final bool autoPlay;
+
+  /// Delay between auto-play advances; values under 1 second are raised to
+  /// 1 second. Defaults to 4 seconds.
   final Duration autoPlayInterval;
+
+  /// Whether to draw the page-indicator pill; defaults to true.
   final bool showIndicators;
 
   const SbCarouselSlider({
