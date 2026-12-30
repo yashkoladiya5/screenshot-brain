@@ -1,7 +1,21 @@
 import 'package:flutter/material.dart';
 
+/// A pull-to-refresh wrapper around a [RefreshIndicator]: dragging the
+/// scrollable [child] down runs [onRefresh] once the drag passes
+/// [edgeOffset], with the indicator settling at [displacement] from the top.
+///
+/// Colors default to the theme's primary and surface. [enabled] false swaps
+/// the callback for a no-op and silences the gesture hint, keeping the
+/// wrapper (and the list's scroll position) in the tree while a previous
+/// refresh runs. [notificationPredicate] can target a specific scrollable
+/// instead of the nearest descendant, and [semanticsLabel] names the gesture
+/// for screen readers (default "Pull down to refresh"). A non-finite or
+/// negative [displacement]/[edgeOffset] falls back to 40/0.
 class SbPullToRefresh extends StatelessWidget {
+  /// The scrollable content that gets pulled.
   final Widget child;
+
+  /// The refresh task; runs once the drag passes the threshold.
   final Future<void> Function() onRefresh;
 
   /// Disables the gesture without removing the wrapper from the tree, so a

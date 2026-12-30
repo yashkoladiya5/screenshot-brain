@@ -1,15 +1,54 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-enum ButtonState { idle, loading, success, error }
+/// Lifecycle states of an [SbProgressButton]: waiting for input, running
+/// the async task, task finished successfully, or task failed.
+enum ButtonState {
+  /// Waiting for a tap.
+  idle,
 
+  /// The async task is running.
+  loading,
+
+  /// The task completed successfully.
+  success,
+
+  /// The task threw.
+  error,
+}
+
+/// A submit button that narrates its async task: tapping it shrinks the pill
+/// to a circle over 300 ms while [onPressed] runs, then unfolds it into a
+/// success (green check) or error (error-color close) state for two seconds
+/// before resetting to [idleText].
+///
+/// Presses while not idle are ignored; success and error colors follow the
+/// theme's brightness and error palette. Under reduced motion the shrink and
+/// unfold are skipped, landing straight on the states. Non-finite or
+/// non-positive [width]/[height] fall back to 200x50. Screen readers hear
+/// the state label (idleText/loading/successText/errorText) as a button,
+/// live while not idle.
 class SbProgressButton extends StatefulWidget {
+  /// The async task to run; resolving shows success, throwing shows error.
   final Future<void> Function() onPressed;
+
+  /// Label shown while idle; defaults to "Submit".
   final String idleText;
+
+  /// Label shown after the task succeeds; defaults to "Done!".
   final String successText;
+
+  /// Label shown after the task throws; defaults to "Failed".
   final String errorText;
+
+  /// Width of the pill; defaults to 200.
   final double width;
+
+  /// Height of the pill (and the circle it shrinks to); defaults to 50.
   final double height;
+
+  /// Fill color while idle and during the transition; defaults to blue
+  /// accent.
   final Color baseColor;
 
   const SbProgressButton({

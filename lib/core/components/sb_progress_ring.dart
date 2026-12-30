@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A determinate progress ring: a [color] arc over a faint track, sized to
+/// [size] with a round-capped [strokeWidth] (clamped to half the ring),
+/// sweeping from 0 to [progress] over 800 ms with an ease-out-cubic curve
+/// (frozen under reduced motion so the value still reads).
+///
+/// [progress] is asserted in 0-1 and NaN degrades to 0; [color] defaults to
+/// the theme's primary and [backgroundColor] to a half-alpha surface
+/// container. [centerChild] is centered inside the ring with bold title
+/// styling. Screen readers hear [semanticLabel] (default "NN% complete")
+/// with the percentage as the value.
 class SbProgressRing extends StatelessWidget {
-  final double progress; // 0.0 to 1.0
+  /// Completion fraction from 0.0 to 1.0; must be in range.
+  final double progress;
+
+  /// Diameter of the ring; defaults to 64.
   final double size;
+
+  /// Thickness of the ring; defaults to 6 and is clamped to half the
+  /// diameter.
   final double strokeWidth;
+
+  /// Color of the progress arc; defaults to the theme's primary.
   final Color? color;
+
+  /// Color of the track; defaults to a half-alpha surface container.
   final Color? backgroundColor;
+
+  /// Optional widget (e.g. a percentage) centered in the ring.
   final Widget? centerChild;
 
   /// Accessibility label; defaults to `NN% complete`.
