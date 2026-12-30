@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A field of glowing particles on a near-black backdrop with magnetic
+/// physics: [count] particles (negative counts render none) drift around
+/// random base positions, gently springing back, while a drag pulls every
+/// particle within [magneticRadius] toward the finger.
+///
+/// Releasing the drag flips the magnetism into an explosion for 100 ms,
+/// shoving nearby particles away with [explosionForce] scaled by each
+/// particle's mass (0.5-2). The physics loop runs at ~60 fps with 0.85
+/// friction; the painter adds a soft halo per particle and a faint web of
+/// lines between the first 50 particles when within 50 px. Under reduced
+/// motion the loop stops and the field stays static.
 class SbInteractiveMagneticParticles extends StatefulWidget {
+  /// Number of particles; defaults to 250 and clamps negatives to 0.
   final int count;
+
+  /// Color of the particles, halos and web lines; defaults to cyan.
   final Color particleColor;
+
+  /// Radius of the magnetic pull around the pointer; defaults to 150.
   final double magneticRadius;
+
+  /// Strength of the release explosion; defaults to 15.
   final double explosionForce;
 
   const SbInteractiveMagneticParticles({

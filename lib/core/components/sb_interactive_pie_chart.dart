@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// One slice of an [SbInteractivePieChart]: a [value] proportional to its
+/// sweep angle, painted in [color] and named by [label] in the legend and
+/// screen-reader summary.
 class SbPieChartData {
+  /// Relative size of the slice; non-finite or non-positive values are
+  /// ignored.
   final double value;
+
+  /// Fill color of the slice and its legend dot.
   final Color color;
+
+  /// Name shown in the legend and read in the chart's summary.
   final String label;
 
   const SbPieChartData({
@@ -14,11 +23,28 @@ class SbPieChartData {
   });
 }
 
+/// An interactive pie or donut chart: [data] slices sweep in from 12
+/// o'clock over 800 ms with an ease-out-cubic curve (replaying whenever
+/// [data] changes), with a tap-selectable legend of colored dots below.
+///
+/// Tapping a slice selects it — the slice pops out by 8 px (or gains 4 px
+/// of stroke on a donut) while the other slices and legend entries fade to
+/// 40% and the selected legend label turns bold; tapping the same slice
+/// again, or outside the outer ring or inside the donut hole, clears the
+/// selection. A [donutWidth] above 0 draws a donut ring clamped to half
+/// [size]; 0 draws a filled pie. Non-finite or non-positive [size] renders
+/// as zero and the legend fade honours reduced motion. Announced to screen
+/// readers as "Pie chart." plus "label value" pairs.
 class SbInteractivePieChart extends StatefulWidget {
+  /// The slices, drawn from 12 o'clock in order.
   final List<SbPieChartData> data;
+
+  /// Diameter of the chart; defaults to 200.
   final double size;
-  final double
-  donutWidth; // If > 0, it's a donut chart. If 0, it's a pie chart.
+
+  /// Thickness of the ring; greater than 0 draws a donut, 0 draws a filled
+  /// pie. Clamped to half [size].
+  final double donutWidth;
 
   const SbInteractivePieChart({
     super.key,

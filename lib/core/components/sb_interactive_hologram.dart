@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An interactive hologram: [child] is tinted [hologramColor] through a
+/// shader mask inside a 3D-perspective box that tilts as you drag (Y from
+/// horizontal drags, X from vertical drags clamped to ±45 degrees), over
+/// rolling CRT scanlines, a sweeping laser line with a fading trail, an
+/// emitter glow at the base and an occasional flicker (opacity dips at two
+/// points of each 3 s loop plus random micro-flickers).
+///
+/// Under reduced motion the scan/flicker loop freezes mid-cycle while
+/// dragging still tilts the projection. The box is [width] x [height].
 class SbInteractiveHologram extends StatefulWidget {
+  /// The content projected in the hologram.
   final Widget child;
+
+  /// Tint color of the hologram, scanlines, laser and glow; defaults to
+  /// cyan.
   final Color hologramColor;
+
+  /// Width of the hologram box; defaults to 250.
   final double width;
+
+  /// Height of the hologram box; defaults to 350.
   final double height;
 
   const SbInteractiveHologram({
