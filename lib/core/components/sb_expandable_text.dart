@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 
+/// Text that collapses to [maxLines] with an ellipsis and reveals a
+/// "Read More" link to show the full copy, switching to "Show Less" while
+/// expanded (both labels overridable via [expandText]/[collapseText]).
+///
+/// Overflow is measured with a [TextPainter] honouring the ambient text
+/// direction and scale, so text that fits renders bare with no link. The
+/// link is a 44 px-minimum touch target and is announced as a button with
+/// its expanded state. Passing new [text] collapses the widget again, and
+/// [onExpandedChanged] reports each toggle. A [maxLines] below 1 is treated
+/// as 1.
 class SbExpandableText extends StatefulWidget {
+  /// The full text to show; truncated while collapsed.
   final String text;
+
+  /// Number of lines shown while collapsed; values below 1 are treated as 1.
   final int maxLines;
+
+  /// Style of the body text; null uses the theme's body medium.
   final TextStyle? style;
+
+  /// Label of the link while collapsed; defaults to "Read More".
   final String expandText;
+
+  /// Label of the link while expanded; defaults to "Show Less".
   final String collapseText;
 
   /// Optional callback fired after the expanded state changes, e.g. to

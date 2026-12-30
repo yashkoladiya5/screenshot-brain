@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One tab of an [SbExpandingBottomBar]: an [icon], a [label] revealed when
+/// selected, and the [activeColor] used for the selection pill, icon and
+/// label.
 class SbExpandingBottomBarItem {
+  /// Icon shown in the tab.
   final IconData icon;
+
+  /// Tab title, shown beside the icon only while selected and used as the
+  /// screen-reader label.
   final String label;
+
+  /// Accent color of the tab when selected.
   final Color activeColor;
 
   const SbExpandingBottomBarItem({
@@ -13,10 +22,27 @@ class SbExpandingBottomBarItem {
   });
 }
 
+/// A bottom navigation bar whose selected tab expands: the chosen tab grows
+/// a translucent [SbExpandingBottomBarItem.activeColor] pill and reveals its
+/// label next to the icon, animated over 300 ms with an ease-out-quint
+/// curve (instantly under reduced motion).
+///
+/// Tapping a tab calls [onItemSelected] with its index; [currentIndex] is
+/// clamped into range and [backgroundColor] defaults to the theme's surface.
+/// Each tab is announced to screen readers as a selected/unselected button
+/// labelled with its title. Requires 2-5 items (asserted) and renders
+/// nothing while empty.
 class SbExpandingBottomBar extends StatelessWidget {
+  /// Index of the selected tab; clamped into the items range.
   final int currentIndex;
+
+  /// Called with the tapped tab's index.
   final ValueChanged<int> onItemSelected;
+
+  /// The tabs, 2-5 entries.
   final List<SbExpandingBottomBarItem> items;
+
+  /// Bar fill color; defaults to the theme's surface.
   final Color? backgroundColor;
 
   const SbExpandingBottomBar({

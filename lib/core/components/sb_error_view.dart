@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A full-screen error view: a circular error-tinted badge with [icon],
+/// a bold [title], [description] and a pill-shaped retry button with a
+/// refresh icon that invokes [onRetry].
+///
+/// The column scrolls if space is tight, and a blank [buttonText] falls back
+/// to "Try Again". The view is announced to screen readers as a live region
+/// "title. description" (or [semanticsLabel]).
 class SbErrorView extends StatelessWidget {
+  /// Bold headline; defaults to "Something went wrong".
   final String title;
+
+  /// Supporting explanation; defaults to a generic try-again message.
   final String description;
+
+  /// Label of the retry button; blank values fall back to "Try Again".
   final String buttonText;
+
+  /// Invoked when the retry button is tapped.
   final VoidCallback onRetry;
 
   /// Badge icon, overridable for warnings and offline states.
