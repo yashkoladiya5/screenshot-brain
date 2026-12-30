@@ -1,12 +1,35 @@
 import 'package:flutter/material.dart';
 
+/// A pill-shaped search field that expands from a 50 px circular button to
+/// [expandedWidth] over 300 ms with an ease-out-quart curve.
+///
+/// Tapping the magnifier expands and focuses the field; tapping again (or
+/// the close button shown once fully open) submits non-empty text through
+/// [onSubmitted], or closes and clears the field when empty. Losing focus
+/// while empty also collapses the search. [onChanged] reports edits and is
+/// called with an empty string on close. Under reduced motion the
+/// expand/collapse snaps instead of animating. Non-finite or sub-50
+/// [expandedWidth] values clamp to 50.
 class SbAnimatedExpandingSearch extends StatefulWidget {
+  /// Called with the entered text when the search is submitted.
   final ValueChanged<String>? onSubmitted;
+
+  /// Called with the current text on every edit, and with '' when closed.
   final ValueChanged<String>? onChanged;
+
+  /// Placeholder shown in the field; defaults to "Search...".
   final String hintText;
+
+  /// Fill color of the pill; defaults to light grey.
   final Color backgroundColor;
+
+  /// Color of the search, clear and hint elements; defaults to grey.
   final Color iconColor;
+
+  /// Color of the entered text; defaults to black87.
   final Color textColor;
+
+  /// Width the pill expands to; defaults to 300 and clamps to at least 50.
   final double expandedWidth;
 
   /// Autofocus and expand as soon as the widget is first laid out.

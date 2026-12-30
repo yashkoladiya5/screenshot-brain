@@ -1,11 +1,29 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+/// A single-line marquee: when [text] is wider than the available space it
+/// pauses for [pauseDuration], scrolls left to the end at [velocity] pixels
+/// per second, jumps back and repeats, with [blankSpace] between the text
+/// and its repeated copy.
+///
+/// Text that fits stays still. Changing [text], [velocity], [blankSpace] or
+/// [pauseDuration] restarts the measurement. Under reduced motion the text
+/// stops scrolling and clips with an ellipsis; a non-positive [velocity]
+/// falls back to 50 px/s. Text scale is capped at 1.2.
 class SbAnimatedMarquee extends StatefulWidget {
+  /// The text to scroll; shown once when it fits.
   final String text;
+
+  /// Text style of the scrolling label; null uses the inherited style.
   final TextStyle? style;
+
+  /// Scroll speed in logical pixels per second; defaults to 50.
   final double velocity;
+
+  /// Delay before each scroll pass; defaults to 1 second.
   final Duration pauseDuration;
+
+  /// Gap between the text and its repeated copy; defaults to 50.
   final double blankSpace;
 
   const SbAnimatedMarquee({

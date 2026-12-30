@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A collapsible section built on [ExpansionTile]: a tappable [title] row
+/// with an optional [leading] widget and [subtitle], revealing [child] when
+/// opened over the standard Material duration.
+///
+/// The tile is keyed to [initiallyExpanded] and [title] so a parent can
+/// reset sections by flipping the flag. Title and subtitle are each clamped
+/// to two lines with ellipsis and capped text scales (1.3 / 1.2). The
+/// expansion chevron uses the theme's primary when open and the
+/// on-surface-variant color when collapsed; the tile divider is hidden.
 class SbAccordion extends StatelessWidget {
+  /// The section headline shown in the always-visible row.
   final String title;
+
+  /// The content revealed when the section is expanded.
   final Widget child;
+
+  /// Whether the section starts expanded; defaults to false.
   final bool initiallyExpanded;
+
+  /// Optional widget shown before the title (e.g. an icon).
   final Widget? leading;
 
   /// Muted line under the title for context.
