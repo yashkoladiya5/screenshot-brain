@@ -1,10 +1,31 @@
 import 'package:flutter/material.dart';
 
+/// A circular avatar: an [imageUrl] (via [NetworkImage]) when given,
+/// otherwise up to two initials derived from [name] (first letters of the
+/// first two words, grapheme-safe; '?' when blank), falling back to a person
+/// icon when no name is set either.
+///
+/// [statusColor] paints a status dot at the lower-right edge, optionally
+/// described to screen readers by [statusSemanticLabel]. [onTap] makes the
+/// avatar an announced button; the label defaults to [name] or "Avatar".
+/// Colors default to the theme's primary container, and a non-finite
+/// [size] renders as zero.
 class SbCircularAvatar extends StatelessWidget {
+  /// URL of the avatar image; takes precedence over [name] when set.
   final String? imageUrl;
+
+  /// Name used to derive the initials fallback.
   final String? name;
+
+  /// Diameter of the avatar; defaults to 40.
   final double size;
+
+  /// Background color of the initials fallback; defaults to the theme's
+  /// primary container.
   final Color? backgroundColor;
+
+  /// Color of the initials and placeholder icon; defaults to
+  /// on-primary-container.
   final Color? foregroundColor;
 
   /// Optional status dot colour drawn at the lower-right edge.

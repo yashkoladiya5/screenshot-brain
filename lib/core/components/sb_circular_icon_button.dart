@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 
+/// A circular icon button: [icon] centered in a [size]-diameter circle with
+/// an optional soft shadow ([hasShadow]), invoking [onPressed] on tap.
+///
+/// Colors default to the theme's surface and on-surface; [enabled] false
+/// dims the button to 40% and ignores taps. [tooltip] (defaulting to
+/// [semanticLabel]) shows on hover/long-press, and [semanticLabel] names the
+/// otherwise-silent button for screen readers. A non-finite [size] renders
+/// as an empty circle.
 class SbCircularIconButton extends StatelessWidget {
+  /// The icon painted in the center, sized to half the diameter.
   final IconData icon;
+
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Circle fill color; defaults to the theme's surface.
   final Color? backgroundColor;
+
+  /// Icon color; defaults to the theme's on-surface.
   final Color? iconColor;
+
+  /// Diameter of the circle; defaults to 48.
   final double size;
+
+  /// Whether to draw the soft drop shadow; defaults to true.
   final bool hasShadow;
 
   /// Screen-reader label for the icon-only button. Icons carry no text, so

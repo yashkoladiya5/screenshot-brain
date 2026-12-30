@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One segment of an [SbCircularChart]: a [value] proportional to its arc,
+/// painted in [color] with an optional [label] for the screen-reader
+/// summary.
 class SbCircularChartData {
+  /// Relative size of the segment; non-finite or non-positive values are
+  /// treated as zero.
   final double value;
+
+  /// Fill color of the segment's arc.
   final Color color;
+
+  /// Name used in the chart's screen-reader summary; defaults to
+  /// "Segment".
   final String? label;
 
   const SbCircularChartData({
@@ -13,13 +23,36 @@ class SbCircularChartData {
   });
 }
 
+/// A segmented ring chart whose arcs sweep in from the top over
+/// [animationDuration] with an ease-out curve, replaying whenever [data]
+/// changes, with [centerChild] (e.g. a total) in the middle.
+///
+/// Segments are separated by [gap] degrees (clamped to 0-45) and drawn in
+/// [data] order. Under reduced motion the finished chart is drawn
+/// immediately. [strokeWidth] is clamped to half the [size]; non-positive
+/// values render as zero. Screen readers hear "Chart. label NN%, ..." with
+/// percentages of the positive-value total.
 class SbCircularChart extends StatefulWidget {
+  /// The segments, drawn in order from the top.
   final List<SbCircularChartData> data;
+
+  /// Diameter of the chart; defaults to 200.
   final double size;
+
+  /// Thickness of the ring; defaults to 24 and is clamped to half the
+  /// diameter.
   final double strokeWidth;
+
+  /// Widget drawn in the centre of the ring.
   final Widget? centerChild;
+
+  /// Length of the sweep-in animation; defaults to 1000 ms. Non-positive
+  /// values are bumped to 1 ms because the controller asserts.
   final Duration animationDuration;
-  final double gap; // Gap between segments in degrees
+
+  /// Gap between segments in degrees; defaults to 4 and is clamped to
+  /// 0-45.
+  final double gap;
 
   const SbCircularChart({
     super.key,
