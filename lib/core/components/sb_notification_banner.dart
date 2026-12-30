@@ -2,12 +2,43 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../theme/theme_extensions.dart';
 
-enum SbNotificationType { info, success, warning, error }
+/// Semantic tone of an [SbNotificationBanner]: which container color and
+/// status icon it uses.
+enum SbNotificationType {
+  /// Informational tone using the primary container.
+  info,
 
+  /// Success tone using the app's success container.
+  success,
+
+  /// Warning tone using the app's warning container.
+  warning,
+
+  /// Error tone using the error container.
+  error,
+}
+
+/// A notification banner: a tinted, rounded pill with a status [icon],
+/// [message], optional bold [title], optional [action] widget and an
+/// optional close button, colored by [type].
+///
+/// The ink is picked for contrast — dark containers get white, light
+/// containers keep the scheme's on-surface tone — and the default icon
+/// follows the tone unless one is given. The banner is announced to screen
+/// readers as a live region "title. message" (or just the message), with
+/// the visible text excluded. [onClose] null hides the dismiss button.
 class SbNotificationBanner extends StatelessWidget {
+  /// The banner body copy.
   final String message;
+
+  /// Tone controlling colors and the default icon; defaults to
+  /// [SbNotificationType.info].
   final SbNotificationType type;
+
+  /// Invoked by the dismiss button; null hides the button.
   final VoidCallback? onClose;
+
+  /// Overrides the default status icon for [type].
   final IconData? icon;
 
   /// Stronger heading above the message.

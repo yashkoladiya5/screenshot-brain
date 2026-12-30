@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A pull-to-refresh wrapper: dragging the scrollable [child] down reveals
+/// an organic [liquidColor] wave pool whose height tracks the pull (halved
+/// on both clamping and bouncing physics) with a rotating spinner fading in
+/// as it fills; releasing past 80% of [height] extends the pool to full and
+/// runs [onRefresh], snapping back elastically afterwards — even when the
+/// future throws (the error is logged, not rethrown).
+///
+/// The pool sits on a [backgroundColor] panel (default the theme's surface)
+/// and the wave wobbles on a loop whose period is 1500 ms divided by
+/// [animSpeedFactor] (non-positive or non-finite falls back to 1.0). Under
+/// reduced motion the ambient wobble freezes while the gesture still works.
+/// A non-finite or non-positive [height] renders as zero.
 class SbOrganicRefreshIndicator extends StatefulWidget {
+  /// The scrollable content that gets pulled.
   final Widget child;
+
+  /// The refresh task; runs once the pull passes the threshold.
   final Future<void> Function() onRefresh;
+
+  /// Color of the liquid pool; defaults to blue.
   final Color liquidColor;
 
   /// Theme-resolved when null.

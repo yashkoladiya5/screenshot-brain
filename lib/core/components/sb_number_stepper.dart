@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A quantity stepper: a pill with minus/plus buttons around the current
+/// [value], emitting [value ± step] through [onChanged] on each tap.
+///
+/// A reversed [min]/[max] range is normalized (swapped) and [value] is
+/// clamped into it, so a corrupt range can never render dead buttons or an
+/// unrenderable value; [step] below 1 is treated as 1. Each button is
+/// disabled at the bound (or when [enabled] is false, which also dims the
+/// value). The group is announced to screen readers with [semanticLabel]
+/// (default "Quantity") and the value as its semantic value; buttons read
+/// "Decrease"/"Increase".
 class SbNumberStepper extends StatelessWidget {
+  /// Current quantity, clamped into the min..max window for display.
   final int value;
+
+  /// Called with the new clamped quantity on each tap.
   final ValueChanged<int> onChanged;
+
+  /// Lower bound of the range; defaults to 0.
   final int min;
+
+  /// Upper bound of the range; defaults to 100.
   final int max;
 
   /// Amount added or removed per tap; clamped into the min..max window.
