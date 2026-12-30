@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A morphing FAB menu: tapping the main button morphs its corner radius
+/// from circle to a rounded square while rotating [primaryIcon] 45 degrees
+/// (turning a plus into an X) over 400 ms, and [menuIcons] rise out above
+/// it as 56 px circles of [menuColor] in a staggered ease-out-back cascade.
+///
+/// Tapping a menu item closes the menu and invokes the matching
+/// [onMenuPressed] callback; closed items ignore pointers and stay out of
+/// the semantics tree. Each item is announced with its [menuLabels] entry
+/// (default "Action N"), and the toggle reads "Open menu"/"Close menu" with
+/// its expanded state. Under reduced motion the morph jumps between states.
+/// [menuIcons] and [onMenuPressed] must have equal length (asserted).
 class SbMorphingFabMenu extends StatefulWidget {
+  /// Menu action icons, closest to the FAB first; must match
+  /// [onMenuPressed] one-to-one.
   final List<IconData> menuIcons;
+
+  /// Callbacks invoked when a menu item is tapped, one per icon.
   final List<VoidCallback> onMenuPressed;
+
+  /// Icon of the main toggle button; defaults to a plus.
   final IconData primaryIcon;
+
+  /// Fill color of the main button; defaults to deep purple.
   final Color primaryColor;
+
+  /// Fill color of the menu items; defaults to dark purple.
   final Color menuColor;
 
   /// Optional accessibility labels, one per menu icon.

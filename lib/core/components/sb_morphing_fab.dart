@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A morphing action FAB: tapping it grows the circular button into a tall
+/// pill over 400 ms while [openIcon] rotates 180 degrees and cross-fades
+/// into [closeIcon], the pill lerps from [primaryColor] to
+/// [secondaryColor], and [children] rise out of it in a staggered
+/// ease-out-back cascade, scaling and fading in.
+///
+/// The box reserves the full expanded height so nothing shifts layout while
+/// open; closed children ignore pointers and stay out of the semantics
+/// tree. Under reduced motion the morph jumps straight between states. A
+/// non-finite or non-positive [fabSize] falls back to 56. The toggle is
+/// announced as "Open actions"/"Close actions" with its expanded state.
 class SbMorphingFab extends StatefulWidget {
+  /// Icon shown while closed; rotates and fades out as it opens.
   final Widget openIcon;
+
+  /// Icon shown while open; fades in as it opens.
   final Widget closeIcon;
+
+  /// Action widgets that rise out of the pill when open.
   final List<Widget> children;
+
+  /// Fill color while closed; lerps to [secondaryColor] as it opens.
   final Color primaryColor;
+
+  /// Fill color while open.
   final Color secondaryColor;
+
+  /// Diameter of the collapsed button; defaults to 56.
   final double fabSize;
 
   const SbMorphingFab({

@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A morphing card deck: tapping the deck fans [cards] out into an
+/// over-shoulder arc over 600 ms with an ease-out-back curve — each card
+/// translating along its fan angle, rotating to match and lifting its drop
+/// shadow — and stacking them back on a second tap.
+///
+/// Collapsed, the cards stack with a 2% scale step per level so the pile
+/// reads as depth; spread, they fan across a 90-degree span of
+/// [spreadRadius] with the edge cards dropping slightly lower. Under reduced
+/// motion the deck jumps straight between states. The whole deck is
+/// announced to screen readers as an expandable button "Card deck, N cards".
+/// An empty list renders nothing, and non-finite or non-positive dimensions
+/// collapse to zero.
 class SbMorphingCardDeck extends StatefulWidget {
+  /// The cards, stacked back to front in list order; must not be empty.
   final List<Widget> cards;
+
+  /// Width of each card; defaults to 250.
   final double cardWidth;
+
+  /// Height of each card; defaults to 350.
   final double cardHeight;
+
+  /// Radius of the fanned-out arc; defaults to 100.
   final double spreadRadius;
 
   const SbMorphingCardDeck({
