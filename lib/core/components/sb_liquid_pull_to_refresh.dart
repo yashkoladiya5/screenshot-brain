@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A pull-to-refresh wrapper: pulling the scrollable [child] down from the
+/// top reveals a liquid pool (clipped with a bezier drop) whose refresh icon
+/// grows and rotates with the pull; releasing past 80 px animates the pool
+/// to its resting depth and runs [onRefresh] with a spinner, resetting
+/// afterwards — even when the future throws.
+///
+/// The pool color defaults to the theme's primary container and the
+/// indicator color to its primary. The pull distance is capped at 120 px and
+/// the child translates down with it, tracked from scroll notifications so
+/// both clamping and bouncing physics work. The pool is announced to screen
+/// readers as a live region "Pull down to refresh" / "Refreshing".
 class SbLiquidPullToRefresh extends StatefulWidget {
+  /// The scrollable content that gets pulled.
   final Widget child;
+
+  /// The refresh task; runs once the pull passes the 80 px threshold.
   final Future<void> Function() onRefresh;
+
+  /// Color of the liquid pool; defaults to the theme's primary container.
   final Color? liquidColor;
+
+  /// Color of the refresh icon and spinner; defaults to the theme's
+  /// primary.
   final Color? indicatorColor;
 
   const SbLiquidPullToRefresh({

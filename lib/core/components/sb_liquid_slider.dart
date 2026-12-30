@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A liquid slider: dragging horizontally sets [value] (0.0-1.0, asserted
+/// and clamped at build) and reports it through [onChanged], while the
+/// liquid fill wobbles organically on a 1.5 s loop and the thumb stretches
+/// with drag speed, bouncing back over 300 ms on release.
+///
+/// Drag velocity is clamped to ±5 px/ms and drives the stretch; a
+/// zero-width slider ignores input instead of emitting NaN. Under reduced
+/// motion the idle wobble freezes while dragging still works. Screen readers
+/// hear a slider with the rounded percentage, adjustable in 10% steps.
+/// Non-finite or non-positive geometry renders as zero.
 class SbLiquidSlider extends StatefulWidget {
+  /// Current fill fraction from 0.0 to 1.0.
   final double value;
+
+  /// Called with the new value while dragging and on semantic nudges.
   final ValueChanged<double> onChanged;
+
+  /// Color of the liquid fill; defaults to deep purple.
   final Color liquidColor;
+
+  /// Fill of the empty track; defaults to light grey.
   final Color backgroundColor;
+
+  /// Width of the track; defaults to filling the parent.
   final double width;
+
+  /// Height of the track; defaults to 80 and sets the corner radius.
   final double height;
 
   const SbLiquidSlider({

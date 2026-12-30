@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
 
+/// A liquid swipe pager: [pages] stack over matching [colors] backdrops,
+/// and dragging peels the top page away with a liquid clip — a cubic wave
+/// anchored at the vertical centre whose depth and spread grow with the
+/// drag — revealing the next or previous page underneath.
+///
+/// Releasing past 30% of the width or at 500 px/s flings the page off with
+/// an ease-out curve over 600 ms; shorter drags spring back elastically.
+/// With [enableLoop] the first and last pages wrap around; without it, edge
+/// drags clamp. Under reduced motion pages swap instantly with the same
+/// settled state. [pages] and [colors] must be equal-length and non-empty
+/// (asserted).
 class SbLiquidSwipe extends StatefulWidget {
+  /// The pages, stacked front to back.
   final List<Widget> pages;
+
+  /// Backdrop color behind each page; must match [pages] one-to-one.
   final List<Color> colors;
+
+  /// Whether the pager wraps from last to first page; defaults to false.
   final bool enableLoop;
 
   const SbLiquidSwipe({
