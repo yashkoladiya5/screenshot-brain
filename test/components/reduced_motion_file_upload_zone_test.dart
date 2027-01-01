@@ -14,6 +14,8 @@ Widget _host(Widget child, {required bool disableAnimations}) {
   );
 }
 
+/// Widget tests for the file upload zone: static upload state with reduced
+/// motion, pulsing when motion is on and picker tap.
 void main() {
   testWidgets('SbFileUploadZone holds still while uploading with motion off', (
     tester,

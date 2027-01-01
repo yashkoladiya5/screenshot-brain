@@ -12,6 +12,7 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget test confirming the flip card flips instantly with reduced motion.
 void main() {
   testWidgets('SbFlipCard flips instantly with motion off', (tester) async {
     await tester.pumpWidget(

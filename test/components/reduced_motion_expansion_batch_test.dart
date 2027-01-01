@@ -16,6 +16,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Reduced-motion tests for collapsible panel, foldable list/menu, morphing FAB
+/// and elastic radial menu snapping open.
 void main() {
   testWidgets('SbCollapsiblePanel snaps open with motion off', (tester) async {
     await tester.pumpWidget(
