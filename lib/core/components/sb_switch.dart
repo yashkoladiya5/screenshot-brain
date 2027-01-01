@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A themed switch: a Material (or platform-adaptive) toggle with a
+/// primary [activeColor] track, on-primary thumb, outline thumb and
+/// surface-container track when off, and a compact tap target.
+///
+/// With a [label], the switch becomes a full-width settings row wrapped in
+/// an InkWell — tapping anywhere toggles it — showing the label and an
+/// optional [subtitle] beside it; the label dims to 50% when [onChanged] is
+/// null (disabled). The row is announced as a single toggled/untoggled
+/// control labelled "label. subtitle" (or [semanticLabel], which also works
+/// for a bare switch). Without a label and without [semanticLabel], the bare
+/// switch is returned as-is. [adaptive] selects the Cupertino-style switch
+/// on iOS/macOS.
 class SbSwitch extends StatelessWidget {
+  /// Whether the switch is on.
   final bool value;
+
+  /// Called with the inverted state on toggle; null disables the control.
   final ValueChanged<bool>? onChanged;
+
+  /// Optional text shown beside the switch; makes the whole row tappable.
   final String? label;
+
+  /// Color of the track when on; defaults to the theme's primary.
   final Color? activeColor;
 
   /// Optional trailing description under the label, for settings rows.

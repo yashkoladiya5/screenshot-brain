@@ -1,11 +1,35 @@
 import 'package:flutter/material.dart';
 
+/// A custom pill switch: a rounded track that fills with [activeColor]
+/// when on and slides a white, shadowed thumb across over 250 ms with an
+/// ease-in-out curve (instant under reduced motion), padding the hit area
+/// vertically to reach a comfortable touch target.
+///
+/// Tapping calls [onChanged] with the inverted [value] — the host owns the
+/// state. [enabled] false dims the control to 50% and drops the tap action
+/// (semantics included). Non-finite or non-positive [width] falls back to 50;
+/// a non-finite or sub-16 [height] falls back to 28 and the thumb is
+/// (height - 8) px clamped to 4..height, so the geometry can never invert.
+/// Colors default to the theme's primary and surface container. Announced
+/// as a toggled/untoggled button labelled [semanticLabel] (default
+/// "Toggle").
 class SbSwitchAlt extends StatelessWidget {
+  /// The current on/off state, owned by the host.
   final bool value;
+
+  /// Called with the new state when the switch is tapped.
   final ValueChanged<bool> onChanged;
+
+  /// Color of the track when on; defaults to the theme's primary.
   final Color? activeColor;
+
+  /// Color of the track when off; defaults to the surface container.
   final Color? inactiveColor;
+
+  /// Width of the track; defaults to 50.
   final double width;
+
+  /// Height of the track; defaults to 28 and floors at 16.
   final double height;
 
   /// Accessibility label; defaults to `Toggle`.

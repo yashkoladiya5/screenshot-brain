@@ -2,12 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import '../design/tokens.dart';
 
+/// A swipe-left-to-delete row: dragging [child] left reveals a
+/// [backgroundColor] background with [backgroundIcon] anchored right — half
+/// opacity until the delete threshold is crossed, when it pops to full color
+/// and scales up to 1.2 — and releasing past [deleteThreshold] of the screen
+/// width (or flicking faster than 800 px/s) slides the row off-screen over
+/// 300 ms before calling [onDelete].
+///
+/// The row only moves left (rightward drags clamp to zero). Shorter drags
+/// spring back elastically; under reduced motion the delete fires
+/// immediately and snaps reset instantly. A non-finite [deleteThreshold]
+/// falls back to 0.4 and valid values clamp to 0.05-1.0; a zero-width
+/// viewport disables the gesture math. Announced with the hint "Swipe left
+/// to delete" and a custom "Delete" semantic action.
 class SbSwipeableDeleteItem extends StatefulWidget {
+  /// The row's foreground content.
   final Widget child;
+
+  /// Called when the item is deleted (after the slide-out).
   final VoidCallback onDelete;
+
+  /// Icon shown on the revealed background; defaults to a white 30 px
+  /// delete icon.
   final Widget backgroundIcon;
+
+  /// Color of the revealed background; defaults to red accent.
   final Color backgroundColor;
-  final double deleteThreshold; // How far to swipe before triggering delete
+
+  /// Fraction of the screen width the swipe must pass to delete; defaults
+  /// to 0.4 and clamps to 0.05-1.0.
+  final double deleteThreshold;
 
   const SbSwipeableDeleteItem({
     super.key,
