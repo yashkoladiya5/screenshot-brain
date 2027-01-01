@@ -3,6 +3,9 @@ import 'package:screenshot_brain/services/expense_extraction_service.dart';
 import 'package:screenshot_brain/shared/models/expense_model.dart';
 import 'package:screenshot_brain/core/utils/string_validators.dart';
 
+/// Tests for [ExpenseExtractionService]: amount, date and merchant extraction
+/// from OCR text, including separators, month names, ambiguity rules and
+/// noise skipping.
 void main() {
   group('extractAmount', () {
     test('parses currency-prefixed amounts across symbols', () {

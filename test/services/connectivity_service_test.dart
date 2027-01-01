@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/services/connectivity_service.dart';
 
+/// Tests for the connectivity service: OCR gating by metered/wifi-only state,
+/// offline handling and connection presentation labels/icons/severity.
 void main() {
   group('OCR gating', () {
     test('wifi-only defers only when definitely metered', () {

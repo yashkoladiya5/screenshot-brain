@@ -23,6 +23,9 @@ ExpenseItem _expense({
   );
 }
 
+/// Tests for expense CSV export: headers, normalized rows and date
+/// fallbacks, quoting/escaping, BOM, file naming and formula-injection/CSV
+/// safety.
 void main() {
   group('buildExpenseCsv', () {
     test('writes the header even with no expenses', () {
