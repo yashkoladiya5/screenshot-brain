@@ -23,6 +23,9 @@ Widget _host() => MaterialApp(
   ),
 );
 
+/// Tests for [BuildContextExtensions]: theme/size/breakpoint getters and the
+/// snackbar helpers, including error styling, retry actions and the
+/// replace-instead-of-queue behavior.
 void main() {
   group('snack helpers', () {
     testWidgets('showSnack renders the message', (tester) async {

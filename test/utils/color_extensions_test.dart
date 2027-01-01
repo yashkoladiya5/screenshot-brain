@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/color_extensions.dart';
 
+/// Tests for the [ColorExtensions] helpers: hex formatting, transparency and
+/// clamped opacity, lighten/darken luminance direction, contrast and
+/// readable ink, compositing, mixing, state lifts, soft fills and status
+/// pairs.
 void main() {
   const cyan = Color(0xFF00E5FF);
 

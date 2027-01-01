@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/theme/app_colors.dart';
 import 'package:screenshot_brain/core/utils/color_utils.dart';
 
+/// Tests for [ColorUtils] and the brightness-aware [AppColors] status tones:
+/// hex parsing (3/6/8-digit, whitespace, case), serialization, HSL lighten/
+/// darken, WCAG luminance and contrast helpers, readable ink selection,
+/// blending, mixing and tinting — including out-of-range and NaN inputs.
 void main() {
   group('AppColors brightness-aware status tones', () {
     test('light mode uses the darkened AA status hues', () {
