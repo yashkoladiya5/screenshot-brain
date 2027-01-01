@@ -1,11 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One event of an [SbTimelineView]: a [title], a [time] shown in the left
+/// gutter, an optional [description], and an optional [icon] and accent
+/// [color] for its node.
 class SbTimelineEvent {
+  /// Event headline shown in bold.
   final String title;
+
+  /// Time label shown right-aligned in the left gutter.
   final String time;
+
+  /// Optional supporting copy under the title.
   final String? description;
+
+  /// Optional icon shown inside the node; a small dot is drawn when null.
   final IconData? icon;
+
+  /// Accent color of the node, its fill and border; defaults to
+  /// [SbTimelineView.defaultColor].
   final Color? color;
 
   const SbTimelineEvent({
@@ -17,9 +30,25 @@ class SbTimelineEvent {
   });
 }
 
+/// A time-gutter timeline: [events] stack vertically with each time in a 60
+/// px left gutter (bold, right-aligned, muted), a 32 px node in the centre
+/// — [SbTimelineEvent.icon] or an 8 px dot, filled with 15% of the event
+/// color and a 2 px border — and a thin connector line between events.
+///
+/// The content column shows the bold title and optional description. With
+/// [isAnimated] true each row plays a staggered 400 ms + index x 150 ms
+/// ease-out-quart entrance, sliding in 50 px from the right while fading;
+/// false renders rows statically. The list shrink-wraps and never scrolls.
+/// Event colors default to [defaultColor] or the theme's primary.
 class SbTimelineView extends StatelessWidget {
+  /// The events, top to bottom.
   final List<SbTimelineEvent> events;
+
+  /// Fallback accent for events without a color; defaults to the theme's
+  /// primary.
   final Color? defaultColor;
+
+  /// Whether the staggered entrance animation plays; defaults to true.
   final bool isAnimated;
 
   const SbTimelineView({

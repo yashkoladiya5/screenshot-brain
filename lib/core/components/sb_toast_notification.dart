@@ -2,13 +2,50 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import 'dart:async';
 
-enum SbToastType { success, error, warning, info }
+/// Semantic tone of an [SbToastNotification]: which background color and
+/// status icon it uses.
+enum SbToastType {
+  /// Success tone with a dark green background and check icon.
+  success,
 
+  /// Error tone with the theme's error color and alert icon.
+  error,
+
+  /// Warning tone with a dark orange background and warning icon.
+  warning,
+
+  /// Informational tone with the theme's primary color.
+  info,
+}
+
+/// A toast notification that slides down from the top: [title] and optional
+/// [message] sit beside a tone [icon] on a [type]-colored rounded panel with
+/// a soft glow shadow.
+///
+/// On mount the toast bounces in over 400 ms (ease-out-back; instant under
+/// reduced motion), then after [duration] it slides away and calls
+/// [onDismissed] once — the close button can dismiss early, and a guard
+/// ensures the callback fires only once when the timer and the button race.
+/// The toast announces "title. message" as a live region (visual text
+/// excluded) and the close button is labelled "Dismiss notification". Use
+/// [show] to insert a ready-made toast at the top of the nearest overlay;
+/// without an overlay ancestor the call is silently skipped.
 class SbToastNotification extends StatefulWidget {
+  /// Bold headline of the toast.
   final String title;
+
+  /// Optional supporting message under the title.
   final String? message;
+
+  /// Tone controlling background and icon; defaults to
+  /// [SbToastType.info].
   final SbToastType type;
+
+  /// How long the toast stays visible before auto-dismissing; defaults to
+  /// 3 seconds.
   final Duration duration;
+
+  /// Called once, after the exit animation finishes or an early close.
   final VoidCallback? onDismissed;
 
   const SbToastNotification({
