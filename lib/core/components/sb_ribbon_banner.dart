@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 
+/// A corner ribbon overlay: [text] (uppercased, bold, letterspaced) on a
+/// diagonal 45-degree [color] band across the top-right corner of [child],
+/// clipped to the widget bounds so the ribbon ends cleanly.
+///
+/// [textColor] defaults to white and the ribbon spans 40 px of horizontal
+/// padding past the corner. The ribbon is announced to screen readers with
+/// [semanticLabel] (default the visible text) in addition to the child's own
+/// content.
 class SbRibbonBanner extends StatelessWidget {
+  /// The content the ribbon is draped over.
   final Widget child;
+
+  /// Ribbon label, rendered uppercased.
   final String text;
+
+  /// Fill color of the ribbon band; defaults to red.
   final Color color;
+
+  /// Color of the ribbon text; defaults to white.
   final Color textColor;
 
   /// Accessibility label; defaults to the ribbon text.

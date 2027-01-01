@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A read-only star rating display: [rating] (fractional, 0 to
+/// [maxRating]) rendered as solid, half and empty stars (amber 500 for
+/// filled, muted outline for empty), followed by the rating to one decimal
+/// place and an optional "(N)" review count.
+///
+/// [rating] is clamped and non-finite values render as 0; [maxRating] is
+/// floored at 1 and a negative [iconSize] renders as zero. A non-positive
+/// [reviewsCount] is treated as absent. Announced to screen readers as
+/// "X out of Y stars, N reviews" (or [semanticLabel]), with the visuals
+/// excluded so the value is not read twice.
 class SbRatingDisplay extends StatelessWidget {
+  /// The numeric rating; fractional values round to the nearest half star.
   final double rating;
+
+  /// Total number of stars; defaults to 5 and is floored at 1.
   final int maxRating;
+
+  /// Size of each star; defaults to 16.
   final double iconSize;
+
+  /// Optional number of reviews shown as "(N)"; non-positive values are
+  /// hidden.
   final int? reviewsCount;
 
   /// Optional accessibility label; defaults to the numeric rating.
