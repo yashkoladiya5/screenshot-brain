@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import 'sb_card.dart';
 
+/// A dashboard stat tile: a tinted icon chip, a prominent [value], a
+/// [label], an optional [caption] and an optional [trendPercent] arrow.
+///
+/// The trend is ignored when non-finite, uses the tertiary tone when up and
+/// the error tone when down, and announces a single combined semantics label
+/// with the tap action exposed when [onTap] is set. [compact] shrinks the
+/// icon, padding and type for dense 3-4 across rows.
 class SbStatCard extends StatelessWidget {
   final IconData icon;
   final String label;

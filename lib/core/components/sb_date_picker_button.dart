@@ -5,6 +5,14 @@ import '../design/tokens.dart';
 /// Fixed label locale so month names do not switch with the device locale.
 const String _dateLabelLocale = 'en_US';
 
+/// A tappable date field: shows the selected date (or [placeholder]) and
+/// opens a Material date picker on tap.
+///
+/// The picker window defaults to ±5 years around now; a reversed
+/// [firstDate]/[lastDate] pair is swapped and an out-of-window selection is
+/// clamped to the window, so the picker never asserts. When [onClear] is
+/// given, a selected date also shows a clear affordance. [enabled] false
+/// dims the button without changing layout.
 class SbDatePickerButton extends StatelessWidget {
   final DateTime? selectedDate;
   final ValueChanged<DateTime> onDateSelected;
