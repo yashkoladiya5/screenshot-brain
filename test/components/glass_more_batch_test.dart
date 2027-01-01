@@ -20,6 +20,7 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for tooltip, weather widget and glass sheet/card panels.
 void main() {
   testWidgets('SbTooltip shows its message on long press', (tester) async {
     final semantics = tester.ensureSemantics();

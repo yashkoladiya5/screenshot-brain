@@ -12,6 +12,7 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
+/// Widget tests for glass container, gradient text and glow text rendering.
 void main() {
   testWidgets('SbGlassContainer renders its child', (tester) async {
     await tester.pumpWidget(

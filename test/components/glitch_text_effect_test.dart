@@ -13,6 +13,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the glitch text effect: static mode, burst timers, reduced
+/// motion and re-enabling.
 void main() {
   testWidgets('static mode renders the text with no active glitch timers',
       (tester) async {
