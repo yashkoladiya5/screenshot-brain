@@ -9,6 +9,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for banners and tiles: alert banner types/accessibility,
+/// notification banner callbacks, list tile taps and ribbon overlay.
 void main() {
   testWidgets('SbAlertBanner shows its message and closes', (tester) async {
     var closed = 0;

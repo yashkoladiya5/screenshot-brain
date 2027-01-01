@@ -18,6 +18,8 @@ const _data = [
   SbBarChart3DData(label: 'Feb', value: 80),
 ];
 
+/// Widget tests for the 3D bar chart: value labels, semantics, empty data,
+/// over-max clamping and reduced-motion snapping.
 void main() {
   testWidgets('renders value labels and the semantic summary', (tester) async {
     final handle = tester.ensureSemantics();

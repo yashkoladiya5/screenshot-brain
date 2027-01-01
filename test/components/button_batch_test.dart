@@ -23,6 +23,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for button widgets: accordion state, 3d button press,
+/// animated border, bouncing button and bouncy checkbox.
 void main() {
   testWidgets('SbAccordion expands on tap and reports state', (tester) async {
     final states = <bool>[];
