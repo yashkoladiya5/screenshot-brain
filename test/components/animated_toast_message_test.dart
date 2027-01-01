@@ -6,6 +6,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for the animated toast message: auto-dismiss, tap dismiss,
+/// live-region announcement and negative hold clamping.
 void main() {
   testWidgets('SbAnimatedToastMessage dismisses itself after the hold', (
     tester,

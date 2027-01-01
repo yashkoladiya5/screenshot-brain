@@ -16,6 +16,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for background and chart widgets: breathing/wave backgrounds,
+/// marquee, bubble chart and carousel with reduced motion.
 void main() {
   testWidgets('SbBreathingBackground renders its child with motion off', (
     tester,

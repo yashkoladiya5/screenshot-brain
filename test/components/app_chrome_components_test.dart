@@ -15,6 +15,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for app chrome components: empty-state image, glass app bar,
+/// frosted tab bar and horizontal stepper edge cases.
 void main() {
   testWidgets('SbEmptyStateImage shows title, description and action', (
     tester,
