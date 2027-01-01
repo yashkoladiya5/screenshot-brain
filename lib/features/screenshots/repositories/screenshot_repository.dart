@@ -50,6 +50,12 @@ int compareUnprocessedOrder(ScreenshotModel a, ScreenshotModel b) {
   return byDate != 0 ? byDate : a.id.compareTo(b.id);
 }
 
+/// Isar-backed store for screenshot rows.
+///
+/// Reads are explicitly ordered newest-first (with `id` tie-breaks), writes
+/// go through `writeTxn`, single and bulk deletes also remove the expense
+/// rows derived from each screenshot, and the orphan sweep removes rows whose
+/// files have left the gallery together with their dependent expenses.
 class ScreenshotRepository {
   final Isar db = DatabaseService.db;
 

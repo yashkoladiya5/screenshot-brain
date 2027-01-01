@@ -124,7 +124,9 @@ bool isAutoScanDue({
   return elapsed >= Duration(hours: intervalHours);
 }
 
-/// Outcome counters of one [ScanScreenshotsNotifier.scan] pass.
+/// Outcome counters of one [ScanScreenshotsNotifier.scan] pass: database
+/// readiness, files discovered, rows persisted, prior failures reprocessed,
+/// duplicates skipped, failures and OCR jobs deferred by the Wi-Fi policy.
 @immutable
 class ScanOutcome {
   const ScanOutcome({

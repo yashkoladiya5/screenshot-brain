@@ -1,6 +1,12 @@
 import '../../../core/utils/date_extensions.dart';
 import '../../../core/utils/file_extensions.dart';
 
+/// View model for one screenshot row rendered by the list/detail screens.
+///
+/// Carries the stored fields plus display helpers (category fallback, OCR
+/// text detection, relative date label, search haystack) and a `copyWith`
+/// with explicit `clear*` flags for nulling nullable fields. Equality covers
+/// every stored field so Riverpod rebuilds when OCR enriches a row.
 class ScreenshotItem {
   final int id;
   final String filePath;
