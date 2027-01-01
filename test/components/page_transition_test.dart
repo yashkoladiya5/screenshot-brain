@@ -4,6 +4,8 @@ import 'package:screenshot_brain/core/components/sb_page_transition.dart';
 
 Widget _destination() => const Scaffold(body: Text('DESTINATION'));
 
+/// Widget tests for page transitions: fade push/pop, reduced-motion instant
+/// landing and every transition type.
 void main() {
   testWidgets('SbPageTransition pushes and pops a fade route', (tester) async {
     final navKey = GlobalKey<NavigatorState>();

@@ -13,6 +13,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for parallax components: scroll list items/missing titles,
+/// static reduced-motion image, cards paging and empty list.
 void main() {
   testWidgets('SbParallaxScrollList renders items and tolerates missing titles',
       (tester) async {

@@ -23,6 +23,8 @@ int _transformCount(WidgetTester tester) => find
     .evaluate()
     .length;
 
+/// Widget tests for particle explosion: tap animation, reduced-motion tap,
+/// empty palette and zero count.
 void main() {
   testWidgets('tap fires onTap and animates particles', (tester) async {
     var taps = 0;
