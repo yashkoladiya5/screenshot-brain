@@ -18,6 +18,7 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for scratch lottery, slide action button and ticket view.
 void main() {
   testWidgets('SbScratchLottery renders prize and tolerates scrubbing', (
     tester,

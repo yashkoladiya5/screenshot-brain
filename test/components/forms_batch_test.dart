@@ -20,6 +20,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for form widgets: step indicator, swipe-to-delete list item,
+/// tab badge, text area errors and horizontal timeline.
 void main() {
   testWidgets('SbStepIndicator renders steps and reports taps', (tester) async {
     final semantics = tester.ensureSemantics();

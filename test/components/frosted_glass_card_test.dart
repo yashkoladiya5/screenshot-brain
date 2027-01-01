@@ -18,6 +18,8 @@ Finder _blur(WidgetTester tester) => find.descendant(
   matching: find.byType(BackdropFilter),
 );
 
+/// Widget tests for the frosted glass card: backdrop blur defaults, zero blur,
+/// reduced-motion tint, accessibility flag, opacity clamping and geometry.
 void main() {
   testWidgets('uses a backdrop blur by default', (tester) async {
     await tester.pumpWidget(
