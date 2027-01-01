@@ -13,6 +13,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for swipeable deck widgets: liquid swipe cards,
+/// reduced-motion instant swap and empty-deck tolerance.
 void main() {
   testWidgets('SbLiquidSwipeCards advances through cards on swipe', (
     tester,

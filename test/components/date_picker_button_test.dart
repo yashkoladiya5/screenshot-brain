@@ -6,6 +6,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for the date picker button: placeholder/formatting, clear,
+/// disabled state, swapped window and semantic label.
 void main() {
   testWidgets('shows the placeholder when no date is selected', (tester) async {
     await tester.pumpWidget(

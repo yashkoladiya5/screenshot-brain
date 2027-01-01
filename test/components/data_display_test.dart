@@ -10,6 +10,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for data display widgets: statistic, chat bubble, tag, alert
+/// and timeline node rendering/connectors.
 void main() {
   testWidgets('SbStatistic shows label, value and trend', (tester) async {
     await tester.pumpWidget(
