@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+/// Helpers around [ScrollController] that stay safe across layouts.
+///
+/// Every helper that drives a position iterates all attached positions, so a
+/// single controller shared by tabbed panes or split views never triggers the
+/// `controller.position` StateError, and every entry point tolerates a
+/// controller without clients.
 class ScrollUtils {
   /// Scrolls the provided [ScrollController] to the very top.
   /// Iterates all attached positions (same rationale as [scrollToBottom]):

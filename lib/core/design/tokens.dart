@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+/// The app's spacing scale, in logical pixels, from hairline gaps to
+/// section-level breathing room.
+///
+/// Screens should pick a step from the scale rather than an ad-hoc number;
+/// [snap] rounds an arbitrary gap to the nearest step for audit tools and
+/// imported values.
 class SBSpacing {
   SBSpacing._();
 
@@ -52,6 +58,9 @@ class SBSpacing {
   }
 }
 
+/// The corner-radius scale used by cards, inputs and sheets, plus the
+/// helpers that derive a pill radius from a height and clamp a radius to a
+/// widget's shortest side.
 class SBRadius {
   SBRadius._();
 
@@ -80,6 +89,9 @@ class SBRadius {
   }
 }
 
+/// Fixed component dimensions (icons, avatars, buttons, thumbnails, the
+/// content column width) shared so a control keeps the same footprint across
+/// screens.
 class SBSizes {
   SBSizes._();
 
@@ -175,6 +187,9 @@ class SBTypography {
 
 }
 
+/// Motion tokens: the standard durations and curves, plus
+/// [respectReducedMotion], which collapses an animation to zero when the
+/// platform asks for reduced motion.
 class SBAnimations {
   SBAnimations._();
 

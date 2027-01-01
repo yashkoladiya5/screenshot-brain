@@ -8,6 +8,10 @@ import 'app_colors.dart';
 /// detail, search, category and expense screens; each copy could silently
 /// drift when the palette changed.
 @immutable
+/// Colour and icon for one category bucket.
+///
+/// `containerColor`/`onContainerColor` resolve a legible badge pair for both
+/// themes, and `withColor` derives a recoloured copy without losing the icon.
 class CategoryStyle {
   final Color color;
   final IconData icon;
