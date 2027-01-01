@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A swipe-to-delete list row: dragging [child] from end to start reveals
+/// an error-colored background with [deleteIcon] and [deleteText]; a full
+/// swipe collapses the row (it renders nothing afterwards) and invokes
+/// [onDelete] once.
+///
+/// Only end-to-start swipes dismiss. The row itself is a rounded surface
+/// panel with a 1 px outline, soft shadow and [SBRadius.md] corners. Supply
+/// [dismissibleKey] (a stable row id) when the row lives in a list so a
+/// rebuild cannot reset an in-flight swipe; other it falls back to the widget
+/// key and finally the child's identity.
 class SbSwipeToDeleteListItem extends StatefulWidget {
+  /// The row's foreground content.
   final Widget child;
+
+  /// Called after the row is dismissed.
   final VoidCallback onDelete;
+
+  /// Label shown on the delete background; defaults to "Delete".
   final String deleteText;
+
+  /// Icon shown above the label; defaults to a delete outline.
   final IconData deleteIcon;
 
   /// Key handed to the underlying [Dismissible]; pass the row id when the

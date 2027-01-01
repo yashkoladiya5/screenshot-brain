@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
 
+/// A swipeable card deck: the last card in [cards] sits on top while cards
+/// behind it peek out below — offset [offsetFactor] px per depth and scaled
+/// down 5% per level with shadows and 20 px radius — and swiping the top
+/// card horizontally rotates it to the back of the deck over 300 ms
+/// (ease-out-cubic; instant under reduced motion).
+///
+/// The deck wraps around indefinitely. Changing [cards] resets the deck into
+/// the new list; an empty list renders nothing. The box is [cardWidth] wide
+/// and [cardHeight] plus the depth stack tall, with non-positive or
+/// non-finite dimensions falling back to 300x400. Announced to screen
+/// readers as "Card deck, N cards. Swipe to cycle."
 class SbSwipeableDeck extends StatefulWidget {
+  /// The cards in the deck; the last one is on top initially.
   final List<Widget> cards;
+
+  /// Width of each card; defaults to 300 and falls back to 300 when invalid.
   final double cardWidth;
+
+  /// Height of each card; defaults to 400 and falls back to 400 when
+  /// invalid.
   final double cardHeight;
+
+  /// Vertical step per card behind the top one; defaults to 15.
   final double offsetFactor;
 
   const SbSwipeableDeck({

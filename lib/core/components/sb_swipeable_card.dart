@@ -1,10 +1,32 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A styled [Dismissible] card: swiping reveals a rounded [background] (and
+/// an optional [secondaryBackground] on the opposite side) and calls
+/// [onDismissed] once the card is swiped away.
+///
+/// Without a [secondaryBackground] the default swipe direction is
+/// start-to-end (revealing [background] behind the card); supplying one
+/// switches the default to horizontal with each background on its side.
+/// Both backgrounds are clipped to [SBRadius.lg] rounded corners. Known
+/// limitations: the Dismissible removes the card after dismissal, so host
+/// lists must drop the item from their data in [onDismissed]; and a
+/// non-empty [semanticsLabel] is attached as a hint (swipe instructions) so
+/// the card content stays the accessibility label.
 class SbSwipeableCard extends StatelessWidget {
+  /// The card's foreground content.
   final Widget child;
+
+  /// Widget revealed behind the card while swiping start to end (or only
+  /// side when no [secondaryBackground] is given).
   final Widget background;
+
+  /// Widget revealed on the other side when the card can be swiped
+  /// horizontally; null restricts swipes to start-to-end only.
   final Widget? secondaryBackground;
+
+  /// Called after the card is dismissed (passes through the swipe
+  /// direction's standard callback).
   final VoidCallback onDismissed;
 
   /// Key handed to the underlying [Dismissible]. Pass the row id when the
