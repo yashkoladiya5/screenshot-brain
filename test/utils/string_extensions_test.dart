@@ -238,4 +238,51 @@ void main() {
       expect(''.toPascalCase(), '');
     });
   });
+
+  group('repeat', () {
+    test('repeats the string the requested number of times', () {
+      expect('ab'.repeat(3), 'ababab');
+      expect('x'.repeat(1), 'x');
+    });
+
+    test('non-positive counts render empty instead of throwing', () {
+      expect('ab'.repeat(0), '');
+      expect('ab'.repeat(-2), '');
+    });
+  });
+
+  group('snippetAround', () {
+    test('short text is returned untouched', () {
+      expect('small text'.snippetAround('text', maxChars: 50), 'small text');
+    });
+
+    test('centers the window on the needle and marks trimmed ends', () {
+      final source = '${'a' * 60}target${'b' * 60}';
+      final snippet = source.snippetAround('TARGET', maxChars: 24);
+      expect(snippet, contains('target'));
+      expect(snippet.startsWith('…'), isTrue);
+      expect(snippet.endsWith('…'), isTrue);
+      // 24-char budget plus the two ellipsis markers.
+      expect(snippet.length, lessThanOrEqualTo(26));
+    });
+
+    test('a missing or empty needle falls back to a prefix', () {
+      final source = '${'a' * 30}needle';
+      final missing = source.snippetAround('absent', maxChars: 10);
+      expect(missing, 'aaaaaaaaaa…');
+      expect(source.snippetAround('', maxChars: 10), 'aaaaaaaaaa…');
+    });
+  });
+
+  group('limitSnippet', () {
+    test('keeps short strings and trims long ones with an ellipsis', () {
+      expect('short'.limitSnippet(10), 'short');
+      expect('abcdef'.limitSnippet(4), 'abcd…');
+    });
+
+    test('non-positive budgets are empty', () {
+      expect('abcdef'.limitSnippet(0), '');
+      expect('abcdef'.limitSnippet(-3), '');
+    });
+  });
 }
