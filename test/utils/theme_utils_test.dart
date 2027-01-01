@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/theme_utils.dart';
 
+/// Tests for [ThemeUtils]: brightness lookups, readable/clamped color pairs,
+/// divider and surface fallbacks, card elevation clamping and panel records.
 void main() {
   testWidgets('theme lookups follow the ambient brightness', (tester) async {
     late BuildContext darkContext;

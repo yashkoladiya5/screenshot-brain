@@ -6,6 +6,9 @@ import 'package:screenshot_brain/core/utils/map_extensions.dart';
 import 'package:screenshot_brain/core/utils/num_extensions.dart';
 import 'package:screenshot_brain/core/utils/string_extensions.dart';
 
+/// Regression guards for utility edge cases: year-boundary month arithmetic,
+/// non-finite money formatting, surrogate-safe snippets and collection guards
+/// (non-finite shares, empty chunking, deterministic value ties).
 void main() {
   group('month arithmetic across year boundaries', () {
     test('subtracting a month from January rolls back a year', () {

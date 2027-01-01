@@ -6,6 +6,8 @@ import 'package:screenshot_brain/core/utils/context_extensions.dart';
 import 'package:screenshot_brain/core/utils/platform_utils.dart';
 import 'package:screenshot_brain/core/utils/theme_utils.dart';
 
+/// Tests for [BuildContextExtensions] theme lookups and MediaQuery metrics,
+/// plus [PlatformUtils] safety and theme seed color hex round-tripping.
 void main() {
   Future<Brightness> pumpAndGet(WidgetTester tester, Brightness mode) async {
     var captured = Brightness.light;
