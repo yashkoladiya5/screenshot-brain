@@ -27,6 +27,8 @@ Offset _cardOffset(WidgetTester tester) {
   return Offset(v.x, v.y);
 }
 
+/// Widget tests for the magnetic card: pointer pull/reset, reduced motion and
+/// degenerate dimensions.
 void main() {
   testWidgets('hovering pulls the card toward the pointer and exit resets it',
       (tester) async {

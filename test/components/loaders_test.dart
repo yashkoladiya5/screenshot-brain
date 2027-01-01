@@ -15,6 +15,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for loaders: bouncing ball accessibility/geometry, quantum
+/// spinner, loading message/semantics and progress bar modes.
 void main() {
   testWidgets('SbBouncingBallLoader announces itself as loading', (
     tester,

@@ -12,6 +12,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Layout tests for list item widgets inside unbounded parents: radio/checkbox
+/// list items, segmented control and toast message.
 void main() {
   testWidgets('SbRadioListItem lays out inside an unbounded parent', (
     tester,
