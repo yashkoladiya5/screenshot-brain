@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A pill-shaped tab button: the selected tab fills with the primary color
+/// (on-primary label and icon, bold) while unselected tabs stay transparent
+/// in the muted on-surface-variant tone, animating over
+/// [SBAnimations.normal] (instant under reduced motion) with an ink ripple.
+///
+/// Tapping invokes [onTap] and long-pressing invokes the optional
+/// [onLongPress] (e.g. tab options). [enabled] false dims the pill to 60%,
+/// mutes its content to 38% on-surface, drops both handlers and removes the
+/// button role from semantics so assistive tech does not try to activate an
+/// inert control. Labels clamp to one line and a 1.2 text scale; the pill
+/// keeps a 44 px minimum height and is announced with [semanticLabel] or the
+/// visible label, its selected and enabled states, with the content
+/// excluded.
 class SbTabButton extends StatelessWidget {
+  /// The tab text.
   final String label;
+
+  /// Whether this tab is the selected one.
   final bool isSelected;
+
+  /// Invoked when the tab is tapped.
   final VoidCallback onTap;
+
+  /// Optional leading icon tinted with the tab's foreground color.
   final IconData? icon;
 
   /// Optional long-press handler, e.g. to reveal tab options.

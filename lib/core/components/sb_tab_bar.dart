@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A tab label for use inside a [TabBar]: a one-line [label] (ellipsized,
+/// text scale capped at 1.3) in semibold primary when [selected] or medium
+/// on-surface-variant otherwise, plus an optional primary-tinted count pill.
+///
+/// The count is clamped at zero (negative aggregates render no pill) and the
+/// pill caps at `maxCountDisplay+` so a large library never widens the tab.
+/// The tab is announced to screen readers with [semanticLabel], or "label,
+/// count" when a count is shown, and its selected state; the visible text is
+/// excluded to keep a single announcement.
 class SbTab extends StatelessWidget {
+  /// The tab text.
   final String label;
+
+  /// Optional badge count; zero or less hides the pill. Defaults to 0.
   final int count;
 
   /// Renders the label in the selected tone; the owning TabBar already paints

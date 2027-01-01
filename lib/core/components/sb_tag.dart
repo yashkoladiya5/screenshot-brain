@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A compact tag pill: [label] in medium-weight label text (one line,
+/// ellipsized, scale capped at 1.2) on a rounded [color] fill (default the
+/// theme's secondary container), with an optional leading [icon] and an
+/// optional trailing remove button.
+///
+/// The ink is chosen by the fill's estimated brightness — white on dark
+/// colors, on-secondary-container on light ones — and [onDeleted] adds a
+/// close icon announced as "Remove label". A negative [maxWidth] clamps to
+/// zero instead of asserting inside the constraints, capping the pill so
+/// long labels ellipsize. The tag is announced as [label] or "label, remove"
+/// when deletable.
 class SbTag extends StatelessWidget {
+  /// The tag text, clamped to one line with ellipsis.
   final String label;
+
+  /// Fill color of the pill; defaults to the theme's secondary container.
   final Color? color;
+
+  /// Shows a remove button when set; called when it is tapped.
   final VoidCallback? onDeleted;
+
+  /// Optional leading icon tinted with the tag's ink.
   final IconData? icon;
 
   /// Maximum width before the label ellipsizes; keeps long tags from pushing
