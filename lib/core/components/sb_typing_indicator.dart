@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A three-dot typing indicator: dots of [size] bob upward on a sine wave
+/// up to half their size with their opacity rising from 30% to full as they
+/// lift, phase-shifted by 0.2 of the [duration] per dot and looping every
+/// [duration] (a negative value is clamped to 1 ms).
+///
+/// Dot size is sanitized — non-finite or non-positive values fall back to 8
+/// and valid sizes clamp to 2-100 — with spacing of 80% of the dot size.
+/// Under reduced motion the animation stops mid-bounce. [color] defaults to
+/// the theme's primary. Announced to screen readers with [semanticLabel]
+/// (default "Typing").
 class SbTypingIndicator extends StatefulWidget {
+  /// Diameter of each dot and scale of the bounce; defaults to 8 and clamps
+  /// to 2-100.
   final double size;
+
+  /// Color of the dots; defaults to the theme's primary.
   final Color? color;
+
+  /// Length of one full wave cycle; defaults to 1200 ms and is floored at
+  /// 1 ms.
   final Duration duration;
 
   /// Accessibility label; defaults to `Typing`.

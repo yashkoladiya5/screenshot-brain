@@ -1,10 +1,29 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A themed tooltip: hovering or long-pressing [child] shows [message] in a
+/// 90%-opaque on-surface bubble with a small radius, label-small text in
+/// the surface color and compact padding (horizontal md, vertical sm by
+/// default), above the child unless [preferBelow] is set.
+///
+/// The tooltip's own semantics are excluded and replaced with a single
+/// accessible label — [semanticLabel] when given, otherwise [message] — so
+/// screen readers do not read the tip twice; a blank label creates no empty
+/// semantics node. [waitDuration], [showDuration], [triggerMode],
+/// [enableFeedback] and [decoration] pass straight through to the
+/// underlying [Tooltip].
 class SbTooltip extends StatelessWidget {
+  /// The widget the tooltip wraps.
   final Widget child;
+
+  /// The tooltip text.
   final String message;
+
+  /// Whether the tooltip prefers to appear below the child; defaults to
+  /// above.
   final bool preferBelow;
+
+  /// Padding inside the bubble; defaults to md horizontal, sm vertical.
   final EdgeInsetsGeometry? padding;
 
   /// Optional accessibility label when the tooltip text alone is too terse

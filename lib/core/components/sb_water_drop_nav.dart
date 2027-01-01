@@ -2,9 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// One tab of an [SbWaterDropNav]: an [icon] shown when unselected, an
+/// [activeIcon] shown while selected and an optional [label] shown beneath
+/// unselected icons and used as the screen-reader name (default "Tab N").
 class SbWaterDropNavItem {
+  /// Icon shown when the tab is not selected.
   final IconData icon;
+
+  /// Icon shown while the tab is selected (in white, lifted into the drop).
   final IconData activeIcon;
+
+  /// Optional caption under the icon; hidden while selected and read by
+  /// screen readers instead of the default "Tab N".
   final String? label;
 
   const SbWaterDropNavItem({
@@ -14,13 +23,43 @@ class SbWaterDropNavItem {
   });
 }
 
+/// A bottom navigation bar with a water-drop highlight: when [selectedIndex]
+/// changes, a 22 px [waterDropColor] bubble glides from the previous tab to
+/// the new one over 400 ms with an ease-in-out-cubic curve and a sine bounce
+/// while the selected 28 px icon lifts 12 px into it (300 ms ease-out-cubic,
+/// swapping to its active icon in white).
+///
+/// [selectedIndex] is clamped into range. Unselected icons show their small
+/// bold labels beneath; tapping a different tab reports through
+/// [onItemSelected] (tapping the current tab does nothing). Under reduced
+/// motion both the drop and the lift snap. The bar is 70 px tall with a soft
+/// top shadow; colors default to the theme's surface, primary and a
+/// half-alpha on-surface-variant. Each tab is a selected/unselected button
+/// labelled from its item (or "Tab N"). Requires 2-5 items (asserted), and
+/// the painter guards against an empty list.
 class SbWaterDropNav extends StatefulWidget {
+  /// The tabs, 2-5 entries.
   final List<SbWaterDropNavItem> items;
+
+  /// Index of the selected tab; clamped into range.
   final int selectedIndex;
+
+  /// Called with the tapped tab's index when it differs from the current
+  /// one.
   final ValueChanged<int> onItemSelected;
+
+  /// Fill color of the bar; defaults to the theme's surface.
   final Color? backgroundColor;
+
+  /// Color used for the drop and as the default for [waterDropColor];
+  /// defaults to the theme's primary.
   final Color? activeColor;
+
+  /// Color of unselected icons and labels; defaults to a half-alpha
+  /// on-surface-variant.
   final Color? inactiveColor;
+
+  /// Color of the animating water drop bubble; defaults to [activeColor].
   final Color? waterDropColor;
 
   const SbWaterDropNav({
