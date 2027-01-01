@@ -13,6 +13,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for glitch text: semantic label, burst layers, reduced motion
+/// and mid-burst reset.
 void main() {
   testWidgets('static text renders one layer with a semantic label',
       (tester) async {

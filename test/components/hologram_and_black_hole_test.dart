@@ -14,6 +14,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for interactive hologram hover/settle and black hole rendering
+/// with motion off and zero count.
 void main() {
   testWidgets('SbInteractiveHologram renders its child and responds to hover', (
     tester,

@@ -17,6 +17,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for glitch and parallax images: semantics, mid-glitch disposal
+/// and boundary factors.
 void main() {
   testWidgets('SbGlitchImage renders with semantics and motion off', (
     tester,
