@@ -16,6 +16,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for motion widgets: bouncing icon, bottom sheet selector, jelly
+/// menu, radial menu and spring physics.
 void main() {
   testWidgets('SbBouncingIcon renders and settles with motion off', (
     tester,

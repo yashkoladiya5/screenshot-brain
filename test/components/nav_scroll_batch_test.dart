@@ -20,6 +20,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for navigation and scroll widgets: kinetic scroll view, liquid
+/// bottom nav, liquid progress, magnifying glass and menu item.
 void main() {
   testWidgets('SbKineticScrollView renders children and scrolls', (
     tester,

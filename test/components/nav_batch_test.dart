@@ -16,6 +16,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for navigation widgets: typing dots/indicator, pill nav bar,
+/// circular menu and bottom sheet action.
 void main() {
   testWidgets('SbAnimatedTypingDots renders with motion off', (tester) async {
     await tester.pumpWidget(
