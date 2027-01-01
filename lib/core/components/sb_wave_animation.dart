@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// An animated wave strip: a [color] sine wave filling a box [height] tall
+/// and the full available width, looping with period 2000/[speed]
+/// milliseconds and oscillating by [amplitude] pixels at [waveFrequency]
+/// cycles per width.
+///
+/// Speed is clamped to 0.01-100 (non-finite falls back to 1) so the period
+/// can never be zero or negative, and changing it re-targets the loop;
+/// amplitude clamps to 0..height and frequency falls back to 1.5 when
+/// non-finite. Under reduced motion the wave freezes mid-cycle. Non-finite
+/// or non-positive heights render as zero. The strip is announced as an
+/// image labelled "Animated wave".
 class SbWaveAnimation extends StatefulWidget {
+  /// Height of the strip; defaults to 100.
   final double height;
+
+  /// Color of the wave's fill.
   final Color color;
+
+  /// Relative speed of the wave; defaults to 1.0 and clamps to 0.01-100.
   final double speed;
+
+  /// Wave height in pixels; defaults to 15 and clamps to 0..height.
   final double amplitude;
+
+  /// Number of wave crests across the width; defaults to 1.5.
   final double waveFrequency;
 
   const SbWaveAnimation({

@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A circular water-fill progress indicator: [progress] (asserted 0-1 and
+/// clamped at build, NaN renders as 0) fills a [size]-diameter circle with
+/// two overlapping [waterColor] sine waves that ripple on a 2 s loop, the
+/// fill level mapped top-down, and prints the rounded percentage in the
+/// centre.
+///
+/// The circle sits on [backgroundColor] with a [waterColor] glow, clips its
+/// waves and uses [textStyle] (default bold white headline medium). Under
+/// reduced motion the waves freeze at their midpoint. Non-finite or
+/// non-positive [size] renders as zero. There is no semantics wrapper — the
+/// percentage text is the accessible content.
 class SbWaterFillProgress extends StatefulWidget {
-  final double progress; // 0.0 to 1.0
+  /// Fill fraction from 0.0 to 1.0; must be in range.
+  final double progress;
+
+  /// Diameter of the circle; defaults to 150.
   final double size;
+
+  /// Color of the liquid, wave crests and glow; defaults to cyan accent.
   final Color waterColor;
+
+  /// Fill color of the circle behind the water; defaults to near-black.
   final Color backgroundColor;
+
+  /// Style of the percentage text; null uses bold white headline medium.
   final TextStyle? textStyle;
 
   const SbWaterFillProgress({

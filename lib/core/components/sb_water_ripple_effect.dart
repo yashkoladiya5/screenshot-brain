@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A tap-ripple wrapper: tapping anywhere on [child] spawns a circular
+/// [rippleColor] ripple at the touch point that expands with an
+/// ease-out-cubic curve to the farthest corner over [rippleDuration] while
+/// its opacity decays, drawn as a faint 2 px stroke and 20% fill under
+/// [child].
+///
+/// At most [maxRipples] ripples (clamped 1-50; a non-positive value spawns
+/// none) exist at once — the oldest is evicted and disposed. Taps still
+/// reach the child (translucent hit testing). Under reduced motion no
+/// ripples spawn. A non-positive [rippleDuration] is clamped to 1 ms so the
+/// controller can tick.
 class SbWaterRippleEffect extends StatefulWidget {
+  /// The content drawn over the ripples.
   final Widget child;
+
+  /// Color of the ripple strokes and fills; defaults to cyan accent.
   final Color rippleColor;
+
+  /// Maximum simultaneous ripples; clamped to 1-50, defaults to 5.
   final int maxRipples;
+
+  /// Length of one ripple's expansion and fade; defaults to 2 seconds.
   final Duration rippleDuration;
 
   const SbWaterRippleEffect({
