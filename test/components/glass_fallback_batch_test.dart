@@ -5,6 +5,8 @@ import 'package:screenshot_brain/core/components/sb_glassmorphism_card.dart';
 Widget _host(Widget child) =>
     MaterialApp(home: Scaffold(body: Center(child: child)));
 
+/// Widget tests for glassmorphism card fallbacks: blur toggling, collapsed
+/// sigma, NaN inputs and opacity clamping.
 void main() {
   testWidgets('SbGlassmorphismCard blurs when the sigma is positive', (
     tester,

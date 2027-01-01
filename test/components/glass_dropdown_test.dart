@@ -11,6 +11,8 @@ const _items = [
   SbGlassDropdownItem(value: 'b', label: 'Option B'),
 ];
 
+/// Widget tests for the glass dropdown: open/select, duplicate-open guard and
+/// overlay cleanup on close.
 void main() {
   testWidgets('SbGlassDropdown opens and reports the selected value', (
     tester,

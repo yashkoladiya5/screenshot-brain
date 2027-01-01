@@ -20,6 +20,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for glass sheet, panel, holographic card, image gallery and
+/// gooey menu widgets.
 void main() {
   testWidgets('SbGlassmorphicBottomSheet renders its child', (tester) async {
     await tester.pumpWidget(
