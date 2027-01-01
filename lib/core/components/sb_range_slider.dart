@@ -1,15 +1,46 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A range slider with a header readout: a Material [RangeSlider] between
+/// bold current-start/current-end labels (formatted with
+/// [prefixLabel]/[suffixLabel] and truncated to ints), round white thumbs
+/// ringed in [activeColor] with shadows, and the min/max bounds printed
+/// beneath.
+///
+/// Bounds are sanitised — non-finite values fall back, an inverted
+/// [min]/[max] is swapped, and a start above the end is swapped — and the
+/// handles snap back to [initialStart]/[initialEnd] whenever those or the
+/// bounds change, so a parent "Clear filters" reset really resets the
+/// slider. A zero or negative [divisions] is treated as continuous,
+/// [activeColor] defaults to the theme's primary, and [inactiveColor] to the
+/// surface container. Announced as "Range from X to Y" (or [semanticLabel]).
 class SbRangeSlider extends StatefulWidget {
+  /// Lower bound of the range; defaults are normalised if non-finite.
   final double min;
+
+  /// Upper bound of the range; swapped with [min] when inverted.
   final double max;
+
+  /// Initial and re-applied lower handle position.
   final double initialStart;
+
+  /// Initial and re-applied upper handle position.
   final double initialEnd;
+
+  /// Called with the new range on every drag and semantic adjustment.
   final ValueChanged<RangeValues> onChanged;
+
+  /// Prefix shown before each readout value (e.g. a currency symbol).
   final String? prefixLabel;
+
+  /// Suffix shown after each readout value (e.g. a unit).
   final String? suffixLabel;
+
+  /// Color of the active track, readouts and thumb rings; defaults to the
+  /// theme's primary.
   final Color? activeColor;
+
+  /// Color of the inactive track; defaults to the surface container.
   final Color? inactiveColor;
 
   /// Number of discrete stops; null keeps the slider continuous.

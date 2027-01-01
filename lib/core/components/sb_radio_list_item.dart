@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A radio list row: a radio dot, [title] (two lines max, turning bold and
+/// primary when selected), optional [subtitle] (two lines max) and an
+/// optional [trailing] widget, all inside a tappable InkWell.
+///
+/// The row owns the tap gesture — the visual radio ignores pointers so a tap
+/// on the dot never fires [onChanged] twice — and text scales are clamped to
+/// 1.3 / 1.2. [isDense] tightens the vertical padding; [enabled] false
+/// ignores taps. Announced to screen readers as a mutually-exclusive radio
+/// with its checked and enabled state labelled "title. subtitle" (or
+/// [semanticLabel]), with the visual text excluded.
 class SbRadioListItem<T> extends StatelessWidget {
+  /// Row headline, clamped to two lines with ellipsis.
   final String title;
+
+  /// Optional supporting copy, clamped to two lines; blank values are
+  /// treated as absent.
   final String? subtitle;
+
+  /// The value this option represents.
   final T value;
+
+  /// The currently selected value of the group.
   final T groupValue;
+
+  /// Called with [value] when the row is tapped.
   final ValueChanged<T?> onChanged;
+
+  /// Uses tighter vertical padding; defaults to false.
   final bool isDense;
 
   /// Optional trailing widget after the title block.
