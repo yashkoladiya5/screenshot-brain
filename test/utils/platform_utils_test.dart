@@ -43,4 +43,34 @@ void main() {
     expect(PlatformUtils.operatingSystem, isNotEmpty);
     expect(PlatformUtils.shortcutModifier, isNotEmpty);
   });
+
+  test('labels agree with the host platform predicates', () {
+    expect(PlatformUtils.isWeb, isFalse);
+    expect(PlatformUtils.supportsFileSystem, isTrue);
+    expect(PlatformUtils.platformLabel, isNot('Web'));
+    expect(PlatformUtils.platformLabel, isNot('Unknown'));
+    if (PlatformUtils.isMacOS) {
+      expect(PlatformUtils.platformLabel, 'macOS');
+      expect(PlatformUtils.operatingSystem, 'macos');
+      expect(PlatformUtils.shortcutModifier, '⌘');
+      expect(PlatformUtils.isTouchFirst, isFalse);
+      expect(PlatformUtils.supportsNativeShare, isTrue);
+      expect(PlatformUtils.needsExplicitBackButton, isTrue);
+      expect(PlatformUtils.supportsGalleryPermission, isFalse);
+      expect(PlatformUtils.supportsBackgroundWork, isFalse);
+    }
+    if (PlatformUtils.isIOS) {
+      expect(PlatformUtils.platformLabel, 'iOS');
+      expect(PlatformUtils.shortcutModifier, '⌘');
+    }
+    if (PlatformUtils.isAndroid) expect(PlatformUtils.platformLabel, 'Android');
+    if (PlatformUtils.isWindows) {
+      expect(PlatformUtils.platformLabel, 'Windows');
+      expect(PlatformUtils.shortcutModifier, 'Ctrl');
+    }
+    if (PlatformUtils.isLinux) {
+      expect(PlatformUtils.platformLabel, 'Linux');
+      expect(PlatformUtils.shortcutModifier, 'Ctrl');
+    }
+  });
 }

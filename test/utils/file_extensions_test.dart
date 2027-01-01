@@ -143,5 +143,29 @@ void main() {
       expect('.bashrc'.nextUniqueName, 'bashrc (2)');
       expect('archive.tar.gz'.nextUniqueName, 'archive.tar (2).gz');
     });
+
+    test('unparseable counters restart the sequence at (2)', () {
+      expect(
+        'img (99999999999999999999).png'.nextUniqueName,
+        'img (99999999999999999999) (2).png',
+      );
+      expect(
+        'img (9223372036854775807).png'.nextUniqueName,
+        'img (9223372036854775807) (2).png',
+      );
+    });
+  });
+
+  group('size formatting edge cases', () {
+    test('decimals are clamped to a valid range', () {
+      expect(1024.toReadableFileSize(decimals: -1), '1 KB');
+      expect(1536.toReadableFileSize(decimals: 99), '1.5${'0' * 19} KB');
+    });
+
+    test('compact sizes clamp huge values to the largest suffix', () {
+      final huge = (1 << 62).toReadableFileSizeCompact();
+      expect(huge, endsWith(' T'));
+      expect(huge, isNot(contains('1024.0 T')));
+    });
   });
 }
