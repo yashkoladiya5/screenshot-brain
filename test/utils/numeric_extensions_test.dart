@@ -4,6 +4,10 @@ import 'package:screenshot_brain/core/utils/double_extensions.dart';
 import 'package:screenshot_brain/core/utils/int_extensions.dart';
 import 'package:screenshot_brain/core/utils/num_extensions.dart';
 
+/// Tests for numeric extensions: integer pluralize/clamp/Indian rupee
+/// grouping, num math helpers (safeDiv, coerceIn, roundTo, lerp, remap,
+/// percentOf, progressOf, percent strings), double formatting/clamping and
+/// bool helpers.
 void main() {
   group('IntExtensions', () {
     test('pluralize keeps singular for 1 and custom plural', () {

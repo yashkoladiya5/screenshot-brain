@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/object_extensions.dart';
 
+/// Tests for object extensions: let/also/takeIf/takeUnless, nullable
+/// helpers, mapOr/onNull/asOrNull and membership/first-non-null utilities.
 void main() {
   test('let, also, takeIf and takeUnless', () {
     expect(5.let((value) => value * 2), 10);

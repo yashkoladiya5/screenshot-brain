@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/platform_utils.dart';
 
+/// Tests for [PlatformUtils]: consistent OS predicates, derived capability
+/// flags and platform labels matching the host.
 void main() {
   test('OS predicates are mutually consistent', () {
     expect(PlatformUtils.isMobile, PlatformUtils.isIOS || PlatformUtils.isAndroid);
