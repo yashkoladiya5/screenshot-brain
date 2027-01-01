@@ -1,13 +1,38 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A button with a pulsing halo: two translucent copies of the pill expand
+/// outward — the first to 1 + spread/20 and fading from 0.6, the second to
+/// half that reach — on a [duration] loop with an ease-out-cubic curve,
+/// behind the real button.
+///
+/// [pulseSpread] is clamped to 0-80 px (non-finite falls back to 20) and a
+/// zero or negative [duration] is clamped to 1 ms. [enabled] false dims the
+/// whole button to 50% and ignores taps; [color] defaults to the theme's
+/// primary. Under reduced motion the pulse freezes mid-cycle. The button is
+/// announced with [semanticLabel], its enabled state and the child's content
+/// styled in on-primary bold.
 class SbPulsingButton extends StatefulWidget {
+  /// The button label/content.
   final Widget child;
+
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Fill color of the pill and halo; defaults to the theme's primary.
   final Color? color;
+
+  /// Corner radius; defaults to fully rounded.
   final double borderRadius;
+
+  /// Padding around the content; defaults to xl horizontal, md vertical.
   final EdgeInsetsGeometry padding;
+
+  /// Maximum spread of the halo in pixels; defaults to 20, clamped to
+  /// 0-80.
   final double pulseSpread;
+
+  /// Length of one pulse cycle; defaults to 1500 ms and is floored at 1 ms.
   final Duration duration;
 
   /// Screen-reader label for the button.

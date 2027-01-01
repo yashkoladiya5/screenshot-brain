@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
 
+/// A button with expanding pulse rings: three [pulseColor] circles stagger
+/// out from the centre (phases 0, 0.33 and 0.66) on a [duration] loop,
+/// each expanding to 2.5x [radius] while fading to transparent, painted
+/// behind [child] inside a repaint boundary.
+///
+/// A zero or negative [duration] is clamped to 1 ms because `repeat()`
+/// asserts; changing it re-targets the loop. Under reduced motion the
+/// pulses freeze mid-cycle. A negative [radius] renders as zero. Tapping
+/// invokes [onPressed]; screen readers hear a button labelled
+/// [semanticLabel] (or the child's text).
 class SbPulseButton extends StatefulWidget {
+  /// The content drawn over the pulses.
   final Widget child;
+
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Color of the pulse rings; defaults to blue accent.
   final Color pulseColor;
+
+  /// Base radius of the rings; defaults to 30 and clamps negatives to zero.
   final double radius;
+
+  /// Length of one full pulse cycle; defaults to 2 seconds and is floored
+  /// at 1 ms.
   final Duration duration;
 
   /// Accessibility label; child text is read when omitted.

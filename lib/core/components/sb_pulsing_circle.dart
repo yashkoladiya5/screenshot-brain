@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// A pulsing dot indicator: a solid [color] circle of half [size] with a
+/// translucent ring that swells from 0.5x to 1.5x [size] and fades as it
+/// grows, looping over [duration] with an ease-in-out curve.
+///
+/// A zero or negative [duration] is clamped to 1 ms so `repeat()` never
+/// asserts; under reduced motion the pulse freezes mid-cycle. A non-finite
+/// or non-positive [size] renders as zero. When [semanticLabel] is blank
+/// the pulse is decorative; otherwise it is announced as a live region
+/// labelled with it.
 class SbPulsingCircle extends StatefulWidget {
+  /// Diameter of the widest pulse ring; defaults to 24.
   final double size;
+
+  /// Color of the dot and its ring; defaults to blue.
   final Color color;
+
+  /// Length of one full pulse cycle; defaults to 1500 ms and is floored at
+  /// 1 ms.
   final Duration duration;
 
   /// Optional accessibility label; null keeps the pulse decorative.
