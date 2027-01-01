@@ -1,12 +1,41 @@
 import 'package:flutter/material.dart';
 
+/// An interactive star rating: [maxStars] rounded stars filled up to
+/// [rating] (asserted in range and clamped at build; NaN renders as 0) with
+/// a half-star clip when [allowHalfRating], cross-fading over 200 ms
+/// (instant under reduced motion).
+///
+/// Tapping or dragging horizontally computes the rating from the pointer's
+/// position across the row: rounded to the nearest half when
+/// [allowHalfRating] is true, otherwise rounded up to a whole star; each
+/// change reports through [onRatingChanged] with the new value. With no
+/// callback the widget is display-only. [rating] changes while not dragging
+/// re-seed the state, and [maxStars] is floored at 1. Colors default to
+/// amber 500 and a half-alpha outline variant; a non-finite or non-positive
+/// [starSize] renders as zero. Announced as [semanticLabel] (default
+/// "Rating") with the value "X out of Y stars".
 class SbStarRating extends StatefulWidget {
+  /// Number of stars; defaults to 5 and is floored at 1.
   final int maxStars;
+
+  /// Current rating from 0 to [maxStars] (fractional allowed); asserted in
+  /// range.
   final double rating;
+
+  /// Size of each star; defaults to 32.
   final double starSize;
+
+  /// Called with the new rating after a tap or drag; null makes the stars
+  /// display-only.
   final ValueChanged<double>? onRatingChanged;
+
+  /// Color of filled stars; defaults to amber 500.
   final Color? activeColor;
+
+  /// Color of empty stars; defaults to a half-alpha outline variant.
   final Color? inactiveColor;
+
+  /// Whether half stars are selectable and rendered; defaults to true.
   final bool allowHalfRating;
 
   /// Optional accessibility label; defaults to `Rating`.

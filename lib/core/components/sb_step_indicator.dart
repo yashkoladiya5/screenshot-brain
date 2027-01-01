@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A step indicator: [totalSteps] dots (asserted positive) where the current
+/// one stretches to [activeWidth], completed dots stay in [activeColor] and
+/// upcoming dots remain [dotSize] circles in [inactiveColor], morphing over
+/// [SBAnimations.slow] (instantly under reduced motion).
+///
+/// [currentStep] is clamped into range so a stale persisted step never
+/// overflows. With [onStepTapped] each dot gets a full 44 px touch target and
+/// reports its index, turning the indicator into a stepper; without it the
+/// dots are decorative. Gaps between dots are [spacing] on each side.
+/// Announced to screen readers as [semanticLabel] (default "Step N of M").
 class SbStepIndicator extends StatelessWidget {
+  /// Total number of steps; must be greater than zero.
   final int totalSteps;
+
+  /// Zero-based index of the current step; clamped into range.
   final int currentStep;
+
+  /// Color of the active and completed dots; defaults to the theme's
+  /// primary.
   final Color? activeColor;
+
+  /// Color of upcoming dots; defaults to the surface container.
   final Color? inactiveColor;
 
   /// Accessibility label; defaults to `Step N of M`.

@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 
+/// A staggered entrance list: each row in [children] fades in while sliding
+/// up from [slideOffset] over [duration] with an ease-out-cubic curve,
+/// starting [delay] after the previous row — the delay for row N is
+/// [delay] x N.
+///
+/// The list shrink-wraps and never scrolls so it composes inside existing
+/// scroll views. A negative [duration] is clamped to 1 ms; a non-finite
+/// [slideOffset] falls back to the resting pose. Under reduced motion every
+/// row renders settled immediately with no delay. There is no replay when
+/// the list changes because each row animates once on mount.
 class SbStaggeredList extends StatelessWidget {
+  /// The rows to animate in, top to bottom.
   final List<Widget> children;
+
+  /// Stagger between consecutive rows; defaults to 50 ms.
   final Duration delay;
+
+  /// Length of one row's fade-and-slide; defaults to 400 ms.
   final Duration duration;
+
+  /// Offset rows slide in from (in logical pixels); defaults to 50 px below.
   final Offset slideOffset;
 
   const SbStaggeredList({
