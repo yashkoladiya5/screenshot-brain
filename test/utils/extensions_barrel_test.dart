@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/extensions.dart';
 
+/// Tests for the utils extensions barrel: capitalized/isEmail/truncated
+/// delegates matching the canonical helpers, including surrogate-safe
+/// truncation.
 void main() {
   group('barrel StringExtension', () {
     test('capitalized uppercases only the first character', () {

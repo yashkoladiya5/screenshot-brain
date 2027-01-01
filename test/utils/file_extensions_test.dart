@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/file_extensions.dart';
 
+/// Tests for file extensions and size helpers: readable and compact byte
+/// sizes with unit promotion, path extension parsing and whitelist,
+/// traversal-proof filename sanitization and unique naming.
 void main() {
   group('toReadableFileSize (existing API)', () {
     test('zero and negatives render as 0 B', () {

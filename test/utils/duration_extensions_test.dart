@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/duration_extensions.dart';
 
+/// Tests for [DurationExtensions]: h/m/s splitting, mm:ss and hh:mm:ss
+/// clocks, compact spoken formatting, countdown progress and clamped
+/// ranges.
 void main() {
   group('formatDurationShort', () {
     test('hours and minutes', () {
