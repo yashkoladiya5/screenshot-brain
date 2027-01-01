@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the interactive fluid mesh: frozen with reduced motion and
+/// rippling when motion is on.
 void main() {
   testWidgets('SbInteractiveFluidMesh freezes with motion off', (tester) async {
     await tester.pumpWidget(

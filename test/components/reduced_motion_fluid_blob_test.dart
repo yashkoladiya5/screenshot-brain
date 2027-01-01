@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the interactive fluid blob: frozen with reduced motion and
+/// moving when motion is on.
 void main() {
   testWidgets('SbInteractiveFluidBlob freezes with motion off', (tester) async {
     await tester.pumpWidget(

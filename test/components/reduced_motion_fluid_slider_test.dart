@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the fluid slider: reduced-motion drags, empty value range
+/// and springing thumb when motion is allowed.
 void main() {
   testWidgets('SbFluidSlider reports drags with motion off', (tester) async {
     final values = <double>[];
