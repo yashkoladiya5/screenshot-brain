@@ -1,3 +1,8 @@
+/// Convenience operations on [Iterable]s used across the app: indexed
+/// mapping, grouping (by key and summed), null-safe lookup, min/max by key,
+/// single-pass partitioning and top-N selection.
+///
+/// All helpers are lazy where possible and never mutate the receiver.
 extension IterableExtensions<T> on Iterable<T> {
   /// Maps each element along with its index.
   Iterable<R> mapIndexed<R>(R Function(int index, T item) f) sync* {

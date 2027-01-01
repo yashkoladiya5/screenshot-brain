@@ -1,3 +1,5 @@
+/// Kotlin-style scope functions on any object: [let], [also], [takeIf] and
+/// [takeUnless].
 extension ObjectExtensions<T> on T {
   /// Kotlin-style `let` function.
   /// Executes the given function [block] with this value as its argument and returns its result.
@@ -21,6 +23,8 @@ extension ObjectExtensions<T> on T {
   T? takeUnless(bool Function(T) predicate) => predicate(this) ? null : this;
 }
 
+/// Null-aware helpers for any nullable object: [letIfNotNull], [orElse],
+/// [isNull]/[isNotNull], [mapOr], [onNull], [asOrNull] and [isIn].
 extension NullableObjectExtensions<T extends Object> on T? {
   /// Kotlin-style `let` for nullable objects.
   /// Executes the given function [block] only if the object is not null.
@@ -69,6 +73,7 @@ extension NullableObjectExtensions<T extends Object> on T? {
   bool isIn(Iterable<T> candidates) => candidates.contains(this);
 }
 
+/// A three-way null-coalescing helper for nullable objects.
 extension NullableObjectCoalesceExtensions<T extends Object> on T? {
   /// The first non-null among this value, [a] and [b]; null when all are.
   T? firstNonNull(T? a, [T? b]) => this ?? a ?? b;

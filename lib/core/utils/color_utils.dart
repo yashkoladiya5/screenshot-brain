@@ -2,6 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// Color helpers shared across the design system: hex parsing and
+/// serialization, HSL lighten/darken, WCAG contrast math (relative
+/// luminance, contrast ratios, AA checks and readable foreground selection)
+/// and alpha-safe compositing/mixing utilities.
+///
+/// Animation- and data-driven inputs are sanitized (NaN/out-of-range values
+/// clamp or fall back) so a bad value never asserts inside Flutter's color
+/// constructors.
 class ColorUtils {
   /// Parses a hex color string into a [Color].
   ///
