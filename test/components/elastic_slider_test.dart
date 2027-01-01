@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_elastic_slider.dart';
 
+/// Widget tests for the elastic slider: drag values, maximum clamping and
+/// reduced-motion rubber band settling.
 void main() {
   testWidgets('SbElasticSlider emits values while dragging', (tester) async {
     final values = <double>[];

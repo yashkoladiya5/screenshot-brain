@@ -7,6 +7,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for search and password fields: text reporting, clear button,
+/// loading spinner, submission, visibility toggle and validator.
 void main() {
   testWidgets('SbSearchField reports text and clears through its button', (
     tester,

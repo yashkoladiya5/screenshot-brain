@@ -9,6 +9,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for expansion and feedback widgets: expansion tile, radio list
+/// item, snackbar (including missing messenger) and stepper.
 void main() {
   testWidgets('SbExpansionTile expands and collapses', (tester) async {
     var expanded = <bool>[];
