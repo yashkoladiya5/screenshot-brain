@@ -8,6 +8,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for input fields: OTP completion/partial callbacks, PIN field,
+/// number stepper increment/clamping and reversed range.
 void main() {
   testWidgets('SbOtpInput reports completion once the code is filled', (
     tester,

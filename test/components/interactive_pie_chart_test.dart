@@ -14,6 +14,8 @@ Widget _host(Widget child) => MaterialApp(
 FontWeight? _labelWeight(WidgetTester tester, String label) =>
     tester.widget<Text>(find.text(label)).style?.fontWeight;
 
+/// Widget tests for the interactive pie chart: legend/semantics, slice and hole
+/// tap selection and empty data.
 void main() {
   testWidgets('renders legend labels and a semantic summary', (tester) async {
     final handle = tester.ensureSemantics();

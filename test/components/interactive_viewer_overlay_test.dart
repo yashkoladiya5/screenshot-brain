@@ -4,6 +4,8 @@ import 'package:screenshot_brain/core/components/sb_interactive_viewer_overlay.d
 
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
+/// Widget tests for the interactive viewer overlay: fullscreen open/close,
+/// semantics and inverted scale bounds.
 void main() {
   testWidgets('opens a fullscreen viewer on tap and closes from the button',
       (tester) async {
