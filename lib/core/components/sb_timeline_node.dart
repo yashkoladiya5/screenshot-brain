@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A single vertical timeline row: a 32 px indicator column with a 2 px
+/// connecting line above (omitted when [isFirst]) and below (omitted when
+/// [isLast]), and a 16 px node that fills primary with a check icon when
+/// [isCompleted] or renders as an outlined surface circle otherwise.
+///
+/// The content column shows [title] in bold title-small (on-surface when
+/// completed, on-surface-variant otherwise via the inherited text style),
+/// an optional muted [subtitle], and an optional [child] widget beneath.
+/// The row stretches to the tallest sibling via [IntrinsicHeight], and lines
+/// run in primary when completed and the surface container otherwise. The
+/// row has no semantics wrapper — the caller supplies the content's own.
 class SbTimelineNode extends StatelessWidget {
+  /// Whether this is the first row (hides the line above).
   final bool isFirst;
+
+  /// Whether this is the last row (hides the line below).
   final bool isLast;
+
+  /// Whether the node is completed (filled primary with a check).
   final bool isCompleted;
+
+  /// The row headline.
   final Widget title;
+
+  /// Optional supporting line under the title.
   final Widget? subtitle;
+
+  /// Optional extra content below the subtitle.
   final Widget? child;
 
   const SbTimelineNode({

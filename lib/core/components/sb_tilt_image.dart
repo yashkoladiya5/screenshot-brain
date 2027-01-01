@@ -2,13 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../design/tokens.dart';
 
+/// A 3D tilt image: hovering (or panning on touch) tilts the [image] in
+/// perspective toward the pointer by up to [maxTiltAngle] radians, smoothed
+/// over 100 ms with an ease-out-cubic matrix tween, while the shadow shifts
+/// opposite the tilt and a radial glare follows the pointer.
+///
+/// On exit the tilt springs flat over 300 ms with an ease-out-back curve;
+/// under reduced motion the image never tilts and resets instantly. The
+/// image is scaled to 105% so tilting never exposes its edges, clipped to
+/// [borderRadius] (default [SBRadius.md]), and an optional [caption] is
+/// drawn over a bottom-up black gradient in [captionColor] (default white).
+/// [width] defaults to the incoming constraint and non-positive or
+/// non-finite geometry renders as zero; a zero-size box is guarded against
+/// NaN transforms. Image load errors show the default error widget.
 class SbTiltImage extends StatefulWidget {
+  /// The image to render with the tilt effect.
   final ImageProvider image;
+
+  /// Width of the image; defaults to the incoming width constraint.
   final double width;
+
+  /// Height of the image; defaults to 250.
   final double height;
+
+  /// Corner radius of the image; defaults to [SBRadius.md].
   final double borderRadius;
+
+  /// Maximum tilt in radians; defaults to 0.15.
   final double maxTiltAngle;
+
+  /// Optional caption shown over a gradient at the bottom.
   final String? caption;
+
+  /// Color of the caption text; defaults to white.
   final Color? captionColor;
 
   const SbTiltImage({

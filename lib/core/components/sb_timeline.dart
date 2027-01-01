@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// One entry of an [SbTimeline]: a bold [title], optional [description] and
+/// [time], whether it is [isCompleted] (fills its node and turns the
+/// connecting line primary) and whether it is [isLast] (omits the line
+/// below).
 class SbTimelineItem {
+  /// Entry headline.
   final String title;
+
+  /// Optional supporting copy under the title.
   final String? description;
+
+  /// Optional timestamp shown at the trailing edge of the title row.
   final String? time;
+
+  /// Whether the entry is completed; defaults to false.
   final bool isCompleted;
+
+  /// Whether this is the last entry, hiding its connector; defaults to
+  /// false.
   final bool isLast;
 
   const SbTimelineItem({
@@ -17,7 +31,19 @@ class SbTimelineItem {
   });
 }
 
+/// A static vertical timeline: [items] render as rows with a 16 px node
+/// (primary fill when completed, outlined surface otherwise) and a 2 px
+/// connecting line (primary when the entry is completed, else outline
+/// variant) stretching to the next row for all but the last item.
+///
+/// Each row shows its title in w600 title-small, its optional time above on
+/// the right in muted label-small, and its optional description below. The
+/// list shrink-wraps and never scrolls so it nests inside existing scroll
+/// views, and each row is announced to screen readers as one label joining
+/// title, time, description and "Completed" when done, with the visuals
+/// excluded.
 class SbTimeline extends StatelessWidget {
+  /// The timeline entries, top to bottom.
   final List<SbTimelineItem> items;
 
   const SbTimeline({super.key, required this.items});
