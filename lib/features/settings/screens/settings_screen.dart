@@ -13,6 +13,14 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../services/connectivity_service.dart';
 import '../../home/providers/home_provider.dart';
 
+/// The settings route: scanning toggles (auto-scan, Wi-Fi-only OCR, the
+/// interval picker), appearance (theme mode, sort order), library
+/// maintenance (missing-file cleanup and two-step clear) and a diagnostics
+/// section showing database state and connectivity.
+///
+/// Every control writes through [settingsProvider] so changes persist and
+/// take effect immediately; the live scan/diagnostics state disables actions
+/// while a scan is running.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 

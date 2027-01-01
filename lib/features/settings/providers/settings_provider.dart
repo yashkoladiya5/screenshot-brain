@@ -176,6 +176,14 @@ final resolvedBrightnessProvider = Provider<Brightness>((ref) {
   }
 });
 
+/// Holds the live [AppSettings] and writes every change through the optional
+/// [SettingsPersistence] seam.
+///
+/// Construction kicks off [load] so a store-backed notifier restores the
+/// persisted snapshot immediately; the restore never overwrites a user
+/// mutation made in the same session, clamps a corrupt scan interval, and
+/// treats a failed read as an empty store (logged, defaults kept). Every
+/// mutation is a no-op when the value is unchanged.
 class SettingsNotifier extends StateNotifier<AppSettings> {
   SettingsNotifier({SettingsPersistence? persistence})
     : _persistence = persistence,
