@@ -5,6 +5,9 @@ import 'package:screenshot_brain/app.dart';
 import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 import 'package:screenshot_brain/features/splash/screens/splash_screen.dart';
 
+/// Tests for the app root: booting into the branded splash screen, applying
+/// the persisted theme mode from settings, and the splash brand fade-in
+/// animation.
 void main() {
   // Tearing the tree down disposes the splash's cancelable navigation Timer
   // and its AnimationController, so the test ends without pending timers —

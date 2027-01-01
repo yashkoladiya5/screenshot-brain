@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/theme/category_style.dart';
 
+/// Tests for [CategoryStyle]: canonical screenshot and expense taxonomies,
+/// padding-trimmed labels, declared display order and brightness-aware
+/// container colors.
 void main() {
   test('screenshot styles resolve canonical labels and trim padding', () {
     expect(screenshotCategoryStyle('Payments').icon, Icons.payments_rounded);

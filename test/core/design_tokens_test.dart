@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/design/tokens.dart';
 
+/// Tests for the design tokens in `tokens.dart`: ascending spacing scale,
+/// snapped spacing, radius geometry helpers and size token relationships.
 void main() {
   test('spacing scale is strictly ascending', () {
     for (var i = 1; i < SBSpacing.scale.length; i++) {
