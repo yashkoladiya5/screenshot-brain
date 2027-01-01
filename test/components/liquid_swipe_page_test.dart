@@ -18,6 +18,8 @@ Widget _host({bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the liquid swipe page: edge drag reveal, short-drag snap
+/// back and reduced-motion snapping.
 void main() {
   testWidgets('dragging from the right edge reveals the next page',
       (tester) async {

@@ -12,6 +12,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the liquid swipe widget: advancing pages, clamping at last
+/// page, reduced-motion instant swap and rapid swipes.
 void main() {
   testWidgets('SbLiquidSwipe advances to the next page on a left swipe', (
     tester,

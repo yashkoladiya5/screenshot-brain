@@ -28,6 +28,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Layout smoke tests at 300px for a second component batch, plus loading
+/// overlay tap blocking and number spinner clamping.
 void main() {
   final cases = <String, Widget>{
     'SbBottomSheetHandle': const SbBottomSheetHandle(),
