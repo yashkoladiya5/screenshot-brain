@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A wavy progress bar: a rounded [backgroundColor] track filled to
+/// [progress] (clamped 0-1, NaN renders as 0) by a [waveColor] wave whose
+/// crest ripples on a 1.5 s loop, clipped to the bar's rounded corners.
+///
+/// The bar is [width] by [height] (non-finite or non-positive values render
+/// as zero) with fully rounded ends. Under reduced motion the wave freezes
+/// at its mid-cycle. Announced to screen readers as "NN% complete" with the
+/// rounded percentage as its value.
 class SbWavyProgressBar extends StatefulWidget {
-  final double progress; // 0.0 to 1.0
+  /// Fill fraction from 0.0 to 1.0; clamped, NaN renders as 0.
+  final double progress;
+
+  /// Width of the bar; defaults to the incoming width constraint.
   final double width;
+
+  /// Height of the bar; defaults to 30 and sets the corner radius.
   final double height;
+
+  /// Fill color of the empty track; defaults to light grey.
   final Color backgroundColor;
+
+  /// Color of the wavy fill; defaults to green.
   final Color waveColor;
 
   const SbWavyProgressBar({

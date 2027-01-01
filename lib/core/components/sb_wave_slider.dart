@@ -1,13 +1,43 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A wave-styled slider: dragging or tapping across the [width] reports the
+/// clamped value through [onChanged] (clamped to [min]..[max]), with a 4 px
+/// track, a thumb that grows from 8 to 12 px while dragging and a wave that
+/// animates along the active track (2 s loop) only during the drag, settling
+/// flat on release.
+///
+/// The value is re-synced from [value] when it changes externally while not
+/// dragging, and clamped when the bounds change; a non-finite value falls
+/// back to [min]. Input is ignored when the width is zero or non-finite, or
+/// when the bounds are non-finite or inverted — the slider never divides by
+/// zero. [enabled] false drops all gestures and marks the slider disabled in
+/// semantics. Under reduced motion the wave does not animate while dragging.
+/// [height] defaults to 60 and clamps to zero; colors default to the theme's
+/// primary and surface container. Announced as a slider labelled
+/// [semanticLabel] (default "Slider") with the rounded percentage, adjustable
+/// in 5% steps (range/20) via semantic increase/decrease actions.
 class SbWaveSlider extends StatefulWidget {
+  /// Current value; clamped into [min]..[max] for display and dragging.
   final double value;
+
+  /// Called with the new value while dragging, tapping or nudging.
   final ValueChanged<double> onChanged;
+
+  /// Lower bound; defaults to 0.0.
   final double min;
+
+  /// Upper bound; defaults to 100.0.
   final double max;
+
+  /// Color of the active track and thumb; defaults to the theme's primary.
   final Color? activeColor;
+
+  /// Color of the inactive track; defaults to the surface container.
   final Color? inactiveColor;
+
+  /// Height of the touch area; defaults to 60 and clamps non-positive values
+  /// to zero.
   final double height;
 
   /// Accessibility label; defaults to `Slider`.
