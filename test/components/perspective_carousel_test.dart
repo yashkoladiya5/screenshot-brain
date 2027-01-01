@@ -12,6 +12,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the 3D perspective carousel: items rendering, drag spin and
+/// settle, reduced-motion snap and carousel semantics.
 void main() {
   testWidgets('Sb3dPerspectiveCarousel renders every item', (tester) async {
     await tester.pumpWidget(

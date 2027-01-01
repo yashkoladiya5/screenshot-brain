@@ -6,6 +6,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for the password strength meter: weak/strong reporting, live
+/// announcement and updates as the password improves.
 void main() {
   testWidgets('SbPasswordStrengthMeter reports weak passwords', (tester) async {
     await tester.pumpWidget(_host(const SbPasswordStrengthMeter(password: 'abc')));

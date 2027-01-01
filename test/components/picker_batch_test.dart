@@ -13,6 +13,8 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
+/// Widget tests for picker and state widgets: date picker button, empty list,
+/// error view retry and file picker upload progress.
 void main() {
   testWidgets('SbDatePickerButton shows its placeholder', (tester) async {
     await tester.pumpWidget(
