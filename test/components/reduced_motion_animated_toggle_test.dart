@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget test confirming the animated toggle renders without motion when
+/// reduced motion is on.
 void main() {
   testWidgets('SbAnimatedToggle renders without motion with motion off', (
     tester,

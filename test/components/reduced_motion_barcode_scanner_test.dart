@@ -14,6 +14,8 @@ Widget _host(Widget child, {required bool disableAnimations}) {
   );
 }
 
+/// Widget tests for the animated barcode scanner: parked laser with reduced
+/// motion and sweeping when motion is allowed.
 void main() {
   testWidgets('SbAnimatedBarcodeScanner parks its laser with motion off', (
     tester,

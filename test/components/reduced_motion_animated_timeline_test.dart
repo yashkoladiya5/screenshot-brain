@@ -18,6 +18,8 @@ List<TimelineItem> _items() => [
   TimelineItem(title: 'Delivered', subtitle: 'Jan 5'),
 ];
 
+/// Widget tests for the animated timeline: reduced-motion finished trail,
+/// animated line and milestone announcements.
 void main() {
   testWidgets('SbAnimatedTimeline renders the finished trail with motion off', (
     tester,
