@@ -12,6 +12,8 @@ List<Widget> _items() => const [
   ColoredBox(color: Colors.green, child: Text('THREE')),
 ];
 
+/// Widget tests for the carousel slider: empty items, indicator semantics and
+/// swipes, hidden indicators, autoplay clamping and negative heights.
 void main() {
   testWidgets('empty items render an empty box', (tester) async {
     await tester.pumpWidget(_host(const SbCarouselSlider(items: [])));

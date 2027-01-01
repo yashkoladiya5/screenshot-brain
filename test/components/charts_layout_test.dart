@@ -18,6 +18,8 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
+/// Widget tests for chart widgets: gauge, 3D bar, radar, interactive pie and
+/// vertical timeline rendering.
 void main() {
   testWidgets('SbGaugeChart renders values across the range', (tester) async {
     for (final value in [0.0, 0.25, 0.5, 1.0]) {

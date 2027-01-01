@@ -7,6 +7,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for checkbox and radio controls: loose constraints, checked
+/// state and inert radio without callback.
 void main() {
   testWidgets('SbCheckbox toggles under loose constraints', (tester) async {
     var value = false;
