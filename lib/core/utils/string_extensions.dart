@@ -6,6 +6,9 @@ bool _isLeadSurrogate(int codeUnit) => (codeUnit & 0xFC00) == 0xD800;
 
 bool _isTrailSurrogate(int codeUnit) => (codeUnit & 0xFC00) == 0xDC00;
 
+/// Text helpers on [String]: capitalisation, email validation,
+/// surrogate-safe truncation/masking ([truncate], [maskMiddle],
+/// [truncateWithEllipsis]), initials, safe repetition and URL slugs.
 extension StringExtensions on String {
   /// Capitalizes the first letter of the string, keeping the rest as-is.
   String capitalizeFirst() {

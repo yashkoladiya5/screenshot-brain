@@ -1,3 +1,6 @@
+/// Case-conversion helpers for identifiers: title/sentence casing and
+/// snake/kebab/camel/Pascal transforms that keep letters of every script
+/// (see [toSnakeCase]) and collapse OCR line breaks via [singleLine].
 extension StringCasingExtensions on String {
   /// Converts the first character of the string to uppercase and the rest to lowercase.
   /// Example: "hElLo".toCapitalized() -> "Hello"
