@@ -14,6 +14,8 @@ Widget _host(Widget child, {required bool disableAnimations}) {
   );
 }
 
+/// Widget tests for the bouncing loader: frame scheduling stopped with reduced
+/// motion, looping when allowed and semantic label.
 void main() {
   testWidgets('SbBouncingLoader stops scheduling frames when motion is off', (
     tester,

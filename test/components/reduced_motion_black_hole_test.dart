@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the interactive black hole: frozen with reduced motion,
+/// swirling when motion is on.
 void main() {
   testWidgets('SbInteractiveBlackHole freezes with motion off', (tester) async {
     await tester.pumpWidget(

@@ -12,6 +12,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the bouncing ball loader: reduced-motion settle, looping
+/// motion, NaN bounce height and size clamping.
 void main() {
   testWidgets('SbBouncingBallLoader settles with motion off', (tester) async {
     await tester.pumpWidget(
