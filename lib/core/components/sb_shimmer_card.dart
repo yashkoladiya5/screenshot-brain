@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A loading placeholder card: a rounded block of [baseColor] swept
+/// diagonally by a [highlightColor] shimmer band that slides across over a
+/// 1.5 s repeating loop, with a slight diagonal tilt for a natural sweep.
+///
+/// Under reduced motion the shimmer freezes mid-slide. Colors default to the
+/// theme's surface container and surface; non-finite or non-positive
+/// [width]/[height]/[borderRadius] render as zero. The skeleton itself is
+/// excluded from semantics and announced as a live region "Loading" unless
+/// [semanticLabel] is blank (for decorative skeletons next to a parent
+/// announcement).
 class SbShimmerCard extends StatefulWidget {
+  /// Width of the card; defaults to the incoming width constraint, and
+  /// non-finite or non-positive values render as zero.
   final double width;
+
+  /// Height of the card; defaults to 120.
   final double height;
+
+  /// Corner radius; defaults to [SBRadius.md].
   final double borderRadius;
+
+  /// Base fill color; defaults to the theme's surface container.
   final Color? baseColor;
+
+  /// Color of the sweeping highlight; defaults to the theme's surface.
   final Color? highlightColor;
 
   /// Accessibility announcement; set to an empty string to hide a skeleton

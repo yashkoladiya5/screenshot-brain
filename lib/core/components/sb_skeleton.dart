@@ -1,9 +1,25 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A pulsing loading skeleton: a rounded [borderRadius] block in the theme's
+/// outline-variant color that breathes between 30% and 70% opacity over a
+/// 1.5 s ease-in-out loop.
+///
+/// Under reduced motion the pulse freezes at half opacity. [width] and
+/// [height] are required; non-finite or non-positive values (and a
+/// non-positive [borderRadius]) render as zero. The block is excluded from
+/// semantics and announced as a live region "Loading" unless
+/// [semanticLabel] is blank for a decorative placeholder.
 class SbSkeleton extends StatefulWidget {
+  /// Width of the placeholder block; non-finite or non-positive renders as
+  /// zero.
   final double width;
+
+  /// Height of the placeholder block; non-finite or non-positive renders as
+  /// zero.
   final double height;
+
+  /// Corner radius; defaults to [SBRadius.sm].
   final double borderRadius;
 
   /// Accessibility announcement; empty hides a decorative placeholder.

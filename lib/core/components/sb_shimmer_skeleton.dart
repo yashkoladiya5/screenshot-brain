@@ -1,12 +1,35 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A shimmering skeleton shape: a rounded [baseColor] block swept by a
+/// [highlightColor] band through a ShaderMask, moving left to right every
+/// [duration] (a non-positive value is clamped to 1 ms so the controller
+/// can tick).
+///
+/// The [SbShimmerSkeleton.circular] factory builds a round avatar
+/// placeholder of the given size. Under reduced motion the shimmer freezes
+/// mid-sweep. Non-finite widths expand while non-positive values collapse to
+/// zero; [height] and [borderRadius] clamp to zero when non-finite or
+/// non-positive. The skeleton is excluded from semantics and announced as a
+/// live region "Loading" unless [semanticLabel] is blank.
 class SbShimmerSkeleton extends StatefulWidget {
+  /// Width of the skeleton; defaults to the incoming width constraint.
   final double width;
+
+  /// Height of the skeleton; defaults to 20.
   final double height;
+
+  /// Corner radius; defaults to [SBRadius.sm], or half the size for
+  /// [SbShimmerSkeleton.circular].
   final double borderRadius;
+
+  /// Base fill color; defaults to light grey.
   final Color baseColor;
+
+  /// Color of the sweeping highlight; defaults to near-white.
   final Color highlightColor;
+
+  /// Length of one full sweep; defaults to 1500 ms and is floored at 1 ms.
   final Duration duration;
 
   /// Accessibility announcement; set to an empty string for a decorative
