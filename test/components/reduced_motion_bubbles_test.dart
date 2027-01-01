@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for floating physics bubbles: settling with reduced motion and
+/// floating when motion is on.
 void main() {
   testWidgets('SbFloatingPhysicsBubbles settle with motion off', (tester) async {
     await tester.pumpWidget(

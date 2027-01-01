@@ -17,6 +17,8 @@ const _data = [
   SbCircularChartData(value: 1, color: Colors.blue, label: 'Travel'),
 ];
 
+/// Widget tests for the circular chart: reduced-motion settle, animated sweep
+/// and summary semantics.
 void main() {
   testWidgets('SbCircularChart settles immediately with motion off', (
     tester,

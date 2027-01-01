@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for bouncy text: skipped autoplay bounce with reduced motion,
+/// rest characters and replay when motion is allowed.
 void main() {
   testWidgets('SbBouncyText skips its autoplay bounce with motion off', (
     tester,
