@@ -13,6 +13,15 @@ import '../../../core/theme/category_style.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/scroll_utils.dart';
 
+/// The categories overview: a grid of every canonical category with its
+/// screenshot count, ordered deterministically by usage (count descending,
+/// then canonical vocabulary order, then alphabetical), with a popup menu
+/// to switch to name sorting.
+///
+/// Shows a summary line of how many categories are in use, pulls to refresh
+/// by invalidating the counts provider, and renders loading, error (with
+/// retry) and empty states — the empty state's action starts a scan. Tapping
+/// a category opens its screenshot grid.
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});
 

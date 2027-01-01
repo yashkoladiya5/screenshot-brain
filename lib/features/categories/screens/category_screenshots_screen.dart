@@ -16,7 +16,18 @@ import '../../../core/widgets/loading_widget.dart';
 import '../../../core/theme/category_style.dart';
 import '../../../core/theme/theme_extensions.dart';
 
+/// One category's screenshot grid: the category name styled with its color
+/// dot and item-count badge in the app bar, with a search-in-category
+/// action, an OCR status filter menu, a sort menu and a clear-filter button
+/// that appears while a filter is active.
+///
+/// The grid derives its column count from the screen width (so phones and
+/// landscape both get well-sized tiles), decodes thumbnails at a capped
+/// resolution so long lists stay cheap, and pulls to refresh by invalidating
+/// the category provider. Loading, error (with retry), filtered-empty and
+/// empty states are rendered with the app's shared widgets.
 class CategoryScreenshotsScreen extends ConsumerStatefulWidget {
+  /// The category whose screenshots are listed.
   final String categoryName;
 
   /// Longest edge (physical px) a grid thumbnail is decoded at. Three columns
