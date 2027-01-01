@@ -37,6 +37,8 @@ Future<void> _pullAndSettle(WidgetTester tester) async {
   }
 }
 
+/// Widget tests for the organic refresh indicator: pull refresh, error reset,
+/// reduced-motion wave and zero height.
 void main() {
   testWidgets('a long pull triggers onRefresh and resets afterwards',
       (tester) async {

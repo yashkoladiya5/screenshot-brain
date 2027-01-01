@@ -12,6 +12,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the page curl: front page/turn on swipe, reduced-motion
+/// settling and rapid swipes.
 void main() {
   testWidgets('SbPageCurl renders the front page and turns on swipe', (
     tester,

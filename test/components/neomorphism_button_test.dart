@@ -6,6 +6,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for the neomorphism button: single tap callback, button
+/// semantics and non-finite geometry.
 void main() {
   testWidgets('SbNeomorphismButton fires onPressed once per tap', (
     tester,
