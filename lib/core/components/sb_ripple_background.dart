@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One expanding ripple of an [SbRippleBackground]: a [position], its
+/// growing [radius] and fading [opacity], plus a [isDead] flag once it has
+/// reached the maximum radius.
+///
+/// [update] advances the ripple one step: the radius grows by 4 px, the
+/// opacity fades toward zero as it expands and the ripple dies once it has
+/// reached [maxRadius].
 class SbRipple {
+  /// Centre of the ripple in local coordinates.
   final Offset position;
+
+  /// Current ring radius; starts at 0.
   double radius = 0.0;
+
+  /// Current ring opacity; starts at 1 and fades with radius.
   double opacity = 1.0;
+
+  /// True once the ring has expanded past the maximum radius and can be
+  /// pruned.
   bool isDead = false;
 
   SbRipple(this.position);
@@ -22,11 +37,30 @@ class SbRipple {
   }
 }
 
+/// An interactive ripple backdrop: tapping or dragging spawns ring ripples
+/// at the touch point that expand 4 px per frame in [rippleColor], fading as
+/// they grow until they reach [maxRadius] and are pruned.
+///
+/// Dragging spawns a new ripple once the last one has expanded past 20 px so
+/// the screen never floods; with [autoRipples] a random ripple also spawns
+/// on about 2% of frames. [backgroundColor] defaults to the scaffold
+/// background, and [child] is layered over the ripples. Under reduced motion
+/// the animation loop stops, leaving spawned ripples frozen.
 class SbRippleBackground extends StatefulWidget {
+  /// Optional content drawn over the ripples.
   final Widget? child;
+
+  /// Color of the ripple rings; defaults to translucent white.
   final Color rippleColor;
+
+  /// Radius at which a ripple fades out completely; defaults to 150.
   final double maxRadius;
+
+  /// Backdrop fill; defaults to the scaffold background.
   final Color? backgroundColor;
+
+  /// Whether random background ripples spawn automatically; defaults to
+  /// false.
   final bool autoRipples;
 
   const SbRippleBackground({

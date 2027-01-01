@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
 
+/// A circular button with expanding ripple rings: [rippleCount] 2 px
+/// [rippleColor] rings expand from 1x to 2.5x the [size] core while fading,
+/// phase-shifted evenly around a 2 s loop, behind a glowing [rippleColor]
+/// disc holding [child].
+///
+/// The box is 2x [size] so rings never clip. A non-finite or non-positive
+/// [size] falls back to 80 and is clamped to 8-200; a negative
+/// [rippleCount] renders no rings. Under reduced motion the loop freezes
+/// mid-cycle. Tapping invokes [onPressed], and the widget is announced as a
+/// button with the child's content.
 class SbRippleRingButton extends StatefulWidget {
+  /// The content centered on the core button.
   final Widget child;
+
+  /// Invoked when the button is tapped.
   final VoidCallback onPressed;
+
+  /// Color of the core disc, its glow and the rings; defaults to blue
+  /// accent.
   final Color rippleColor;
+
+  /// Diameter of the core button; defaults to 80 and clamps to 8-200.
   final double size;
+
+  /// Number of ripple rings; defaults to 3, negative renders none.
   final int rippleCount;
 
   const SbRippleRingButton({

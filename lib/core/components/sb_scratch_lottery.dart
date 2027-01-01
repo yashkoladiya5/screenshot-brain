@@ -1,10 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 
+/// A scratch-card lottery: dragging erases the [overlay] with a round
+/// [strokeWidth] brush (a dstOut shader mask), revealing the prize [child]
+/// underneath.
+///
+/// Once more than 250 scratch points have been recorded the overlay is
+/// removed entirely and [onScratchCompleted] fires exactly once — later
+/// drags do nothing. Null points (pan ends) break the stroke and mark single
+/// taps. The widget fills its parent; there is no reset once scratched.
 class SbScratchLottery extends StatefulWidget {
-  final Widget child; // The prize hidden underneath
-  final Widget overlay; // The surface to scratch off
+  /// The prize content revealed underneath the overlay.
+  final Widget child;
+
+  /// The scratchable surface drawn on top.
+  final Widget overlay;
+
+  /// Diameter of the erasing brush; defaults to 40.
   final double strokeWidth;
+
+  /// Called once when the scratch threshold is reached.
   final VoidCallback? onScratchCompleted;
 
   const SbScratchLottery({
