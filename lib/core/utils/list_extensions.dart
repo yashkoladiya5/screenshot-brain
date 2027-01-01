@@ -1,3 +1,5 @@
+/// Non-mutating helpers for [List]: guarded lookups, de-duplication,
+/// separators, chunking, stable sorting, append/remove copies and zipping.
 extension ListExtensions<T> on List<T> {
   /// Returns the element at the given index if it exists, otherwise returns null.
   T? elementAtOrNull(int index) {
@@ -89,6 +91,9 @@ extension ListExtensions<T> on List<T> {
   }
 }
 
+/// Numeric helpers for lists of [num]: moving averages, null-safe min/max,
+/// totals, 0..1 normalisation and share calculations, and pagination that
+/// never divides by zero on an all-zero or non-finite input.
 extension NumListExtensions<T extends num> on List<T> {
   /// Trailing moving average over a sliding [window], averaging over the
   /// available elements at the start (the window grows to full size).

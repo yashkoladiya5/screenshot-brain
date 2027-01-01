@@ -1,3 +1,5 @@
+/// General helpers for [Map]: typed lookups, null-value compaction,
+/// key/value mapping with collision control, fallback reads and inversion.
 extension MapExtensions<K, V> on Map<K, V> {
   /// Safely gets a value of type T from the map, or null if it doesn't exist or is the wrong type.
   T? getAs<T>(K key) {
@@ -69,6 +71,7 @@ extension MapExtensions<K, V> on Map<K, V> {
   }
 }
 
+/// Value-sorted copy of a map whose values are [Comparable].
 extension ComparableValueMapExtensions<K, V extends Comparable<V>>
     on Map<K, V> {
   /// Returns a new map with entries ordered by their values.
@@ -88,6 +91,7 @@ extension ComparableValueMapExtensions<K, V extends Comparable<V>>
   }
 }
 
+/// Total of a map's numeric values.
 extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
   /// The grand total of every value; `0` when the map is empty.
   num get total {
@@ -100,12 +104,14 @@ extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
 
 }
 
+/// Copy-with helper for nullable-value maps.
 extension NullableMapValueExtensions<K, V> on Map<K, V> {
   /// A copy with every null-valued entry removed and the given entry added.
   Map<K, V> plus(K key, V value) => {...this, key: value};
 
 }
 
+/// Recursive merge for JSON-shaped settings maps.
 extension DeepMergeMapExtensions on Map<String, dynamic> {
   /// Recursively merges [other] into a copy of this map; values from
   /// [other] win, except when both sides hold a `Map<String, dynamic>`,

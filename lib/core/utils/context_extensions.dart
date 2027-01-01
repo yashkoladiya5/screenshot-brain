@@ -3,6 +3,15 @@ import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
 
+/// Terse access to theme, media and layout values on [BuildContext], plus
+/// the app's snackbar helpers.
+///
+/// Theme getters read the resolved [ThemeData] (light/dark already applied),
+/// screen getters use [MediaQuery.sizeOf] so they only rebuild on size
+/// changes (not keyboard or padding changes except [viewPadding] and
+/// [isKeyboardOpen]), and the snackbar helpers replace any queued snackbars
+/// and extend their duration when accessible navigation is enabled so
+/// screen-reader users have time to hear the message.
 extension BuildContextExtensions on BuildContext {
   /// Quick access to the Theme.
   ThemeData get theme => Theme.of(this);
