@@ -5,6 +5,12 @@ import '../../../shared/models/screenshot_model.dart';
 import '../../expenses/models/expense_item.dart';
 import '../../expenses/providers/expense_provider.dart';
 
+/// Snapshot of the home dashboard: screenshot/expense counts, the
+/// unprocessed backlog, spend totals (all-time and this month), per-category
+/// spend/count maps and the recent-expense list.
+///
+/// The derived getters are zero- and NaN-safe so an empty or corrupted
+/// library renders zeros instead of dividing by zero or printing `NaN`.
 class HomeStats {
   final int screenshotCount;
   final int expenseCount;

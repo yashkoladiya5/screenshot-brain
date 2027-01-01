@@ -15,6 +15,13 @@ import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_widget.dart';
 import '../../../core/widgets/loading_widget.dart';
 
+/// The home route: a dashboard over [homeStatsProvider] with stat tiles,
+/// quick actions (scan, search, browse, expenses), a recent-expenses list
+/// and the first-run empty state.
+///
+/// Loading, error (with retry) and empty states are handled inline; the
+/// dashboard supports pull-to-refresh and shows a scanning banner while a
+/// scan pass is running.
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
 
