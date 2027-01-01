@@ -22,6 +22,7 @@ Future<void> _hover(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 50));
 }
 
+/// Widget test confirming the 3D card stays flat on hover with reduced motion.
 void main() {
   testWidgets('Sb3DCard stays flat on hover with motion off', (tester) async {
     await tester.pumpWidget(

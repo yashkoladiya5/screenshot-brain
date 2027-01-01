@@ -18,6 +18,8 @@ Finder _paints(WidgetTester tester) => find.descendant(
   matching: find.byType(CustomPaint),
 );
 
+/// Widget tests for quantum particle text: button semantics, tap particle
+/// toggle, reduced motion and fontSize fallback/reset.
 void main() {
   testWidgets('renders the text with a button semantic label', (tester) async {
     final handle = tester.ensureSemantics();

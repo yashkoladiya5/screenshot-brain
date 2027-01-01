@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the animated 3D flip card under reduced motion: instant back
+/// face, animated flip when allowed and toggle-button semantics.
 void main() {
   testWidgets('SbAnimated3DFlipCard shows the back instantly with motion off', (
     tester,
