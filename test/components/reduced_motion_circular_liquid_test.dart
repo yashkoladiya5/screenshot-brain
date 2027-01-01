@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for circular liquid progress: frozen with reduced motion and
+/// animating when motion is on.
 void main() {
   testWidgets('SbCircularLiquidProgress freezes with motion off', (tester) async {
     await tester.pumpWidget(

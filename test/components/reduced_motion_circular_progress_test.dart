@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for circular progress: reduced-motion final ring, animated sweep
+/// and accessible percentage.
 void main() {
   testWidgets('SbCircularProgress renders the final ring with motion off', (
     tester,

@@ -17,6 +17,9 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Reduced-motion tests across confetti, particle, water ripple and expanding
+/// search widgets: no bursts/ripples, single fire, palette tolerance and snap
+/// open.
 void main() {
   testWidgets('SbConfettiButton skips its burst with motion off', (
     tester,
