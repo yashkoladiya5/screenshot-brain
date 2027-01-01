@@ -14,6 +14,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
 
 const _style = TextStyle(fontSize: 32, color: Colors.white);
 
+/// Widget tests for cyber glitch text: static with reduced motion and animated
+/// when motion is on.
 void main() {
   testWidgets('SbCyberGlitchText holds still with motion off', (tester) async {
     await tester.pumpWidget(

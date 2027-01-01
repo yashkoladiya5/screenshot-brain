@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for cyberpunk glitch text: static with reduced motion and
+/// animated when motion is on.
 void main() {
   testWidgets('SbCyberpunkGlitchText holds still with motion off', (tester) async {
     await tester.pumpWidget(

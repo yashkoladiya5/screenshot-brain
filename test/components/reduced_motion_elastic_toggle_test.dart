@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the elastic toggle: reduced-motion snap and tap reporting,
+/// springing when motion is allowed.
 void main() {
   testWidgets('SbElasticToggle snaps to its value with motion off', (
     tester,
