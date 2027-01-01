@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the animated list wrapper: reduced-motion items, staggered
+/// entry, negative durations and empty list.
 void main() {
   testWidgets('SbAnimatedListWrapper shows every item with motion off', (
     tester,

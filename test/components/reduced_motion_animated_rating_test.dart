@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for animated rating: reduced-motion tap fill and animated stars
+/// when motion is allowed.
 void main() {
   testWidgets('SbAnimatedRating jumps to the tapped rating with motion off', (
     tester,

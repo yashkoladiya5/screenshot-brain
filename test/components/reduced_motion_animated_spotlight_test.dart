@@ -13,6 +13,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget test confirming the animated spotlight card stays dark with reduced
+/// motion.
 void main() {
   testWidgets('SbAnimatedSpotlightCard stays dark with motion off', (
     tester,
