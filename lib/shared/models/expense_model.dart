@@ -2,6 +2,11 @@ import 'package:isar/isar.dart';
 
 part 'expense_model.g.dart';
 
+/// Isar collection row for one extracted expense, linked to its source
+/// screenshot by [screenshotId] (no Isar backlink — callers cascade deletes).
+///
+/// Amount reads are NaN/infinity-safe and display helpers fall back for blank
+/// merchant/category values so list rows always render a usable label.
 @collection
 class ExpenseModel {
   Id id = Isar.autoIncrement;

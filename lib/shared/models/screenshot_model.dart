@@ -2,6 +2,9 @@ import 'package:isar/isar.dart';
 
 part 'screenshot_model.g.dart';
 
+/// Isar collection row for one persisted screenshot, including its OCR text,
+/// category and processing/expense flags, plus display helpers used by the
+/// repository layer.
 @collection
 class ScreenshotModel {
   Id id = Isar.autoIncrement;
