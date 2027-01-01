@@ -266,6 +266,74 @@ void main() {
     });
   });
 
+  group('day and month bounds', () {
+    final afternoon = DateTime(2025, 6, 18, 15, 42, 7, 123, 456);
+
+    test('startOfDay / endOfDay bracket the calendar day', () {
+      expect(DateUtils.startOfDay(afternoon), DateTime(2025, 6, 18));
+      expect(
+        DateUtils.endOfDay(afternoon),
+        DateTime(2025, 6, 18, 23, 59, 59, 999),
+      );
+    });
+
+    test('startOfMonth / endOfMonth bracket the calendar month', () {
+      expect(DateUtils.startOfMonth(afternoon), DateTime(2025, 6, 1));
+      expect(
+        DateUtils.endOfMonth(afternoon),
+        DateTime(2025, 6, 30, 23, 59, 59, 999),
+      );
+      expect(
+        DateUtils.endOfMonth(DateTime(2024, 2, 5)),
+        DateTime(2024, 2, 29, 23, 59, 59, 999),
+      );
+      expect(
+        DateUtils.endOfMonth(DateTime(2025, 2, 5)),
+        DateTime(2025, 2, 28, 23, 59, 59, 999),
+      );
+    });
+
+    test('isToday compares calendar days', () {
+      expect(DateUtils.isToday(DateTime.now()), isTrue);
+      expect(
+        DateUtils.isToday(DateTime.now().subtract(const Duration(days: 2))),
+        isFalse,
+      );
+    });
+  });
+
+  group('recentMonths', () {
+    test('yields month starts newest first', () {
+      final months = DateUtils.recentMonths(DateTime(2025, 6, 18), count: 3);
+      expect(months, [
+        DateTime(2025, 6, 1),
+        DateTime(2025, 5, 1),
+        DateTime(2025, 4, 1),
+      ]);
+    });
+
+    test('non-positive count is empty rather than throwing', () {
+      expect(DateUtils.recentMonths(DateTime(2025, 6, 18), count: 0), isEmpty);
+      expect(DateUtils.recentMonths(DateTime(2025, 6, 18), count: -3), isEmpty);
+    });
+  });
+
+  group('CalendarRangeHelpers', () {
+    test('weekBounds returns the Monday..Sunday window', () {
+      final (start, end) = DateTime(2025, 6, 4, 15, 30).weekBounds;
+      expect(start, DateTime(2025, 6, 2));
+      expect(end, DateTime(2025, 6, 8, 23, 59, 59, 999));
+    });
+
+    test('isSameWeekAs keeps Sunday in the week that started Monday', () {
+      final sunday = DateTime(2025, 6, 8, 23, 59);
+      final monday = DateTime(2025, 6, 2);
+      final nextMonday = DateTime(2025, 6, 9);
+      expect(sunday.isSameWeekAs(monday), isTrue);
+      expect(monday.isSameWeekAs(nextMonday), isFalse);
+    });
+  });
+
   group('timeAgo', () {
     test('bucketed phrasing relative to now', () {
       final now = DateTime.now();

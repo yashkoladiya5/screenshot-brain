@@ -170,5 +170,64 @@ void main() {
       expect(end.minute, 59);
       expect(end.day, 8);
     });
+
+    test('isSameWeekAs buckets Sunday with the preceding Monday', () {
+      final sunday = DateTime(2025, 6, 8, 23, 59);
+      final monday = DateTime(2025, 6, 2, 0, 0);
+      final nextMonday = DateTime(2025, 6, 9);
+      expect(sunday.isSameWeekAs(monday), isTrue);
+      expect(monday.isSameWeekAs(sunday), isTrue);
+      expect(sunday.isSameWeekAs(nextMonday), isFalse);
+      expect(monday.isSameWeekAs(nextMonday), isFalse);
+    });
+  });
+
+  group('day and month bounds', () {
+    final afternoon = DateTime(2025, 6, 18, 15, 42, 7, 123, 456);
+
+    test('startOfDay and endOfDay strip and fill the clock', () {
+      expect(afternoon.startOfDay, DateTime(2025, 6, 18));
+      expect(afternoon.endOfDay, DateTime(2025, 6, 18, 23, 59, 59, 999));
+    });
+
+    test('startOfMonth and endOfMonth bracket the month', () {
+      expect(afternoon.startOfMonth, DateTime(2025, 6, 1));
+      expect(afternoon.endOfMonth, DateTime(2025, 6, 30, 23, 59, 59, 999));
+      expect(
+        DateTime(2025, 2, 10).endOfMonth,
+        DateTime(2025, 2, 28, 23, 59, 59, 999),
+      );
+      expect(
+        DateTime(2024, 2, 10).endOfMonth,
+        DateTime(2024, 2, 29, 23, 59, 59, 999),
+      );
+      expect(
+        DateTime(2025, 12, 10).endOfMonth,
+        DateTime(2025, 12, 31, 23, 59, 59, 999),
+      );
+    });
+
+    test('addMonths clamps to the target month end', () {
+      expect(
+        DateTime(2025, 1, 31).addMonths(1),
+        DateTime(2025, 2, 28),
+      );
+      expect(
+        DateTime(2024, 1, 31).addMonths(1),
+        DateTime(2024, 2, 29),
+      );
+      expect(
+        DateTime(2025, 3, 31).addMonths(-1),
+        DateTime(2025, 2, 28),
+      );
+      expect(
+        DateTime(2025, 12, 15).addMonths(1),
+        DateTime(2026, 1, 15),
+      );
+      expect(
+        DateTime(2025, 1, 15).addMonths(-1),
+        DateTime(2024, 12, 15),
+      );
+    });
   });
 }

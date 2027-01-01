@@ -69,6 +69,42 @@ void main() {
     });
   });
 
+  group('progressOf', () {
+    test('reports elapsed share of the total', () {
+      expect(
+        const Duration(seconds: 30).progressOf(const Duration(seconds: 60)),
+        0.5,
+      );
+      expect(
+        Duration.zero.progressOf(const Duration(seconds: 60)),
+        0.0,
+      );
+      expect(
+        const Duration(seconds: 60).progressOf(const Duration(seconds: 60)),
+        1.0,
+      );
+    });
+
+    test('clamps overruns to 1 and non-positive totals to 0', () {
+      expect(
+        const Duration(seconds: 90).progressOf(const Duration(seconds: 60)),
+        1.0,
+      );
+      expect(
+        const Duration(seconds: 10).progressOf(Duration.zero),
+        0.0,
+      );
+      expect(
+        const Duration(seconds: 10).progressOf(const Duration(seconds: -5)),
+        0.0,
+      );
+      expect(
+        const Duration(seconds: -10).progressOf(const Duration(seconds: 60)),
+        0.0,
+      );
+    });
+  });
+
   group('clamp', () {
     test('within range returns unchanged', () {
       const d = Duration(minutes: 5);
