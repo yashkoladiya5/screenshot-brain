@@ -15,6 +15,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for miscellaneous widgets: 3D carousel, blueprint background,
+/// rating face clamping/drag and confetti popper.
 void main() {
   testWidgets('Sb3DCarousel renders its items and pages', (tester) async {
     await tester.pumpWidget(

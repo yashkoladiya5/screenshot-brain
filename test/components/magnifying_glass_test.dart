@@ -10,6 +10,8 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
+/// Widget tests for the magnifying glass: press/release visibility and hiding
+/// when the drag leaves bounds.
 void main() {
   testWidgets('shows the magnifier while pressed and hides on release',
       (tester) async {

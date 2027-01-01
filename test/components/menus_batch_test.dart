@@ -19,6 +19,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for menu widgets: morphing FAB, origami folding menu, page
+/// header without onBack and perspective scroll.
 void main() {
   testWidgets('SbMorphingFabMenu opens and reveals its icons', (tester) async {
     await tester.pumpWidget(
