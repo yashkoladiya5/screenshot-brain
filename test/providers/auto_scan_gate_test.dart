@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/features/screenshots/providers/screenshot_provider.dart';
 import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 
+/// Tests for auto-scan gating: interval and clock-skew rules in
+/// isAutoScanDue, plus ScanScreenshotsNotifier.scanIfDue stamping and
+/// settings-driven intervals.
 void main() {
   group('isAutoScanDue', () {
     final noon = DateTime(2026, 10, 11, 12);

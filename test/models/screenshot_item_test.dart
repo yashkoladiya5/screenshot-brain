@@ -29,6 +29,9 @@ ScreenshotModel model({
     ..isExpense = isExpense;
 }
 
+/// Tests for [ScreenshotItem]: model mapping and defaults, status mapping,
+/// size/dimension formatting guards, path-derived labels, text previews,
+/// relative dates and copyWith/equality.
 void main() {
   group('ScreenshotItem.fromModel', () {
     test('mirrors every persisted field', () {

@@ -14,6 +14,8 @@ ScreenshotModel _model({
   ..isProcessed = processed
   ..createdAt = createdAt ?? DateTime(2025, 6, 18, 9);
 
+/// Tests for [ScreenshotModel]: processing/display flags and fallbacks,
+/// same-day comparison and the deterministic newest-first batch selection.
 void main() {
   group('ScreenshotModel', () {
     test('needsProcessing mirrors the processed flag', () {
