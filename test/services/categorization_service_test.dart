@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/services/categorization_service.dart';
 
+/// Tests for [CategorizationService]: keyword categorization with confidence
+/// thresholds and phrase/word-boundary matching, tokenization and
+/// deterministic score tie-breaks.
 void main() {
   group('categorize', () {
     test('returns Other for empty or blank text', () {

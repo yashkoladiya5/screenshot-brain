@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/features/splash/screens/splash_screen.dart';
 
+/// Widget tests for reduced motion on the splash screen: instant composition
+/// when animations are disabled and a running intro otherwise.
 void main() {
   testWidgets('SplashScreen composes instantly when motion is disabled', (
     tester,

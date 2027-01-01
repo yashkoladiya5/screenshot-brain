@@ -49,6 +49,9 @@ class _RecordingScanNotifier extends ScanScreenshotsNotifier {
   Future<void> scan() async => scanCalls++;
 }
 
+/// Widget tests for [ExpenseDashboardScreen]: loading and error states,
+/// totals/insights/filters, empty states, detail sheet copying, sorting,
+/// summary cards and ranking filters.
 void main() {
   group('ExpenseDashboardScreen', () {
     testWidgets('shows the shared loading widget while the snapshot runs', (
