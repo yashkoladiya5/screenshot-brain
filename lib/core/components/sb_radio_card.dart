@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A selectable radio card: tapping it selects [value] through [onChanged],
+/// and the selected state paints a primary (or error, when [isDestructive])
+/// 2 px border and an 8%-tinted fill while the ring thickens to 6 px — all
+/// cross-fading over [SBAnimations.fast] (instantly under reduced motion).
+///
+/// [title] and optional [subtitle] render as bold/supporting text, and an
+/// optional [icon] tints by selection. [enabled] false dims the card to 60%
+/// and ignores taps. Announced to screen readers as a mutually-exclusive
+/// radio with its checked and enabled state; [semanticLabel] replaces the
+/// child's text when given.
 class SbRadioCard<T> extends StatelessWidget {
+  /// The value this card represents.
   final T value;
+
+  /// The currently selected value of the group.
   final T groupValue;
+
+  /// Called with [value] when the card is tapped.
   final ValueChanged<T?> onChanged;
+
+  /// Bold headline of the card; rendered in bold title-medium.
   final Widget title;
+
+  /// Optional supporting widget under the title.
   final Widget? subtitle;
+
+  /// Optional leading icon tinted by the selection state.
   final Widget? icon;
+
+  /// Paints the selected state in the error palette for destructive
+  /// choices.
   final bool isDestructive;
 
   /// Optional screen-reader label; child text is read when omitted.

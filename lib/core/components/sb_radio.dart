@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A Material radio option: a radio dot bound to a [RadioGroup] for
+/// [value]/[groupValue], with an optional [label] (and [subtitle]) that
+/// turns the whole row into an InkWell for easy tapping.
+///
+/// [onChanged] null makes the option display-only (the row dims to 50% and
+/// ignores taps). With a label, the row is announced to screen readers as a
+/// mutually-exclusive radio with its checked and enabled state labelled
+/// "label. subtitle" (or [semanticLabel]) and its own tap action; without a
+/// label the bare radio remains, named by [semanticLabel] when given.
+/// [activeColor] defaults to the theme's primary.
 class SbRadio<T> extends StatelessWidget {
+  /// The value this option represents.
   final T value;
+
+  /// The currently selected value of the group.
   final T? groupValue;
+
+  /// Called with [value] when the option is selected; null disables the
+  /// option.
   final ValueChanged<T?>? onChanged;
+
+  /// Optional text shown beside the dot; the row is tappable when set.
   final String? label;
 
   /// Optional trailing description under the label.
