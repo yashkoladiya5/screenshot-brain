@@ -20,6 +20,8 @@ ScreenshotModel makeScreenshot({
     ..createdAt = createdAt ?? DateTime(2026, 1, 1);
 }
 
+/// Tests for search: query normalization, screenshot matching and filtering
+/// semantics (case-insensitive AND tokens), and debounced search results.
 void main() {
   group('normalizeSearchQuery', () {
     test('trims leading/trailing whitespace', () {

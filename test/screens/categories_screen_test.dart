@@ -5,6 +5,8 @@ import 'package:screenshot_brain/core/theme/app_theme.dart';
 import 'package:screenshot_brain/features/categories/providers/category_provider.dart';
 import 'package:screenshot_brain/features/categories/screens/categories_screen.dart';
 
+/// Widget tests for the categories screen: usage-ordered listing and the sort
+/// menu tracking its selection.
 void main() {
   Widget wrap(ProviderContainer container) => UncontrolledProviderScope(
     container: container,

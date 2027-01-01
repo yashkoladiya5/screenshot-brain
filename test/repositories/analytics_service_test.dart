@@ -28,6 +28,9 @@ ScreenshotModel makeScreenshot({
     ..createdAt = createdAt ?? DateTime(2026, 1, 1, 9);
 }
 
+/// Tests for [AnalyticsService]: monthly expense/screenshot series with
+/// zero-filled gaps and range clipping, plus deterministic, drift-free
+/// category share percentages.
 void main() {
   group('AnalyticsService.monthlyExpenseSeries', () {
     test('fills gaps with zero buckets for empty input', () {
