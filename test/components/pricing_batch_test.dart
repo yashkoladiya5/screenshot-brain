@@ -19,6 +19,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for pricing widgets: price tag/strikethrough, price text,
+/// pricing card features/badge and rating display.
 void main() {
   testWidgets('SbPriceTag shows price and strikethrough original', (
     tester,

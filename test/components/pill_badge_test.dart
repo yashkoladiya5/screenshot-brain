@@ -9,6 +9,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the pill badge: text/semantic label, pulsing enablement
+/// and reduced-motion static rendering.
 void main() {
   testWidgets('renders text and exposes the semantic label', (tester) async {
     await tester.pumpWidget(_host(const SbPillBadge(text: 'NEW')));

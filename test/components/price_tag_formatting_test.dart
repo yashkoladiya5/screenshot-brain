@@ -5,6 +5,8 @@ import 'package:screenshot_brain/core/components/sb_price_tag.dart';
 Widget _host(Widget child) =>
     MaterialApp(home: Scaffold(body: Center(child: child)));
 
+/// Widget tests for price tag formatting: thousands grouping, hidden original
+/// price, discount announcement and non-finite price handling.
 void main() {
   testWidgets('SbPriceTag groups thousands and drops whole-number decimals', (
     tester,
