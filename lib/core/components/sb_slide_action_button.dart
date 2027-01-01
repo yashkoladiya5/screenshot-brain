@@ -2,11 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import '../design/tokens.dart';
 
+/// A slide-to-confirm button: dragging the 56 px circular thumb across the
+/// track fills it with [activeColor] and fades the [text] out; releasing
+/// within 10 px of the end completes the action, locking the thumb at the
+/// end with a check icon and firing [onComplete] exactly once.
+///
+/// Releasing earlier resets the thumb over 300 ms from its captured start
+/// (snapping instantly under reduced motion). The active fill grows from
+/// 20% to solid alpha with progress. A non-finite or negative available
+/// width collapses the track to zero and disables the drag. Announced to
+/// screen readers as "Slide to TEXT" with a percentage value and a custom
+/// semantics action for non-drag users.
 class SbSlideActionButton extends StatefulWidget {
+  /// Label shown across the track; fades as the thumb advances.
   final String text;
+
+  /// Called once when the slide completes.
   final VoidCallback onComplete;
+
+  /// Track fill color; defaults to the theme's surface container.
   final Color? baseColor;
+
+  /// Fill and completion color; defaults to the theme's primary.
   final Color? activeColor;
+
+  /// Optional custom thumb content; defaults to a right-pointing chevron.
   final Widget? icon;
 
   const SbSlideActionButton({

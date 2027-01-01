@@ -2,10 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import '../design/tokens.dart';
 
+/// A slide-to-confirm control: dragging the circular thumb across the pill
+/// (fading the uppercase [text] as it goes) completes the action once it
+/// reaches 90% of the track.
+///
+/// On completion the thumb turns into a spinner and [onSlideCompleted] runs;
+/// if its future resolves false or throws (logged) the thumb springs back
+/// with an ease-out-back curve, otherwise it stays at the end. Releasing
+/// short of the threshold also springs back — instantly under reduced
+/// motion. The track is [height] tall (values at or below 8 fall back to 8)
+/// and the thumb is the height minus 8 px of padding. Announced to screen
+/// readers as "Slide to TEXT" with a Ready/Loading value and a custom
+/// semantics action matching [text] for non-drag users.
 class SbSlideAction extends StatefulWidget {
+  /// Label shown across the track, rendered uppercased.
   final String text;
+
+  /// Runs the action; return true to leave the thumb at the end, false to
+  /// spring it back. Exceptions are logged and treated as false.
   final Future<bool> Function() onSlideCompleted;
+
+  /// Icon inside the thumb; defaults to a chevron.
   final IconData icon;
+
+  /// Height of the track (and thumb + 8); defaults to 64 and floors at 8.
   final double height;
 
   const SbSlideAction({

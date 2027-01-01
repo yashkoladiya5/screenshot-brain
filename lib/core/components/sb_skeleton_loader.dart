@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A pulsing placeholder block: a [width] x [height] shape in the theme's
+/// surface-container color breathing between 30% and 70% opacity over a
+/// 1.5 s ease-in-out loop, rectangular with [borderRadius] or round when
+/// [isCircular].
+///
+/// Under reduced motion the pulse freezes at half opacity. Non-finite or
+/// non-positive [width]/[height]/[borderRadius] render as zero. The block
+/// is excluded from semantics and announced as a live region "Loading"
+/// unless [semanticLabel] is blank (decorative skeletons next to a parent
+/// announcement).
 class SbSkeletonLoader extends StatefulWidget {
+  /// Width of the placeholder; defaults to none — required, clamps to zero.
   final double width;
+
+  /// Height of the placeholder; required, clamps to zero.
   final double height;
+
+  /// Corner radius when not circular; defaults to [SBRadius.sm].
   final double borderRadius;
+
+  /// Renders the placeholder as a circle instead of a rounded rectangle;
+  /// defaults to false.
   final bool isCircular;
 
   /// Accessibility label announced while the placeholder is shown.
