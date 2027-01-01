@@ -1,3 +1,7 @@
+/// Optional-style helpers on [bool]: conversions (`toInt`, `toYesNo`,
+/// `toOnOff`), conditional selection (`fold`, `thenV`, `select`), toggling
+/// (`toggle`, `flipIf`) and simple logical combinators (`implies`, `and`,
+/// `or`).
 extension BoolExtensions on bool {
   /// Converts the boolean to an integer (true = 1, false = 0).
   int toInt() => this ? 1 : 0;
@@ -63,6 +67,8 @@ extension BoolExtensions on bool {
   bool or(bool other) => this || other;
 }
 
+/// Null-tolerant readers for [bool]: defaults (`orFalse`, `orTrue`, `or`),
+/// paired widget-state selection (`pair`) and a readable `equals`.
 extension NullableBoolExtensions on bool? {
   /// Safely returns false if the boolean is null.
   bool get orFalse => this ?? false;

@@ -1,5 +1,8 @@
 import 'num_extensions.dart';
 
+/// Presentation helpers on [int]: pluralisation, inclusive range checks,
+/// a release-safe clamp that keeps the `int` type, and Indian-grouped rupee
+/// formatting.
 extension IntExtensions on int {
   /// Simple pluralization helper.
   /// Example: `1.pluralize('item')` -> "1 item"

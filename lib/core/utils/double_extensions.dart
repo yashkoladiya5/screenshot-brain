@@ -2,6 +2,10 @@ import 'package:intl/intl.dart';
 
 import 'num_extensions.dart';
 
+/// Formatting and math helpers on [double]: currency strings
+/// ([toCurrencyString] / [toCompactCurrency]), bounded decimals
+/// ([toMaxDecimals]), NaN/infinity sanitising ([orZero]), and clamped range
+/// and percentage helpers ([clampedBetween], [percentOf]).
 extension DoubleExtensions on double {
   /// Formats the double as a currency string.
   /// Example: 1234.5.toCurrencyString() -> "$1,234.50"
