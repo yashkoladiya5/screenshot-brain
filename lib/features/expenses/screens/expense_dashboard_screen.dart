@@ -49,6 +49,14 @@ final NumberFormat _rupeeCompactFormat = NumberFormat.compactCurrency(
 
 final DateFormat _monthAbbreviation = DateFormat('MMM');
 
+/// The expense dashboard route: summary totals, a zero-filled six-month
+/// spending trend, category-share breakdown, top merchants, the searchable
+/// recent-expenses list and CSV export.
+///
+/// Category and month selections filter the list in place (with a clear
+/// affordance while active), and the stateful shell owns the search field,
+/// sort orders and expansion toggles. Loading, error (with retry) and empty
+/// states are handled inline.
 class ExpenseDashboardScreen extends ConsumerStatefulWidget {
   const ExpenseDashboardScreen({super.key});
 

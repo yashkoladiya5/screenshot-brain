@@ -16,6 +16,12 @@ final NumberFormat _rupeeFormat = NumberFormat.currency(
   decimalDigits: 2,
 );
 
+/// View model for one extracted expense rendered by the dashboard and detail
+/// screens.
+///
+/// Provides the shared currency display (locale-pinned ₹ lakh grouping),
+/// merchant/category fallbacks, the search haystack, date/month labels and a
+/// `copyWith` with explicit `clear*` flags for editing null values away.
 class ExpenseItem {
   final int id;
   final int screenshotId;

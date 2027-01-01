@@ -27,6 +27,9 @@ DateTime endOfDayInclusive(DateTime date) =>
 (DateTime, DateTime) periodQueryWindow(DateTime start, DateTime end) =>
     (AnalyticsService.dateOnly(start), endOfDayInclusive(end));
 
+/// Isar-backed store for expense rows: listing, category edits (trimmed, a
+/// missing row is a no-op), screenshot-scoped lookups by the `screenshotId`
+/// index and single/bulk deletes.
 class ExpenseRepository {
   final Isar db = DatabaseService.db;
 
