@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/string_validators.dart';
 import 'package:screenshot_brain/core/utils/validator_utils.dart';
 
+/// Tests for [StringValidators] and [ValidatorUtils]: email and phone
+/// validation, required/format messages and edge-case inputs.
 void main() {
   group('StringValidators.isValidEmail', () {
     test('accepts well-formed addresses', () {

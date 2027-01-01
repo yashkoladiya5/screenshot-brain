@@ -7,6 +7,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for the error widget: announcements, retry wiring, compact
+/// mode, collapsible details and copy callback.
 void main() {
   testWidgets('announces the title and message and wires the retry action',
       (tester) async {

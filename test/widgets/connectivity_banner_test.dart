@@ -23,6 +23,8 @@ ProviderContainer _container({required bool online, required bool onWifi}) {
   );
 }
 
+/// Widget tests for the connectivity banner: offline warnings, Wi-Fi-only OCR
+/// messaging and live-region announcements.
 void main() {
   testWidgets('shows the offline warning regardless of the Wi-Fi setting', (
     tester,
