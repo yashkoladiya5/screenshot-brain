@@ -20,6 +20,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for rating bar, ripple/rotating backgrounds, scratch card and
+/// section header action.
 void main() {
   testWidgets('SbRatingBar taps update the rating', (tester) async {
     final values = <int>[];

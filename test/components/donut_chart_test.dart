@@ -17,6 +17,8 @@ const _data = [
   SbDonutChartItem(value: 40, color: Colors.blue, label: 'Travel'),
 ];
 
+/// Widget tests for the animated donut chart: centre label, reduced-motion
+/// settling and zero totals.
 void main() {
   testWidgets('SbAnimatedDonutChart renders its centre label', (tester) async {
     await tester.pumpWidget(

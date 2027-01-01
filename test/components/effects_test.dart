@@ -14,6 +14,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for effect widgets: glitch text disposal, liquid fill slider
+/// drag, marquee scrolling and motion-off behavior.
 void main() {
   testWidgets('SbGlitchTextEffect renders its text and disposes cleanly', (
     tester,
