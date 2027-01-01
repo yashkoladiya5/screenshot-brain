@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
+/// The app's custom [ThemeExtension]: the full semantic palette (background,
+/// surfaces, borders, status tones, text tiers, shimmer colours) that the
+/// Material [ColorScheme] does not express.
+///
+/// Read it through `context.sb` ([SbTheme]), which falls back to [fallback]
+/// under a plain MaterialApp theme so widgets never crash on a null-check.
 class ScreenshotBrainThemeExtension
     extends ThemeExtension<ScreenshotBrainThemeExtension> {
   final Color background;
@@ -205,6 +211,10 @@ class ScreenshotBrainThemeExtension
   ]);
 }
 
+/// Ergonomic reads of [ScreenshotBrainThemeExtension] on [BuildContext]:
+/// [sb] (always non-null via fallback), [sbOrNull], and the semantic status
+/// tones that fall back to brightness-aware palette values when the extension
+/// is absent.
 extension SbTheme on BuildContext {
   /// The app palette extension, falling back to [ScreenshotBrainThemeExtension.fallback]
   /// when the host theme does not carry it (tests, previews, embeds).

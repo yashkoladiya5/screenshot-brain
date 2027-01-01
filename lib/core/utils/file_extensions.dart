@@ -73,6 +73,10 @@ extension FileSizeExtensions on int {
   }
 }
 
+/// Path and filename helpers on screenshot paths: extension parsing against
+/// [kAllowedImageExtensions], [sanitizedFileName] for turning gallery names
+/// into safe local file names, and [nextUniqueName] for collision-free
+/// sibling names.
 extension ScreenshotPathExtensions on String {
   /// Lower-cased file extension without the dot ('' when there is none).
   String get fileExtension {
