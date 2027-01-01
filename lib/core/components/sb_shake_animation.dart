@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A shake wrapper: flipping [shake] to true runs a damped left/right
+/// shake — a sine wave of [shakeCount] full swings at [shakeOffset] pixels,
+/// decaying to zero over [duration] — and a second flip re-triggers it.
+///
+/// A negative [duration] is clamped to 1 ms, [shakeCount] is clamped to
+/// 0-100 and [shakeOffset] to 0-200 (non-finite values fall back to 3 and
+/// 10 so the transform never receives NaN). Under reduced motion the child
+/// settles at its resting offset immediately. The child is not touched while
+/// shrinking, so the animation isolates repaints to the wrapper.
 class SbShakeAnimation extends StatefulWidget {
+  /// The content that shakes.
   final Widget child;
+
+  /// Whether the shake should run; true after false re-triggers it.
   final bool shake;
+
+  /// Number of full left-right swings; defaults to 3.
   final double shakeCount;
+
+  /// Peak horizontal displacement in pixels; defaults to 10.
   final double shakeOffset;
+
+  /// Length of the whole shake; defaults to 400 ms.
   final Duration duration;
 
   const SbShakeAnimation({

@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A shaking icon: while [isShaking] is true, [icon] rocks left and right
+/// by about 11 degrees (three full shakes per [duration]) on a repeating
+/// loop, stopping and resetting when it turns false.
+///
+/// A negative [duration] is clamped to 1 ms; [size] is clamped to 8-200
+/// (non-finite or non-positive falls back to 24) and [color] defaults to the
+/// theme's primary. Under reduced motion the icon stays still in its
+/// resting pose and the shake is purely decorative.
 class SbShakingIcon extends StatefulWidget {
+  /// The glyph to animate.
   final IconData icon;
+
+  /// Icon size; defaults to 24 and clamps to 8-200.
   final double size;
+
+  /// Icon color; defaults to the theme's primary.
   final Color? color;
+
+  /// Length of one full cycle of three shakes; defaults to 500 ms.
   final Duration duration;
+
+  /// Whether the icon is currently shaking; defaults to false.
   final bool isShaking;
 
   const SbShakingIcon({

@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A segmented control: [segments] laid out edge to edge in a rounded track,
+/// with a surface-colored raised pill sliding onto the selected segment over
+/// 200 ms (instant under reduced motion) and its label turning w600.
+///
+/// Tapping a segment calls [onSegmentChanged] with its index;
+/// [selectedIndex] is clamped into range (0 for an empty list). [enabled]
+/// false dims the control to 50% and ignores taps. Every segment keeps a
+/// minimum touch target and is announced to screen readers as a selected/
+/// unselected button labelled with its text; the group carries
+/// [semanticLabel] (default "Segmented control"). Requires a bounded width.
 class SbSegmentedControl extends StatelessWidget {
+  /// The segment labels, left to right.
   final List<String> segments;
+
+  /// Index of the selected segment; clamped into range.
   final int selectedIndex;
+
+  /// Called with the tapped segment's index.
   final ValueChanged<int> onSegmentChanged;
 
   /// Accessibility label for the group as a whole.
