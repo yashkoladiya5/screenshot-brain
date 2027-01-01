@@ -13,6 +13,8 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
+/// Widget tests for flip clock digit, floating action menu, info row and image
+/// view rendering.
 void main() {
   testWidgets('SbFlipClockDigit renders each digit value', (tester) async {
     for (final value in [0, 3, 9]) {

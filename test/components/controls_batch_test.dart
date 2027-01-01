@@ -15,6 +15,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for control widgets: animated icon with motion off, circular
+/// slider, circular icon button bounds and expanding search.
 void main() {
   testWidgets('SbAnimatedIcon swaps instantly with motion off', (tester) async {
     await tester.pumpWidget(

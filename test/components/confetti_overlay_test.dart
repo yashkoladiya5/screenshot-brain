@@ -22,6 +22,8 @@ Finder _painter(WidgetTester tester) => find.descendant(
   matching: find.byType(CustomPaint),
 );
 
+/// Widget tests for the confetti overlay: play/stop visibility, reduced
+/// motion, playback toggling and degenerate color/count inputs.
 void main() {
   testWidgets('paints while playing and hides once stopped', (tester) async {
     await tester.pumpWidget(_host(_overlay(playing: true)));
