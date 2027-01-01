@@ -8,6 +8,8 @@ import 'package:screenshot_brain/core/utils/extensions.dart';
 // ignore: unnecessary_import
 import 'package:screenshot_brain/core/utils/date_extensions.dart';
 
+/// Tests for the extensions barrel export: canonical DateTime extension
+/// resolution and re-exported file-size, path and string helpers.
 void main() {
   group('utils barrel', () {
     test(

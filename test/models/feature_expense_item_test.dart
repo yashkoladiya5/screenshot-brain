@@ -12,6 +12,8 @@ ExpenseItem _item() => ExpenseItem(
   createdAt: DateTime.utc(2025, 6, 18, 9),
 );
 
+/// Tests for [ExpenseItem.copyWith]: null arguments preserve existing values
+/// and explicit flags clear nullable fields.
 void main() {
   group('ExpenseItem.copyWith', () {
     test('null arguments keep the existing values', () {

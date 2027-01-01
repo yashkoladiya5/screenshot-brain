@@ -22,6 +22,9 @@ ExpenseModel _row({
   return row;
 }
 
+/// Tests for [ExpenseModel]: non-finite-safe amount helpers, fallback
+/// merchant/category displays, calendar date predicates and total/month
+/// filtering.
 void main() {
   test('amount helpers ignore missing and non-finite values', () {
     expect(_row(amount: 10).hasAmount, isTrue);
