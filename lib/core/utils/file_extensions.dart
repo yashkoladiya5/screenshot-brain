@@ -14,6 +14,10 @@ const List<String> kAllowedImageExtensions = [
   'tif',
 ];
 
+/// Human-readable file sizes for byte counts: full suffixes
+/// ([toReadableFileSize]) and compact Indian-app style
+/// ([toReadableFileSizeCompact]), both promoting a rounded-1024 value into
+/// the next unit.
 extension FileSizeExtensions on int {
   /// Converts a file size in bytes to a human-readable string.
   /// Example: 1024 -> "1.0 KB"

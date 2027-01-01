@@ -61,6 +61,10 @@ String _groupIndianDigits(String digits) {
   return '${parts.join(',')},$last3';
 }
 
+/// General numeric helpers on [num]: currency/compact formatting, divisibility
+/// (`safeDiv`), clamps (`clampTo`, `coerceIn`), decimal rounding
+/// (`roundTo`), interpolation (`lerp`, `inverseLerp`, `remap`), percentage
+/// rendering and [progressOf] for progress-bar values.
 extension NumExtensions on num {
   /// Formats the number as currency (e.g., $1,234.56). The grouping is
   /// `en_US` unless callers outgrow the single app-wide money style.

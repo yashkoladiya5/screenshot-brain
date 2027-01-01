@@ -2,6 +2,9 @@
 /// Record of a duration split into non-negative h/m/s components.
 typedef HoursMinutesSeconds = ({int hours, int minutes, int seconds});
 
+/// Formatting and range helpers on [Duration]: h/m/s component split,
+/// `mm:ss` and `hh:mm:ss` clocks, a compact spoken form, countdown progress
+/// and a defensive [clamp].
 extension DurationExtensions on Duration {
 
   /// Record of a duration split into non-negative h/m/s components.
