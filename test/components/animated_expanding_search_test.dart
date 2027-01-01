@@ -16,6 +16,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
 double _width(WidgetTester tester) =>
     tester.getSize(find.byType(SbAnimatedExpandingSearch)).width;
 
+/// Widget tests for the animated expanding search field: expand/submit, clear
+/// callback, autofocus and reduced-motion behavior.
 void main() {
   testWidgets('tap expands the field, text submits through the icon',
       (tester) async {

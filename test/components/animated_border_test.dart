@@ -18,6 +18,8 @@ Finder _innerBuilder(WidgetTester tester) => find.descendant(
   matching: find.byType(AnimatedBuilder),
 );
 
+/// Widget tests for the animated border: rotating gradient, reduced-motion
+/// static mode, NaN radius sanitizing and controller toggling.
 void main() {
   testWidgets('renders child with rotating gradient when animated',
       (tester) async {

@@ -4,6 +4,8 @@ import 'package:screenshot_brain/core/widgets/sb_file_image.dart';
 
 Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
+/// Widget tests for [SbFileImage]: skeleton placeholder, image semantics and
+/// frame corner radius.
 void main() {
   testWidgets('renders the skeleton placeholder before the first frame', (
     tester,
