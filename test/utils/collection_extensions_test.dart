@@ -96,6 +96,52 @@ void main() {
     });
   });
 
+  group('NumListExtensions aggregates', () {
+    test('maxOrNull and minOrNull handle empty and single lists', () {
+      expect(<int>[].maxOrNull, isNull);
+      expect(<int>[].minOrNull, isNull);
+      expect([7].maxOrNull, 7);
+      expect([7].minOrNull, 7);
+      expect([3, 9, 1, 9].maxOrNull, 9);
+      expect([3, -9, 1, -9].minOrNull, -9);
+    });
+
+    test('total sums values and stays int for int lists', () {
+      final intTotal = [10, 20, 30].total;
+      expect(intTotal, 60);
+      expect(intTotal, isA<int>());
+      expect([1.5, 2.5].total, 4.0);
+      expect(<int>[].total, 0);
+    });
+
+    test('normalized stretches the range to 0..1', () {
+      expect([10, 20, 30].normalized(), [0.0, 0.5, 1.0]);
+      expect([5, 5].normalized(), [0.0, 0.0]);
+      expect(<int>[].normalized(), isEmpty);
+    });
+
+    test('sharesOf divides each entry by the given total', () {
+      expect([25, 75].sharesOf(100), [0.25, 0.75]);
+      expect([1, 2].sharesOf(0), [0.0, 0.0]);
+      expect([1, 2].sharesOf(-5), [0.0, 0.0]);
+    });
+
+    test('chunk paginates and never divides by zero on bad size', () {
+      expect([1, 2, 3, 4, 5].chunk(2), [
+        [1, 2],
+        [3, 4],
+        [5],
+      ]);
+      expect([1, 2].chunk(0), [
+        [1, 2],
+      ]);
+      expect([1, 2].chunk(-1), [
+        [1, 2],
+      ]);
+      expect(<int>[].chunk(3), isEmpty);
+    });
+  });
+
   group('NumListExtensions.movingAverage', () {
     test('grows the window at the start then slides', () {
       expect([1, 2, 3, 4].movingAverage(2), [1.0, 1.5, 2.5, 3.5]);
@@ -145,6 +191,37 @@ void main() {
       final mixed = const [_Expense('a', 'x', 10), _Expense('b', 'x', 2.5)];
       expect(mixed.groupBySum((e) => e.category, (e) => e.amount)['x'], 12.5);
     });
+
+    test('maxBy and minBy pick by key, keeping the first tie', () {
+      final expenses = const [
+        _Expense('chai', 'food', 20),
+        _Expense('bus', 'travel', 20),
+        _Expense('samosa', 'food', 15),
+      ];
+      expect(expenses.maxBy((e) => e.amount)?.title, 'chai');
+      expect(expenses.minBy((e) => e.amount)?.title, 'samosa');
+      expect(<_Expense>[].maxBy((e) => e.amount), isNull);
+      expect(<_Expense>[].minBy((e) => e.amount), isNull);
+    });
+
+    test('partition splits into matching and rest in one pass', () {
+      final (even, odd) = [1, 2, 3, 4, 5].partition((n) => n.isEven);
+      expect(even, [2, 4]);
+      expect(odd, [1, 3, 5]);
+      final (none, all) = <int>[].partition((n) => n > 0);
+      expect(none, isEmpty);
+      expect(all, isEmpty);
+    });
+
+    test('topBy sorts descending and caps at count without mutating', () {
+      final spends = [120, 350, 200, 80];
+      expect(spends.topBy((n) => n, count: 2), [350, 200]);
+      expect(spends.topBy((n) => n), [350, 200, 120]);
+      expect(spends.topBy((n) => n, count: 10), [350, 200, 120, 80]);
+      expect(spends.topBy((n) => n, count: 0), isEmpty);
+      expect(spends.topBy((n) => n, count: -2), isEmpty);
+      expect(spends, [120, 350, 200, 80]);
+    });
   });
 
   group('MapExtensions', () {
@@ -153,6 +230,29 @@ void main() {
       expect(map.getAs<int>('n'), 42);
       expect(map.getAs<String>('n'), isNull);
       expect(map.getAs<int>('missing'), isNull);
+    });
+
+    test('orElse falls back when the key is absent or null', () {
+      final map = <String, int?>{'a': 1, 'b': null};
+      expect(map.orElse('a', 99), 1);
+      expect(map.orElse('b', 99), 99);
+      expect(map.orElse('missing', 99), 99);
+    });
+
+    test('plus returns a copy with the entry replaced', () {
+      final base = <String, int>{'a': 1, 'b': 2};
+      final updated = base.plus('b', 20);
+      expect(updated, {'a': 1, 'b': 20});
+      expect(base, {'a': 1, 'b': 2});
+      expect(base.plus('c', 3), {'a': 1, 'b': 2, 'c': 3});
+    });
+
+    test('total sums numeric values and handles empty maps', () {
+      final intTotal = {'food': 350, 'travel': 120}.total;
+      expect(intTotal, 470);
+      expect(intTotal, isA<int>());
+      expect({'a': 1.5, 'b': 2.25}.total, 3.75);
+      expect(<String, int>{}.total, 0);
     });
 
     test('compact removes null values', () {

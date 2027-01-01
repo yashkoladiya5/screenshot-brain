@@ -95,6 +95,17 @@ void main() {
       expect(20.remap(0, 10, 100, 200), 300.0);
     });
 
+    test('progressOf clamps to 0..1 and guards bad totals', () {
+      expect(3.progressOf(10), 0.3);
+      expect(10.progressOf(10), 1.0);
+      expect(15.progressOf(10), 1.0);
+      expect(0.progressOf(10), 0.0);
+      expect(3.progressOf(0), 0.0);
+      expect(3.progressOf(-4), 0.0);
+      expect(3.progressOf(double.nan), 0.0);
+      expect(double.infinity.progressOf(10), 0.0);
+    });
+
     test('percentOf is zero-total safe', () {
       expect(30.percentOf(120), 25.0);
       expect(50.percentOf(50), 100.0);
@@ -142,6 +153,23 @@ void main() {
       expect(0.5.isBetween(0.0, 1.0), isTrue);
       expect(1.0.isBetween(0.0, 1.0), isTrue);
       expect(1.0001.isBetween(0.0, 1.0), isFalse);
+    });
+
+    test('clampedBetween clamps and swaps reversed bounds', () {
+      expect(5.5.clampedBetween(0, 1), 1.0);
+      expect((-2.0).clampedBetween(0, 1), 0.0);
+      expect(0.5.clampedBetween(0, 1), 0.5);
+      expect(5.5.clampedBetween(1, 0), 1.0);
+      expect((-2.0).clampedBetween(1, 0), 0.0);
+    });
+
+    test('percentOf clamps to 0..100 and guards bad totals', () {
+      expect(30.0.percentOf(120), 25.0);
+      expect(150.0.percentOf(100), 100.0);
+      expect((-5.0).percentOf(100), 0.0);
+      expect(30.0.percentOf(-1), 0.0);
+      expect(30.0.percentOf(double.nan, orElse: -1), -1.0);
+      expect(double.nan.percentOf(100, orElse: -1), -1.0);
     });
 
     test('toIndianRupees keeps two decimals by default', () {

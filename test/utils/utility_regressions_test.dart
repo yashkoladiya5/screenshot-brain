@@ -94,6 +94,11 @@ void main() {
       expect(<int>[].chunk(4), isEmpty);
     });
 
+    test('normalized keeps flat charts flat instead of dividing by zero', () {
+      expect([7, 7, 7].normalized(), [0.0, 0.0, 0.0]);
+      expect(<int>[].normalized(), isEmpty);
+    });
+
     test('sortByValue breaks value ties deterministically by key', () {
       final sorted = {'b': 1, 'a': 1, 'c': 2}.sortByValue(descending: true);
       expect(sorted.keys.toList(), ['c', 'a', 'b']);
