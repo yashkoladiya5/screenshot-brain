@@ -2,12 +2,38 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A split-flap departure-board display: [text] is laid out one flap per
+/// character, and whenever [text] changes each changed flap performs a
+/// 300 ms flip animation — the old glyph's top half folds down over the new
+/// glyph's bottom half, showing the old top static above and the new bottom
+/// below — with the shorter of the old/new strings padded with spaces so the
+/// row does not jump.
+///
+/// Each flap is [widthPerChar] x [height] on a dark background with [spacing]
+/// between them, [backgroundColor] (default surface container) behind bold
+/// headline text ([textStyle]). Under reduced motion glyphs swap instantly
+/// without flipping. Non-finite or non-positive widths, heights or spacing
+/// render as zero. The whole row is announced to screen readers as [text]
+/// (falling back to a neutral bold style if a custom theme lacks a headline
+/// token).
 class SbSplitFlapDisplay extends StatefulWidget {
+  /// The text to display; changes flip each affected flap.
   final String text;
+
+  /// Style of the glyphs; null uses bold headline medium on-surface.
   final TextStyle? textStyle;
+
+  /// Fill behind each flap's glyph; defaults to the theme's surface
+  /// container.
   final Color? backgroundColor;
+
+  /// Width of each flap; defaults to 40 and clamps to zero.
   final double widthPerChar;
+
+  /// Height of each flap; defaults to 60 and clamps to zero.
   final double height;
+
+  /// Gap between flaps; defaults to 4 and clamps to zero.
   final double spacing;
 
   const SbSplitFlapDisplay({

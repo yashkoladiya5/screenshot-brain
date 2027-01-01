@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// Helper for showing the app's unified snackbar: a floating, rounded
+/// [SnackBar] with an optional [icon] and a body that clamps to four lines
+/// with an ellipsis.
+///
+/// [isError] paints the error palette and forces a close icon; otherwise the
+/// inverse surface/inverse primary colors are used. An action button is
+/// rendered only when both [actionLabel] and [onAction] are given (a bare
+/// label would be a dead button), and the close icon is shown when
+/// [showCloseIcon] or [isError]. With [clearQueue] (default) any current
+/// snackbar is hidden first; [duration] defaults to 4 seconds and [margin]
+/// to [SBSpacing.md]. Dismissing sideways is enabled. Returns the controller
+/// so callers can await dismissal, or null when no [ScaffoldMessenger]
+/// exists in [context] (non-critical feedback is skipped rather than
+/// throwing).
 class SbSnackbar {
   /// Shows a standardized snackbar with the design system tokens.
   ///

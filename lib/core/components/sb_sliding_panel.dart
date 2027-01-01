@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A bottom-sliding panel: [child] fills the screen while a sheet of
+/// [panelContent] — [panelHeight] tall, top-rounded with a shadow and a
+/// 40x5 drag handle — slides up from the bottom over 350 ms with an
+/// ease-out-cubic curve, dimming the background to 30% black.
+///
+/// Tapping the dimmed backdrop or the handle toggles the panel;
+/// [panelContent] sits under the handle. While closed the panel is translated
+/// off-screen and excluded from pointers and semantics, and the backdrop is
+/// only in the tree while open or animating. Under reduced motion the slide
+/// snaps. Non-finite or non-positive [panelHeight] renders as zero. The
+/// backdrop is announced as a "Close panel" button and the handle as an
+/// open/close button with its expanded state.
 class SbSlidingPanel extends StatefulWidget {
+  /// The base content behind the panel.
   final Widget child;
+
+  /// The content shown inside the sliding panel.
   final Widget panelContent;
+
+  /// Height of the panel; defaults to 300 and clamps to zero.
   final double panelHeight;
 
   const SbSlidingPanel({
