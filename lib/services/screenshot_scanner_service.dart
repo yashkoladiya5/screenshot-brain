@@ -31,6 +31,13 @@ class ScannedAsset {
       'ScannedAsset(id: $id, path: $path, modified: $modified)';
 }
 
+/// Gallery scanner that walks screenshot albums through `photo_manager`.
+///
+/// Assets are paged (100 per page) to keep memory bounded on large
+/// libraries, filtered by the optional [notBefore] window and the caller's
+/// known paths, deduplicated by asset id and path, and returned newest
+/// first. Individual album failures are isolated and logged; the pure data
+/// model ([ScannedAsset]) keeps the decision logic unit-testable.
 class ScreenshotScannerService {
   /// Number of assets requested from photo_manager per page.
   ///

@@ -82,6 +82,14 @@ class GalleryPermissionResult {
   String toString() => 'GalleryPermissionResult(${status.name})';
 }
 
+/// Gallery-access permission service on top of `permission_handler`.
+///
+/// Every entry point short-circuits on desktop/web (where the permission axis
+/// does not exist) and wraps plugin calls so a failing channel degrades to a
+/// sensible state instead of throwing. The permission screen consumes
+/// [GalleryPermissionResult] and [purposeExplanationFor]; the pure helpers
+/// ([statusFrom], [resolveBlockedGalleryStatus]) are unit-testable without
+/// any plugin.
 class PermissionService {
 
   /// Gallery permissions only exist on Android and iOS. Desktop and web read

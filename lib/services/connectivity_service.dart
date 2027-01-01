@@ -21,6 +21,12 @@ abstract interface class ConnectivityService {
   Stream<bool> watchOnline();
 }
 
+/// `connectivity_plus`-backed [ConnectivityService].
+///
+/// Every platform call is guarded: a missing plugin channel or a vendor bug
+/// degrades to `false` (unknown) rather than crashing the scan policy, and
+/// the watch streams emit the current state first so subscribers never wait
+/// for a change that may not come.
 class PlatformConnectivityService implements ConnectivityService {
   PlatformConnectivityService([Connectivity? connectivity])
     : _connectivity = connectivity ?? Connectivity();
