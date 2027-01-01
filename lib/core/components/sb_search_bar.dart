@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A pill-shaped search bar: a leading magnifier, a text field (autocorrect
+/// and suggestions disabled, search keyboard action), a clear button that
+/// appears once text is entered, and an optional filter button behind a
+/// divider.
+///
+/// Clearing calls both [onChanged] with an empty string and [onClear] so
+/// list results always match the empty field; the bar listens to the
+/// controller so the clear button stays in sync after internal edits. An
+/// internal controller is managed when [controller] is null and re-bound
+/// when the caller swaps controllers. [enabled] false disables the field and
+/// every button. The field is announced with [semanticsLabel] (default
+/// [hintText]); the clear button is labelled "Clear search" and the filter
+/// button "Filter".
 class SbSearchBar extends StatefulWidget {
+  /// Optional external controller; an internal one is used when null.
   final TextEditingController? controller;
+
+  /// Placeholder shown while empty; defaults to "Search...".
   final String hintText;
+
+  /// Called with the current text on every edit and with '' when cleared.
   final ValueChanged<String>? onChanged;
+
+  /// Called when the clear button is tapped, after [onChanged] receives ''.
   final VoidCallback? onClear;
+
+  /// Shows a filter button when non-null; called when it is tapped.
   final VoidCallback? onFilterTapped;
 
   /// Keyboard submit callback, e.g. to dismiss the keyboard or run a search

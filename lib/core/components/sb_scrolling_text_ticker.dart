@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
+/// A marquee text ticker: when [text] is wider than its box it scrolls left
+/// with a linear animation at [velocity] pixels per second, pauses 500 ms,
+/// jumps back and repeats — rendered as two copies separated by
+/// [blankSpace] so the loop looks seamless.
+///
+/// Text that fits does not scroll or duplicate. A non-positive [velocity]
+/// falls back to 30 px/s (zero would divide to Infinity). Under reduced
+/// motion the ticker is replaced by a single ellipsized line, text scale
+/// clamped to 1.2. Changing [text] restarts the loop from the start.
+/// [style] defaults to body large.
 class SbScrollingTextTicker extends StatefulWidget {
+  /// The text to scroll; shown twice for a seamless loop.
   final String text;
+
+  /// Style of the text; null uses the theme's body large.
   final TextStyle? style;
-  final double velocity; // Pixels per second
+
+  /// Scroll speed in logical pixels per second; defaults to 50.
+  final double velocity;
+
+  /// Gap between the two copies of the text; defaults to 50.
   final double blankSpace;
 
   const SbScrollingTextTicker({

@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A rounded search text field: a filled pill with a search prefix icon, a
+/// disabled-autocorrect text field using the search keyboard action, and a
+/// trailing slot that shows a spinner while [isLoading], otherwise a clear
+/// button once text is entered.
+///
+/// The spinner takes precedence over the clear button and is announced as a
+/// live region "Searching". Clearing calls [onChanged] with '' and
+/// [onClear]; the field re-binds its listener when the caller swaps
+/// [controller] and manages (and disposes) an internal controller
+/// otherwise. [enabled] false disables the field and the clear button; a
+/// focused field gets a 1.5 px primary border.
 class SbSearchField extends StatefulWidget {
+  /// Optional external controller; an internal one is used when null.
   final TextEditingController? controller;
+
+  /// Placeholder shown while empty; defaults to "Search...".
   final String hintText;
+
+  /// Called with the current text on every edit and with '' when cleared.
   final ValueChanged<String>? onChanged;
+
+  /// Called when the clear button is tapped, after [onChanged] receives ''.
   final VoidCallback? onClear;
+
+  /// Whether the field requests focus on mount; defaults to false.
   final bool autofocus;
 
   /// Accessibility hint announced by screen readers.
