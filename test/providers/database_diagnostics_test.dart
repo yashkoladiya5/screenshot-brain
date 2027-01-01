@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/features/settings/providers/database_diagnostics_provider.dart';
 
+/// Tests for [DatabaseDiagnostics]: pluralized count summaries and the
+/// not-opened-yet state.
 void main() {
   group('DatabaseDiagnostics.label', () {
     test('summarizes counts with correct pluralization', () {

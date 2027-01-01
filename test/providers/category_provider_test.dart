@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/features/categories/providers/category_provider.dart';
 import 'package:screenshot_brain/shared/models/screenshot_model.dart';
 
+/// Tests for the category vocabulary helpers: canonical list integrity,
+/// count ordering and tie-breaks, includeEmpty, deterministic sorting and
+/// uncategorized-to-Other bucketing.
 void main() {
   group('kCategoryList', () {
     test('is the canonical vocabulary with no duplicates', () {

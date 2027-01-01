@@ -5,6 +5,9 @@ import 'package:screenshot_brain/features/screenshots/providers/screenshot_provi
 import 'package:screenshot_brain/features/search/providers/search_provider.dart';
 import 'package:screenshot_brain/features/settings/providers/settings_provider.dart';
 
+/// Hardening tests across providers: search token de-duplication and
+/// budgets, settings copy grammar, scan outcome summaries and non-finite-safe
+/// home stats.
 void main() {
   group('search provider guards', () {
     test('duplicate query tokens are scored once', () {
