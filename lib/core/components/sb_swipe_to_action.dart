@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 
+/// One action button revealed by an [SbSwipeToAction] swipe: a white [icon]
+/// over a white [label] on a [color] tile, invoking [onTap] after the row
+/// closes.
 class SbSwipeActionData {
+  /// Label read by screen readers and shown under the icon.
   final String label;
+
+  /// Icon shown above the label.
   final IconData icon;
+
+  /// Fill color of the action tile.
   final Color color;
+
+  /// Called after the row animates closed when the action is tapped.
   final VoidCallback onTap;
 
   const SbSwipeActionData({
@@ -14,11 +24,33 @@ class SbSwipeActionData {
   });
 }
 
+/// A swipe-to-reveal row: dragging [child] horizontally slides it aside to
+/// expose [leftActions] or [rightActions] — each an [actionWidth]-wide tile
+/// shown only in the direction being dragged — with rubber-band resistance
+/// past the full action width.
+///
+/// Releasing past [swipeThreshold] of the action row's width, or flicking
+/// faster than 500 px/s, latches the row open; otherwise it springs back over
+/// 300 ms with an ease-out-cubic curve. Tapping an action closes the row
+/// first, then runs its callback; under reduced motion opens, closes and
+/// resets snap instantly. Actions and width changes clamp the current offset
+/// into the new range. The row is announced as "Swipe left or right for
+/// actions" and each action as a labelled button.
 class SbSwipeToAction extends StatefulWidget {
+  /// The foreground row content that slides.
   final Widget child;
+
+  /// Actions revealed by swiping right (anchored to the leading edge).
   final List<SbSwipeActionData>? leftActions;
+
+  /// Actions revealed by swiping left (anchored to the trailing edge).
   final List<SbSwipeActionData>? rightActions;
+
+  /// Width of each action tile; defaults to 80.
   final double actionWidth;
+
+  /// Fraction of the action width the swipe must pass to latch; defaults to
+  /// 0.3 and clamps to 0-1.
   final double swipeThreshold;
 
   const SbSwipeToAction({

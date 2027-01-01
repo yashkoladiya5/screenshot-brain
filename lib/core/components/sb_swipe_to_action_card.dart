@@ -1,14 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
+/// A swipeable action card: dragging [child] horizontally translates it
+/// (clamped to the screen width) while the background shows [leftColor]
+/// with [leftAction] on the leading side or [rightColor] with [rightAction]
+/// on the trailing side, the action icon scaling from 50% to 100% as it is
+/// pulled out.
+///
+/// Releasing past [threshold] of the width — normalized while dragging — or
+/// flicking faster than 1000 px/s slides the card off-screen over 300 ms
+/// (ease-out-cubic), fires [onLeftSwipe] (swipe right) or [onRightSwipe]
+/// (swipe left), and springs it back; even if a later gesture cancels the
+/// slide, the committed action still fires. Shorter swipes spring back with
+/// an ease-out-back bounce. Under reduced motion the action fires immediately
+/// and the card snaps rather than sliding. Announced as "Swipe action card"
+/// with custom left/right activation actions.
 class SbSwipeToActionCard extends StatefulWidget {
+  /// The foreground card content that slides.
   final Widget child;
+
+  /// Widget shown on the leading side when swiping right.
   final Widget leftAction;
+
+  /// Widget shown on the trailing side when swiping left.
   final Widget rightAction;
+
+  /// Background color while swiping right; defaults to green.
   final Color leftColor;
+
+  /// Background color while swiping left; defaults to red.
   final Color rightColor;
+
+  /// Called when a swipe past the threshold is released to the right.
   final VoidCallback onLeftSwipe;
+
+  /// Called when a swipe past the threshold is released to the left.
   final VoidCallback onRightSwipe;
+
+  /// Fraction of the screen width that commits a swipe; defaults to 0.4 and
+  /// clamps to 0-1.
   final double threshold;
 
   const SbSwipeToActionCard({
