@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 
+/// A multiline form field: a bold caption above a filled, rounded text area
+/// (no border; 2 px primary focus, 1.5-2 px error borders) that starts with
+/// sentence capitalization and grows between [minLines] and [maxLines],
+/// showing [errorText] when invalid and a counter when [maxLength] is set.
+///
+/// [minLines] is floored at 1 and [maxLines] is raised to at least
+/// [minLines] so a responsive layout cannot compute an invalid pair. The
+/// caption is excluded from semantics and the field is announced once with
+/// [semanticLabel] or the label; a disabled field dims its caption to 50%.
+/// [autofocus] requests focus on mount.
 class SbTextArea extends StatelessWidget {
+  /// Caption above the field, used as its screen-reader label.
   final String label;
+
+  /// Placeholder shown while empty.
   final String? hintText;
+
+  /// External controller for the field's text.
   final TextEditingController? controller;
+
+  /// Minimum visible lines; values below 1 are treated as 1. Defaults to 3.
   final int minLines;
+
+  /// Maximum visible lines before scrolling; defaults to 5 and never drops
+  /// below [minLines].
   final int maxLines;
+
+  /// Error message shown under the field.
   final String? errorText;
+
+  /// Called with the current text on every edit.
   final ValueChanged<String>? onChanged;
 
   /// Disables the field without changing the layout.

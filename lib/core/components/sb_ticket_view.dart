@@ -1,11 +1,36 @@
 import 'package:flutter/material.dart';
 
+/// A ticket-shaped layout: [topContent] and [bottomContent] in a
+/// [backgroundColor] column joined by a perforated divider — half-circle
+/// punch holes at both edges (showing the scaffold background) and a dashed
+/// rule between them — with concave arcs cut out of the facing corners of
+/// each section.
+///
+/// [punchRadius] sets the hole/arc radius (non-finite or non-positive values
+/// render as 0), [dashWidth] the dash length (falls back to 6) and
+/// [dashSpace] the gap (falls back to 4; negative gaps are treated as 4).
+/// [backgroundColor] defaults to the theme's surface container and the dash
+/// is a half-alpha outline variant. There is no semantics wrapper — the
+/// content widgets provide their own.
 class SbTicketView extends StatelessWidget {
+  /// The upper section above the perforation.
   final Widget topContent;
+
+  /// The lower section below the perforation.
   final Widget bottomContent;
+
+  /// Fill color of both sections and the divider; defaults to the theme's
+  /// surface container.
   final Color? backgroundColor;
+
+  /// Radius of the punch holes and the concave corner cutouts; defaults to
+  /// 12.
   final double punchRadius;
+
+  /// Length of each dash in the perforation; defaults to 6.
   final double dashWidth;
+
+  /// Gap between dashes; defaults to 4.
   final double dashSpace;
 
   const SbTicketView({

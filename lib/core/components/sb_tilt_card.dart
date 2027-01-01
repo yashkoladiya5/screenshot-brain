@@ -3,12 +3,34 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../design/tokens.dart';
 
+/// A 3D tilt card: pointing at [child] (or panning on touch) tilts the card
+/// in perspective toward the pointer by up to [maxTiltAngle] radians, with
+/// the smoothed motion running through a 100 ms ease-out tween.
+///
+/// The [shadowColor] drop shadow shifts opposite the tilt while a diagonal
+/// white glare gradient rotates and brightens with it; leaving the card
+/// springs the tilt back to flat over 200 ms. Under reduced motion the card
+/// never tilts and snaps flat on exit. [width]/[height] fall back to 300x400
+/// when invalid, [borderRadius] clamps to zero, and a zero-size box is
+/// guarded against NaN. The card is clipped to [borderRadius] and the
+/// child's own semantics pass through.
 class SbTiltCard extends StatefulWidget {
+  /// The card content shown under the glare.
   final Widget child;
+
+  /// Card width; defaults to 300.
   final double width;
+
+  /// Card height; defaults to 400.
   final double height;
+
+  /// Corner radius; defaults to [SBRadius.lg].
   final double borderRadius;
-  final double maxTiltAngle; // Maximum tilt angle in radians (e.g., 0.15)
+
+  /// Maximum tilt in radians at the card's edge; defaults to 0.2.
+  final double maxTiltAngle;
+
+  /// Base color of the drop shadow; defaults to black.
   final Color shadowColor;
 
   const SbTiltCard({
