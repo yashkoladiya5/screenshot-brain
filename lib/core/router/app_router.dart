@@ -78,6 +78,13 @@ class AppRoutes {
 
 }
 
+/// The app's single [GoRouter] configuration.
+///
+/// One route entry per screen: splash, permissions, home, the screenshot
+/// list/detail/viewer routes, search, the category screens, expenses and
+/// settings. Unknown locations are reported to [FlutterError] and land on
+/// [HomeDashboardScreen] instead of go_router's blank error page, and
+/// [popOrGoHome] gives deep-linked screens a safe back action.
 class AppRouter {
   AppRouter._();
 

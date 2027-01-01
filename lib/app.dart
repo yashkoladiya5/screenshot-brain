@@ -175,6 +175,13 @@ List<Override> settingsOverridesFor(File settingsFile) => [
   ),
 ];
 
+/// The application root: a `MaterialApp.router` driven by [AppRouter.router]
+/// that themes light/dark from [ScreenshotBrainTheme] and follows the
+/// persisted [themeModeProvider].
+///
+/// The stateful shell also owns the auto-scan lifecycle — it schedules a due
+/// scan once the first frame has painted and again whenever the app returns
+/// to the foreground (see `_ScreenshotBrainAppState`).
 class ScreenshotBrainApp extends ConsumerStatefulWidget {
   const ScreenshotBrainApp({super.key});
 
