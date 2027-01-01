@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/string_casing_extensions.dart';
 
+/// Tests for [StringCasingExtensions]: capitalized/title case, snake/kebab/
+/// camel/pascal conversions, smart title casing, breadcrumbs and preference
+/// labels.
 void main() {
   group('StringCasingExtensions', () {
     test('toCapitalized and toTitleCase', () {

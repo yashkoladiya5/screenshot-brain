@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/string_casing_extensions.dart';
 import 'package:screenshot_brain/core/utils/string_extensions.dart';
 
+/// Tests for string helpers: capitalization, email validation, whitespace
+/// collapsing, truncation/masking/initials/slugify, repeat, OCR snippet
+/// boundaries and the casing extension suite.
 void main() {
   group('StringExtensions basics', () {
     test('capitalizeFirst preserves the rest of the casing', () {

@@ -20,6 +20,8 @@ Widget _listApp(ScrollController controller) {
   );
 }
 
+/// Tests for scroll utilities: safe defaults for detached controllers, live
+/// scroll tracking and clamped scrollTo extents.
 void main() {
   test('detached controllers degrade to safe defaults', () {
     final controller = ScrollController();
