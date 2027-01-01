@@ -1,12 +1,36 @@
 import 'package:flutter/material.dart';
 
+/// An alternative Material slider with a slimmer track and smaller thumb:
+/// primary active track, surface-container inactive track, a 6 px track,
+/// 10 px thumb and 20 px overlay, plus a bold value indicator shown as
+/// [labelFormatter] of the current value (or one decimal place by default).
+///
+/// Bounds are release-safe: non-finite [min] falls back to 0, a non-finite
+/// [max] to [min], a reversed range is swapped, a NaN or out-of-range value
+/// clamps, and a non-positive [divisions] is treated as continuous.
+/// [enabled] false removes both callbacks so the slider renders in the
+/// framework's disabled style. Announced as a slider labelled
+/// [semanticLabel].
 class SbSliderAlt extends StatelessWidget {
+  /// Current value; clamped into the normalized range.
   final double value;
+
+  /// Lower bound; defaults to 0.0.
   final double min;
+
+  /// Upper bound; defaults to 1.0.
   final double max;
+
+  /// Number of discrete stops; null (or non-positive) keeps it continuous.
   final int? divisions;
+
+  /// Called with the new value while dragging.
   final ValueChanged<double> onChanged;
+
+  /// Called when the drag ends with the final value.
   final ValueChanged<double>? onChangeEnd;
+
+  /// Formats the value indicator text; defaults to one decimal place.
   final String? Function(double)? labelFormatter;
 
   /// Accessibility label describing the setting this slider controls.

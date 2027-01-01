@@ -1,13 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
+/// A slide-to-confirm pill: dragging the [slideColor] circular thumb across
+/// the [width] x [height] track fades the [text] and grows a translucent
+/// fill behind it; releasing past 80% of the travel animates the thumb to
+/// the end over 300 ms (ease-out-cubic), swaps [icon] for a check and calls
+/// [onActionCompleted] once the thumb lands.
+///
+/// Shorter drags spring back elastically over 300 ms. Under reduced motion
+/// the thumb lands and fires instantly, or snaps back instantly. The thumb
+/// is [height] wide, so the travel is width minus height; non-finite or
+/// non-positive dimensions collapse to zero and disable dragging. Announced
+/// to screen readers as [text] with a custom semantics action that fires the
+/// callback for non-drag users.
 class SbSlideToAction extends StatefulWidget {
+  /// Called once the thumb reaches the end (or via the semantic action).
   final VoidCallback onActionCompleted;
+
+  /// Label shown across the track; defaults to "Slide to confirm".
   final String text;
+
+  /// Widget shown in the thumb before completion; replaced by a check icon
+  /// afterwards. Defaults to a white chevron.
   final Widget icon;
+
+  /// Width of the track; defaults to 300.
   final double width;
+
+  /// Height of the track and thumb; defaults to 60.
   final double height;
+
+  /// Color of the empty track; defaults to black12.
   final Color baseColor;
+
+  /// Color of the thumb, its glow and the translucent fill; defaults to
+  /// blue accent.
   final Color slideColor;
 
   const SbSlideToAction({
