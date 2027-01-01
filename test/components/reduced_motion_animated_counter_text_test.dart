@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for animated counter text: reduced-motion jump, semantic target
+/// and count-up when motion is allowed.
 void main() {
   testWidgets('SbAnimatedCounterText jumps straight to its value with motion off', (
     tester,

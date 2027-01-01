@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the animated book flip: instant page turn with reduced
+/// motion, current-page announcement and shrinking-page index clamping.
 void main() {
   testWidgets('SbAnimatedBookFlip turns pages instantly with motion off', (
     tester,

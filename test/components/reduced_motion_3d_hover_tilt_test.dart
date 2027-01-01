@@ -13,6 +13,7 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget test confirming 3D hover tilt is ignored with reduced motion.
 void main() {
   testWidgets('Sb3DHoverTilt ignores hover with motion off', (tester) async {
     await tester.pumpWidget(
