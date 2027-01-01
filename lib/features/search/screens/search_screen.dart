@@ -16,6 +16,16 @@ import '../../../core/theme/theme_extensions.dart';
 import '../../../core/theme/category_style.dart';
 import '../../../core/utils/date_extensions.dart';
 
+/// The search screen: a focused search field over either recent-search
+/// suggestions (when the query is empty) or the matching screenshots.
+///
+/// The query lives in a Riverpod provider so it survives navigation; an
+/// [initialQuery] from a deep link seeds both the field and the provider
+/// (and is recorded in recent searches) after the first frame, and the
+/// field otherwise restores whatever query is still in the provider. Results
+/// can be narrowed by category chips and an OCR status filter and ordered by
+/// the sort control, with dedicated loading, error and empty states and
+/// pull-to-refresh.
 class SearchScreen extends ConsumerStatefulWidget {
   /// Optional query supplied by a deep link (`/search?q=Bills`).
   final String? initialQuery;

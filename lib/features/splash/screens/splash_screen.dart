@@ -5,6 +5,16 @@ import '../../../services/permission_service.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/router/app_router.dart';
 
+/// The startup splash: a centered brand mark (a tinted rounded square with
+/// an auto-awesome icon), the "Screenshot Brain" headline (clamped to a 1.3
+/// text scale) and subtitle, and a small circular progress indicator.
+///
+/// The content fades and scales in over 800 ms (instant under reduced
+/// motion), while a 2-second timer checks the gallery permission and routes
+/// to [AppRoutes.home] or [AppRoutes.permissions]; a failed permission check
+/// is logged and treated as not granted so the splash never stalls. The
+/// timer is cancelled on dispose and navigation is guarded against firing
+/// twice, and the spinner is announced as "Loading Screenshot Brain".
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 

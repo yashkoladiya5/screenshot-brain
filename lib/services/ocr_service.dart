@@ -2,6 +2,15 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
+/// On-device text recognition backed by Google ML Kit's [TextRecognizer].
+///
+/// Requests are serialized through an internal future queue because the
+/// native recognizer must not be driven by two `processImage` calls at once;
+/// a failed image never poisons later requests and original stack traces
+/// are preserved on failure. An empty file path is rejected with an
+/// [ArgumentError]. [dispose] is idempotent — it stops accepting work and
+/// closes the recognizer only after any in-flight request finishes, and
+/// close failures are logged rather than thrown.
 class OcrService {
   final TextRecognizer _recognizer;
 
