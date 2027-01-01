@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/date_extensions.dart';
 
+/// Tests for [DateTimeExtensions]: day predicates with pinned reference
+/// clocks, DST-safe day offsets, relative date/time labels, formatting
+/// patterns, day/week/month bounds and month arithmetic.
 void main() {
   // Everything is pinned to DateTime.utc operands plus an explicit
   // `reference` clock, so no expectation depends on the host timezone,

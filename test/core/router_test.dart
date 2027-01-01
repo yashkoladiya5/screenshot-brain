@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screenshot_brain/core/router/app_router.dart';
 
+/// Tests for the app router: initial splash route, the route table registry,
+/// resolving every existing path and parameterised routes, and safe handling
+/// of unknown locations.
 void main() {
   // RouteConfiguration.findMatch is the same matching engine the router's
   // platform path parser runs on; it can be exercised without a widget tree.

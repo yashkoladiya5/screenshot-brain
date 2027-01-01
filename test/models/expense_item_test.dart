@@ -23,6 +23,8 @@ ExpenseModel model({
     ..createdAt = createdAt ?? DateTime.utc(2025, 6, 18, 9);
 }
 
+/// Tests for [ExpenseItem]: model mapping, status derivation, Indian money
+/// formatting, text/date placeholders, copyWith and value equality.
 void main() {
   group('ExpenseItem.fromModel', () {
     test('mirrors every persisted field', () {
