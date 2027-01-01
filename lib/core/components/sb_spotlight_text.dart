@@ -1,9 +1,27 @@
 import 'package:flutter/material.dart';
 
+/// Spotlight text: [text] is dimmed to its [style] color until a pointer
+/// hovers it, when a circular [spotlightColor] radial glow (fading to
+/// transparent by twice [spotlightRadius] in width-fraction terms) follows
+/// the cursor through a ShaderMask, lighting the glyphs near it.
+///
+/// Hover tracking is skipped under reduced motion, leaving the plain text.
+/// A non-finite or non-positive [spotlightRadius] renders as zero (the glow
+/// vanishes); a zero-width layout is guarded against NaN gradients. The
+/// text is announced with [semanticLabel] or the visible [text], with the
+/// visual layers excluded.
 class SbSpotlightText extends StatefulWidget {
+  /// The text to render and illuminate.
   final String text;
+
+  /// Style of the text; its color is the un-hovered tone (white glyphs are
+  /// masked to it when not hovering).
   final TextStyle style;
+
+  /// Color of the spotlight glow; defaults to white.
   final Color spotlightColor;
+
+  /// Radius of the glow in logical pixels; defaults to 60.
   final double spotlightRadius;
 
   /// Optional screen-reader label; defaults to [text].

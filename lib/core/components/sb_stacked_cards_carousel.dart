@@ -1,11 +1,36 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A stacked-cards carousel: an invisible [PageView] drives a deck of
+/// [cards] where the current card sits on top and each card behind it is
+/// pushed down by [visibleOffset], scaled down by [depthFactor] per level
+/// and faded by 30% per level, while cards scrolled past slide left by a
+/// card width and fade out.
+///
+/// Swiping uses bouncing physics and translucent hit-testing so taps on the
+/// visible cards still work. The box is [cardHeight] plus count times
+/// [visibleOffset] tall; an empty list renders nothing. Card counts are
+/// clamped when the list shrinks (the page jumps back into range), and
+/// geometry is sanitised — non-positive sizes offset collapse, and
+/// [depthFactor] clamps to 0-1. Announced to screen readers as "Card N of M".
 class SbStackedCardsCarousel extends StatefulWidget {
+  /// The cards, with index 0 on top when at rest; must not be empty to
+  /// render.
   final List<Widget> cards;
+
+  /// Width of each card; defaults to 300 and clamps non-positive values to
+  /// zero.
   final double cardWidth;
+
+  /// Height of each card; defaults to 400 and clamps non-positive values to
+  /// zero.
   final double cardHeight;
+
+  /// Vertical step per card behind the top one; defaults to 30.
   final double visibleOffset;
+
+  /// Scale reduction per card behind the top one; defaults to 0.1 and
+  /// clamps to 0-1.
   final double depthFactor;
 
   const SbStackedCardsCarousel({

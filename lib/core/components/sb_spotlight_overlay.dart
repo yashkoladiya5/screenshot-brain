@@ -1,12 +1,35 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 
+/// A spotlight coach-mark overlay: [child] renders underneath a full-screen
+/// [overlayColor] veil with a circular hole cut out around the widget
+/// identified by [targetKey], plus a soft white rim glow.
+///
+/// The hole opens from the screen's diagonal down to [spotlightRadius] over
+/// 500 ms with an ease-out-back bounce while the veil fades in; with
+/// [animateIn] false — or under reduced motion — it lands immediately. The
+/// target is located in this overlay's coordinate space so nested overlays
+/// highlight the right spot. Tapping anywhere invokes [onDismiss], and the
+/// veil is announced as a "Dismiss spotlight" button. Before the target has
+/// laid out, only [child] is rendered. A non-finite or non-positive
+/// [spotlightRadius] renders no hole.
 class SbSpotlightOverlay extends StatefulWidget {
+  /// The screen content shown beneath the veil.
   final Widget child;
+
+  /// Locates the widget to spotlight; its centre becomes the hole's centre.
   final GlobalKey targetKey;
+
+  /// Radius of the cutout; defaults to 60 and clamps to zero.
   final double spotlightRadius;
+
+  /// Color of the veil around the hole; defaults to 60% black.
   final Color overlayColor;
+
+  /// Called when the veil is tapped.
   final VoidCallback? onDismiss;
+
+  /// Whether the hole animates open; defaults to true.
   final bool animateIn;
 
   const SbSpotlightOverlay({
