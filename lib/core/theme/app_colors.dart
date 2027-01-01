@@ -1,5 +1,15 @@
 import 'package:flutter/material.dart';
 
+/// The app's raw color palette: dark-mode values (the default names) and
+/// their light-mode `light…` counterparts, plus shared category colors and
+/// brightness-aware helpers ([successFor], [warningFor], [errorFor]).
+///
+/// Every pair is tuned against WCAG AA: the comments record the measured
+/// contrast ratios for inks that changed, and widgets should use the
+/// `on…` inks for text/icons painted on a fill, [textTertiary] for hints and
+/// small captions, and the `…For(brightness)` helpers rather than a fixed
+/// dark-mode success/warning/error when drawing on cards in either theme.
+/// The class is a namespace — it cannot be instantiated.
 class AppColors {
   AppColors._();
 

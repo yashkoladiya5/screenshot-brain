@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'color_utils.dart';
 
+/// Chainable [Color] helpers delegating to [ColorUtils]: HSL lighten/
+/// darken, WCAG luminance/contrast checks, readable ink selection,
+/// compositing, mixing, safe opacity, hex formatting and derived fills
+/// (soft fills, hairline borders, state lifts, gradient ends, status pairs).
+///
+/// Prefer [withSafeOpacity]/[withAlphaValue] over raw `withValues(alpha:)`
+/// when the opacity comes from data or animation, since they clamp
+/// out-of-range and NaN inputs.
 extension ColorExtensions on Color {
   /// Darkens the color by the given [amount] (0.0 to 1.0).
   Color darken([double amount = .1]) => ColorUtils.darken(this, amount);

@@ -3,6 +3,17 @@ import '../design/tokens.dart';
 import 'app_colors.dart';
 import 'theme_extensions.dart';
 
+/// The app's Material 3 theme: [light] and [dark] [ThemeData] built from the
+/// same token list, wiring the [AppColors] palette into a complete
+/// [ColorScheme], component themes (buttons, cards, inputs, bars, dialogs,
+/// sheets, chips, menus, scrollbars and selection colors) and a custom
+/// [ScreenshotBrainThemeExtension] that exposes the app-specific surface,
+/// semantic and text roles M3 has no slot for.
+///
+/// Both themes share one builder so a new token cannot be applied in only
+/// one brightness; everything built through the components' design tokens
+/// resolves to the same contract. The class is a namespace — it cannot be
+/// instantiated.
 class ScreenshotBrainTheme {
   ScreenshotBrainTheme._();
 
