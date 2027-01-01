@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/date_utils.dart';
 
+/// Tests for [DateUtils]: DST-safe week anchors, month keys/labels, calendar
+/// day differences, month arithmetic and day/month bounds, recent months,
+/// plus timeAgo phrasing.
 void main() {
   // All fixed dates use DateTime.utc to keep expectations DST-free; the
   // helpers themselves are calendar-based so zone does not affect results.

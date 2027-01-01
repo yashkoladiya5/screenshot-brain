@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/components/sb_credit_card_input.dart';
 
+/// Tests for credit-card brand detection in [SbCreditCardInput]: Visa,
+/// Mastercard IINs, Amex, Discover, separator/letter skipping and unknown
+/// inputs.
 void main() {
   group('SbCreditCardInput.detectBrand', () {
     test('identifies Visa from a leading 4', () {

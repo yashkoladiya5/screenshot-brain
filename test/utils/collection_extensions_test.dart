@@ -10,6 +10,10 @@ class _Expense {
   final num amount;
 }
 
+/// Tests for the collection extensions: list lookups, de-duplication,
+/// chunking, sorting and zipping; numeric list aggregates and moving
+/// averages; iterable grouping/max/min/top; map transforms, merges and
+/// totals.
 void main() {
   group('ListExtensions', () {
     test('elementAtOrNull returns null out of bounds', () {
