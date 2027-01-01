@@ -12,6 +12,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the kinetic scroll indicator: controller tracking, reduced
+/// motion, detached controller and listener cleanup.
 void main() {
   testWidgets('SbKineticScrollIndicator tracks a scroll controller', (
     tester,

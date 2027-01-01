@@ -16,6 +16,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for interactive visuals: fluid blob/mesh, magnetic particles,
+/// globe markers and grid child semantics.
 void main() {
   testWidgets('SbInteractiveFluidBlob renders and tolerates zero vertices', (
     tester,

@@ -30,6 +30,8 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
+/// Layout smoke tests ensuring component entries render cleanly at a narrow
+/// 320px width.
 void main() {
   final cases = <String, Widget>{
     'SbAlert': const SbAlert(title: 'Heads up'),
