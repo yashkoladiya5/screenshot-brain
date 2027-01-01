@@ -13,6 +13,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the 3D cube slider and liquid swipe page: swiping, flat
+/// reduced-motion rendering and short-drag snap back.
 void main() {
   testWidgets('Sb3DCubeSlider shows pages and swipes between them', (
     tester,

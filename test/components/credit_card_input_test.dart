@@ -6,6 +6,9 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for the credit card input: digit grouping, non-digit
+/// stripping, max digits, mid-number regrouping and enabled/onChanged
+/// behavior.
 void main() {
   testWidgets('formats typed digits into four-digit groups', (tester) async {
     final controller = TextEditingController();

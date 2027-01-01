@@ -20,6 +20,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for core components: expandable text, stretchy header,
+/// progress button reset, nav bar item and credit card mask/reveal.
 void main() {
   testWidgets('SbExpandableText expands and collapses', (tester) async {
     final states = <bool>[];
