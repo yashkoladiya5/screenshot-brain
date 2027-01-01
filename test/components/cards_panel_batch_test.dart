@@ -18,6 +18,7 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for signature pad, sliding panel and stacked cards carousel.
 void main() {
   testWidgets('SbSignaturePad accepts strokes and clears safely', (
     tester,

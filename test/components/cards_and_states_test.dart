@@ -10,6 +10,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
+/// Widget tests for cards and state widgets: card taps/semantics, disabled
+/// action and checkbox cards, empty state and error retry states.
 void main() {
   testWidgets('SbCard forwards tap and long-press', (tester) async {
     var taps = 0;

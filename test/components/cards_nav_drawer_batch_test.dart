@@ -14,6 +14,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for card display, bottom navigation and drawer: masking, tab
+/// selection, stale/out-of-range indices and drawer content.
 void main() {
   testWidgets('SbCreditCardDisplay masks the number by default', (tester) async {
     await tester.pumpWidget(
