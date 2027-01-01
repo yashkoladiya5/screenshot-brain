@@ -14,6 +14,8 @@ Widget _host(Widget child, {required bool disableAnimations}) {
   );
 }
 
+/// Widget tests for glitch text under reduced motion: readable static text and
+/// quiescence outside bursts.
 void main() {
   testWidgets('SbGlitchText stays readable with motion disabled', (
     tester,

@@ -12,6 +12,8 @@ Widget _host(Widget child, {required bool disableAnimations}) => MaterialApp(
   ),
 );
 
+/// Widget tests for the interactive globe: frozen with reduced motion and
+/// spinning when motion is on.
 void main() {
   testWidgets('SbInteractiveGlobeWidget freezes with motion off', (tester) async {
     await tester.pumpWidget(

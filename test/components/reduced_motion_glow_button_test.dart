@@ -14,6 +14,8 @@ Widget _host(Widget child, {required bool disableAnimations}) {
   );
 }
 
+/// Widget tests for the glow button: glow loop stopped with reduced motion,
+/// animated when allowed and onPressed still firing.
 void main() {
   testWidgets('SbGlowButton stops its glow loop when motion is disabled', (
     tester,
