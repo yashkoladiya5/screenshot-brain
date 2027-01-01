@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/core/utils/bool_extensions.dart';
 
+/// Tests for [BoolExtensions] and nullable bool helpers: conversions,
+/// folding, conditionals, implication and setting helpers.
 void main() {
   group('BoolExtensions', () {
     test('toInt, toYesNo and toOnOff map both values', () {

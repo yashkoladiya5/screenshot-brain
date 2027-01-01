@@ -4,6 +4,9 @@ import 'package:screenshot_brain/services/screenshot_scanner_service.dart';
 ScannedAsset asset(String id, String path, String modifiedIso) =>
     ScannedAsset(id: id, path: path, modified: DateTime.parse(modifiedIso));
 
+/// Tests for [ScreenshotScannerService]: screenshot album/name detection,
+/// extension parsing, natural ordering and deterministic new-asset
+/// selection.
 void main() {
   group('isScreenshotAlbumName', () {
     test('matches album name case-insensitively', () {

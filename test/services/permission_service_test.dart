@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:screenshot_brain/services/permission_service.dart';
 
+/// Tests for [PermissionService]: status mapping per platform, the
+/// GalleryPermissionResult state machine, dual-axis blocked-status resolution
+/// and purpose explanations.
 void main() {
   group('statusFrom (pure state-machine mapping)', () {
     test('maps granted and provisional to granted', () {
