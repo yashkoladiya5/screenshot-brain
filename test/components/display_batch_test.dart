@@ -14,6 +14,8 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
+/// Widget tests for display widgets: badge overlay, bottom sheet header,
+/// avatar fallbacks, code block copy and circle progress clamping.
 void main() {
   testWidgets('SbBadgeOverlay shows and hides its badge', (tester) async {
     await tester.pumpWidget(

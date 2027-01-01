@@ -8,6 +8,8 @@ Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: child),
 );
 
+/// Widget tests for dialogs and navigation: dialog confirm/cancel, action
+/// sheet callbacks and disabled actions, bottom nav bounds.
 void main() {
   testWidgets('SbDialog confirms and closes', (tester) async {
     var confirmed = 0;

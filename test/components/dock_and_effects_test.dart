@@ -15,6 +15,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
   ),
 );
 
+/// Widget tests for dock and effect widgets: bouncing dock taps, cyber
+/// button, double spring tilt drag and interactive grid visibility.
 void main() {
   testWidgets('SbBouncingDock reports item taps and labels them', (
     tester,
