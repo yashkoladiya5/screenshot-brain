@@ -22,6 +22,8 @@ Widget _host({
   ),
 );
 
+/// Widget tests for the liquid refresh indicator: threshold-triggered refresh,
+/// error recovery and short-pull ignore.
 void main() {
   testWidgets('pulling past the threshold runs onRefresh and shows a spinner',
       (tester) async {

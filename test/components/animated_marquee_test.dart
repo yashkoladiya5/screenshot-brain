@@ -18,6 +18,8 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
 const _long = 'A very long label that cannot possibly fit inside 160 pixels '
     'of horizontal space and therefore has to scroll';
 
+/// Widget tests for the animated marquee: static short labels, scrolling long
+/// labels, reduced motion and velocity fallback.
 void main() {
   testWidgets('a short label renders once without scrolling', (tester) async {
     await tester.pumpWidget(_host(const SbAnimatedMarquee(text: 'SHORT')));

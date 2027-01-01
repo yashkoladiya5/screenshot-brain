@@ -26,6 +26,8 @@ double _spotlightOpacity(WidgetTester tester) {
   return widget.opacity;
 }
 
+/// Widget tests for the spotlight card: hover activation/exit and
+/// reduced-motion and bad-geometry tolerance.
 void main() {
   testWidgets('hover activates the spotlight and exit hides it',
       (tester) async {
