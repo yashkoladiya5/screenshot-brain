@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// Quantum particle text: [text] is backed by ~400 [particleColor]
+/// particles generated inside its bounding box; particles spring back to
+/// their base positions (0.1 spring, 0.8 friction) with micro-jitter, so the
+/// text shimmers.
+///
+/// Tapping toggles an explosion: particles fly outward from the box centre
+/// with up to [explosionForce] random velocity (clamped 0-200, defaults to
+/// 15), slow under friction, and can be tapped again to spring back together
+/// (the text returns once the particles re-form). Changing [text] or
+/// [fontSize] rebuilds the particle cloud. Under reduced motion the plain
+/// text stays and taps do nothing. Non-finite or non-positive [fontSize]
+/// falls back to 60. Announced as a button labelled [text] with a tap hint.
 class SbQuantumParticleText extends StatefulWidget {
+  /// The text to display and dissolve into particles.
   final String text;
+
+  /// Color of both the text and its particles; defaults to magenta.
   final Color particleColor;
+
+  /// Font size of the text; defaults to 60.
   final double fontSize;
+
+  /// Maximum explosive velocity per particle; defaults to 15 and is clamped
+  /// to 0-200.
   final double explosionForce;
 
   const SbQuantumParticleText({

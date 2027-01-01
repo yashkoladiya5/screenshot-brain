@@ -1,19 +1,44 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// One axis of an [SbRadarChart]: a [label] and a normalized [value]
+/// (0.0-1.0, asserted in range).
 class SbRadarChartData {
+  /// Axis name drawn around the chart and read in the summary.
   final String label;
-  final double value; // 0.0 to 1.0
+
+  /// Value on this axis; must be between 0.0 and 1.0.
+  final double value;
 
   const SbRadarChartData({required this.label, required this.value})
     : assert(value >= 0.0 && value <= 1.0);
 }
 
+/// A radar (spider) chart: [data] axes drawn as a web of [gridSteps]
+/// concentric polygons (clamped to 1-10) in [gridColor], with the data
+/// polygon filled and stroked in [activeColor] at 30% fill, dots on each
+/// vertex and bold labels around the outside.
+///
+/// Requires at least three data points; values are clamped to 0-1 (NaN
+/// renders as 0) and a non-finite or non-positive [size] renders as zero.
+/// Labels sit inside a 75% radius so they never clip. Announced to screen
+/// readers as "Radar chart." plus "label NN%" pairs.
 class SbRadarChart extends StatelessWidget {
+  /// The axes of the chart, starting at 12 o'clock; at least 3 are
+  /// required.
   final List<SbRadarChartData> data;
+
+  /// Side length of the chart; defaults to 250.
   final double size;
+
+  /// Color of the data polygon, dots and labels; defaults to the theme's
+  /// primary.
   final Color? activeColor;
+
+  /// Color of the web and spokes; defaults to a half-alpha outline variant.
   final Color? gridColor;
+
+  /// Number of concentric grid levels; clamped to 1-10, defaults to 4.
   final int gridSteps;
 
   const SbRadarChart({

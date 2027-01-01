@@ -1,11 +1,30 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+/// A quantum-theme loading spinner: a glowing [coreColor] nucleus orbited
+/// by two elliptical paths in [orbitalColor1] and [orbitalColor2], each
+/// carrying [electronCount] electrons (clamped to 1-12) that circle it over
+/// a 3 s loop with trailing glow.
+///
+/// Under reduced motion the animation freezes mid-cycle. A non-finite or
+/// non-positive [size] renders as zero. Screen readers hear a live region
+/// labelled [semanticLabel] (default "Loading"; a blank label is silent).
 class SbQuantumLoadingSpinner extends StatefulWidget {
+  /// Side length of the spinner canvas; defaults to 120.
   final double size;
+
+  /// Color of the central nucleus and its glow; defaults to pink.
   final Color coreColor;
+
+  /// Color of the first (tilted) orbital path and its electrons; defaults
+  /// to cyan.
   final Color orbitalColor1;
+
+  /// Color of the second orbital path and its electrons; defaults to
+  /// purple.
   final Color orbitalColor2;
+
+  /// Number of electrons per orbital; clamped to 1-12, defaults to 5.
   final int electronCount;
 
   /// Accessibility label announced while the spinner animates.
