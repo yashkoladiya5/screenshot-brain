@@ -178,6 +178,15 @@ void main() {
         jsonEncode({'themeMode': 'sepia'}),
       );
       expect(invalidTheme!.themeMode, ThemeMode.system);
+
+      final invalidSort = decodeAppSettings(
+        jsonEncode({'screenshotSort': 'sideways'}),
+      );
+      expect(invalidSort!.screenshotSort, 'newest');
+      final validSort = decodeAppSettings(
+        jsonEncode({'screenshotSort': 'oldest'}),
+      );
+      expect(validSort!.screenshotSort, 'oldest');
     });
 
     test('scan interval is clamped to a sane 1..168 hour window', () {

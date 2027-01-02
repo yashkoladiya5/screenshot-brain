@@ -109,9 +109,10 @@ AppSettings? decodeAppSettings(String raw) {
         _ => 24,
       },
       themeMode: _themeModeFromName(decoded['themeMode']) ?? ThemeMode.system,
-      screenshotSort: decoded['screenshotSort'] is String
-          ? decoded['screenshotSort'] as String
-          : 'newest',
+      screenshotSort: switch (decoded['screenshotSort']) {
+        final String sort when kScreenshotSortNames.contains(sort) => sort,
+        _ => 'newest',
+      },
       recentSearches: switch (decoded['recentSearches']) {
         final List<dynamic> raw => sanitizeRecentSearches(
           raw.whereType<String>(),
