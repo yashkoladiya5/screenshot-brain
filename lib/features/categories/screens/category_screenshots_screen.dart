@@ -75,8 +75,12 @@ class _CategoryScreenshotsScreenState
             key: const Key('searchInCategory'),
             tooltip: 'Search in $categoryName',
             icon: const Icon(Icons.search_rounded),
+            // Scope the search to this category. Passing the category name
+            // as the query searched the whole library for the category label
+            // instead of searching inside the category.
             onPressed: () => context.push(
-              '${AppRoutes.search}?q=${Uri.encodeComponent(categoryName)}',
+              '${AppRoutes.search}?category='
+              '${Uri.encodeQueryComponent(categoryName)}',
             ),
           ),
           PopupMenuButton<ScreenshotStatusFilter>(

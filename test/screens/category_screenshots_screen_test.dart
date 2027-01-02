@@ -517,5 +517,32 @@ void main() {
 
       expect(find.text('VIEWER|7|Travel Tickets'), findsOneWidget);
     });
+    testWidgets('search-in-category navigates with a category scope', (
+      tester,
+    ) async {
+      Uri? opened;
+      await pumpCategory(
+        tester,
+        extraRoutes: [
+          GoRoute(
+            path: '/search',
+            builder: (_, state) {
+              opened = state.uri;
+              return const Scaffold(body: Text('SEARCH_ROUTE'));
+            },
+          ),
+        ],
+        category: 'UPI Receipts',
+        screenshots: const [],
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('searchInCategory')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('SEARCH_ROUTE'), findsOneWidget);
+      expect(opened?.queryParameters['category'], 'UPI Receipts');
+      expect(opened?.queryParameters['q'], isNull);
+    });
   });
 }
