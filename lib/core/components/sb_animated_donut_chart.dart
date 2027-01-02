@@ -3,6 +3,17 @@ import 'dart:math' as math;
 
 /// One slice of an [SbAnimatedDonutChart]: a [value] proportional to its
 /// sweep angle, painted in [color] and described by [label].
+double _finitePositiveTotal(Iterable<SbDonutChartItem> items) {
+  var total = 0.0;
+  for (final item in items) {
+    final value = item.value;
+    if (!value.isFinite || value <= 0) continue;
+    final next = total + value;
+    total = next.isFinite ? next : double.maxFinite;
+  }
+  return total;
+}
+
 class SbDonutChartItem {
   /// Relative size of the slice; non-finite or non-positive values are
   /// treated as zero.
@@ -131,17 +142,14 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
     angle = (angle + math.pi / 2) % (2 * math.pi);
     if (angle < 0) angle += 2 * math.pi;
 
-    final totalValue = widget.items.fold<double>(
-      0,
-      (sum, item) =>
-          sum + (item.value.isFinite && item.value > 0 ? item.value : 0),
-    );
+    final totalValue = _finitePositiveTotal(widget.items);
     if (totalValue <= 0) return;
 
     double currentAngle = 0;
     for (int i = 0; i < widget.items.length; i++) {
-      final double sweepAngle =
-          (widget.items[i].value / totalValue) * 2 * math.pi;
+      final value = widget.items[i].value;
+      final safeValue = value.isFinite && value > 0 ? value : 0.0;
+      final double sweepAngle = (safeValue / totalValue) * 2 * math.pi;
       if (angle >= currentAngle && angle <= currentAngle + sweepAngle) {
         if (_hoveredIndex != i) {
           setState(() => _hoveredIndex = i);
@@ -157,11 +165,7 @@ class _SbAnimatedDonutChartState extends State<SbAnimatedDonutChart>
     final radius = _radius;
     final holeRadius = _holeRadius;
     final widgetSize = radius * 2 + 40;
-    final total = widget.items.fold<double>(
-      0,
-      (sum, item) =>
-          sum + (item.value.isFinite && item.value > 0 ? item.value : 0),
-    );
+    final total = _finitePositiveTotal(widget.items);
     final summary = widget.items
         .where((item) => item.value.isFinite && item.value > 0)
         .map(
@@ -224,11 +228,7 @@ class _DonutChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Offset center = Offset(size.width / 2, size.height / 2);
-    final double totalValue = items.fold<double>(
-      0,
-      (sum, item) =>
-          sum + (item.value.isFinite && item.value > 0 ? item.value : 0),
-    );
+    final double totalValue = _finitePositiveTotal(items);
 
     if (totalValue <= 0) return;
 

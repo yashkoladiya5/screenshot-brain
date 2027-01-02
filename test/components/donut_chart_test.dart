@@ -43,6 +43,34 @@ void main() {
     expect(find.byType(SbAnimatedDonutChart), findsOneWidget);
   });
 
+  testWidgets('SbAnimatedDonutChart keeps huge finite slices proportional', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _host(
+        const SbAnimatedDonutChart(
+          items: [
+            SbDonutChartItem(value: 9e307, color: Colors.red, label: 'Food'),
+            SbDonutChartItem(
+              value: 9e307,
+              color: Colors.blue,
+              label: 'Travel',
+            ),
+          ],
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.pump();
+    expect(
+      find.bySemanticsLabel(RegExp('Donut chart. Food 50%, Travel 50%')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    handle.dispose();
+  });
+
   testWidgets('SbAnimatedDonutChart handles zero totals', (tester) async {
     await tester.pumpWidget(
       _host(
