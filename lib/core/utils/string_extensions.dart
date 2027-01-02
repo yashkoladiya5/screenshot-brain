@@ -78,6 +78,7 @@ extension StringExtensions on String {
   /// surrogate pair, so the visible suffix is always whole characters.
   String maskMiddle({int visibleSuffix = 4, String maskChar = '*'}) {
     assert(visibleSuffix >= 0, 'visibleSuffix must not be negative');
+    if (visibleSuffix < 0) visibleSuffix = 0;
     if (length <= visibleSuffix) return this;
     var start = length - visibleSuffix;
     if (start < length && _isTrailSurrogate(codeUnitAt(start))) start -= 1;
