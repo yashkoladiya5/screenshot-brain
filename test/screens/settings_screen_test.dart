@@ -354,6 +354,65 @@ void main() {
       expect(find.text('Every 2 days'), findsOneWidget);
     });
 
+    testWidgets('interval picker offers hourly and weekly bounds', (
+      tester,
+    ) async {
+      final fake = _FakeSettingsPersistence();
+      await tester.pumpWidget(
+        _wrapSettings(const SettingsScreen(), [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: fake),
+          ),
+        ]),
+      );
+      await _settle(tester);
+
+      await tester.tap(find.text('Scan Interval'));
+      await _settle(tester);
+      await tester.tap(find.text('Hourly'));
+      await _settle(tester);
+
+      expect(fake.stored!.scanIntervalHours, 1);
+      expect(find.text('Hourly'), findsOneWidget);
+
+      await tester.tap(find.text('Scan Interval'));
+      await _settle(tester);
+      await tester.ensureVisible(find.text('Weekly'));
+      await tester.tap(find.text('Weekly'));
+      await _settle(tester);
+
+      expect(fake.stored!.scanIntervalHours, 168);
+      expect(find.text('Weekly'), findsOneWidget);
+    });
+
+    testWidgets('interval picker marks a restored non-preset interval', (
+      tester,
+    ) async {
+      final fake = _FakeSettingsPersistence(
+        stored: const AppSettings(scanIntervalHours: 3),
+      );
+      await tester.pumpWidget(
+        _wrapSettings(const SettingsScreen(), [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: fake),
+          ),
+        ]),
+      );
+      await _settle(tester);
+
+      await tester.tap(find.text('Scan Interval'));
+      await _settle(tester);
+
+      final tile = tester.widget<RadioListTile<int>>(
+        find.byKey(const Key('scanInterval_3')),
+      );
+      expect(tile.value, 3);
+      final group = tester.widget<RadioGroup<int>>(
+        find.byType(RadioGroup<int>),
+      );
+      expect(group.groupValue, 3);
+    });
+
     testWidgets(
       'restart over a seeded store shows the stored settings, not defaults',
       (tester) async {

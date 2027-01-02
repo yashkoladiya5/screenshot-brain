@@ -436,29 +436,39 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   void _showIntervalPicker(BuildContext context, WidgetRef ref, int current) {
+    // Keep a restored non-preset value (e.g. 3 hours) selectable instead of
+    // opening a dialog where no option is marked as the current choice.
+    final options = <int>{1, 6, 12, 24, 48, 72, 168, current}.toList()..sort();
+    String optionLabel(int hours) => switch (hours) {
+      1 => 'Hourly',
+      168 => 'Weekly',
+      _ => '$hours hours',
+    };
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Scan Interval'),
-        content: RadioGroup<int>(
-          groupValue: current,
-          onChanged: (value) {
-            if (value != null) {
-              ref.read(settingsProvider.notifier).setScanInterval(value);
-              Navigator.pop(ctx);
-            }
-          },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final hours in const <int>[6, 12, 24, 48, 72])
-                RadioListTile<int>(
-                  key: Key('scanInterval_$hours'),
-                  title: Text('$hours hours'),
-                  subtitle: hours == 24 ? const Text('Recommended') : null,
-                  value: hours,
-                ),
-            ],
+        content: SingleChildScrollView(
+          child: RadioGroup<int>(
+            groupValue: current,
+            onChanged: (value) {
+              if (value != null) {
+                ref.read(settingsProvider.notifier).setScanInterval(value);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final hours in options)
+                  RadioListTile<int>(
+                    key: Key('scanInterval_$hours'),
+                    title: Text(optionLabel(hours)),
+                    subtitle: hours == 24 ? const Text('Recommended') : null,
+                    value: hours,
+                  ),
+              ],
+            ),
           ),
         ),
         actions: [
