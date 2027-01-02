@@ -109,8 +109,12 @@ extension NumListExtensions<T extends num> on List<T> {
     final result = <double>[];
     var sum = 0.0;
     for (var i = 0; i < length; i++) {
-      sum += this[i];
-      if (i >= window) sum -= this[i - window];
+      final incoming = this[i].toDouble();
+      sum += incoming.isFinite ? incoming : 0.0;
+      if (i >= window) {
+        final outgoing = this[i - window].toDouble();
+        sum -= outgoing.isFinite ? outgoing : 0.0;
+      }
       final count = i + 1 < window ? i + 1 : window;
       result.add(sum / count);
     }
@@ -167,8 +171,7 @@ extension NumListExtensions<T extends num> on List<T> {
     final span = high - low;
     if (span == 0) return List<double>.filled(length, 0);
     return [
-      for (final value in this)
-        value.isFinite ? (value - low) / span : 0.0,
+      for (final value in this) value.isFinite ? (value - low) / span : 0.0,
     ];
   }
 
@@ -182,9 +185,7 @@ extension NumListExtensions<T extends num> on List<T> {
     if (!total.isFinite || total <= 0) {
       return List<double>.filled(length, 0);
     }
-    return [
-      for (final value in this) value.isFinite ? value / total : 0.0,
-    ];
+    return [for (final value in this) value.isFinite ? value / total : 0.0];
   }
 
   /// The list split into pages of [size]; the last page holds the remainder.
@@ -200,6 +201,4 @@ extension NumListExtensions<T extends num> on List<T> {
         sublist(i, i + size > length ? length : i + size),
     ];
   }
-
 }
-

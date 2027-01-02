@@ -158,6 +158,11 @@ void main() {
       expect(<int>[].movingAverage(3), isEmpty);
       expect(() => [1].movingAverage(0), throwsAssertionError);
     });
+
+    test('non-finite entries fold to zero and do not poison the window', () {
+      expect([2, double.nan, 4, 6].movingAverage(2), [2.0, 1.0, 2.0, 5.0]);
+      expect([double.infinity, 2, 4].movingAverage(2), [0.0, 1.0, 3.0]);
+    });
   });
 
   group('IterableExtensions', () {
