@@ -952,7 +952,13 @@ class _ExpenseDashboardScreenState
     ScreenshotBrainThemeExtension sb,
     ExpenseSnapshot snapshot,
   ) {
-    final categories = snapshot.byCategory;
+    // Refund-only and zero buckets are not spend categories: they used to
+    // render negative percentages and empty bars, and could make the section
+    // non-empty when there was nothing positive to show.
+    final categories = <String, double>{
+      for (final entry in snapshot.byCategory.entries)
+        if (entry.value > 0 && entry.value.isFinite) entry.key: entry.value,
+    };
     if (categories.isEmpty) {
       return EmptyStateWidget(
         icon: Icons.category_outlined,

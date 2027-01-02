@@ -608,6 +608,55 @@ void main() {
       expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
     });
 
+    testWidgets('category breakdown hides zero and negative buckets', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              ExpenseItem(
+                id: 1,
+                screenshotId: 1,
+                amount: 100,
+                merchant: 'Cafe',
+                category: 'Food',
+                expenseDate: DateTime(now.year, now.month, 5),
+                createdAt: DateTime(now.year, now.month, 5),
+              ),
+              ExpenseItem(
+                id: 2,
+                screenshotId: 2,
+                amount: -40,
+                merchant: 'Refund',
+                category: 'Refund',
+                expenseDate: DateTime(now.year, now.month, 6),
+                createdAt: DateTime(now.year, now.month, 6),
+              ),
+              ExpenseItem(
+                id: 3,
+                screenshotId: 3,
+                amount: 0,
+                merchant: 'Zero',
+                category: 'Empty',
+                expenseDate: DateTime(now.year, now.month, 7),
+                createdAt: DateTime(now.year, now.month, 7),
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(const Key('expenseCategory_Food')),
+      );
+      expect(find.byKey(const Key('expenseCategory_Food')), findsOneWidget);
+      expect(find.byKey(const Key('expenseCategory_Refund')), findsNothing);
+      expect(find.byKey(const Key('expenseCategory_Empty')), findsNothing);
+    });
+
     testWidgets('the recent list can expand beyond its cap', (tester) async {
       await tester.pumpWidget(
         _wrap([
