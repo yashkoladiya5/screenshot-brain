@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:isar/isar.dart';
+import 'package:screenshot_brain/services/database_service.dart';
 import 'package:screenshot_brain/features/categories/providers/category_provider.dart';
 import 'package:screenshot_brain/features/expenses/providers/expense_provider.dart';
 import 'package:screenshot_brain/features/home/providers/home_provider.dart';
@@ -11,6 +13,16 @@ import 'package:screenshot_brain/features/screenshots/repositories/screenshot_re
 import 'package:screenshot_brain/features/search/providers/search_provider.dart';
 import 'package:screenshot_brain/services/connectivity_service.dart';
 import 'package:screenshot_brain/shared/models/screenshot_model.dart';
+
+/// Minimal [Isar] interface fake so [DatabaseService.init] can be exercised
+/// without the native library.
+class _FakeIsar implements Isar {
+  @override
+  Future<bool> close({bool deleteFromDisk = false}) async => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
 
 /// Test double for [ScreenshotRepository]: `implements` (never `extends`), so
 /// the repository's `final Isar db = DatabaseService.db` field initializer —
@@ -352,6 +364,31 @@ void main() {
       await container.read(scanScreenshotsProvider.notifier).scan();
       await container.read(scanScreenshotsProvider.notifier).scan();
       expect(calls, 2);
+    });
+
+    test('a finished pass releases the in-flight scan gate', () async {
+      final repo = _FakeRepo();
+      final container = ProviderContainer(
+        overrides: [screenshotRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+      DatabaseService.testDocumentsDirectory = () async =>
+          Directory('/virtual/screenshot-brain-test');
+      DatabaseService.testOpener = (_, _) async => _FakeIsar();
+      addTearDown(() async {
+        DatabaseService.testOpener = null;
+        DatabaseService.testDocumentsDirectory = null;
+        await DatabaseService.close();
+      });
+      await DatabaseService.init();
+
+      final notifier = container.read(scanScreenshotsProvider.notifier);
+      await notifier.scan();
+      expect(notifier.scanInFlight, isFalse);
+      await notifier.scan();
+
+      expect(repo.getAllCalls, 2);
+      expect(container.read(scanningProvider), isFalse);
     });
   });
 

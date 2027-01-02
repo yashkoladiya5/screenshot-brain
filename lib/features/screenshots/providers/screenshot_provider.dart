@@ -303,6 +303,10 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
   /// `scanningProvider` off while the other is still working.
   bool _scanInFlight = false;
 
+  /// Whether a scan pass currently holds the re-entrancy gate.
+  @visibleForTesting
+  bool get scanInFlight => _scanInFlight;
+
   /// Scans the gallery for new screenshots and runs OCR on them.
   ///
   /// Never throws to the UI (screens fire this and forget it): per-file
@@ -467,6 +471,10 @@ class ScanScreenshotsNotifier extends AsyncNotifier<void> {
       } catch (error) {
         debugPrint('[ScanNotifier] Could not reset scanning flag: $error');
       }
+      // Release the re-entrancy gate on every exit path; leaving it set made
+      // every scan after the first one return immediately as "already
+      // running".
+      _scanInFlight = false;
       debugPrint('[ScanNotifier] scan() finished');
     }
   }
