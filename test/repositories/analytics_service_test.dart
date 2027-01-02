@@ -271,10 +271,7 @@ void main() {
     });
 
     test('ties resolve to the earliest effective date', () {
-      final later = makeExpense(
-        amount: 25,
-        expenseDate: DateTime(2026, 2, 2),
-      );
+      final later = makeExpense(amount: 25, expenseDate: DateTime(2026, 2, 2));
       final earlier = makeExpense(
         amount: 25,
         expenseDate: DateTime(2026, 2, 1),
@@ -507,6 +504,11 @@ void main() {
       expect(AnalyticsService.roundTo2(0.005), 0.01);
       expect(AnalyticsService.roundTo2(-1.2345), -1.23);
       expect(AnalyticsService.roundTo2(10), 10.0);
+    });
+
+    test('roundTo2 sanitizes huge finite totals that overflow when scaled', () {
+      expect(AnalyticsService.roundTo2(double.maxFinite), 0.0);
+      expect(AnalyticsService.roundTo2(-double.maxFinite), 0.0);
     });
   });
   group('AnalyticsService.expenseAmountOf', () {

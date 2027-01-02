@@ -448,6 +448,10 @@ class AnalyticsService {
   /// legacy rows must degrade to 0 instead of crashing a dashboard.
   static double roundTo2(num value) {
     if (!value.isFinite) return 0;
-    return (value * 100).roundToDouble() / 100;
+    // Scaling to cents can overflow for huge finite totals; returning 0
+    // keeps callers from receiving Infinity after a successful finite check.
+    final scaled = value * 100;
+    if (!scaled.isFinite) return 0;
+    return scaled.roundToDouble() / 100;
   }
 }
