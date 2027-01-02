@@ -291,19 +291,18 @@ class AnalyticsService {
     return buckets;
   }
 
-  /// Largest single expense, or null when the list is empty. Ties resolve
-  /// to the earliest effective date so the result is deterministic.
+  /// Largest single expense, or null when no row has a positive finite
+  /// amount. Ties resolve to the earliest effective date so the result is
+  /// deterministic.
   static ExpenseModel? largestExpense(List<ExpenseModel> expenses) {
     ExpenseModel? best;
+    var bestAmount = 0.0;
     for (final e in expenses) {
-      if (best == null) {
-        best = e;
-        continue;
-      }
       final amount = expenseAmountOf(e);
-      final bestAmount = expenseAmountOf(best);
-      if (amount > bestAmount) {
+      if (amount <= 0) continue;
+      if (best == null || amount > bestAmount) {
         best = e;
+        bestAmount = amount;
       } else if (amount == bestAmount &&
           expenseDateOf(e).isBefore(expenseDateOf(best))) {
         best = e;

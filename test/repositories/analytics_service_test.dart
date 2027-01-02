@@ -247,6 +247,45 @@ void main() {
     });
   });
 
+  group('AnalyticsService.largestExpense', () {
+    test('skips non-positive and non-finite amounts', () {
+      final largest = AnalyticsService.largestExpense([
+        makeExpense(amount: double.nan),
+        makeExpense(amount: double.infinity),
+        makeExpense(amount: -20),
+        makeExpense(amount: 0),
+        makeExpense(amount: 15),
+      ]);
+      expect(largest?.amount, 15);
+    });
+
+    test('returns null when no row has a positive finite amount', () {
+      expect(
+        AnalyticsService.largestExpense([
+          makeExpense(amount: double.nan),
+          makeExpense(amount: -5),
+          makeExpense(amount: 0),
+        ]),
+        isNull,
+      );
+    });
+
+    test('ties resolve to the earliest effective date', () {
+      final later = makeExpense(
+        amount: 25,
+        expenseDate: DateTime(2026, 2, 2),
+      );
+      final earlier = makeExpense(
+        amount: 25,
+        expenseDate: DateTime(2026, 2, 1),
+      );
+      expect(
+        AnalyticsService.largestExpense([later, earlier])?.expenseDate,
+        earlier.expenseDate,
+      );
+    });
+  });
+
   group('AnalyticsService.topMerchants', () {
     test('sorts by total and respects limit', () {
       final expenses = [
