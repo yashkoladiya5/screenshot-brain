@@ -140,7 +140,11 @@ extension NumExtensions on num {
     // Assertions vanish in release builds; `toStringAsFixed` throws for a
     // negative or >20 precision, so clamp before formatting.
     final safeDecimals = decimals.clamp(0, 15);
-    return double.parse(toDouble().toStringAsFixed(safeDecimals));
+    final value = toDouble();
+    // NaN/Infinity round-trip through toStringAsFixed/double.parse unchanged;
+    // callers fold rounded money and chart values assuming a finite result.
+    if (!value.isFinite) return 0.0;
+    return double.parse(value.toStringAsFixed(safeDecimals));
   }
 
   /// Linear interpolation towards [to] by factor [t] (typically 0..1,
@@ -199,5 +203,4 @@ extension NumExtensions on num {
     if (total <= 0 || !total.isFinite || !isFinite) return 0;
     return (this / total).clamp(0.0, 1.0);
   }
-
 }

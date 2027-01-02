@@ -87,6 +87,15 @@ void main() {
       expect(() => 1.0.roundTo(-1), throwsAssertionError);
     });
 
+    test(
+      'roundTo sanitizes non-finite values instead of passing them through',
+      () {
+        expect(double.nan.roundTo(2), 0.0);
+        expect(double.infinity.roundTo(2), 0.0);
+        expect(double.negativeInfinity.roundTo(0), 0.0);
+      },
+    );
+
     test('lerp interpolates and overshoots outside 0..1 on purpose', () {
       expect(10.lerp(20, 0), 10.0);
       expect(10.lerp(20, 0.5), 15.0);
