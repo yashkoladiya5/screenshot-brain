@@ -102,6 +102,17 @@ void main() {
       expect(<int>[].normalized(), isEmpty);
     });
 
+    test('normalized folds non-finite entries instead of emitting NaN', () {
+      final values = [10.0, double.nan, 30.0].normalized();
+      expect(values[0], 0.0);
+      expect(values[1], 0.0);
+      expect(values[2], 1.0);
+      expect(
+        [double.nan, double.infinity].normalized(),
+        [0.0, 0.0],
+      );
+    });
+
     test('sortByValue breaks value ties deterministically by key', () {
       final sorted = {'b': 1, 'a': 1, 'c': 2}.sortByValue(descending: true);
       expect(sorted.keys.toList(), ['c', 'a', 'b']);

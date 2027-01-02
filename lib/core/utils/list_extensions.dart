@@ -151,14 +151,25 @@ extension NumListExtensions<T extends num> on List<T> {
   /// Normalises every value into `0..1` relative to the list's own range.
   ///
   /// Returns all zeros when every value is identical, which keeps chart
-  /// bars flat instead of dividing by zero.
+  /// bars flat instead of dividing by zero. Non-finite entries (NaN or an
+  /// infinity from a corrupt OCR parse) do not participate in the range and
+  /// fold to zero, so one bad row cannot turn every chart bar into NaN.
   List<double> normalized() {
-    final low = minOrNull;
-    final high = maxOrNull;
-    if (low == null || high == null) return const <double>[];
+    if (isEmpty) return const <double>[];
+    num? low;
+    num? high;
+    for (final value in this) {
+      if (!value.isFinite) continue;
+      low = low == null || value < low ? value : low;
+      high = high == null || value > high ? value : high;
+    }
+    if (low == null || high == null) return List<double>.filled(length, 0);
     final span = high - low;
     if (span == 0) return List<double>.filled(length, 0);
-    return [for (final value in this) (value - low) / span];
+    return [
+      for (final value in this)
+        value.isFinite ? (value - low) / span : 0.0,
+    ];
   }
 
   /// Every value as a share of [total] (0..1); an all-zero list returns
