@@ -221,6 +221,25 @@ void main() {
     });
   });
 
+  group('ExpenseItemCollection', () {
+    test('amountTotal ignores missing/non-finite values and stays finite on '
+        'overflow', () {
+      final rows = [
+        ExpenseItem.fromModel(model(id: 1, amount: 10)),
+        ExpenseItem.fromModel(model(id: 2)),
+        ExpenseItem.fromModel(model(id: 3, amount: double.nan)),
+        ExpenseItem.fromModel(model(id: 4, amount: double.infinity)),
+      ];
+      expect(rows.amountTotal, 10);
+
+      final huge = [
+        ExpenseItem.fromModel(model(id: 1, amount: double.maxFinite)),
+        ExpenseItem.fromModel(model(id: 2, amount: double.maxFinite)),
+      ];
+      expect(huge.amountTotal, 0);
+    });
+  });
+
   group('ExpenseItem copyWith / equality', () {
     final base = ExpenseItem.fromModel(
       model(

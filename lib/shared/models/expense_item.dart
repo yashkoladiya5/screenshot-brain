@@ -300,7 +300,9 @@ extension ExpenseItemCollection on Iterable<ExpenseItem> {
       // collection, including the dashboard tiles and CSV export.
       if (value != null && value.isFinite) total += value;
     }
-    return total;
+    // Finite operands can still overflow the double sum to Infinity; callers
+    // format this total, and no currency formatter handles Infinity.
+    return total.isFinite ? total : 0;
   }
 
   /// The collection split into `(incomplete, complete)` rows, so the
