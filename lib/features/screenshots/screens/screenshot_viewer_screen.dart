@@ -194,6 +194,13 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
   /// snackbar on the screen the user had just landed on.
   bool _deleteRequested = false;
 
+  /// Share taps are gated too: a double tap before the platform share sheet
+  /// appears used to invoke share_plus twice for the same screenshot.
+  bool _shareRequested = false;
+  bool _shareTextRequested = false;
+  int _shareEpoch = 0;
+  int _shareTextEpoch = 0;
+
   ScreenshotItem get _item => widget.item;
 
   @override
@@ -202,7 +209,13 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
     // In gallery mode this row is reused as the pager swipes; a delete that
     // finished (or failed) on the previous screenshot must not leave the
     // button disabled for the newly current one.
-    if (oldWidget.item.id != widget.item.id) _deleteRequested = false;
+    if (oldWidget.item.id != widget.item.id) {
+      _deleteRequested = false;
+      _shareEpoch++;
+      _shareTextEpoch++;
+      _shareRequested = false;
+      _shareTextRequested = false;
+    }
   }
 
   Future<void> _copyText() async {
@@ -224,16 +237,24 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
   Future<void> _shareText() async {
     final text = (_item.extractedText ?? '').trim();
     if (text.isEmpty) return;
+    if (_shareTextRequested) return;
+    _shareTextRequested = true;
+    final epoch = _shareTextEpoch;
     try {
       await Share.share(text, subject: 'Extracted text');
     } catch (error, stack) {
       debugPrint('[ScreenshotViewer] Share text failed: $error\n$stack');
-      if (!mounted) return;
+      if (!mounted || epoch != _shareTextEpoch) return;
       context.showErrorSnack('Could not share the text.', onRetry: _shareText);
+    } finally {
+      if (epoch == _shareTextEpoch) _shareTextRequested = false;
     }
   }
 
   Future<void> _share() async {
+    if (_shareRequested) return;
+    _shareRequested = true;
+    final epoch = _shareEpoch;
     try {
       await Share.shareXFiles([
         XFile(_item.filePath),
@@ -243,11 +264,13 @@ class _ViewerActionsState extends ConsumerState<_ViewerActions> {
       // sheet fails on its own; both used to escape as an unhandled async
       // error with the tap appearing to do nothing.
       debugPrint('[ScreenshotViewer] Share failed: $error\n$stack');
-      if (!mounted) return;
+      if (!mounted || epoch != _shareEpoch) return;
       context.showErrorSnack(
         'Could not share this screenshot.',
         onRetry: _share,
       );
+    } finally {
+      if (epoch == _shareEpoch) _shareRequested = false;
     }
   }
 

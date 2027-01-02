@@ -541,6 +541,39 @@ void main() {
       expect(args['text'], 'hello ocr');
     });
 
+    testWidgets('double-tapping share invokes the platform sheet once and '
+        'allows sharing again after it closes', (tester) async {
+      final calls = <MethodCall>[];
+      final pending = Completer<String?>();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(shareChannel, (call) async {
+            calls.add(call);
+            return pending.future;
+          });
+      final h = _ViewerHarness();
+      await h.pump(
+        tester,
+        location: '/viewer/7',
+        overrides: [
+          screenshotDetailProvider(7).overrideWith((ref) async => _item()),
+        ],
+      );
+
+      await tester.tap(find.byTooltip('Share'));
+      await tester.pump();
+      expect(calls.where((c) => c.method == 'shareFiles'), hasLength(1));
+
+      await tester.tap(find.byTooltip('Share'));
+      await tester.pump();
+      expect(calls.where((c) => c.method == 'shareFiles'), hasLength(1));
+
+      pending.complete('shared');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Share'));
+      await tester.pumpAndSettle();
+      expect(calls.where((c) => c.method == 'shareFiles'), hasLength(2));
+    });
+
     testWidgets('null OCR text shares without crashing and sends an empty '
         'text payload', (tester) async {
       final calls = <MethodCall>[];
