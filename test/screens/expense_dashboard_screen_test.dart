@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1127,6 +1128,80 @@ void main() {
       expect(find.text('All expenses (2)'), findsOneWidget);
       expect(find.text('This month (2)'), findsOneWidget);
       expect(find.textContaining('Current search'), findsNothing);
+    });
+
+    testWidgets('double tapping an export action invokes the platform once', (
+      tester,
+    ) async {
+      const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+      const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+      final shareCalls = <MethodCall>[];
+      final pending = <Completer<String?>>[];
+      final tempDirectory = Directory.systemTemp.createTempSync(
+        'expense_export_test',
+      );
+      addTearDown(() {
+        if (tempDirectory.existsSync()) {
+          tempDirectory.deleteSync(recursive: true);
+        }
+      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        shareChannel,
+        (call) {
+          shareCalls.add(call);
+          final completer = Completer<String?>();
+          pending.add(completer);
+          return completer.future;
+        },
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        pathChannel,
+        (call) async {
+          if (call.method == 'getTemporaryDirectory') {
+            return tempDirectory.path;
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          shareChannel,
+          null,
+        );
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          pathChannel,
+          null,
+        );
+      });
+
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              _expense(id: 1, amount: 500, merchant: 'Cafe Nero'),
+              _expense(id: 2, amount: 250, merchant: 'Uber'),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('expenseExportButton')));
+      await tester.pumpAndSettle();
+
+      final exportAll = find.byKey(const Key('exportAllExpenses'));
+      await tester.runAsync(() async {
+        await tester.tap(exportAll);
+        await tester.tap(exportAll, warnIfMissed: false);
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+      });
+      await tester.pump();
+      expect(tempDirectory.listSync(), isNotEmpty);
+      expect(find.text('Could not export expenses.'), findsNothing);
+      expect(shareCalls, hasLength(1));
+
+      pending.single.complete('shared');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('export sheet includes the active search scope', (

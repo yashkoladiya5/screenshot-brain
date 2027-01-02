@@ -93,6 +93,8 @@ class _ExpenseDashboardScreenState
   /// Whether the category breakdown ranks by entry count instead of spend.
   bool _categoriesByCount = false;
 
+  bool _exportInFlight = false;
+
   bool get _hasFilters => _selectedCategory != null || _selectedMonth != null;
 
   void _clearExpenseFilters() {
@@ -187,10 +189,12 @@ class _ExpenseDashboardScreenState
     List<ExpenseItem> expenses,
     String fileName,
   ) async {
+    if (_exportInFlight) return;
     if (expenses.isEmpty) {
       _showMessage('There are no expenses to export yet.');
       return;
     }
+    _exportInFlight = true;
     try {
       final directory = await getTemporaryDirectory();
       final file = File('${directory.path}/$fileName');
@@ -204,6 +208,8 @@ class _ExpenseDashboardScreenState
       debugPrint('[Expenses] CSV export failed: $error\n$stack');
       if (!mounted) return;
       _showMessage('Could not export expenses.', isError: true);
+    } finally {
+      _exportInFlight = false;
     }
   }
 
