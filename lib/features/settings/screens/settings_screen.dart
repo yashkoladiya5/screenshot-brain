@@ -21,11 +21,28 @@ import '../../home/providers/home_provider.dart';
 /// Every control writes through [settingsProvider] so changes persist and
 /// take effect immediately; the live scan/diagnostics state disables actions
 /// while a scan is running.
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _maintenanceBusy = false;
+
+  Future<void> _runMaintenance(Future<void> Function() action) async {
+    if (_maintenanceBusy) return;
+    setState(() => _maintenanceBusy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _maintenanceBusy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final sb = context.sb;
     final settings = ref.watch(settingsProvider);
     final isScanning = ref.watch(scanningProvider);
@@ -142,7 +159,9 @@ class SettingsScreen extends ConsumerWidget {
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 key: const Key('resetSettings'),
-                onPressed: () => _confirmReset(context, ref),
+                onPressed: _maintenanceBusy
+                    ? null
+                    : () => _runMaintenance(() => _confirmReset(context, ref)),
                 icon: const Icon(
                   Icons.restart_alt_rounded,
                   size: SBSizes.iconSm,
@@ -253,9 +272,11 @@ class SettingsScreen extends ConsumerWidget {
                     color: sb.textTertiary,
                     size: SBSizes.iconMd,
                   ),
-                  onTap: isScanning
+                  onTap: isScanning || _maintenanceBusy
                       ? null
-                      : () => _confirmCleanup(context, ref),
+                      : () => _runMaintenance(
+                          () => _confirmCleanup(context, ref),
+                        ),
                 ),
                 const Divider(height: 1, indent: 52),
                 _SettingTile(
@@ -287,9 +308,11 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: 'Delete every screenshot and expense from the app',
                   iconColor: Theme.of(context).colorScheme.error,
                   titleColor: Theme.of(context).colorScheme.error,
-                  onTap: isScanning
+                  onTap: isScanning || _maintenanceBusy
                       ? null
-                      : () => _confirmClearLibrary(context, ref),
+                      : () => _runMaintenance(
+                          () => _confirmClearLibrary(context, ref),
+                        ),
                 ),
               ],
             ),

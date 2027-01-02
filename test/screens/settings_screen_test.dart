@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,6 +104,53 @@ void main() {
 
       expect(clears, 1);
       expect(find.text('Library cleared.'), findsOneWidget);
+    });
+
+    testWidgets('clear library ignores a second tap while the wipe is running', (
+      tester,
+    ) async {
+      var clears = 0;
+      final gate = Completer<void>();
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        _wrapSettings(const SettingsScreen(), [
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(persistence: _FakeSettingsPersistence()),
+          ),
+          clearLibraryProvider.overrideWithValue(() async {
+            clears++;
+            await gate.future;
+          }),
+        ]),
+      );
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('clearLibrary')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('clearLibraryStepOne')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('clearLibraryConfirm')));
+      await tester.pump();
+      expect(clears, 1);
+
+      final clearTile = find.byKey(const Key('clearLibrary'));
+      await tester.tap(clearTile, warnIfMissed: false);
+      await tester.pump();
+      expect(find.text('Clear Library?'), findsNothing);
+      expect(clears, 1);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Library cleared.'), findsOneWidget);
+
+      await tester.tap(clearTile);
+      await tester.pumpAndSettle();
+      expect(find.text('Clear Library?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('recent searches can be cleared from settings', (tester) async {
