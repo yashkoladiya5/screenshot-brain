@@ -382,6 +382,10 @@ class ExpenseExtractionService {
     caseSensitive: false,
   );
 
+  static final RegExp _isoDateRe = RegExp(
+    r'(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)',
+  );
+
   /// Extracts the transaction date from OCR [text].
   ///
   /// Understands `dd/mm/yyyy` (and `mm/dd` when the day slot can only be a
@@ -430,11 +434,10 @@ class ExpenseExtractionService {
       if (date != null) return date;
     }
 
-    // ISO fallback (yyyy-mm-dd) with the same validity checks.
-    final iso = RegExp(
-      r'(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)',
-    ).firstMatch(text);
-    if (iso != null) {
+    // ISO fallback (yyyy-mm-dd) with the same validity checks. Invalid
+    // candidates are skipped so a bad reference/date earlier in the OCR text
+    // cannot hide a valid ISO date later on the same receipt.
+    for (final iso in _isoDateRe.allMatches(text)) {
       final date = _buildDate(
         int.parse(iso.group(1)!),
         int.parse(iso.group(2)!),

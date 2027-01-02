@@ -156,6 +156,15 @@ void main() {
         DateTime(2024, 2, 29),
       );
     });
+
+    test('skips invalid ISO candidates before a valid ISO date', () {
+      expect(
+        ExpenseExtractionService.extractDate(
+          'Batch 2024-13-40\nPaid on 2024-05-12',
+        ),
+        DateTime(2024, 5, 12),
+      );
+    });
   });
 
   group('extractMerchant', () {
