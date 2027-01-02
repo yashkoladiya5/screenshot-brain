@@ -473,20 +473,28 @@ class _ExpenseDashboardScreenState
     final largest = snapshot.largestExpense;
     final now = DateTime.now();
     final lastMonth = DateTime(now.year, now.month - 1);
-    final lastMonthTotal = snapshot.expenses
-        .where(
-          (expense) => app_dates.DateUtils.isSameMonth(
-            expense.expenseDate ?? expense.createdAt,
-            lastMonth,
-          ),
-        )
-        .fold<double>(0, (sum, expense) {
-          final amount = expense.amount;
-          return amount != null && amount.isFinite ? sum + amount : sum;
-        });
-    final delta = lastMonthTotal > 0
+    var lastMonthTotal = 0.0;
+    var lastMonthOverflow = false;
+    for (final expense in snapshot.expenses) {
+      if (!app_dates.DateUtils.isSameMonth(
+        expense.expenseDate ?? expense.createdAt,
+        lastMonth,
+      )) {
+        continue;
+      }
+      final amount = expense.amount;
+      if (amount == null || !amount.isFinite) continue;
+      final next = lastMonthTotal + amount;
+      if (!next.isFinite) {
+        lastMonthOverflow = true;
+        break;
+      }
+      lastMonthTotal = next;
+    }
+    final rawDelta = !lastMonthOverflow && lastMonthTotal > 0
         ? (snapshot.monthlyTotal - lastMonthTotal) / lastMonthTotal * 100
         : null;
+    final delta = rawDelta != null && rawDelta.isFinite ? rawDelta : null;
     return SbCard(
       child: Row(
         children: [

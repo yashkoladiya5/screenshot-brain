@@ -580,6 +580,52 @@ void main() {
       expect(find.text('+25% vs last month'), findsOneWidget);
     });
 
+    testWidgets('prior-month overflow hides the comparison delta', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final router = GoRouter(
+        initialLocation: '/expenses?category=Travel',
+        routes: [
+          GoRoute(
+            path: '/expenses',
+            builder: (_, _) => const ExpenseDashboardScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            expenseListProvider.overrideWith(
+              (ref) async => [
+                _expense(id: 1, amount: 500, merchant: ''),
+                _expense(
+                  id: 2,
+                  amount: double.maxFinite,
+                  merchant: '',
+                  expenseDate: DateTime(now.year, now.month - 1, 15),
+                ),
+                _expense(
+                  id: 3,
+                  amount: double.maxFinite,
+                  merchant: '',
+                  expenseDate: DateTime(now.year, now.month - 1, 16),
+                ),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: ScreenshotBrainTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('expenseMonthlyDelta')), findsNothing);
+      expect(find.textContaining('NaN%'), findsNothing);
+    });
+
     testWidgets('the month delta filters the previous month', (tester) async {
       final now = DateTime.now();
       final lastMonth = DateTime(now.year, now.month - 1, 15);
