@@ -141,11 +141,18 @@ class ExpenseSnapshot {
           // row even though the stored value is a double. Joining the fields and
           // matching every token makes word order irrelevant ("outlet zomato"
           // finds "Zomato Outlet") instead of requiring the contiguous phrase.
+          final rawAmount = e.amount;
+          // A non-finite amount formats as 'NaN'/'Infinity', which made a
+          // search for those words match a corrupt row instead of nothing.
+          final amountField =
+              rawAmount != null && rawAmount.isFinite
+                  ? rawAmount.toStringAsFixed(2)
+                  : '';
           final haystack = [
             field(e.merchant),
             field(e.category),
             field(e.description),
-            e.amount?.toStringAsFixed(2) ?? '',
+            amountField,
             field(e.amountDisplay),
           ].join(' ');
           return tokens.every(haystack.contains);

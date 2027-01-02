@@ -317,6 +317,17 @@ void main() {
       expect(snapshot.search('uber 7').map((e) => e.id), [2]);
     });
 
+    test('non-finite amounts never match as NaN/Infinity text', () {
+      final snapshot = ExpenseSnapshot.from([
+        expense(id: 1, amount: double.nan, merchant: 'Broken'),
+        expense(id: 2, amount: double.infinity, merchant: 'Huge'),
+        expense(id: 3, amount: 12.5, merchant: 'Cafe'),
+      ]);
+      expect(snapshot.search('nan'), isEmpty);
+      expect(snapshot.search('infinity'), isEmpty);
+      expect(snapshot.search('12.50').map((e) => e.id), [3]);
+    });
+
     test('empty query returns the whole ordered list', () {
       final snapshot = ExpenseSnapshot.from(items, now: january);
       expect(snapshot.search('').map((e) => e.id), [3, 2, 1]);
