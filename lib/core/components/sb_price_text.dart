@@ -63,13 +63,13 @@ class SbPriceText extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final code = currencyCode.toUpperCase();
+    final code = currencyCode.trim().toUpperCase();
     final formattedPrice = NumberFormat.currency(
       locale: locale,
       symbol: _symbolFor(code),
       // Yen has no minor unit; forcing two decimals rendered ¥1,200.00.
       decimalDigits: code == 'JPY' ? 0 : 2,
-    ).format(amount);
+    ).format(amount.isFinite ? amount : 0);
 
     final defaultStyle = theme.textTheme.titleMedium?.copyWith(
       color: isDiscounted

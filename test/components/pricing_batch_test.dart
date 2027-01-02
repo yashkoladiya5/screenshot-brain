@@ -46,6 +46,20 @@ void main() {
     expect(find.textContaining('1,234'), findsWidgets);
   });
 
+  testWidgets('SbPriceText sanitizes non-finite amounts and padded codes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const SbPriceText(amount: double.nan, currencyCode: ' inr '),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('NaN'), findsNothing);
+    expect(find.textContaining('₹0.00'), findsOneWidget);
+  });
+
   testWidgets('SbPricingCard lists its features and popular badge', (
     tester,
   ) async {
