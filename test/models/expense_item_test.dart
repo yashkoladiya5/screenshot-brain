@@ -80,6 +80,21 @@ void main() {
       );
     });
 
+    test('zero, negative and non-finite amounts count as missing', () {
+      for (final invalid in [0.0, -25.0, double.nan, double.infinity]) {
+        final item = ExpenseItem.fromModel(
+          model(amount: invalid, merchant: 'Zomato'),
+        );
+        expect(item.hasAmount, isFalse, reason: 'amount $invalid is unusable');
+        expect(item.status, ExpenseStatus.merchantOnly);
+        expect(item.isComplete, isFalse);
+      }
+      expect(
+        ExpenseItem.fromModel(model(amount: 10, merchant: 'Zomato')).status,
+        ExpenseStatus.complete,
+      );
+    });
+
     test('whitespace-only merchant counts as missing', () {
       final item = ExpenseItem.fromModel(model(amount: 5, merchant: '   '));
       expect(item.hasMerchant, isFalse);

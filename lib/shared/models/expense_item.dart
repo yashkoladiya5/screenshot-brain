@@ -117,7 +117,17 @@ class ExpenseItem {
     }
   }
 
-  bool get hasAmount => amount != null;
+  /// True when the row carries a usable positive, finite amount.
+  ///
+  /// Mirrors the feature-level `ExpenseItem.hasAmount`: null, zero, negative
+  /// and non-finite amounts cannot participate in totals or rounded money
+  /// display, so treating them as present marked rows `complete` that the
+  /// expense dashboard considers incomplete.
+  bool get hasAmount {
+    final value = amount;
+    return value != null && value.isFinite && value > 0;
+  }
+
   bool get hasMerchant => (merchant ?? '').trim().isNotEmpty;
 
   /// Parsing completeness derived from the raw nullable fields.
