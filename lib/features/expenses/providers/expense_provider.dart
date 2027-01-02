@@ -144,10 +144,9 @@ class ExpenseSnapshot {
           final rawAmount = e.amount;
           // A non-finite amount formats as 'NaN'/'Infinity', which made a
           // search for those words match a corrupt row instead of nothing.
-          final amountField =
-              rawAmount != null && rawAmount.isFinite
-                  ? rawAmount.toStringAsFixed(2)
-                  : '';
+          final amountField = rawAmount != null && rawAmount.isFinite
+              ? rawAmount.toStringAsFixed(2)
+              : '';
           final haystack = [
             field(e.merchant),
             field(e.category),
@@ -275,11 +274,20 @@ ExpenseInsights buildExpenseInsights(
       MonthlySpend(month: entry.key, total: entry.value.roundTo(2)),
   ]..sort((a, b) => a.month.compareTo(b.month));
 
-  final merchants = merchantTotals.values.toList()
-    ..sort((a, b) {
-      final byTotal = b.total.compareTo(a.total);
-      return byTotal != 0 ? byTotal : a.merchant.compareTo(b.merchant);
-    });
+  final merchants =
+      merchantTotals.values
+          .map(
+            (merchant) => MerchantSpend(
+              merchant: merchant.merchant,
+              total: merchant.total.roundTo(2),
+              count: merchant.count,
+            ),
+          )
+          .toList()
+        ..sort((a, b) {
+          final byTotal = b.total.compareTo(a.total);
+          return byTotal != 0 ? byTotal : a.merchant.compareTo(b.merchant);
+        });
   final limit = topMerchants < 0 ? 0 : topMerchants;
   final total = monthly.fold<double>(0, (sum, bucket) => sum + bucket.total);
   final average = monthly.isEmpty ? 0.0 : total / monthly.length;

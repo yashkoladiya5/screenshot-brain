@@ -476,6 +476,56 @@ void main() {
       expect(cafe.count, 2);
     });
 
+    test('merchant totals are rounded once after summing', () {
+      final insights = buildExpenseInsights([
+        expense(
+          id: 1,
+          amount: 0.1,
+          merchant: 'Cafe',
+          expenseDate: DateTime(2026, 2, 1),
+        ),
+        expense(
+          id: 2,
+          amount: 0.2,
+          merchant: 'Cafe',
+          expenseDate: DateTime(2026, 2, 2),
+        ),
+      ], now: now);
+      expect(insights.topMerchants.single.total, 0.3);
+    });
+
+    test('merchant totals stay finite when the sum overflows', () {
+      final insights = buildExpenseInsights([
+        expense(
+          id: 1,
+          amount: double.maxFinite,
+          merchant: 'Huge',
+          expenseDate: DateTime(2026, 2, 1),
+        ),
+        expense(
+          id: 2,
+          amount: double.maxFinite,
+          merchant: 'Huge',
+          expenseDate: DateTime(2026, 2, 2),
+        ),
+        expense(
+          id: 3,
+          amount: 25,
+          merchant: 'Small',
+          expenseDate: DateTime(2026, 2, 3),
+        ),
+      ], now: now);
+      expect(insights.topMerchants.every((m) => m.total.isFinite), isTrue);
+      expect(
+        insights.topMerchants.singleWhere((m) => m.merchant == 'Huge').total,
+        0,
+      );
+      expect(
+        insights.topMerchants.singleWhere((m) => m.merchant == 'Small').total,
+        25,
+      );
+    });
+
     test('honours the top-merchant limit and falls back to createdAt', () {
       final insights = buildExpenseInsights(
         [
