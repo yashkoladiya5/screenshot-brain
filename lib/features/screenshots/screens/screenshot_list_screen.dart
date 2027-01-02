@@ -88,6 +88,10 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
 
   bool get _isSelecting => _selectedIds.isNotEmpty;
 
+  /// Guards against a double tap on Delete stacking two confirmation
+  /// dialogs (the viewer and detail screens carry the same guard).
+  bool _bulkDeleteRequested = false;
+
   void _selectCategory(String? category) {
     if (category == _selectedCategory) return;
     setState(() {
@@ -159,8 +163,10 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   }
 
   Future<void> _confirmBulkDelete() async {
+    if (_bulkDeleteRequested) return;
     final ids = Set<int>.from(_selectedIds);
     if (ids.isEmpty) return;
+    _bulkDeleteRequested = true;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -188,15 +194,24 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true) {
+      _bulkDeleteRequested = false;
+      return;
+    }
+    if (!mounted) {
+      _bulkDeleteRequested = false;
+      return;
+    }
     try {
       await ref.read(deleteScreenshotsProvider(ids).future);
+      _bulkDeleteRequested = false;
       if (!mounted) return;
       setState(_selectedIds.clear);
       context.showSnack(
         '${ids.length} screenshot${ids.length == 1 ? '' : 's'} deleted.',
       );
     } catch (error, stack) {
+      _bulkDeleteRequested = false;
       ref.invalidate(deleteScreenshotsProvider(ids));
       debugPrint('[ScreenshotList] Bulk delete failed: $error\n$stack');
       if (!mounted) return;
@@ -238,7 +253,12 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         ? 0
         : loaded
               .where((item) => _selectedIds.contains(item.id))
-              .fold<int>(0, (sum, item) => sum + (item.fileSize ?? 0));
+              .fold<int>(0, (sum, item) {
+                // Negative stored sizes must not subtract from real bytes
+                // and suppress a valid selection total.
+                final size = item.fileSize;
+                return sum + (size != null && size > 0 ? size : 0);
+              });
 
     return PopScope(
       // While tiles are selected, back should cancel the selection rather

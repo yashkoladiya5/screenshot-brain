@@ -27,12 +27,13 @@ ScreenshotItem _item({
   required String path,
   required String? category,
   bool isProcessed = true,
+  int? fileSize = 1024,
 }) => ScreenshotItem(
   id: id,
   filePath: path,
   category: category,
   createdAt: DateTime.now(),
-  fileSize: 1024,
+  fileSize: fileSize,
   isProcessed: isProcessed,
 );
 
@@ -642,6 +643,53 @@ void main() {
       expect(deleted.single, {1, 2});
       expect(find.text('Screenshots'), findsOneWidget);
       expect(find.text('2 screenshots deleted.'), findsOneWidget);
+    });
+
+    testWidgets('double tapping bulk delete opens only one dialog', (
+      tester,
+    ) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills'),
+        _item(id: 2, path: _pngB, category: 'Bills'),
+      ];
+      await tester.pumpWidget(
+        _wrap([
+          ..._overrides(items: items, counts: const {'Bills': 2}),
+          deleteScreenshotsProvider.overrideWith((ref, ids) async {}),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+      await tester.pumpAndSettle();
+
+      final deleteButton = find.byKey(
+        const Key('deleteSelectedScreenshots'),
+      );
+      await tester.tap(deleteButton);
+      await tester.tap(deleteButton, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete 1 screenshot?'), findsOneWidget);
+    });
+
+    testWidgets('negative stored sizes are ignored in selected bytes', (
+      tester,
+    ) async {
+      final items = [
+        _item(id: 1, path: _pngA, category: 'Bills', fileSize: -2048),
+        _item(id: 2, path: _pngB, category: 'Bills', fileSize: 1024),
+      ];
+      await tester.pumpWidget(
+        _wrap([..._overrides(items: items, counts: const {'Bills': 2})]),
+      );
+      await tester.pumpAndSettle();
+      await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('screenshotTile_2')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 selected'), findsOneWidget);
+      expect(find.text('1.0 KB'), findsOneWidget);
     });
 
     testWidgets('select-all toggles every visible tile and clears again', (
