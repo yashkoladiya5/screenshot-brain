@@ -883,7 +883,9 @@ class _ExpenseDashboardScreenState
       final amount = expense.amount;
       if (amount == null || !amount.isFinite || amount <= 0) continue;
       final date = expense.expenseDate ?? expense.createdAt;
-      totals[date.weekday - 1] += amount;
+      final index = date.weekday - 1;
+      final next = totals[index] + amount;
+      if (next.isFinite) totals[index] = next;
     }
     var max = 0.0;
     for (final total in totals) {

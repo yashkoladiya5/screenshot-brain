@@ -405,6 +405,49 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('weekday overflow keeps the bar height finite', (tester) async {
+      final router = GoRouter(
+        initialLocation: '/expenses?category=Travel',
+        routes: [
+          GoRoute(
+            path: '/expenses',
+            builder: (_, _) => const ExpenseDashboardScreen(),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            expenseListProvider.overrideWith(
+              (ref) async => [
+                _expense(
+                  id: 1,
+                  amount: double.maxFinite,
+                  merchant: '',
+                  expenseDate: DateTime(2026, 1, 5),
+                ),
+                _expense(
+                  id: 2,
+                  amount: double.maxFinite,
+                  merchant: '',
+                  expenseDate: DateTime(2026, 1, 12),
+                ),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: ScreenshotBrainTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final monday = tester.getSize(find.byKey(const Key('weekdayBar_1')));
+      expect(monday.height.isFinite, isTrue);
+      expect(monday.height, greaterThanOrEqualTo(4));
+    });
+
     testWidgets('active filters render as removable chips', (tester) async {
       final now = DateTime.now();
       await tester.pumpWidget(
