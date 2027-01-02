@@ -206,6 +206,22 @@ void main() {
       expect(mixed.groupBySum((e) => e.category, (e) => e.amount)['x'], 12.5);
     });
 
+    test('groupBySum keeps group totals finite for corrupt values', () {
+      const expenses = [
+        _Expense('a', 'food', 10),
+        _Expense('b', 'food', double.nan),
+        _Expense('c', 'food', 5),
+        _Expense('d', 'overflow', double.maxFinite),
+        _Expense('e', 'overflow', double.maxFinite),
+        _Expense('f', 'only-bad', double.infinity),
+      ];
+      expect(expenses.groupBySum((e) => e.category, (e) => e.amount), {
+        'food': 15,
+        'overflow': 0,
+        'only-bad': 0,
+      });
+    });
+
     test('maxBy and minBy pick by key, keeping the first tie', () {
       final expenses = const [
         _Expense('chai', 'food', 20),

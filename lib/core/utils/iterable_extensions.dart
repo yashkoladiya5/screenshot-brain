@@ -83,7 +83,9 @@ extension IterableExtensions<T> on Iterable<T> {
     final result = <K, num>{};
     for (final element in this) {
       final key = keySelector(element);
-      result[key] = (result[key] ?? 0) + valueSelector(element);
+      final value = valueSelector(element);
+      final next = (result[key] ?? 0) + (value.isFinite ? value : 0);
+      result[key] = next.isFinite ? next : 0;
     }
     return result;
   }
@@ -99,5 +101,4 @@ extension IterableExtensions<T> on Iterable<T> {
       ..sort((a, b) => keySelector(b).compareTo(keySelector(a)));
     return sorted.length > count ? sorted.sublist(0, count) : sorted;
   }
-
 }
