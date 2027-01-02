@@ -38,6 +38,11 @@ class _ScreenshotDetailScreenState
     extends ConsumerState<ScreenshotDetailScreen> {
   bool _textExpanded = false;
 
+  /// Prevents a double tap on Delete from stacking two confirmation dialogs;
+  /// confirming the second then popped an already-popped route and surfaced a
+  /// bogus failure snackbar. Mirrors the viewer's guard.
+  bool _deleteRequested = false;
+
   int get _id => int.tryParse(widget.screenshotId) ?? 0;
 
   Future<void> _share(ScreenshotItem screenshot) async {
@@ -155,6 +160,8 @@ class _ScreenshotDetailScreenState
   }
 
   Future<void> _delete() async {
+    if (_deleteRequested) return;
+    _deleteRequested = true;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -176,15 +183,20 @@ class _ScreenshotDetailScreenState
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true) {
+      _deleteRequested = false;
+      return;
+    }
     try {
       // Awaited (the old fire-and-forget `ref.read(...)` swallowed errors):
       // the provider deletes the row + linked expense and invalidates the
       // list/home providers itself.
       await ref.read(deleteScreenshotProvider(_id).future);
+      _deleteRequested = false;
       if (!mounted) return;
       AppRouter.popOrGoHome(context);
     } catch (error, stack) {
+      _deleteRequested = false;
       // Drop the failed attempt so a second tap really retries instead of
       // replaying the cached AsyncError.
       ref.invalidate(deleteScreenshotProvider(_id));

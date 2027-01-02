@@ -252,6 +252,25 @@ void main() {
       expect(attempts, greaterThan(1));
     });
 
+    testWidgets('double tapping delete opens only one confirmation dialog', (
+      tester,
+    ) async {
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith((ref, id) async => _item()),
+        deleteScreenshotProvider.overrideWith((ref, id) async {}),
+      ]);
+
+      final deleteButton = find.byIcon(Icons.delete_outline_rounded);
+      await tester.tap(deleteButton);
+      await tester.tap(deleteButton, warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('confirmDelete')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('confirmDelete')));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a failed delete shows a friendly message, not an exception '
         'dump', (tester) async {
       await _openDetail(tester, [
