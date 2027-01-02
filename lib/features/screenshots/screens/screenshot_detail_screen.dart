@@ -43,9 +43,16 @@ class _ScreenshotDetailScreenState
   /// bogus failure snackbar. Mirrors the viewer's guard.
   bool _deleteRequested = false;
 
+  /// True while a platform share call is in flight, so double tapping either
+  /// share action cannot open the sheet twice.
+  bool _shareRequested = false;
+  bool _shareTextRequested = false;
+
   int get _id => int.tryParse(widget.screenshotId) ?? 0;
 
   Future<void> _share(ScreenshotItem screenshot) async {
+    if (_shareRequested) return;
+    _shareRequested = true;
     try {
       await Share.shareXFiles([
         XFile(screenshot.filePath),
@@ -60,6 +67,8 @@ class _ScreenshotDetailScreenState
         'Could not share this screenshot.',
         onRetry: () => _share(screenshot),
       );
+    } finally {
+      _shareRequested = false;
     }
   }
 
@@ -130,6 +139,8 @@ class _ScreenshotDetailScreenState
   Future<void> _shareText(ScreenshotItem screenshot) async {
     final text = screenshot.trimmedText;
     if (text == null) return;
+    if (_shareTextRequested) return;
+    _shareTextRequested = true;
     try {
       await Share.share(text, subject: 'Extracted text');
     } catch (error, stack) {
@@ -139,6 +150,8 @@ class _ScreenshotDetailScreenState
         'Could not share the text.',
         onRetry: () => _shareText(screenshot),
       );
+    } finally {
+      _shareTextRequested = false;
     }
   }
 

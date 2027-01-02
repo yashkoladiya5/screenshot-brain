@@ -432,6 +432,58 @@ void main() {
       expect(find.byKey(const Key('shareTextButton')), findsNothing);
     });
 
+    testWidgets('double-tapping either share action invokes the platform '
+        'sheet once', (tester) async {
+      const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+      final calls = <MethodCall>[];
+      final pending = <Completer<String?>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        shareChannel,
+        (call) {
+          calls.add(call);
+          final completer = Completer<String?>();
+          pending.add(completer);
+          return completer.future;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          shareChannel,
+          null,
+        ),
+      );
+
+      await _openDetail(tester, [
+        screenshotDetailProvider.overrideWith(
+          (ref, id) async => _item(text: 'Invoice total Rs 900'),
+        ),
+      ]);
+
+      await tester.tap(find.byTooltip('Share'));
+      await tester.pump();
+      expect(calls, hasLength(1));
+
+      await tester.tap(find.byTooltip('Share'));
+      await tester.pump();
+      expect(calls, hasLength(1));
+      pending.single.complete('shared');
+      await tester.pumpAndSettle();
+
+      final shareText = find.byKey(const Key('shareTextButton'));
+      await tester.ensureVisible(shareText);
+      await tester.pumpAndSettle();
+      await tester.tap(shareText);
+      await tester.pump();
+      expect(calls, hasLength(2));
+
+      await tester.tap(shareText);
+      await tester.pump();
+      expect(calls, hasLength(2));
+      pending.last.complete('shared');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('copy action puts the extracted text on the clipboard', (
       tester,
     ) async {
