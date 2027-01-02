@@ -189,6 +189,73 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     });
 
+    testWidgets('category scope narrows results without wiping on type', (
+      tester,
+    ) async {
+      seed = [
+        _make(
+          id: 1,
+          text: 'paid gpay receipt',
+          category: 'UPI Receipts',
+        ),
+        _make(
+          id: 2,
+          text: 'paid gpay note',
+          category: 'Notes',
+        ),
+      ];
+      final container = makeContainer();
+      await tester.pumpWidget(
+        wrap(
+          container,
+          screen: const SearchScreen(
+            initialQuery: 'gpay',
+            initialCategory: 'UPI Receipts',
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('searchResult_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('searchResult_2')), findsNothing);
+      expect(
+        find.textContaining('in UPI Receipts'),
+        findsOneWidget,
+      );
+
+      // Typing a new query keeps the category scope.
+      await tester.enterText(find.byKey(const Key('searchInput')), 'paid');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('searchResult_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('searchResult_2')), findsNothing);
+
+      // Clearing filters escapes the scope and reveals the other category.
+      await tester.tap(find.byKey(const Key('clearSearchFilters')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('searchResult_2')), findsOneWidget);
+    });
+
+    testWidgets('scoped search with no matches explains the scope', (
+      tester,
+    ) async {
+      final container = makeContainer();
+      await tester.pumpWidget(
+        wrap(
+          container,
+          screen: const SearchScreen(
+            initialQuery: 'station',
+            initialCategory: 'UPI Receipts',
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No Results in UPI Receipts'), findsOneWidget);
+    });
+
     testWidgets('sort menu reorders results by capture date', (tester) async {
       seed = [
         _make(

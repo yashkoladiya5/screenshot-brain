@@ -135,8 +135,10 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.search,
-        builder: (context, state) =>
-            SearchScreen(initialQuery: state.uri.queryParameters['q']),
+        builder: (context, state) => SearchScreen(
+          initialQuery: state.uri.queryParameters['q'],
+          initialCategory: state.uri.queryParameters['category'],
+        ),
       ),
       GoRoute(
         path: '${AppRoutes.categories}/:name',

@@ -30,7 +30,12 @@ class SearchScreen extends ConsumerStatefulWidget {
   /// Optional query supplied by a deep link (`/search?q=Bills`).
   final String? initialQuery;
 
-  const SearchScreen({super.key, this.initialQuery});
+  /// Optional category scope (`/search?category=Bills`). When set, only
+  /// screenshots in that category are returned, so "search in category"
+  /// no longer searches the whole library for the category's own name.
+  final String? initialCategory;
+
+  const SearchScreen({super.key, this.initialQuery, this.initialCategory});
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -43,6 +48,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void initState() {
     super.initState();
+    final scope = widget.initialCategory?.trim();
+    if (scope != null && scope.isNotEmpty) _scopedCategory = scope;
     final initial = widget.initialQuery?.trim();
     if (initial != null && initial.isNotEmpty) {
       // A deep link is a deliberate search: seed the field immediately, but
@@ -69,6 +76,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   /// Category selected from the result chips, or null for all results.
   String? _resultCategory;
+
+  /// Optional category scope applied on top of every query. Kept separate
+  /// from [_resultCategory] so typing does not wipe the scope the user
+  /// entered the screen with.
+  String? _scopedCategory;
 
   /// OCR status filter for the result list.
   ScreenshotStatusFilter _resultStatus = ScreenshotStatusFilter.all;
@@ -374,13 +386,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         );
       },
       data: (results) {
-        if (results.isEmpty) {
+        final scope = _scopedCategory;
+        final scoped = scope == null
+            ? results
+            : results
+                  .where(
+                    (result) => effectiveCategoryOf(result.category) == scope,
+                  )
+                  .toList(growable: false);
+        if (results.isEmpty || scoped.isEmpty) {
+          final hasScope = results.isNotEmpty && scope != null;
           return EmptyStateWidget(
             icon: Icons.search_off_rounded,
-            title: 'No Results Found',
-            subtitle:
-                'Nothing matched "$query". Try fewer words, a merchant name, '
-                'or browse categories instead.',
+            title: hasScope ? 'No Results in $scope' : 'No Results Found',
+            subtitle: hasScope
+                ? 'Nothing in $scope matched "$query". Try fewer words, or '
+                      'clear the category scope to search everywhere.'
+                : 'Nothing matched "$query". Try fewer words, a merchant '
+                      'name, or browse categories instead.',
             actionLabel: 'Browse Categories',
             onAction: () => context.go(AppRoutes.categories),
             secondaryActionLabel: 'Clear search',
@@ -391,7 +414,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           );
         }
         final categoryCounts = <String, int>{};
-        for (final result in results) {
+        for (final result in scoped) {
           final category = effectiveCategoryOf(result.category);
           categoryCounts[category] = (categoryCounts[category] ?? 0) + 1;
         }
@@ -401,8 +424,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ? _resultCategory
             : null;
         final categoryFiltered = selected == null
-            ? results
-            : results
+            ? scoped
+            : scoped
                   .where(
                     (result) =>
                         effectiveCategoryOf(result.category) == selected,
@@ -442,11 +465,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Expanded(
                     child: Text(
                       selected == null
-                          ? '${results.length} '
-                                '${results.length == 1 ? 'result' : 'results'} '
+                          ? '${scoped.length} '
+                                '${scoped.length == 1 ? 'result' : 'results'} '
                                 'for "$query"'
-                          : '${visible.length} of ${results.length} '
-                                '${results.length == 1 ? 'result' : 'results'} '
+                                '${scope == null ? '' : ' in $scope'}'
+                          : '${visible.length} of ${scoped.length} '
+                                '${scoped.length == 1 ? 'result' : 'results'} '
                                 'in $selected',
                       key: const Key('searchResultCount'),
                       maxLines: 1,
@@ -457,7 +481,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                   ),
                   if (_resultCategory != null ||
-                      _resultStatus != ScreenshotStatusFilter.all)
+                      _resultStatus != ScreenshotStatusFilter.all ||
+                      _scopedCategory != null)
                     IconButton(
                       key: const Key('clearSearchFilters'),
                       tooltip: 'Clear filters',
@@ -465,6 +490,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       onPressed: () => setState(() {
                         _resultCategory = null;
                         _resultStatus = ScreenshotStatusFilter.all;
+                        _scopedCategory = null;
                       }),
                     ),
                   PopupMenuButton<ScreenshotStatusFilter>(
@@ -516,10 +542,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       _searchController.clear();
                       ref.read(searchQueryProvider.notifier).state = '';
                       if (_resultCategory != null ||
-                          _resultStatus != ScreenshotStatusFilter.all) {
+                          _resultStatus != ScreenshotStatusFilter.all ||
+                          _scopedCategory != null) {
                         setState(() {
                           _resultCategory = null;
                           _resultStatus = ScreenshotStatusFilter.all;
+                          _scopedCategory = null;
                         });
                       }
                     },
