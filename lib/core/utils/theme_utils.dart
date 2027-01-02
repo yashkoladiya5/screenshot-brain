@@ -38,7 +38,9 @@ class ThemeUtils {
     Color light = Colors.white,
     Color dark = Colors.black,
   }) {
-    return background.readableInk == Colors.white ? light : dark;
+    return background.contrastWith(light) >= background.contrastWith(dark)
+        ? light
+        : dark;
   }
 
   /// A translucent tint of [color] suitable for chip and badge backgrounds.

@@ -24,7 +24,11 @@ void main() {
     expect(ThemeUtils.isLightMode(darkContext), isFalse);
     expect(ThemeUtils.brightnessOf(darkContext), Brightness.dark);
     expect(
-      ThemeUtils.dynamicColor(darkContext, light: Colors.white, dark: Colors.black),
+      ThemeUtils.dynamicColor(
+        darkContext,
+        light: Colors.white,
+        dark: Colors.black,
+      ),
       Colors.black,
     );
 
@@ -62,13 +66,28 @@ void main() {
     expect(ThemeUtils.tint(Colors.blue, opacity: -1).a, 0.0);
     expect(ThemeUtils.inkOn(Colors.black), Colors.white);
     expect(ThemeUtils.readableColorOn(Colors.black), Colors.white);
+    expect(
+      ThemeUtils.readableColorOn(
+        Colors.black,
+        light: Colors.blue,
+        dark: Colors.yellow,
+      ),
+      Colors.yellow,
+      reason: 'custom ink candidates must be compared by contrast',
+    );
     final (fill, ink) = ThemeUtils.statusPair(context, Colors.blue);
     expect(fill.a, closeTo(0.14, 0.001));
     expect(ink, isNotNull);
     expect(ThemeUtils.panelColors(context).$1, isNotNull);
     expect(ThemeUtils.surfaceGradient(context).colors, hasLength(2));
-    expect(ThemeUtils.cardElevation(context, preferred: 99), lessThanOrEqualTo(3));
-    expect(ThemeUtils.panelColors(context).panelDecoration, isA<BoxDecoration>());
+    expect(
+      ThemeUtils.cardElevation(context, preferred: 99),
+      lessThanOrEqualTo(3),
+    );
+    expect(
+      ThemeUtils.panelColors(context).panelDecoration,
+      isA<BoxDecoration>(),
+    );
   });
 
   group('dividerColor', () {
@@ -104,7 +123,10 @@ void main() {
     testWidgets('uses the theme dividerColor when it is visible', (
       tester,
     ) async {
-      final context = await pumpWith(tester, ThemeData(dividerColor: Colors.red));
+      final context = await pumpWith(
+        tester,
+        ThemeData(dividerColor: Colors.red),
+      );
       expect(ThemeUtils.dividerColor(context), Colors.red);
     });
 
@@ -177,10 +199,7 @@ void main() {
       expect(gradient.begin, Alignment.topCenter);
       expect(gradient.end, Alignment.bottomCenter);
       final scheme = Theme.of(context).colorScheme;
-      expect(gradient.colors, [
-        scheme.surfaceContainerHigh,
-        scheme.surface,
-      ]);
+      expect(gradient.colors, [scheme.surfaceContainerHigh, scheme.surface]);
 
       final (surface, border) = ThemeUtils.panelColors(context);
       expect(surface, ThemeUtils.cardSurface(context));
