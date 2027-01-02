@@ -99,15 +99,20 @@ String expenseCsvMonthFileName(DateTime month) =>
 /// The query is slugged to letters/digits so a search for `=HYPERLINK(...)`
 /// cannot inject path separators or formula characters into the file name.
 /// Long queries are truncated; an empty query falls back to the daily name.
-String expenseCsvSearchFileName(DateTime now, String query) {
-  final slug = query
+String _fileSlug(String value, {int maxLength = 40}) {
+  final slug = value
       .trim()
       .toLowerCase()
       .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-+|-+$'), '');
+  if (slug.length <= maxLength) return slug;
+  return slug.substring(0, maxLength).replaceAll(RegExp(r'-+$'), '');
+}
+
+String expenseCsvSearchFileName(DateTime now, String query) {
+  final slug = _fileSlug(query);
   if (slug.isEmpty) return expenseCsvFileName(now);
-  final safe = slug.length > 40 ? slug.substring(0, 40) : slug;
-  return 'expenses-$safe-${_isoDate(now)}.csv';
+  return 'expenses-$slug-${_isoDate(now)}.csv';
 }
 
 /// Builds a CSV document containing only expenses dated in [month].
@@ -136,11 +141,7 @@ int expenseCsvRowCount(Iterable<ExpenseItem> expenses) => expenses.length;
 /// `expenses-food-2026-11.csv` with both filters, `expenses-2026-11.csv`
 /// with only a month, `expenses-food.csv` with only a category.
 String expenseCsvFilteredFileName({DateTime? month, String? category}) {
-  final slug = (category ?? '')
-      .trim()
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-+|-+$'), '');
+  final slug = _fileSlug(category ?? '');
   final monthPart = month == null
       ? null
       : '${month.year}-${month.month.toString().padLeft(2, '0')}';

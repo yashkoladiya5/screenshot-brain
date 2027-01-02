@@ -101,6 +101,29 @@ void main() {
       final name = expenseCsvSearchFileName(DateTime(2026, 3, 9), 'a' * 80);
       expect(name, 'expenses-${'a' * 40}-2026-03-09.csv');
     });
+
+    test('truncating a search slug does not leave a trailing separator', () {
+      final name = expenseCsvSearchFileName(
+        DateTime(2026, 3, 9),
+        '${'a' * 39} b',
+      );
+      expect(name, 'expenses-${'a' * 39}-2026-03-09.csv');
+    });
+
+    test('filtered category slugs are capped without trailing separators', () {
+      final now = DateTime(2026, 3, 9);
+      expect(
+        expenseCsvFilteredFileName(
+          month: now,
+          category: '${'a' * 39} b',
+        ),
+        'expenses-${'a' * 39}-2026-03.csv',
+      );
+      expect(
+        expenseCsvFilteredFileName(category: 'b' * 60),
+        'expenses-${'b' * 40}.csv',
+      );
+    });
   });
   group('CSV safety', () {
     test('non-finite amounts serialize as an empty cell', () {
