@@ -264,6 +264,11 @@ void main() {
       expect(<String, int>{}.total, 0);
     });
 
+    test('total ignores non-finite values and overflow', () {
+      expect({'a': 10, 'b': double.nan, 'c': 5}.total, 15);
+      expect({'a': double.maxFinite, 'b': double.maxFinite}.total, 0);
+    });
+
     test('compact removes null values', () {
       expect({'a': 1, 'b': null}.compact(), {'a': 1});
       expect(<String, int?>{}.compact(), isEmpty);

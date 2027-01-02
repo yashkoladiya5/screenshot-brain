@@ -97,18 +97,18 @@ extension SummableValueMapExtensions<K, V extends num> on Map<K, V> {
   num get total {
     num sum = 0;
     for (final value in values) {
+      if (!value.isFinite) continue;
       sum += value;
+      if (!sum.isFinite) return 0;
     }
     return sum;
   }
-
 }
 
 /// Copy-with helper for nullable-value maps.
 extension NullableMapValueExtensions<K, V> on Map<K, V> {
   /// A copy with every null-valued entry removed and the given entry added.
   Map<K, V> plus(K key, V value) => {...this, key: value};
-
 }
 
 /// Recursive merge for JSON-shaped settings maps.
@@ -131,4 +131,3 @@ extension DeepMergeMapExtensions on Map<String, dynamic> {
     return result;
   }
 }
-
