@@ -640,6 +640,20 @@ class _ZoomableImageState extends State<_ZoomableImage> {
   Offset _offset = Offset.zero;
   Offset _previousOffset = Offset.zero;
 
+  @override
+  void didUpdateWidget(covariant _ZoomableImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The gallery reuses this state slot when the viewed screenshot is
+    // deleted and the next image slides into the same page index. Carrying
+    // the old zoom and pan over left the new screenshot cropped and shifted.
+    if (oldWidget.filePath != widget.filePath) {
+      _scale = _minScale;
+      _previousScale = _minScale;
+      _offset = Offset.zero;
+      _previousOffset = Offset.zero;
+    }
+  }
+
   void _onScaleStart(ScaleStartDetails details) {
     _previousScale = _scale;
     _previousOffset = _offset;

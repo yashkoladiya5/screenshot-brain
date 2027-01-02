@@ -791,6 +791,52 @@ void main() {
       expect(find.textContaining('db gone'), findsNothing);
     });
 
+    testWidgets('deleting the viewed screenshot resets zoom for the next one', (
+      tester,
+    ) async {
+      final probe = _DeleteProbe();
+      final h = _ViewerHarness();
+      await h.pump(
+        tester,
+        location: '/viewer/7?category=Bills',
+        overrides: [
+          ...galleryOverrides([_model(7, _pngA), _model(8, _pngB)]),
+          probe.overrideFor(7),
+        ],
+      );
+
+      tester
+          .widgetList<GestureDetector>(
+            find.ancestor(
+              of: find.byType(Hero),
+              matching: find.byType(GestureDetector),
+            ),
+          )
+          .firstWhere((gesture) => gesture.onDoubleTap != null)
+          .onDoubleTap!();
+      await tester.pump();
+      expect(
+        tester
+            .widget<Transform>(_zoomTransform())
+            .transform
+            .getMaxScaleOnAxis(),
+        closeTo(2.5, 0.001),
+      );
+
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmDelete')));
+      await tester.pumpAndSettle();
+      probe.completeFirst();
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 / 1'), findsOneWidget);
+      final matrix = tester.widget<Transform>(_zoomTransform()).transform;
+      expect(matrix.getMaxScaleOnAxis(), 1.0);
+      expect(Offset(matrix.storage[12], matrix.storage[13]), Offset.zero);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('deleting the last screenshot of a category pops the viewer '
         'exactly once without rebuilding an empty pager', (tester) async {
       final probe = _DeleteProbe();
