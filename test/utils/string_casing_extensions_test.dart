@@ -52,6 +52,14 @@ void main() {
       expect('  '.toBreadcrumb(), '');
     });
 
+    test('breadcrumb keeps the full custom separator when splitting', () {
+      expect(
+        'Groceries - Big-Basket - Mar 3'.toBreadcrumb(' - '),
+        'Groceries - Big-Basket - Mar 3',
+      );
+      expect('A   B\tC'.toBreadcrumb(' '), 'A B C');
+    });
+
     test('preference labels split camel case', () {
       expect('ocrOnWifiOnly'.preferenceLabel, 'Ocr on wifi only');
       expect('ocrOnWifiOnly'.preferenceTitle, 'Ocr On Wifi Only');

@@ -133,7 +133,7 @@ extension StringCasingExtensions on String {
     // `split('')` explodes a whitespace-only separator into individual
     // characters, so fall back to splitting on whitespace runs.
     final trimmed = separator.trim();
-    final parts = trimmed.isEmpty ? singleLine.split(' ') : split(trimmed);
+    final parts = trimmed.isEmpty ? singleLine.split(' ') : split(separator);
     return parts
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty)
