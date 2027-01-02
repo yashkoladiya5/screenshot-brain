@@ -16,14 +16,15 @@ class DateUtils {
   DateUtils._();
 
   /// Returns a friendly time ago string, e.g., "5 mins ago", "Just now"
-  static String timeAgo(DateTime date) {
-    final Duration diff = DateTime.now().difference(date);
+  static String timeAgo(DateTime date, {DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    final Duration diff = reference.difference(date);
     // Calendar days, not elapsed 24-hour blocks: this class documents that
     // every "day" arithmetic is time-of-day independent, but `Duration.inDays`
     // floors a 365-day span that crosses a spring-forward to 364, so exactly
     // one-year-old entries fell into the "months" bucket, and a 30-day span
     // read as "0 months" against a 31-day one.
-    final days = daysBetween(date, DateTime.now());
+    final days = daysBetween(date, reference);
 
     // `>=` rather than `>`: exactly 365 days is "1 year ago", not
     // "12 months ago", and exactly 30 days is "1 month ago", not "30 days
@@ -216,7 +217,6 @@ class DateUtils {
       (index) => startOfMonth(subtractMonths(anchor, index)),
     );
   }
-
 }
 
 /// Week and range helpers for the calendar filter sheet.
@@ -229,5 +229,4 @@ extension CalendarRangeHelpers on DateTime {
   /// The first and last day of this date's week, as a record.
   (DateTime, DateTime) get weekBounds =>
       (DateUtils.startOfWeek(this), DateUtils.endOfWeek(this));
-
 }

@@ -363,6 +363,25 @@ void main() {
       );
     });
 
+    test('uses one reference time across bucket boundaries', () {
+      final now = DateTime(2027, 1, 2, 12);
+      expect(
+        DateUtils.timeAgo(now.subtract(const Duration(seconds: 59)), now: now),
+        'Just now',
+      );
+      expect(
+        DateUtils.timeAgo(now.subtract(const Duration(seconds: 61)), now: now),
+        '1 min ago',
+      );
+      expect(
+        DateUtils.timeAgo(
+          now.subtract(const Duration(days: 1, seconds: 1)),
+          now: now,
+        ),
+        '1 day ago',
+      );
+    });
+
     test('singular units never say "1 days/months/years ago"', () {
       final now = DateTime.now();
       expect(
