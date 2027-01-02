@@ -4,6 +4,32 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Sort-order names the library understands; anything else restored from a
+/// corrupt settings file falls back to `newest` instead of being carried
+/// around as a value the sort menu can never match.
+const Set<String> kScreenshotSortNames = {
+  'newest',
+  'oldest',
+  'largest',
+  'smallest',
+};
+
+/// Cleans a persisted recent-search list: trims/collapses whitespace, drops
+/// blank entries, de-duplicates case-insensitively (newest occurrence wins)
+/// and caps at [AppSettings.maxRecentSearches].
+List<String> sanitizeRecentSearches(Iterable<String> searches) {
+  final seen = <String>{};
+  final cleaned = <String>[];
+  for (final raw in searches) {
+    final display = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (display.isEmpty) continue;
+    if (!seen.add(display.toLowerCase())) continue;
+    cleaned.add(display);
+    if (cleaned.length == AppSettings.maxRecentSearches) break;
+  }
+  return List.unmodifiable(cleaned);
+}
+
 /// Immutable application settings.
 ///
 /// This is the single source of truth for user preferences. Equality is
@@ -112,6 +138,20 @@ class AppSettings {
   /// persisted settings document is restored from disk.
   AppSettings withClampedInterval() =>
       copyWith(scanIntervalHours: safeScanIntervalHours);
+
+  /// Repairs every field that can arrive corrupted from a persisted document:
+  /// clamps the interval, normalizes an unknown sort name to `newest`, and
+  /// cleans the recent-search history.
+  AppSettings sanitized() {
+    final sort = kScreenshotSortNames.contains(screenshotSort)
+        ? screenshotSort
+        : 'newest';
+    return copyWith(
+      scanIntervalHours: safeScanIntervalHours,
+      screenshotSort: sort,
+      recentSearches: sanitizeRecentSearches(recentSearches),
+    );
+  }
 
   @override
   String toString() =>
@@ -227,7 +267,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     // A corrupt/legacy document must not reach the scheduler or the picker:
     // clamp the interval on restore so a stored 0 or 9999 never disables
     // auto-scan or renders a nonsense label until the user fixes it manually.
-    final repaired = stored.withClampedInterval();
+    final repaired = stored.sanitized();
     if (repaired != state) {
       state = repaired;
     }
@@ -253,17 +293,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   void setThemeMode(ThemeMode mode) => _commit(state.copyWith(themeMode: mode));
 
-  /// Replaces the persisted recent-search list, capped and de-duplicated by
-  /// the caller.
-  void setScreenshotSort(String sort) =>
-      _commit(state.copyWith(screenshotSort: sort));
+  /// Updates the library sort order; unknown names are ignored rather than
+  /// persisted as a value the menu can never represent.
+  void setScreenshotSort(String sort) {
+    if (!kScreenshotSortNames.contains(sort)) return;
+    _commit(state.copyWith(screenshotSort: sort));
+  }
 
+  /// Replaces the persisted recent-search list after cleaning, capping and
+  /// de-duplicating it.
   void setRecentSearches(List<String> searches) => _commit(
-    state.copyWith(
-      recentSearches: List.unmodifiable(
-        searches.take(AppSettings.maxRecentSearches),
-      ),
-    ),
+    state.copyWith(recentSearches: sanitizeRecentSearches(searches)),
   );
 
   /// The only path that mutates [state]: no-op on identical settings, so

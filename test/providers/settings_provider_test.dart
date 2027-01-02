@@ -122,6 +122,22 @@ void main() {
       expect(notifier.state.scanIntervalHours, 168);
     });
 
+    test('a corrupt restore repairs sort and recent searches', () async {
+      final fake = FakeSettingsPersistence(
+        stored: const AppSettings(
+          screenshotSort: 'sideways',
+          recentSearches: [' gpay ', 'GPay', '', 'a  b', 'c', 'd', 'e', 'f'],
+        ),
+      );
+      final notifier = SettingsNotifier(persistence: fake);
+      await _flush();
+      expect(notifier.state.screenshotSort, 'newest');
+      expect(
+        notifier.state.recentSearches,
+        ['gpay', 'a b', 'c', 'd', 'e'],
+      );
+    });
+
     test('a user change made while a restore is in flight wins', () async {
       // The stored snapshot must not clobber a mutation the user performed
       // before the (slow) load resolved.
@@ -202,6 +218,42 @@ void main() {
       notifier.setRecentSearches(['a', 'b', 'c', 'd', 'e', 'f']);
 
       expect(notifier.state.recentSearches, ['a', 'b', 'c', 'd', 'e']);
+    });
+
+    test('unknown sort names are ignored and not persisted', () async {
+      final fake = FakeSettingsPersistence();
+      final notifier = SettingsNotifier(persistence: fake);
+      await _flush();
+
+      notifier.setScreenshotSort('sideways');
+      await _flush();
+
+      expect(notifier.state.screenshotSort, 'newest');
+      expect(fake.saves, isEmpty);
+
+      notifier.setScreenshotSort('oldest');
+      await _flush();
+      expect(notifier.state.screenshotSort, 'oldest');
+      expect(fake.saves.single.screenshotSort, 'oldest');
+    });
+
+    test('setRecentSearches cleans before persisting', () {
+      final notifier = SettingsNotifier(
+        persistence: FakeSettingsPersistence(),
+      );
+      addTearDown(notifier.dispose);
+
+      notifier.setRecentSearches([
+        '  Cafe Nero ',
+        'cafe nero',
+        '   ',
+        for (var i = 0; i < 10; i++) 'q$i',
+      ]);
+
+      expect(
+        notifier.state.recentSearches,
+        ['Cafe Nero', 'q0', 'q1', 'q2', 'q3'],
+      );
     });
 
     test('every mutation persists an identical value-based snapshot', () async {
