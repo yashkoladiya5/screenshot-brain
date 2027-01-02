@@ -606,6 +606,56 @@ void main() {
       expect(find.byKey(const Key('shareSelectedScreenshots')), findsOneWidget);
     });
 
+    testWidgets(
+      'double tapping bulk share opens one platform sheet at a time',
+      (tester) async {
+        const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+        final calls = <MethodCall>[];
+        final pending = <Completer<String?>>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          shareChannel,
+          (call) {
+            calls.add(call);
+            final completer = Completer<String?>();
+            pending.add(completer);
+            return completer.future;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            shareChannel,
+            null,
+          ),
+        );
+
+        final items = [_item(id: 1, path: _pngA, category: 'Bills')];
+        await tester.pumpWidget(
+          _wrap(_overrides(items: items, counts: const {'Bills': 1})),
+        );
+        await tester.pumpAndSettle();
+        await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
+        await tester.pumpAndSettle();
+
+        final shareButton = find.byKey(const Key('shareSelectedScreenshots'));
+        await tester.tap(shareButton);
+        await tester.pump();
+        expect(calls, hasLength(1));
+
+        await tester.tap(shareButton, warnIfMissed: false);
+        await tester.pump();
+        expect(calls, hasLength(1));
+
+        pending.single.complete('shared');
+        await tester.pumpAndSettle();
+        await tester.tap(shareButton);
+        await tester.pump();
+        expect(calls, hasLength(2));
+        pending.last.complete('shared');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('long-press selects tiles and bulk delete removes them', (
       tester,
     ) async {
@@ -662,9 +712,7 @@ void main() {
       await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));
       await tester.pumpAndSettle();
 
-      final deleteButton = find.byKey(
-        const Key('deleteSelectedScreenshots'),
-      );
+      final deleteButton = find.byKey(const Key('deleteSelectedScreenshots'));
       await tester.tap(deleteButton);
       await tester.tap(deleteButton, warnIfMissed: false);
       await tester.pumpAndSettle();
@@ -680,7 +728,9 @@ void main() {
         _item(id: 2, path: _pngB, category: 'Bills', fileSize: 1024),
       ];
       await tester.pumpWidget(
-        _wrap([..._overrides(items: items, counts: const {'Bills': 2})]),
+        _wrap([
+          ..._overrides(items: items, counts: const {'Bills': 2}),
+        ]),
       );
       await tester.pumpAndSettle();
       await tester.longPress(find.byKey(const ValueKey('screenshotTile_1')));

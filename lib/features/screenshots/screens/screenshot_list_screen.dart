@@ -92,6 +92,10 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   /// dialogs (the viewer and detail screens carry the same guard).
   bool _bulkDeleteRequested = false;
 
+  /// Prevents a double tap on Share from opening two platform share sheets
+  /// for the same selection.
+  bool _bulkShareRequested = false;
+
   void _selectCategory(String? category) {
     if (category == _selectedCategory) return;
     setState(() {
@@ -143,12 +147,14 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
   }
 
   Future<void> _shareSelected() async {
+    if (_bulkShareRequested) return;
     final selected = ref
         .read(screenshotListProvider)
         .valueOrNull
         ?.where((item) => _selectedIds.contains(item.id))
         .toList(growable: false);
     if (selected == null || selected.isEmpty) return;
+    _bulkShareRequested = true;
     try {
       await Share.shareXFiles([
         for (final item in selected) XFile(item.filePath),
@@ -159,6 +165,8 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
       debugPrint('[ScreenshotList] Bulk share failed: $error\n$stack');
       if (!mounted) return;
       context.showErrorSnack('Could not share the selected screenshots.');
+    } finally {
+      _bulkShareRequested = false;
     }
   }
 
@@ -251,14 +259,15 @@ class _ScreenshotListScreenState extends ConsumerState<ScreenshotListScreen> {
         visible.isNotEmpty && _selectedIds.length == visible.length;
     final selectedBytes = loaded == null
         ? 0
-        : loaded
-              .where((item) => _selectedIds.contains(item.id))
-              .fold<int>(0, (sum, item) {
-                // Negative stored sizes must not subtract from real bytes
-                // and suppress a valid selection total.
-                final size = item.fileSize;
-                return sum + (size != null && size > 0 ? size : 0);
-              });
+        : loaded.where((item) => _selectedIds.contains(item.id)).fold<int>(0, (
+            sum,
+            item,
+          ) {
+            // Negative stored sizes must not subtract from real bytes
+            // and suppress a valid selection total.
+            final size = item.fileSize;
+            return sum + (size != null && size > 0 ? size : 0);
+          });
 
     return PopScope(
       // While tiles are selected, back should cancel the selection rather
