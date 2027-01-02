@@ -52,6 +52,12 @@ void main() {
     test('a truly empty pass still reports no new screenshots', () {
       expect(const ScanOutcome().summary, 'No new screenshots found.');
     });
+
+    test('a retry-only pass with failures is not reported as empty', () {
+      const outcome = ScanOutcome(failures: 1);
+      expect(outcome.summary, 'Scan finished: 1 failed.');
+      expect(outcome.summary, isNot('No new screenshots found.'));
+    });
   });
 
   group('home stats guards', () {

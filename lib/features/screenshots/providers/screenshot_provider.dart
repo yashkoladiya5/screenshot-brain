@@ -204,7 +204,7 @@ class ScanOutcome {
     // A retry-only pass can defer work without discovering a single new
     // file; the old early return told the user "No new screenshots found"
     // while rows were actually waiting for Wi-Fi.
-    if (discovered == 0 && deferred == 0 && reprocessed == 0) {
+    if (discovered == 0 && deferred == 0 && reprocessed == 0 && failures == 0) {
       return 'No new screenshots found.';
     }
     final parts = <String>[
