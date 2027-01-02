@@ -137,6 +137,33 @@ void main() {
       expect(decoded!.recentSearches, ['a', 'b', 'c', 'd', 'e']);
     });
 
+    test(
+      'duplicate and padded recent searches do not crowd out valid ones',
+      () {
+        final decoded = decodeAppSettings(
+          jsonEncode({
+            'recentSearches': [
+              'gpay',
+              'GPay',
+              ' gpay ',
+              'a  b',
+              'a b',
+              'invoice',
+              'rent',
+              'food',
+            ],
+          }),
+        );
+        expect(decoded!.recentSearches, [
+          'gpay',
+          'a b',
+          'invoice',
+          'rent',
+          'food',
+        ]);
+      },
+    );
+
     test('missing or invalid fields fall back to defaults, not corruption', () {
       final partial = decodeAppSettings(
         jsonEncode({'themeMode': 'light', 'scanIntervalHours': 'oops'}),
@@ -157,23 +184,27 @@ void main() {
       // A negative interval used to schedule a scan in the past on every
       // resume; an absurd one built a multi-year Duration.
       expect(
-        decodeAppSettings(jsonEncode({'scanIntervalHours': -5}))!
-            .scanIntervalHours,
+        decodeAppSettings(
+          jsonEncode({'scanIntervalHours': -5}),
+        )!.scanIntervalHours,
         1,
       );
       expect(
-        decodeAppSettings(jsonEncode({'scanIntervalHours': 0}))!
-            .scanIntervalHours,
+        decodeAppSettings(
+          jsonEncode({'scanIntervalHours': 0}),
+        )!.scanIntervalHours,
         1,
       );
       expect(
-        decodeAppSettings(jsonEncode({'scanIntervalHours': 100000}))!
-            .scanIntervalHours,
+        decodeAppSettings(
+          jsonEncode({'scanIntervalHours': 100000}),
+        )!.scanIntervalHours,
         168,
       );
       expect(
-        decodeAppSettings(jsonEncode({'scanIntervalHours': 12}))!
-            .scanIntervalHours,
+        decodeAppSettings(
+          jsonEncode({'scanIntervalHours': 12}),
+        )!.scanIntervalHours,
         12,
       );
     });

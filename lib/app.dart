@@ -113,10 +113,9 @@ AppSettings? decodeAppSettings(String raw) {
           ? decoded['screenshotSort'] as String
           : 'newest',
       recentSearches: switch (decoded['recentSearches']) {
-        final List<dynamic> raw => [
-          for (final value in raw)
-            if (value is String && value.trim().isNotEmpty) value,
-        ].take(AppSettings.maxRecentSearches).toList(growable: false),
+        final List<dynamic> raw => sanitizeRecentSearches(
+          raw.whereType<String>(),
+        ),
         _ => const [],
       },
     );
