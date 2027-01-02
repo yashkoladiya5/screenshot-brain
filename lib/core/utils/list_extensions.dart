@@ -147,7 +147,9 @@ extension NumListExtensions<T extends num> on List<T> {
   num get total {
     num sum = 0;
     for (final value in this) {
+      if (!value.isFinite) continue;
       sum += value;
+      if (!sum.isFinite) return 0;
     }
     return sum;
   }

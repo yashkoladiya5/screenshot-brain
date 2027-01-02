@@ -118,6 +118,11 @@ void main() {
       expect(<int>[].total, 0);
     });
 
+    test('total ignores non-finite values and overflow', () {
+      expect([10, double.nan, 5].total, 15);
+      expect([double.maxFinite, double.maxFinite].total, 0);
+    });
+
     test('normalized stretches the range to 0..1', () {
       expect([10, 20, 30].normalized(), [0.0, 0.5, 1.0]);
       expect([5, 5].normalized(), [0.0, 0.0]);
