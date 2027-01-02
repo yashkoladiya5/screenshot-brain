@@ -304,6 +304,22 @@ void main() {
       expect(ts('Screenshot_20240101'), DateTime(2024, 1, 1));
     });
 
+    test('skips an invalid candidate and keeps scanning the name', () {
+      expect(
+        ts('Screenshot_20241301_20240131-120000.png'),
+        DateTime(2024, 1, 31, 12),
+      );
+      expect(
+        ts('shot 2024-13-01_2024-02-05.png'),
+        DateTime(2024, 2, 5),
+      );
+      expect(
+        ts('Receipt Feb 30 2024 - Jan 5 2024.png'),
+        DateTime(2024, 1, 5),
+      );
+      expect(ts('Screenshot_20241301.png'), isNull);
+    });
+
     test('parses ISO dates with optional time (iOS/macOS style)', () {
       expect(
         ts('Screen Shot 2024-01-31 at 12.00.00.png'),

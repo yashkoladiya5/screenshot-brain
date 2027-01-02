@@ -415,53 +415,53 @@ class ScreenshotScannerService {
     if (name.isEmpty) return null;
     final lower = name.toLowerCase();
 
-    final compact = _compactDate.firstMatch(lower);
-    if (compact != null) {
-      return _validated(
-        int.parse(compact.group(1)!),
-        int.parse(compact.group(2)!),
-        int.parse(compact.group(3)!),
-        hour: compact.group(4) == null ? 0 : int.parse(compact.group(4)!),
-        minute: compact.group(5) == null ? 0 : int.parse(compact.group(5)!),
-        second: compact.group(6) == null ? 0 : int.parse(compact.group(6)!),
+    // Each pattern scans every occurrence: a malformed numeric candidate
+    // earlier in the name (an order/UID run like 20241301) used to return
+    // null immediately and hide a valid timestamp later in the file name.
+    for (final match in _compactDate.allMatches(lower)) {
+      final parsed = _validated(
+        int.parse(match.group(1)!),
+        int.parse(match.group(2)!),
+        int.parse(match.group(3)!),
+        hour: match.group(4) == null ? 0 : int.parse(match.group(4)!),
+        minute: match.group(5) == null ? 0 : int.parse(match.group(5)!),
+        second: match.group(6) == null ? 0 : int.parse(match.group(6)!),
       );
+      if (parsed != null) return parsed;
     }
 
-    final iso = _isoDate.firstMatch(lower);
-    if (iso != null) {
-      return _validated(
-        int.parse(iso.group(1)!),
-        int.parse(iso.group(2)!),
-        int.parse(iso.group(3)!),
-        hour: iso.group(4) == null ? 0 : int.parse(iso.group(4)!),
-        minute: iso.group(5) == null ? 0 : int.parse(iso.group(5)!),
-        second: iso.group(6) == null ? 0 : int.parse(iso.group(6)!),
+    for (final match in _isoDate.allMatches(lower)) {
+      final parsed = _validated(
+        int.parse(match.group(1)!),
+        int.parse(match.group(2)!),
+        int.parse(match.group(3)!),
+        hour: match.group(4) == null ? 0 : int.parse(match.group(4)!),
+        minute: match.group(5) == null ? 0 : int.parse(match.group(5)!),
+        second: match.group(6) == null ? 0 : int.parse(match.group(6)!),
       );
+      if (parsed != null) return parsed;
     }
 
-    final monthFirst = _monthNameBeforeDay.firstMatch(lower);
-    if (monthFirst != null) {
-      final month = _monthNames[monthFirst.group(1)!.substring(0, 3)];
-      if (month != null) {
-        return _validated(
-          int.parse(monthFirst.group(3)!),
-          month,
-          int.parse(monthFirst.group(2)!),
-        );
-      }
-      return null;
+    for (final match in _monthNameBeforeDay.allMatches(lower)) {
+      final month = _monthNames[match.group(1)!.substring(0, 3)];
+      if (month == null) continue;
+      final parsed = _validated(
+        int.parse(match.group(3)!),
+        month,
+        int.parse(match.group(2)!),
+      );
+      if (parsed != null) return parsed;
     }
 
-    final dayFirst = _dayBeforeMonthName.firstMatch(lower);
-    if (dayFirst != null) {
-      final month = _monthNames[dayFirst.group(2)!.substring(0, 3)];
-      if (month != null) {
-        return _validated(
-          int.parse(dayFirst.group(3)!),
-          month,
-          int.parse(dayFirst.group(1)!),
-        );
-      }
+    for (final match in _dayBeforeMonthName.allMatches(lower)) {
+      final month = _monthNames[match.group(2)!.substring(0, 3)];
+      if (month == null) continue;
+      final parsed = _validated(
+        int.parse(match.group(3)!),
+        month,
+        int.parse(match.group(1)!),
+      );
+      if (parsed != null) return parsed;
     }
     return null;
   }
