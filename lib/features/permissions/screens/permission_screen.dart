@@ -145,6 +145,12 @@ class _PermissionScreenState extends State<PermissionScreen>
     }
   }
 
+  Future<void> _recheckFromUser({bool navigateWhenReadable = false}) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    await _recheck(navigateWhenReadable: navigateWhenReadable);
+  }
+
   Future<void> _requestPermission() async {
     if (_isBusy) return;
     setState(() => _isBusy = true);
@@ -274,7 +280,7 @@ class _PermissionScreenState extends State<PermissionScreen>
       case GalleryPermissionStatus.permanentlyDenied:
         return _openSettingsAndRecheck();
       case GalleryPermissionStatus.restricted:
-        return _recheck(navigateWhenReadable: true);
+        return _recheckFromUser(navigateWhenReadable: true);
       default:
         // denied / unsupported: the only states where a system dialog exists.
         return _requestPermission();
@@ -475,7 +481,7 @@ class _PermissionScreenState extends State<PermissionScreen>
                         const SizedBox(height: SBSpacing.sm),
                         TextButton.icon(
                           key: const Key('permissionRecheck'),
-                          onPressed: _isBusy ? null : _recheck,
+                          onPressed: _isBusy ? null : _recheckFromUser,
                           icon: const Icon(Icons.refresh_rounded),
                           label: const Text('Re-check access'),
                         ),

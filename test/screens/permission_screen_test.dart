@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screenshot_brain/features/permissions/screens/permission_screen.dart';
@@ -219,6 +221,54 @@ void main() {
       expect(h.checkCalls, 2);
       expect(h.requestCalls, 0);
       expect(h.grantedNavigations, 0);
+    });
+
+    testWidgets('restricted re-check ignores repeated taps while in flight', (
+      tester,
+    ) async {
+      final pendingCheck = Completer<GalleryPermissionResult>();
+      var checkCalls = 0;
+      var navigations = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PermissionScreen(
+            checkPermission: () {
+              checkCalls++;
+              if (checkCalls == 1) {
+                return Future.value(
+                  const GalleryPermissionResult(
+                    GalleryPermissionStatus.restricted,
+                  ),
+                );
+              }
+              return pendingCheck.future;
+            },
+            requestPermission: () async => throw StateError('unexpected'),
+            openSettingsAction: () async => throw StateError('unexpected'),
+            purposeExplainer: PermissionService.purposeExplanationFor,
+            onPermissionGranted: (_) => navigations++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final button = find.byKey(const Key('permissionPrimaryButton'));
+      await tester.tap(button);
+      await tester.pump();
+      await tester.tap(button);
+      await tester.pump();
+
+      expect(checkCalls, 2);
+      expect(navigations, 0);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      pendingCheck.complete(
+        const GalleryPermissionResult(GalleryPermissionStatus.granted),
+      );
+      await tester.pumpAndSettle();
+
+      expect(navigations, 1);
     });
   });
 }
