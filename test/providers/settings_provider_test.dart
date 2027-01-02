@@ -53,6 +53,23 @@ class _AsyncFailingPersistence implements SettingsPersistence {
   }
 }
 
+class _FlakyLoadPersistence implements SettingsPersistence {
+  _FlakyLoadPersistence(this.stored);
+
+  final AppSettings stored;
+  int loadCalls = 0;
+
+  @override
+  Future<AppSettings?> load() async {
+    loadCalls++;
+    if (loadCalls == 1) throw StateError('transient read failure');
+    return stored;
+  }
+
+  @override
+  Future<void> save(AppSettings settings) async {}
+}
+
 /// Lets all pending microtasks/zero-duration futures settle.
 Future<void> _flush() => Future<void>.delayed(Duration.zero);
 
@@ -132,10 +149,7 @@ void main() {
       final notifier = SettingsNotifier(persistence: fake);
       await _flush();
       expect(notifier.state.screenshotSort, 'newest');
-      expect(
-        notifier.state.recentSearches,
-        ['gpay', 'a b', 'c', 'd', 'e'],
-      );
+      expect(notifier.state.recentSearches, ['gpay', 'a b', 'c', 'd', 'e']);
     });
 
     test('a user change made while a restore is in flight wins', () async {
@@ -179,6 +193,22 @@ void main() {
       await _flush();
 
       expect(notifier.state, const AppSettings());
+    });
+
+    test('a transient load failure can be retried explicitly', () async {
+      final fake = _FlakyLoadPersistence(
+        const AppSettings(themeMode: ThemeMode.dark),
+      );
+      final notifier = SettingsNotifier(persistence: fake);
+      await _flush();
+
+      expect(fake.loadCalls, 1);
+      expect(notifier.state.themeMode, ThemeMode.system);
+
+      await notifier.load();
+
+      expect(fake.loadCalls, 2);
+      expect(notifier.state.themeMode, ThemeMode.dark);
     });
   });
 
@@ -238,9 +268,7 @@ void main() {
     });
 
     test('setRecentSearches cleans before persisting', () {
-      final notifier = SettingsNotifier(
-        persistence: FakeSettingsPersistence(),
-      );
+      final notifier = SettingsNotifier(persistence: FakeSettingsPersistence());
       addTearDown(notifier.dispose);
 
       notifier.setRecentSearches([
@@ -250,10 +278,13 @@ void main() {
         for (var i = 0; i < 10; i++) 'q$i',
       ]);
 
-      expect(
-        notifier.state.recentSearches,
-        ['Cafe Nero', 'q0', 'q1', 'q2', 'q3'],
-      );
+      expect(notifier.state.recentSearches, [
+        'Cafe Nero',
+        'q0',
+        'q1',
+        'q2',
+        'q3',
+      ]);
     });
 
     test('every mutation persists an identical value-based snapshot', () async {

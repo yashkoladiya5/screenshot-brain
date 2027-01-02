@@ -258,7 +258,6 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       // asked for, with nothing to point at.
       debugPrint('[Settings] Could not read persisted settings: $error');
       debugPrintStack(stackTrace: stack);
-      _restoreApplied = true;
       return;
     }
     if (_restoreApplied || _hasUserMutation || !mounted) return;
@@ -302,9 +301,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   /// Replaces the persisted recent-search list after cleaning, capping and
   /// de-duplicating it.
-  void setRecentSearches(List<String> searches) => _commit(
-    state.copyWith(recentSearches: sanitizeRecentSearches(searches)),
-  );
+  void setRecentSearches(List<String> searches) =>
+      _commit(state.copyWith(recentSearches: sanitizeRecentSearches(searches)));
 
   /// The only path that mutates [state]: no-op on identical settings, so
   /// listeners fire only on a real change.
