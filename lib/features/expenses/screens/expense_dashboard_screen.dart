@@ -47,7 +47,10 @@ final NumberFormat _rupeeCompactFormat = NumberFormat.compactCurrency(
   decimalDigits: 1,
 );
 
-final DateFormat _monthAbbreviation = DateFormat('MMM');
+/// English label locale pinned like the rest of the app's date labels; an
+/// implicit locale localized trend labels on non-English devices.
+const _labelLocale = 'en_US';
+final DateFormat _monthAbbreviation = DateFormat('MMM', _labelLocale);
 
 /// The expense dashboard route: summary totals, a zero-filled six-month
 /// spending trend, category-share breakdown, top merchants, the searchable
@@ -121,7 +124,7 @@ class _ExpenseDashboardScreenState
     final parts = <String>[
       ?_selectedCategory,
       if (_selectedMonth != null)
-        DateFormat('MMM yyyy').format(_selectedMonth!),
+        DateFormat('MMM yyyy', _labelLocale).format(_selectedMonth!),
     ];
     return parts.isEmpty
         ? 'Recent Expenses'
@@ -206,8 +209,12 @@ class _ExpenseDashboardScreenState
 
   Future<void> _copySummary(ExpenseSnapshot snapshot) async {
     final categories = snapshot.byCategory.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final top = categories.isEmpty ? null : categories.first;
+      ..sort((a, b) {
+        final byTotal = b.value.compareTo(a.value);
+        return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
+      });
+    final positive = categories.where((entry) => entry.value > 0);
+    final top = positive.isEmpty ? null : positive.first;
     final lines = [
       'Expenses: ${snapshot.count}',
       'Total: ${_rupeeFormat.format(snapshot.total)}',
@@ -473,7 +480,10 @@ class _ExpenseDashboardScreenState
             lastMonth,
           ),
         )
-        .fold<double>(0, (sum, expense) => sum + (expense.amount ?? 0));
+        .fold<double>(0, (sum, expense) {
+          final amount = expense.amount;
+          return amount != null && amount.isFinite ? sum + amount : sum;
+        });
     final delta = lastMonthTotal > 0
         ? (snapshot.monthlyTotal - lastMonthTotal) / lastMonthTotal * 100
         : null;
@@ -858,8 +868,14 @@ class _ExpenseDashboardScreenState
   ) {
     final totals = List<double>.filled(7, 0);
     for (final expense in snapshot.expenses) {
+      // One NaN/Infinity amount poisoned its weekday total: the bar height
+      // became NaN and Container's layout threw `Infinity or NaN toInt`,
+      // taking down the whole dashboard. Negative rows cannot be spending
+      // days either and used to produce negative bar heights.
+      final amount = expense.amount;
+      if (amount == null || !amount.isFinite || amount <= 0) continue;
       final date = expense.expenseDate ?? expense.createdAt;
-      totals[date.weekday - 1] += expense.amount ?? 0;
+      totals[date.weekday - 1] += amount;
     }
     var max = 0.0;
     for (final total in totals) {
@@ -902,7 +918,9 @@ class _ExpenseDashboardScreenState
                       Container(
                         key: Key('weekdayBar_${i + 1}'),
                         width: 18,
-                        height: max <= 0 ? 4 : 6 + (64 * (totals[i] / max)),
+                        height: max <= 0
+                            ? 4
+                            : (6 + (64 * (totals[i] / max))).clamp(4.0, 70.0),
                         decoration: BoxDecoration(
                           color: max > 0 && totals[i] == max
                               ? theme.colorScheme.primary

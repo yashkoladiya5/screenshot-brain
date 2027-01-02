@@ -536,6 +536,50 @@ void main() {
       expect(find.byKey(const ValueKey('expenseCard_1')), findsNothing);
     });
 
+    testWidgets('a non-finite prior-month row does not hide the delta', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await tester.pumpWidget(
+        _wrap([
+          expenseListProvider.overrideWith(
+            (ref) async => [
+              ExpenseItem(
+                id: 1,
+                screenshotId: 1,
+                amount: 400,
+                merchant: 'Cafe',
+                category: 'Food',
+                expenseDate: DateTime(now.year, now.month, 5),
+                createdAt: DateTime(now.year, now.month, 5),
+              ),
+              ExpenseItem(
+                id: 2,
+                screenshotId: 2,
+                amount: 320,
+                merchant: 'Diner',
+                category: 'Food',
+                expenseDate: DateTime(now.year, now.month - 1, 15),
+                createdAt: DateTime(now.year, now.month - 1, 15),
+              ),
+              ExpenseItem(
+                id: 3,
+                screenshotId: 3,
+                amount: double.nan,
+                merchant: 'Corrupt',
+                category: 'Food',
+                expenseDate: DateTime(now.year, now.month - 1, 16),
+                createdAt: DateTime(now.year, now.month - 1, 16),
+              ),
+            ],
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('+25% vs last month'), findsOneWidget);
+    });
+
     testWidgets('the month delta filters the previous month', (tester) async {
       final now = DateTime.now();
       final lastMonth = DateTime(now.year, now.month - 1, 15);
