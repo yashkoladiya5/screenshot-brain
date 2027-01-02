@@ -54,6 +54,14 @@ void main() {
       expect(10.safeDiv(0, orElse: -1), -1.0);
     });
 
+    test('safeDiv rejects non-finite operands instead of leaking NaN', () {
+      expect(10.safeDiv(double.nan), 0.0);
+      expect(10.safeDiv(double.infinity), 0.0);
+      expect(double.nan.safeDiv(2), 0.0);
+      expect(double.infinity.safeDiv(2), 0.0);
+      expect(10.safeDiv(double.nan, orElse: -1), -1.0);
+    });
+
     test('coerceIn clamps and asserts ordered bounds', () {
       expect(2.5.coerceIn(0, 1), 1);
       expect((-2).coerceIn(0, 1), 0);
@@ -114,6 +122,7 @@ void main() {
       expect(30.percentOf(120), 25.0);
       expect(50.percentOf(50), 100.0);
       expect(30.percentOf(0), 0.0);
+      expect(30.percentOf(-120), 0.0);
       expect(30.0.percentOf(0, orElse: -1), -1.0);
     });
 

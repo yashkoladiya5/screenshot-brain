@@ -99,7 +99,13 @@ extension NumExtensions on num {
   /// Divides by [divisor], returning [orElse] (default `0`) instead of
   /// throwing/producing infinity when the divisor is zero.
   double safeDiv(num divisor, {double orElse = 0}) {
-    if (divisor == 0) return orElse;
+    if (divisor == 0 ||
+        !divisor.isFinite ||
+        !isFinite ||
+        isNaN ||
+        divisor.isNaN) {
+      return orElse;
+    }
     return this / divisor;
   }
 
@@ -131,7 +137,10 @@ extension NumExtensions on num {
       decimals >= 0 && decimals <= 15,
       'decimals must be between 0 and 15',
     );
-    return double.parse(toDouble().toStringAsFixed(decimals));
+    // Assertions vanish in release builds; `toStringAsFixed` throws for a
+    // negative or >20 precision, so clamp before formatting.
+    final safeDecimals = decimals.clamp(0, 15);
+    return double.parse(toDouble().toStringAsFixed(safeDecimals));
   }
 
   /// Linear interpolation towards [to] by factor [t] (typically 0..1,
@@ -158,7 +167,9 @@ extension NumExtensions on num {
   /// This value as a percentage of [total]; [orElse] (default `0`) when
   /// [total] is zero. Example: `30.percentOf(120)` -> `25.0`.
   double percentOf(num total, {double orElse = 0}) {
-    if (total == 0 || !total.isFinite || !isFinite) return orElse;
+    // Mirrors DoubleExtensions.percentOf: a negative total is not a base,
+    // and dividing by it used to emit a negative percentage.
+    if (total <= 0 || !total.isFinite || !isFinite) return orElse;
     return (this / total * 100).toDouble();
   }
 
