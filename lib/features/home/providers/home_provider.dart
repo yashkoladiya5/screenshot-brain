@@ -99,7 +99,10 @@ class HomeStats {
   bool get hasRecentExpenses => recentExpenses.isNotEmpty;
 
   /// True when the category breakdown has anything to render.
-  bool get hasCategoryBreakdown => expensesByCategory.isNotEmpty;
+  ///
+  /// Uses [topCategories] rather than the raw map so a map holding only
+  /// zero, negative or non-finite buckets does not render an empty section.
+  bool get hasCategoryBreakdown => topCategories.isNotEmpty;
 
   /// Spend per category as a percentage of the all-time total, in the same
   /// order as [topCategories]. Empty when nothing has been spent.

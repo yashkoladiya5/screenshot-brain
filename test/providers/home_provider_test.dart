@@ -303,5 +303,28 @@ void main() {
       expect(stats(total: 100, monthly: 50).monthlyShare, 0.5);
       expect(stats(total: 0, monthly: 50).monthlyShare, 0);
     });
+
+    test('hasCategoryBreakdown mirrors the filtered category list', () {
+      HomeStats withCategories(Map<String, double> categories) => HomeStats(
+        screenshotCount: 10,
+        expenseCount: 4,
+        unprocessedCount: 0,
+        totalExpenses: 100,
+        monthlyExpenses: 0,
+        expensesByCategory: categories,
+        recentExpenses: const [],
+      );
+
+      expect(withCategories(const {'Food': 100}).hasCategoryBreakdown, isTrue);
+      expect(
+        withCategories(const {'Food': 0, 'Refund': -50}).hasCategoryBreakdown,
+        isFalse,
+        reason: 'zero and negative buckets are not renderable categories',
+      );
+      expect(
+        withCategories(const {'Corrupt': double.nan}).hasCategoryBreakdown,
+        isFalse,
+      );
+    });
   });
 }

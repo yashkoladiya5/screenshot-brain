@@ -119,7 +119,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                     ),
                     sliver: SliverToBoxAdapter(
                       child: _CategoryBreakdown(
-                        byCategory: stats.expensesByCategory,
+                        categories: stats.topCategories,
                         counts: stats.expenseCountsByCategory,
                         total: stats.totalExpenses,
                       ),
@@ -338,12 +338,13 @@ class _StatsGrid extends StatelessWidget {
 /// Spend per category straight from the shared expense snapshot — no
 /// ad-hoc recomputation or extra database scans on the screen side.
 class _CategoryBreakdown extends StatelessWidget {
-  final Map<String, double> byCategory;
+  /// Positive, finite categories already ordered by [HomeStats.topCategories].
+  final List<MapEntry<String, double>> categories;
   final Map<String, int> counts;
   final double total;
 
   const _CategoryBreakdown({
-    required this.byCategory,
+    required this.categories,
     required this.counts,
     required this.total,
   });
@@ -351,17 +352,10 @@ class _CategoryBreakdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Canonical order (total desc, name asc): the tie-break keeps the top-3
-    // deterministic for equally-spending categories instead of inheriting
-    // the map's iteration order — Dart's List.sort is not stable for larger
-    // lists. Mirrors the expense snapshot's documented contract.
-    final sorted = byCategory.entries.toList()
-      ..sort((a, b) {
-        final byTotal = b.value.compareTo(a.value);
-        return byTotal != 0 ? byTotal : a.key.compareTo(b.key);
-      });
-    final top = sorted.take(3).toList();
-    final hidden = sorted.length - top.length;
+    // Already ordered by the provider (total desc, name asc), so this only
+    // slices the top three and keeps the hidden count in sync.
+    final top = categories.take(3).toList();
+    final hidden = categories.length - top.length;
 
     return SbCard(
       child: Column(

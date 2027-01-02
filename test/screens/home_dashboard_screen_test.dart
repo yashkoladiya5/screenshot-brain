@@ -519,5 +519,61 @@ void main() {
         lessThan(tester.getTopLeft(find.text('Food')).dy),
       );
     });
+
+    testWidgets('category section ignores zero and negative buckets', (
+      tester,
+    ) async {
+      final stats = HomeStats(
+        screenshotCount: 10,
+        expenseCount: 3,
+        unprocessedCount: 0,
+        totalExpenses: 100,
+        monthlyExpenses: 100,
+        expensesByCategory: const {
+          'Food': 100.0,
+          'Empty': 0.0,
+          'Refund': -40.0,
+        },
+        recentExpenses: const [],
+      );
+      await tester.pumpWidget(
+        _wrap(HomeDashboardScreen(), [
+          homeStatsProvider.overrideWith((ref) async => stats),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Top Categories'), findsOneWidget);
+      expect(find.text('Food'), findsOneWidget);
+      expect(find.text('Empty'), findsNothing);
+      expect(find.text('Refund'), findsNothing);
+      expect(find.byKey(const Key('homeHiddenCategories')), findsNothing);
+    });
+
+    testWidgets('category section stays hidden when only invalid buckets exist', (
+      tester,
+    ) async {
+      final stats = HomeStats(
+        screenshotCount: 10,
+        expenseCount: 1,
+        unprocessedCount: 0,
+        totalExpenses: 50,
+        monthlyExpenses: 50,
+        expensesByCategory: const {'Refund': -50.0, 'Corrupt': double.nan},
+        recentExpenses: const [],
+      );
+      await tester.pumpWidget(
+        _wrap(HomeDashboardScreen(), [
+          homeStatsProvider.overrideWith((ref) async => stats),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Top Categories'), findsNothing);
+    });
   });
 }
